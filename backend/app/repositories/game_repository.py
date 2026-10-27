@@ -789,7 +789,9 @@ def _game_filters(
     # The IGDB-backed columns below are NULL when IGDB has no data, and a NULL never satisfies
     # a comparison — so each of these filters only keeps games IGDB actually knows about.
     if local_players_min is not None:
-        filters.on_game_only(Game.local_players >= local_players_min)
+        filters.on_game_only(
+            func.coalesce(Game.local_players_override, Game.local_players) >= local_players_min
+        )
     if online_multiplayer_only:
         filters.on_game_only(Game.online_multiplayer.is_(True))
     if coop_only:

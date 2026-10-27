@@ -33,6 +33,7 @@ import NotFoundPage from "./NotFoundPage";
 import TagsSection from "./TagsSection";
 import ScreensaverToggle from "./ScreensaverToggle";
 import ToysToLifeSection from "./ToysToLifeSection";
+import PlayersSection from "./PlayersSection";
 import YourRatingSection from "./YourRatingSection";
 import Page, { ToolbarButton, ToolbarDivider, useRouteCrumbs } from "./Page";
 
@@ -294,6 +295,7 @@ const GameDetails = () => {
           !isAutoDiscovered ? (
             <>
               <YourRatingSection gameId={gameId} rating={game.rating} />
+              <PlayersSection {...game} />
               <GameLibrarySection
                 gameId={gameId}
                 gameName={game.name}

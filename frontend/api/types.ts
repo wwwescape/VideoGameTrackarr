@@ -457,6 +457,14 @@ export interface GameDetail extends GameSummary {
   ownedVia?: GameRef[];
   // An add-on inside wishlisted packs (and not owned): wishlisted through them.
   wishlistedVia?: GameRef[];
+  // How it's played, from IGDB (null = IGDB doesn't say), and the local player count set by
+  // hand over IGDB's — the Players section.
+  localPlayers: number | null;
+  localPlayersOverride: number | null;
+  onlineMultiplayer: boolean | null;
+  coop: boolean | null;
+  // Main story, in seconds.
+  timeToBeatMain: number | null;
   progress: GameProgress;
   tags: Tag[];
   genres: CatalogRef[];
