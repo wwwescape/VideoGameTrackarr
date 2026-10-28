@@ -26,6 +26,7 @@ from app.models.catalog import (  # noqa: F401
     Screenshot,
 )
 from app.models.documents import DocumentFormat, DocumentSource, HardwareDocumentKind  # noqa: F401
+from app.models.connector import Connector, ConnectorDevice, ConnectorGame, ConnectorPairing  # noqa: F401
 from app.models.events import Event, EventGame, EventNetwork, EventVideo  # noqa: F401
 from app.models.game_cases import GameCase  # noqa: F401
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry  # noqa: F401
