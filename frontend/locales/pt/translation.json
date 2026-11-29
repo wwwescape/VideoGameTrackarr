@@ -499,7 +499,7 @@
         },
         "playersFill": {
           "name": "Completar o número de jogadores",
-          "description": "Procura o número de jogadores locais no PCGamingWiki e depois na loja Steam para os jogos sem número no IGDB. Uma pesquisa por segundo; uma ressincronização nunca apaga o que encontra."
+          "description": "Procura o número de jogadores locais no PCGamingWiki e depois na loja Steam para os jogos sem número no IGDB, saltando os já preenchidos. No PCGamingWiki tenta o nome do jogo e depois os seus outros nomes no IGDB. Uma pesquisa por segundo."
         }
       },
       "runHeading": "Executar",
@@ -726,7 +726,11 @@
       "description": "Os campos que a janela Filtros das listas de jogos mostra, e as predefinições guardadas na seta junto ao seu botão Filtrar. Guardado na sua conta, para que todos os seus navegadores as tenham."
     },
     "localPlayerCounts": {
-      "description": "De onde vem o número de jogadores locais do filtro Jogadores: primeiro o que indica na página do jogo, depois o do IGDB e depois o preenchido abaixo a partir do PCGamingWiki (jogos de PC) ou da loja Steam (jogos associados ao Steam). Uma ressincronização nunca altera os que indica nem os preenchidos."
+      "description": "De onde vem o número de jogadores locais do filtro Jogadores: primeiro o que indica na página do jogo, depois o do IGDB e depois o preenchido abaixo a partir do PCGamingWiki (jogos de PC) ou da loja Steam (jogos associados ao Steam). Uma ressincronização nunca altera os que indica; um preenchido desaparece quando o IGDB tem o seu próprio número.",
+      "lookUpAgainHeading": "Procurar todos de novo",
+      "lookUpAgainHelp": "Corre a tarefa também para os jogos já preenchidos, caso o PCGamingWiki ou a loja Steam tenham mudado. Um jogo que desta vez não é encontrado em lado nenhum perde o número anterior.",
+      "lookUpAgain": "Procurar todos de novo",
+      "lookUpAgainError": "Não foi possível iniciar a pesquisa. Tente novamente."
     },
     "gameFilters": {
       "heading": "Listas de jogos",

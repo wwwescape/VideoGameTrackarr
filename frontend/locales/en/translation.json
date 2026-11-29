@@ -499,7 +499,7 @@
         },
         "playersFill": {
           "name": "Fill in player counts",
-          "description": "Looks up a local player count on PCGamingWiki, then the Steam store, for the games IGDB has none for. One lookup a second; a resync never erases what it finds."
+          "description": "Looks up a local player count on PCGamingWiki, then the Steam store, for the games IGDB has none for, skipping the ones already filled in. On PCGamingWiki it tries the game's name, then IGDB's other names for it. One lookup a second."
         }
       },
       "runHeading": "Run",
@@ -726,7 +726,11 @@
       "description": "Which fields the game lists' Filter dialog shows, and the presets saved from the arrow beside their Filter button. Saved to your account, so every browser has them."
     },
     "localPlayerCounts": {
-      "description": "Where the Players filter's local player count comes from: the one you set on a game's page first, then IGDB's, then one filled in below from PCGamingWiki (PC games) or the Steam store (games matched to Steam). A resync never changes the ones you set or the ones filled in."
+      "description": "Where the Players filter's local player count comes from: the one you set on a game's page first, then IGDB's, then one filled in below from PCGamingWiki (PC games) or the Steam store (games matched to Steam). A resync never changes the ones you set; a filled-in one goes once IGDB has a count of its own.",
+      "lookUpAgainHeading": "Look them all up again",
+      "lookUpAgainHelp": "Runs the job for the games already filled in too, in case PCGamingWiki or the Steam store has changed. A game found nowhere this time loses its old count.",
+      "lookUpAgain": "Look them all up again",
+      "lookUpAgainError": "Couldn't start the lookup. Please try again."
     },
     "gameFilters": {
       "heading": "Game lists",
