@@ -136,6 +136,8 @@ def _log_outcome(
         if not game.on_pc and game.steam_app_id is None:
             where = "any source (not a PC game, not matched to Steam)"
         logger.info("%s: no local player count on %s", game.name, where)
+    elif source == SOURCE_NINTENDO:
+        logger.info("%s: %d local player(s) from the Nintendo title database", game.name, local_players)
     elif source == SOURCE_PCGAMINGWIKI:
         as_name = f" (page {matched_name!r})" if matched_name != game.name else ""
         logger.info("%s: %d local player(s) from PCGamingWiki%s", game.name, local_players, as_name)
