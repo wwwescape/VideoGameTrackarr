@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.models.labs import LAB_CONNECTORS
 from app.services import job_registry, nintendo_titledb
 from app.services.exceptions import ConflictError
 from app.services.job_registry import JobDefinition
@@ -20,7 +21,9 @@ def run(
     return {"titles": asyncio.run(nintendo_titledb.refresh_index())}
 
 
-DEFINITION_NINTENDO_TITLEDB = JobDefinition(id=JOB_NINTENDO_TITLEDB, run=run)
+# Run and scheduled from Settings -> Connectors (not the general Jobs page), and only while the
+# Connectors lab is on: nothing else reads the title list.
+DEFINITION_NINTENDO_TITLEDB = JobDefinition(id=JOB_NINTENDO_TITLEDB, run=run, listed=False, lab=LAB_CONNECTORS)
 
 
 def fetch_index_if_missing(session_factory: Callable[[], Session]) -> None:

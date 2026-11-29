@@ -1500,7 +1500,7 @@ export interface ToysToLifeNote {
   updatedAt: string;
 }
 
-export type ConnectorKind = "custom" | "nx_remote_launcher" | "epic" | "gog" | "csv";
+export type ConnectorKind = "custom" | "nx_remote_launcher" | "csv";
 // What a complete sync does with a game the device no longer reports.
 export type ConnectorAbsentMode = "keep" | "note" | "remove";
 
@@ -1525,8 +1525,6 @@ export interface Connector {
   lastSyncAt: string | null;
   lastSyncResult: { added: number; existing: number; absent: number; unknown: string[] } | null;
   devices: ConnectorDevice[];
-  // A store connector (Epic, GOG) signed in to its store.
-  signedIn: boolean;
   presentCount: number;
   absentCount: number;
 }

@@ -17,7 +17,6 @@ import { useIntegrationsStatus, useUpdateSteamId } from "../hooks/useIntegration
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import EpicConnectSection from "./EpicConnectSection";
 import GogConnectSection from "./GogConnectSection";
-import ConnectorsSection from "./ConnectorsSection";
 import SettingsFrame from "./SettingsFrame";
 import { SettingRow, SettingsColumn, SettingsGroup } from "./SettingsLayout";
 
@@ -184,7 +183,6 @@ const IntegrationsPage = () => {
             </Typography>
           </SettingRow>
         </SettingsGroup>
-        <ConnectorsSection />
       </SettingsColumn>
     </SettingsFrame>
   );

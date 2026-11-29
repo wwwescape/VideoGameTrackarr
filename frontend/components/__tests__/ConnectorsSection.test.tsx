@@ -16,7 +16,6 @@ const connector = (overrides: Partial<Connector>): Connector => ({
   lastSyncAt: null,
   lastSyncResult: null,
   devices: [],
-  signedIn: false,
   presentCount: 0,
   absentCount: 0,
   ...overrides,
@@ -32,8 +31,6 @@ vi.mock("../../hooks/useConnectors", () => ({
   useUpdateConnector: () => mutation,
   useDeleteConnector: () => mutation,
   useRevokeConnectorDevice: () => mutation,
-  useSignInConnector: () => mutation,
-  useSyncStoreConnectors: () => mutation,
   useImportConnectorGames: () => mutation,
 }));
 vi.mock("../ConnectorDialog", () => ({ default: () => null, CONNECTOR_KINDS: [] }));

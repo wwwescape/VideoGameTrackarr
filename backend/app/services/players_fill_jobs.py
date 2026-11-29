@@ -7,9 +7,9 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models.labs import LAB_LOCAL_PLAYER_COUNTS
+from app.models.labs import LAB_CONNECTORS, LAB_LOCAL_PLAYER_COUNTS
 from app.repositories import connector_repository, game_repository
-from app.services import nintendo_titledb
+from app.services import labs, nintendo_titledb
 from app.services.job_registry import JobDefinition
 from app.services.pcgamingwiki_client import PCGamingWikiClient
 from app.services.steam_store_client import SteamStoreClient
@@ -72,7 +72,10 @@ async def _fill(db: Session, report_progress: Callable[[int, int], None], *, ref
         len(games),
         " (looking up the ones already filled in again)" if refresh else "",
     )
-    switch_titles = connector_repository.nintendo_title_ids_by_game(db)
+    # The Nintendo title list only counts while the Connectors lab (which keeps it) is on.
+    switch_titles = (
+        connector_repository.nintendo_title_ids_by_game(db) if labs.is_enabled(db, LAB_CONNECTORS) else {}
+    )
     wiki = PCGamingWikiClient()
     store = SteamStoreClient()
     found = 0

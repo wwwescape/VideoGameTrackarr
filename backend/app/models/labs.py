@@ -21,3 +21,6 @@ LAB_LINKED_ADDONS = "linked_addons"
 # Local player counts set by hand or filled in from PCGamingWiki/Steam: the Players filter
 # only uses them while the lab is on (game_repository).
 LAB_LOCAL_PLAYER_COUNTS = "local_player_counts"
+# Other software (a script, a Switch, a CSV file) syncing games in through /api/connect: its
+# routes, jobs and startup work only run while the lab is on (connector_service, main.py).
+LAB_CONNECTORS = "connectors"

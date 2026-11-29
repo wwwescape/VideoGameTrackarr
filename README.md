@@ -69,6 +69,10 @@
   none or the wrong one, so the Players filter finds couch games IGDB knows nothing about. In
   **Settings → Local Player Counts**, fill in the missing ones from PCGamingWiki (PC games) and
   the Steam store (games matched to Steam).
+- **Connectors** (Labs) — let other software add games to your library: a Nintendo Switch
+  running NX Remote Launcher, a script or launcher that sends a list of games over HTTP, or a
+  CSV file from a store with no API. Devices pair once with a code you approve, then sync
+  into the connector's platform and storefront; set them up in **Settings → Connectors**.
 - **Labs** — opt-in features that are still taking shape, off by default and switched on in
   **Settings → Labs**.
 - **Hardware** — devices and accessories from a curated Sony, Microsoft, Nintendo, and Sega

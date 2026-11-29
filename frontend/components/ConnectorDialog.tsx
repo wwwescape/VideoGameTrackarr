@@ -24,31 +24,7 @@ import { FORMAT_OPTIONS } from "./GameFilterDialog";
 
 // The Nintendo Switch (NX Remote Launcher) connector isn't offered: it's built in, there's always
 // exactly one.
-export const CONNECTOR_KINDS: ConnectorKind[] = ["custom", "epic", "gog", "csv"];
-
-// What a new connector of each kind starts with (all changeable): its name, address and
-// where its copies go.
-const KIND_DEFAULTS: Partial<
-  Record<
-    ConnectorKind,
-    {
-      name: string;
-      slug: string;
-      platformSlug: string;
-      mediaFormat?: MediaFormat;
-      storefront?: string;
-    }
-  >
-> = {
-  epic: {
-    name: "Epic Games Store",
-    slug: "epic",
-    platformSlug: "win",
-    mediaFormat: "digital",
-    storefront: "Epic Games Store",
-  },
-  gog: { name: "GOG", slug: "gog", platformSlug: "win", mediaFormat: "digital", storefront: "GOG" },
-};
+export const CONNECTOR_KINDS: ConnectorKind[] = ["custom", "csv"];
 const ABSENT_MODES: ConnectorAbsentMode[] = ["keep", "note", "remove"];
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,59}$/;
 
@@ -90,22 +66,6 @@ const ConnectorDialog = ({ connector, saving, onClose, onSave }: ConnectorDialog
     connector?.absentMode ?? "keep"
   );
 
-  const changeKind = (next: ConnectorKind) => {
-    setKind(next);
-    // A Switch connector's copies are Switch copies, an Epic one's digital Epic Games Store
-    // copies on PC...: picked for you, still changeable.
-    const defaults = KIND_DEFAULTS[next];
-    if (!defaults) return;
-    setPlatformId(
-      platforms.find((platform) => platform.slug === defaults.platformSlug)?.id ?? null
-    );
-    setMediaFormat(defaults.mediaFormat ?? null);
-    setStorefront(defaults.storefront ?? null);
-    if (!name || Object.values(KIND_DEFAULTS).some((other) => other?.name === name)) {
-      setName(defaults.name);
-      if (!slugEdited) setSlug(defaults.slug);
-    }
-  };
   const valid = name.trim().length > 0 && SLUG_PATTERN.test(slug);
 
   const save = () =>
@@ -132,7 +92,7 @@ const ConnectorDialog = ({ connector, saving, onClose, onSave }: ConnectorDialog
               label={t("connectors.dialog.kind")}
               options={CONNECTOR_KINDS}
               value={kind}
-              onChange={(next) => next && changeKind(next)}
+              onChange={(next) => next && setKind(next)}
               getOptionLabel={(option) => t(`connectors.kinds.${option}.name`)}
               helperText={t(`connectors.kinds.${kind}.description`)}
               disableClearable

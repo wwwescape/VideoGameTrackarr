@@ -296,6 +296,16 @@ def local_player_counts_lab(db_session):
 
 
 @pytest.fixture()
+def connectors_lab(db_session):
+    """The Connectors lab turned on: the connector routes, the device API and the Nintendo
+    title list job are there."""
+    from app.models.labs import LAB_CONNECTORS, LabFeature
+
+    db_session.add(LabFeature(id=LAB_CONNECTORS, enabled=True))
+    db_session.commit()
+
+
+@pytest.fixture()
 def game_shelf_lab(db_session):
     """The Game Shelf lab turned on, with the curated game cases loaded from the CSV (the test
     schema is built from the models, so the seed migration's rows aren't there)."""

@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import { useApproveConnectorPairing, useConnectorPairing } from "../hooks/useConnectors";
+import { withLab } from "./LabGate";
 import SettingsFrame from "./SettingsFrame";
 import { SettingRow, SettingsColumn, SettingsGroup } from "./SettingsLayout";
 
@@ -86,10 +87,10 @@ const ConnectorApprovePage = () => {
           <SettingRow stacked>
             <Button
               component={RouterLink}
-              to="/settings/integrations"
+              to="/settings/connectors"
               sx={{ alignSelf: "flex-start", px: 0 }}
             >
-              {t("connectors.approve.backToIntegrations")}
+              {t("connectors.approve.backToConnectors")}
             </Button>
           </SettingRow>
         </SettingsGroup>
@@ -98,4 +99,4 @@ const ConnectorApprovePage = () => {
   );
 };
 
-export default ConnectorApprovePage;
+export default withLab("connectors", ConnectorApprovePage);

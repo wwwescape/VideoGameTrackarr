@@ -71,6 +71,7 @@ from app.core.limiter import limiter
 from app.core.logging import configure_logging
 from app.core.security import weak_secret_warning
 from app.db.session import SessionLocal
+from app.models.labs import LAB_CONNECTORS
 from app.services import (
     auth_service,
     connector_service,
@@ -78,12 +79,12 @@ from app.services import (
     gog_download_service,
     job_definitions,
     job_scheduler,
-    nintendo_titledb_jobs,
     platprices_service,
     rom_service,
 )
 from app.services.exceptions import ConflictError, NotFoundError
 from app.services.igdb_client import IGDBClient, IGDBCredentialsError
+from app.services.labs import is_enabled as lab_is_enabled
 
 FRONTEND_BUILD_DIR = REPO_ROOT / "build"
 
@@ -283,11 +284,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     db = SessionLocal()
     try:
         auth_service.announce_setup_code(db)
-        connector_service.ensure_builtin_connectors(db)
         if warning := weak_secret_warning():
             logger.warning(warning)
         job_scheduler.start(db, SessionLocal)
-        nintendo_titledb_jobs.fetch_index_if_missing(SessionLocal)
+        # Only while the Connectors lab is on; turning it on does the same (routes/labs.py).
+        if lab_is_enabled(db, LAB_CONNECTORS):
+            connector_service.start_lab(db, SessionLocal)
         try:
             cleared = platprices_service.clear_prices_from_other_regions(db)
             if cleared:

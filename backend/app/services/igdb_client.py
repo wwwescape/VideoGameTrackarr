@@ -469,17 +469,6 @@ class IGDBClient:
         return {str(row["uid"]): int(row["game"]) for row in response.json() if "game" in row and row.get("uid")}
 
 
-    async def get_igdb_id_for_external(self, source: int, uid: str) -> int | None:
-        """Matches a store's own id to an IGDB game id via external_games, like
-        get_igdb_id_for_steam_appid: EXTERNAL_SOURCE_GOG (product id) or EXTERNAL_SOURCE_EPIC
-        (catalog item id)."""
-        headers = await self._auth_headers()
-        escaped_uid = _escape_apicalypse_string(uid)
-        body = f'fields game;\nwhere uid = "{escaped_uid}" & external_game_source = {source};\nlimit 1;'
-        response = await self._request("POST", f"{IGDB_API_BASE}/external_games", headers=headers, content=body)
-        matches = response.json()
-        return matches[0]["game"] if matches and "game" in matches[0] else None
-
     async def get_upcoming_events(self) -> list[dict]:
         """Events whose end_time hasn't passed yet, soonest first — matches the app's
         "upcoming only, drops off once it ends" scoping (no historical archive). A single
