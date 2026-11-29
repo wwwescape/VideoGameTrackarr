@@ -1,9 +1,10 @@
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.catalog import Game, Platform
+from app.models.connector import ConnectorGame
 from app.models.library import LibraryItem, LibraryStatus, RomFile
 from app.services import guide_service
 
@@ -94,6 +95,9 @@ def update_library_item(db: Session, item: LibraryItem, **fields: Any) -> Librar
 def delete_library_item(db: Session, item: LibraryItem) -> None:
     # Its receipts and other documents stay with the game.
     guide_service.clear_copy(db, item.id)
+    # A connector that added or reused it no longer points at it (SQLite doesn't enforce the
+    # foreign key's ON DELETE SET NULL here), so a later id can't be mistaken for it.
+    db.execute(update(ConnectorGame).where(ConnectorGame.library_item_id == item.id).values(library_item_id=None))
     db.delete(item)
     db.flush()
 

@@ -27,6 +27,7 @@ from app.models.catalog import (
     ReleaseDate,
     Screenshot,
 )
+from app.models.connector import ConnectorGame
 from app.models.documents import TOYS_TO_LIFE_KINDS, DocumentFormat, DocumentSource, HardwareDocumentKind
 from app.models.epic import EpicLibraryEntry
 from app.models.game_cases import GameCase
@@ -816,6 +817,10 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
     db.execute(update(GogWishlistEntry).values(game_id=None))
     db.execute(update(EpicLibraryEntry).values(game_id=None))
     db.execute(delete(GogDownload))
+    # Connectors aren't in a backup and stay, devices and all, but what they reported points at
+    # game and copy ids that now mean other games: forgotten, so the next sync matches afresh
+    # (by IGDB id, then name) instead of writing into the wrong game.
+    db.execute(delete(ConnectorGame))
     db.execute(delete(PlaySession))
     db.execute(delete(GameProgress))
     db.execute(delete(LibraryItem))

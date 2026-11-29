@@ -2630,7 +2630,7 @@
     "absentModes": {
       "keep": "Manter os jogos que já não reporta",
       "note": "Adicionar uma nota à cópia",
-      "remove": "Remover a cópia"
+      "remove": "Remover as cópias que adicionou"
     },
     "dialog": {
       "addTitle": "Adicionar um conector",
@@ -2643,7 +2643,8 @@
       "format": "Formato",
       "storefront": "Loja",
       "wishlist": "Adicionar à lista de desejos em vez de aos jogos possuídos",
-      "absentMode": "Quando uma sincronização completa já não lista um jogo"
+      "absentMode": "Quando uma sincronização completa já não lista um jogo",
+      "removeWarning": "As cópias que adicionou são apagadas quando uma sincronização completa já não inclui o seu jogo, com tudo o que tenham (preço, notas da cópia). Uma cópia que já estava na sua biblioteca recebe apenas uma nota, e uma sincronização completa sem nenhum jogo não altera nada."
     },
     "help": {
       "show": "Como ligar um dispositivo",
