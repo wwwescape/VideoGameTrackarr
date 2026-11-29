@@ -43,6 +43,7 @@ from app.api.routes import (
     jobs,
     labs,
     library,
+    local_player_counts,
     notes,
     platforms,
     progress,
@@ -349,6 +350,7 @@ app.include_router(platforms.router)
 app.include_router(regions.router)
 app.include_router(games.router)
 app.include_router(addon_links.router)
+app.include_router(local_player_counts.router)
 app.include_router(game_cases.router)
 app.include_router(igdb.router)
 app.include_router(igdb_import.router)

@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { JobSummary } from "../../api/types";
@@ -35,6 +37,10 @@ vi.mock("../../hooks/useIgdbImport", () => ({
     };
   },
 }));
+const lookUpAgain = vi.fn(() => Promise.resolve());
+vi.mock("../../api/localPlayerCounts", () => ({
+  lookUpPlayerCountsAgain: () => lookUpAgain(),
+}));
 vi.mock("../JobsSection", () => ({
   JobCard: ({ job }: { job: JobSummary }) => <div>Job card: {job.id}</div>,
 }));
@@ -55,7 +61,11 @@ function renderPage() {
     ],
     { initialEntries: ["/settings/local-player-counts"] }
   );
-  render(<RouterProvider router={router} />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
   return router;
 }
 
@@ -63,6 +73,7 @@ describe("LocalPlayerCountsSettingsPage", () => {
   beforeEach(() => {
     labOn = true;
     askedFor.length = 0;
+    lookUpAgain.mockClear();
   });
 
   it("explains where the count comes from and holds the Fill in player counts job", () => {
@@ -73,6 +84,14 @@ describe("LocalPlayerCountsSettingsPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Job card: players_fill")).toBeInTheDocument();
     expect(askedFor).toContain("players_fill");
+  });
+
+  it("looks them all up again from its button", async () => {
+    renderPage();
+
+    await userEvent.click(screen.getByRole("button", { name: "Look them all up again" }));
+
+    expect(lookUpAgain).toHaveBeenCalledTimes(1);
   });
 
   it("sends you to Labs while the Local Player Counts lab is off", () => {

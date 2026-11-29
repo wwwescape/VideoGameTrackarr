@@ -499,7 +499,7 @@
         },
         "playersFill": {
           "name": "Completar el número de jugadores",
-          "description": "Busca el número de jugadores en local en PCGamingWiki y después en la tienda de Steam para los juegos sin número en IGDB. Una búsqueda por segundo; una resincronización nunca borra lo que encuentra."
+          "description": "Busca el número de jugadores en local en PCGamingWiki y después en la tienda de Steam para los juegos sin número en IGDB, saltándose los ya completados. En PCGamingWiki prueba el nombre del juego y luego sus otros nombres en IGDB. Una búsqueda por segundo."
         }
       },
       "runHeading": "Ejecutar",
@@ -726,7 +726,11 @@
       "description": "Qué campos muestra el diálogo Filtros de las listas de juegos, y los preajustes guardados desde la flecha junto a su botón Filtrar. Guardado en tu cuenta, así que todos tus navegadores los tienen."
     },
     "localPlayerCounts": {
-      "description": "De dónde sale el número de jugadores en local del filtro Jugadores: primero el que indicas en la página del juego, luego el de IGDB y luego el completado abajo desde PCGamingWiki (juegos de PC) o la tienda de Steam (juegos asociados a Steam). Una resincronización nunca cambia los que indicas ni los completados."
+      "description": "De dónde sale el número de jugadores en local del filtro Jugadores: primero el que indicas en la página del juego, luego el de IGDB y luego el completado abajo desde PCGamingWiki (juegos de PC) o la tienda de Steam (juegos asociados a Steam). Una resincronización nunca cambia los que indicas; uno completado desaparece cuando IGDB tiene su propio número.",
+      "lookUpAgainHeading": "Volver a buscarlos todos",
+      "lookUpAgainHelp": "Ejecuta la tarea también para los juegos ya completados, por si PCGamingWiki o la tienda de Steam han cambiado. Un juego que esta vez no se encuentra en ningún sitio pierde su número anterior.",
+      "lookUpAgain": "Volver a buscarlos todos",
+      "lookUpAgainError": "No se pudo iniciar la búsqueda. Inténtalo de nuevo."
     },
     "gameFilters": {
       "heading": "Listas de juegos",

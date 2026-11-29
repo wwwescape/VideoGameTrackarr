@@ -1175,10 +1175,11 @@ class GameMissingLocalPlayers:
     on_pc: bool
 
 
-def list_games_missing_local_players(db: Session) -> list[GameMissingLocalPlayers]:
+def list_games_missing_local_players(db: Session, *, include_filled: bool = False) -> list[GameMissingLocalPlayers]:
     """Owned or wishlisted top-level games with no local player count from IGDB or by hand —
-    what the players fill job (app/services/players_fill_jobs.py) looks up elsewhere. The
-    Steam AppID comes from the Steam library/wishlist match, when there is one."""
+    what the players fill job (app/services/players_fill_jobs.py) looks up elsewhere; the ones
+    it already filled in only with include_filled. The Steam AppID comes from the Steam
+    library/wishlist match, when there is one."""
     steam_app_id = func.coalesce(
         select(SteamLibraryEntry.steam_app_id).where(SteamLibraryEntry.game_id == Game.id).limit(1).scalar_subquery(),
         select(SteamWishlistEntry.steam_app_id).where(SteamWishlistEntry.game_id == Game.id).limit(1).scalar_subquery(),
@@ -1198,7 +1199,24 @@ def list_games_missing_local_players(db: Session) -> list[GameMissingLocalPlayer
         )
         .order_by(Game.id)
     )
+    if not include_filled:
+        stmt = stmt.where(Game.local_players_fallback.is_(None))
     return [GameMissingLocalPlayers(*row) for row in db.execute(stmt)]
+
+
+def alternative_names_by_game(db: Session, game_ids: list[int]) -> dict[int, list[str]]:
+    """IGDB's alternative names for each game, in id order."""
+    names: dict[int, list[str]] = {}
+    if not game_ids:
+        return names
+    stmt = (
+        select(GameAlternativeName.game_id, GameAlternativeName.name)
+        .where(GameAlternativeName.game_id.in_(game_ids))
+        .order_by(GameAlternativeName.id)
+    )
+    for game_id, name in db.execute(stmt):
+        names.setdefault(game_id, []).append(name)
+    return names
 
 
 def set_local_players_fallback(db: Session, game_id: int, local_players: int | None, source: str | None) -> None:
@@ -1638,6 +1656,11 @@ def upsert_game_from_igdb(db: Session, igdb_id: int, auto_discovered: bool = Fal
 
     for key, value in fields.items():
         setattr(game, key, value)
+    # IGDB has a count now: one filled in from another source while it had none would only
+    # linger unused (the Players filter takes IGDB's first), so it goes.
+    if fields.get("local_players") is not None:
+        game.local_players_fallback = None
+        game.local_players_fallback_source = None
 
     db.flush()
     return game

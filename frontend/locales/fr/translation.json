@@ -499,7 +499,7 @@
         },
         "playersFill": {
           "name": "Compléter le nombre de joueurs",
-          "description": "Cherche le nombre de joueurs en local sur PCGamingWiki, puis sur la boutique Steam, pour les jeux sans nombre sur IGDB. Une recherche par seconde ; une resynchronisation n'efface jamais ce qu'il trouve."
+          "description": "Cherche le nombre de joueurs en local sur PCGamingWiki, puis sur la boutique Steam, pour les jeux sans nombre sur IGDB, en sautant ceux déjà complétés. Sur PCGamingWiki, il essaie le nom du jeu, puis ses autres noms sur IGDB. Une recherche par seconde."
         }
       },
       "runHeading": "Exécuter",
@@ -726,7 +726,11 @@
       "description": "Les champs qu'affiche la fenêtre Filtres des listes de jeux, et les préréglages enregistrés depuis la flèche à côté de son bouton Filtrer. Enregistré sur votre compte, pour que tous vos navigateurs les aient."
     },
     "localPlayerCounts": {
-      "description": "D'où vient le nombre de joueurs en local du filtre Joueurs : d'abord celui que vous indiquez sur la page du jeu, puis celui d'IGDB, puis celui complété ci-dessous depuis PCGamingWiki (jeux PC) ou la boutique Steam (jeux associés à Steam). Une resynchronisation ne change jamais ceux que vous indiquez ni ceux complétés."
+      "description": "D'où vient le nombre de joueurs en local du filtre Joueurs : d'abord celui que vous indiquez sur la page du jeu, puis celui d'IGDB, puis celui complété ci-dessous depuis PCGamingWiki (jeux PC) ou la boutique Steam (jeux associés à Steam). Une resynchronisation ne change jamais ceux que vous indiquez ; un nombre complété disparaît dès qu'IGDB a le sien.",
+      "lookUpAgainHeading": "Tout rechercher à nouveau",
+      "lookUpAgainHelp": "Lance la tâche aussi pour les jeux déjà complétés, au cas où PCGamingWiki ou la boutique Steam aurait changé. Un jeu introuvable cette fois perd son ancien nombre.",
+      "lookUpAgain": "Tout rechercher à nouveau",
+      "lookUpAgainError": "Impossible de lancer la recherche. Veuillez réessayer."
     },
     "gameFilters": {
       "heading": "Listes de jeux",
