@@ -45,23 +45,6 @@ export async function approveConnectorPairing(code: string): Promise<ConnectorDe
   return response.data;
 }
 
-// A store connector's sign-in page (Epic, GOG), opened in a new tab.
-export async function getConnectorLoginUrl(id: number): Promise<string> {
-  const response = await apiClient.get<{ url: string }>(`/api/connectors/${id}/login-url`);
-  return response.data.url;
-}
-
-// What the store's sign-in page ended on: its code, JSON or URL.
-export async function signInConnector(id: number, code: string): Promise<Connector> {
-  const response = await apiClient.post<Connector>(`/api/connectors/${id}/sign-in`, { code });
-  return response.data;
-}
-
-// Starts the store sync job (every signed-in store connector); it shows on the Jobs page.
-export async function syncStoreConnectors(): Promise<void> {
-  await apiClient.post("/api/connectors/sync-stores");
-}
-
 export async function importConnectorGames(
   id: number,
   games: ReportedGame[]

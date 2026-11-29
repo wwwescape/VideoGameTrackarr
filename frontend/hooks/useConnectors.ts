@@ -7,8 +7,6 @@ import {
   importConnectorGames,
   listConnectors,
   revokeConnectorDevice,
-  signInConnector,
-  syncStoreConnectors,
   updateConnector,
 } from "../api/connectors";
 import type { ConnectorInput, ReportedGame } from "../api/types";
@@ -54,11 +52,6 @@ export function useConnectorPairing(code: string) {
 
 export const useApproveConnectorPairing = () =>
   useConnectorMutation((code: string) => approveConnectorPairing(code));
-
-export const useSignInConnector = () =>
-  useConnectorMutation(({ id, code }: { id: number; code: string }) => signInConnector(id, code));
-
-export const useSyncStoreConnectors = () => useConnectorMutation(() => syncStoreConnectors());
 
 export const useImportConnectorGames = () =>
   useConnectorMutation(({ id, games }: { id: number; games: ReportedGame[] }) =>

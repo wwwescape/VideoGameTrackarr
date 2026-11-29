@@ -3,19 +3,15 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import LinkOffIcon from "@mui/icons-material/LinkOff";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import SyncIcon from "@mui/icons-material/Sync";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import { getConnectorLoginUrl } from "../api/connectors";
 import type { Connector, ConnectorInput } from "../api/types";
 import {
   useConnectors,
@@ -23,8 +19,6 @@ import {
   useDeleteConnector,
   useImportConnectorGames,
   useRevokeConnectorDevice,
-  useSignInConnector,
-  useSyncStoreConnectors,
   useUpdateConnector,
 } from "../hooks/useConnectors";
 import { gamesFromCsv } from "../utils/csv";
@@ -69,98 +63,6 @@ const ConnectorApiHelp = ({ connector }: { connector: Connector }) => {
       <Typography variant="body2" color="text.secondary">
         {t("connectors.help.complete")}
       </Typography>
-    </Stack>
-  );
-};
-
-// Epic/GOG: open the store's sign-in page, paste what it ends on (its code, JSON or URL).
-// Once signed in, the store sync job reads the library nightly; Sync now runs it at once.
-const StoreSignIn = ({ connector }: { connector: Connector }) => {
-  const { t } = useTranslation();
-  const signIn = useSignInConnector();
-  const syncStores = useSyncStoreConnectors();
-  const [pasted, setPasted] = useState("");
-  const [signingIn, setSigningIn] = useState(!connector.signedIn);
-
-  const openLogin = async () => {
-    // Opened before the request so the browser doesn't treat it as a pop-up.
-    const tab = window.open("about:blank", "_blank");
-    try {
-      const url = await getConnectorLoginUrl(connector.id);
-      if (tab) tab.location.href = url;
-    } catch {
-      tab?.close();
-      toast.error(t("connectors.store.loginUrlError"), TOAST_OPTIONS);
-    }
-  };
-
-  if (!signingIn) {
-    return (
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", mt: 1 }}>
-        <Chip size="small" color="success" label={t("connectors.store.signedIn")} />
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={<SyncIcon />}
-          disabled={syncStores.isPending}
-          onClick={() =>
-            syncStores.mutate(undefined, {
-              onSuccess: () => toast.success(t("connectors.store.syncStarted"), TOAST_OPTIONS),
-              onError: () => toast.error(t("connectors.store.syncError"), TOAST_OPTIONS),
-            })
-          }
-        >
-          {t("connectors.store.syncNow")}
-        </Button>
-        <Button size="small" onClick={() => setSigningIn(true)}>
-          {t("connectors.store.signInAgain")}
-        </Button>
-      </Box>
-    );
-  }
-  return (
-    <Stack spacing={1} sx={{ mt: 1 }}>
-      <Typography variant="body2" color="text.secondary">
-        {t(`connectors.store.steps_${connector.kind}`)}
-      </Typography>
-      <Box>
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={<OpenInNewIcon />}
-          onClick={() => void openLogin()}
-        >
-          {t("connectors.store.openLogin")}
-        </Button>
-      </Box>
-      <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
-        <TextField
-          size="small"
-          fullWidth
-          label={t("connectors.store.pasteLabel")}
-          value={pasted}
-          onChange={(event) => setPasted(event.target.value)}
-        />
-        <Button
-          variant="contained"
-          disabled={!pasted.trim() || signIn.isPending}
-          onClick={() =>
-            signIn.mutate(
-              { id: connector.id, code: pasted.trim() },
-              {
-                onSuccess: () => {
-                  setPasted("");
-                  setSigningIn(false);
-                  toast.success(t("connectors.store.signInDone"), TOAST_OPTIONS);
-                },
-                onError: () => toast.error(t("connectors.store.signInError"), TOAST_OPTIONS),
-              }
-            )
-          }
-        >
-          {t("connectors.store.signIn")}
-        </Button>
-      </Box>
     </Stack>
   );
 };
@@ -279,9 +181,6 @@ const ConnectorCard = ({
               })
             : t("connectors.neverSynced")}
         </Typography>
-        {connector.kind === "epic" || connector.kind === "gog" ? (
-          <StoreSignIn connector={connector} />
-        ) : null}
         {connector.kind === "csv" ? <CsvImport connector={connector} /> : null}
         {connector.kind === "custom" || connector.kind === "nx_remote_launcher" ? (
           <>

@@ -74,6 +74,7 @@
     "labs": "Labs",
     "jobs": "Jobs",
     "integrations": "Integrations",
+    "connectors": "Connectors",
     "about": "About",
     "emulation": "Emulation",
     "gameCases": "Game Cases",
@@ -509,10 +510,6 @@
         "nintendoTitledb": {
           "name": "Update the Nintendo title list",
           "description": "Downloads the Nintendo Switch title database NX Remote Launcher connectors turn title IDs into names and player counts with. A few minutes; weekly is plenty."
-        },
-        "connectorsPull": {
-          "name": "Sync store connectors",
-          "description": "Reads the library of every signed-in Epic Games Store and GOG connector and adds what's new."
         }
       },
       "runHeading": "Run",
@@ -567,6 +564,10 @@
         "local_player_counts": {
           "name": "Local Player Counts",
           "description": "Set a game's local player count by hand when IGDB has none or the wrong one, and fill in the missing ones from PCGamingWiki and the Steam store. The Players filter then finds couch games IGDB knows nothing about. Adds a Players section to game pages and Settings → Local Player Counts. Turning it off keeps your counts for later."
+        },
+        "connectors": {
+          "name": "Connectors",
+          "description": "Let other software add games to your library: a Nintendo Switch running NX Remote Launcher, a script or launcher sending a list of games over HTTP, or a CSV file from a store with no API. Adds Settings → Connectors. While it's off, the connector API answers nothing and the Nintendo title list isn't downloaded; turning it off keeps your connectors and their games."
         }
       }
     },
@@ -768,6 +769,9 @@
       "lookUpAgainHelp": "Runs the job for the games already filled in too, in case PCGamingWiki or the Steam store has changed. A game found nowhere this time loses its old count.",
       "lookUpAgain": "Look them all up again",
       "lookUpAgainError": "Couldn't start the lookup. Please try again."
+    },
+    "connectors": {
+      "description": "Each connector has its own address and the defaults its copies get (platform, format, storefront, owned or wishlisted). A device pairs once by showing a code you approve. The built-in Nintendo Switch connector reads the Nintendo title list below, downloaded when the lab is turned on."
     },
     "gameFilters": {
       "heading": "Game lists",
@@ -2618,14 +2622,6 @@
         "name": "NX Remote Launcher",
         "description": "A Nintendo Switch sending its installed title IDs; names and player counts come from the Nintendo title database."
       },
-      "epic": {
-        "name": "Epic Games Store",
-        "description": "Reads your Epic Games Store library once you sign in (games only, no add-ons), nightly."
-      },
-      "gog": {
-        "name": "GOG",
-        "description": "Reads your GOG library once you sign in, nightly."
-      },
       "csv": {
         "name": "CSV import",
         "description": "Adds the games of a CSV file you pick: Battle.net, EA app or any list."
@@ -2667,22 +2663,7 @@
       "codeHelp": "The code the device shows, like ABCD-EF23.",
       "unknownCode": "Unknown or expired code.",
       "check": "Continue",
-      "backToIntegrations": "Back to Integrations"
-    },
-    "store": {
-      "steps_epic": "1. Open the Epic sign-in page and sign in. 2. It ends on a page of text: copy the authorizationCode value (or the whole page) and paste it here.",
-      "steps_gog": "1. Open the GOG sign-in page and sign in. 2. It ends on a blank page: copy its address (it contains code=...) and paste it here.",
-      "openLogin": "Open the sign-in page",
-      "pasteLabel": "Code, page or address",
-      "signIn": "Connect",
-      "signInDone": "Connected. The first sync starts with the next store sync.",
-      "signInError": "The store refused it: the code may have expired. Open the sign-in page again.",
-      "loginUrlError": "Couldn't open the sign-in page.",
-      "signedIn": "Connected",
-      "syncNow": "Sync now",
-      "syncStarted": "Store sync started: its progress shows in Settings -> Jobs.",
-      "syncError": "Couldn't start the store sync. Is it already running?",
-      "signInAgain": "Sign in again"
+      "backToConnectors": "Back to Connectors"
     },
     "csv": {
       "format": "A CSV file with a name column (or title), and optionally igdb_id and id. Without a header row, the first column is the name. Games are added with this connector's defaults; nothing is removed.",

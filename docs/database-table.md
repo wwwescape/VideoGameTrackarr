@@ -492,7 +492,7 @@ column but `shown` comes from the CSV; a re-import updates them and keeps `shown
 ### `lab_features`
 
 Settings → Labs: one row per lab feature you've switched on or off. The labs themselves
-(`game_shelf`, `screensaver`, `linked_addons`, `filter_presets`, `local_player_counts`) are defined in code, in `app/services/labs.py`; no row means off.
+(`game_shelf`, `screensaver`, `linked_addons`, `filter_presets`, `local_player_counts`, `connectors`) are defined in code, in `app/services/labs.py`; no row means off.
 
 | Column | Type | Notes |
 |---|---|---|

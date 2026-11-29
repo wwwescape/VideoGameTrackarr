@@ -1,15 +1,15 @@
-import asyncio
-
-import httpx
 import pytest
-import respx
 
 from app.models.catalog import Game
 from app.models.connector import Connector, ConnectorAbsentMode, ConnectorKind
 from app.models.igdb_import import IgdbImportEntry
 from app.models.library import LibraryItem, LibraryStatus
 from app.services import connector_service, job_registry, nintendo_titledb
-from app.services.store_clients import StoreGame, StoreSession
+
+
+@pytest.fixture(autouse=True)
+def _lab_on(connectors_lab):
+    """Everything here is the Connectors lab's; test_connectors_lab.py covers it turned off."""
 
 
 @pytest.fixture(autouse=True)
@@ -204,77 +204,3 @@ def test_a_csv_connector_only_adds_the_file_games(auth_client, db_session):
 
     assert response.json()["added"] == 1
     assert db_session.query(Game).filter_by(name="Diablo IV").count() == 1
-
-
-@respx.mock
-def test_a_store_connector_signs_in_with_the_pasted_code_and_never_returns_the_token(auth_client, db_session):
-    connector = _create(auth_client, kind="epic", slug="epic")
-    token_route = respx.post("https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token").mock(
-        return_value=httpx.Response(200, json={"access_token": "access", "refresh_token": "refresh"})
-    )
-
-    response = auth_client.post(
-        f"/api/connectors/{connector['id']}/sign-in",
-        json={"code": '{"redirectUrl": "https://localhost", "authorizationCode": "abc123"}'},
-    )
-
-    assert response.status_code == 200
-    assert response.json()["signedIn"] is True
-    assert "refresh" not in response.text
-    assert b"code=abc123" in token_route.calls.last.request.content
-    assert db_session.get(Connector, connector["id"]).credentials == {"refresh_token": "refresh"}
-
-
-@respx.mock
-def test_a_refused_store_code_is_a_400(auth_client):
-    connector = _create(auth_client, kind="gog", slug="gog")
-    refused = httpx.Response(400, json={"error_description": "bad code"})
-    respx.get("https://auth.gog.com/token").mock(return_value=refused)
-
-    response = auth_client.post(
-        f"/api/connectors/{connector['id']}/sign-in", json={"code": "https://embed.gog.com/on_login_success?code=x"}
-    )
-
-    assert response.status_code == 400
-
-
-def test_a_store_pull_links_games_by_their_store_id_and_renews_the_token(db_session, seed_pc_platform, monkeypatch):
-    connector = Connector(
-        name="GOG",
-        slug="gog",
-        kind=ConnectorKind.GOG,
-        platform_id=seed_pc_platform.id,
-        media_format="digital",
-        digital_storefront="GOG",
-        absent_mode=ConnectorAbsentMode.KEEP,
-        credentials={"refresh_token": "old"},
-    )
-    db_session.add(connector)
-    db_session.commit()
-
-    class FakeGog:
-        async def start_session(self, *, code=None, refresh_token=None):
-            assert refresh_token == "old"
-            return StoreSession(refresh_token="new", access_token="access")
-
-        async def owned_games(self, access_token):
-            return [StoreGame(id="1207658924", title="The Witcher: Enhanced Edition")]
-
-        async def aclose(self):
-            pass
-
-    class FakeIgdb:
-        async def get_igdb_id_for_external(self, source, uid):
-            assert (source, uid) == (5, "1207658924")
-            return 1891
-
-    monkeypatch.setattr(connector_service, "_store_client", lambda connector: FakeGog())
-
-    result = asyncio.run(connector_service.pull(db_session, connector, FakeIgdb()))
-
-    assert result.added == 1
-    assert connector.credentials == {"refresh_token": "new"}
-    game = db_session.query(Game).filter_by(name="The Witcher: Enhanced Edition").one()
-    assert db_session.query(IgdbImportEntry).filter_by(game_id=game.id).one().match_igdb_id == 1891
-    copy = db_session.query(LibraryItem).filter_by(game_id=game.id).one()
-    assert (copy.digital_storefront, copy.platform_id) == ("GOG", seed_pc_platform.id)

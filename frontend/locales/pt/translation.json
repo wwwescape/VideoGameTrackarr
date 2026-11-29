@@ -74,6 +74,7 @@
     "labs": "Labs",
     "jobs": "Tarefas",
     "integrations": "Integrações",
+    "connectors": "Conectores",
     "about": "Sobre",
     "emulation": "Emulação",
     "gameCases": "Caixas de jogos",
@@ -509,10 +510,6 @@
         "nintendoTitledb": {
           "name": "Atualizar a lista de títulos da Nintendo",
           "description": "Descarrega a base de títulos da Nintendo Switch com que os conectores NX Remote Launcher traduzem identificadores em nomes e número de jogadores."
-        },
-        "connectorsPull": {
-          "name": "Sincronizar as lojas",
-          "description": "Lê a biblioteca de cada conector Epic Games Store e GOG ligado e adiciona o que é novo."
         }
       },
       "runHeading": "Executar",
@@ -567,6 +564,10 @@
         "local_player_counts": {
           "name": "Jogadores locais",
           "description": "Indique à mão quantos jogadores locais um jogo aceita quando o IGDB não sabe ou se engana, e preencha os que faltam a partir do PCGamingWiki e da loja Steam. Assim o filtro Jogadores encontra jogos de sofá que o IGDB não conhece. Adiciona uma secção Jogadores às páginas dos jogos e Definições → Jogadores locais. Desativá-lo mantém os seus números para mais tarde."
+        },
+        "connectors": {
+          "name": "Conectores",
+          "description": "Deixe outro software adicionar jogos à sua biblioteca: uma Nintendo Switch com NX Remote Launcher, um script ou launcher que envia uma lista de jogos por HTTP, ou um ficheiro CSV de uma loja sem API. Adiciona Definições → Conectores. Enquanto está desligado, a API de conectores não responde e a lista de títulos Nintendo não é transferida; desligá-lo mantém os seus conectores e os seus jogos."
         }
       }
     },
@@ -768,6 +769,9 @@
       "lookUpAgainHelp": "Corre a tarefa também para os jogos já preenchidos, caso o PCGamingWiki ou a loja Steam tenham mudado. Um jogo que desta vez não é encontrado em lado nenhum perde o número anterior.",
       "lookUpAgain": "Procurar todos de novo",
       "lookUpAgainError": "Não foi possível iniciar a pesquisa. Tente novamente."
+    },
+    "connectors": {
+      "description": "Cada conector tem o seu próprio endereço e os valores das cópias que cria (plataforma, formato, loja, possuído ou desejado). Um dispositivo emparelha uma vez mostrando um código que aprova. O conector Nintendo Switch integrado lê a lista de títulos Nintendo abaixo, transferida quando o lab é ligado."
     },
     "gameFilters": {
       "heading": "Listas de jogos",
@@ -2618,14 +2622,6 @@
         "name": "NX Remote Launcher",
         "description": "A Nintendo Switch sending its installed title IDs; names and player counts come from the Nintendo title database."
       },
-      "epic": {
-        "name": "Epic Games Store",
-        "description": "Lê a sua biblioteca da Epic Games Store depois de ligar a conta (só jogos), todas as noites."
-      },
-      "gog": {
-        "name": "GOG",
-        "description": "Lê a sua biblioteca GOG depois de ligar a conta, todas as noites."
-      },
       "csv": {
         "name": "Importação CSV",
         "description": "Adiciona os jogos de um ficheiro CSV: Battle.net, EA app ou qualquer lista."
@@ -2667,22 +2663,7 @@
       "codeHelp": "O código mostrado pelo dispositivo, como ABCD-EF23.",
       "unknownCode": "Código desconhecido ou expirado.",
       "check": "Continuar",
-      "backToIntegrations": "Voltar às Integrações"
-    },
-    "store": {
-      "steps_epic": "1. Abra a página de início de sessão da Epic e entre. 2. Termina numa página de texto: copie o valor authorizationCode (ou a página inteira) e cole-o aqui.",
-      "steps_gog": "1. Abra a página de início de sessão da GOG e entre. 2. Termina numa página em branco: copie o endereço (contém code=...) e cole-o aqui.",
-      "openLogin": "Abrir a página de início de sessão",
-      "pasteLabel": "Código, página ou endereço",
-      "signIn": "Ligar",
-      "signInDone": "Ligado. A primeira sincronização acontece na próxima sincronização das lojas.",
-      "signInError": "A loja recusou: o código pode ter expirado.",
-      "loginUrlError": "Não foi possível abrir a página de início de sessão.",
-      "signedIn": "Ligado",
-      "syncNow": "Sincronizar agora",
-      "syncStarted": "Sincronização das lojas iniciada: o progresso aparece em Definições -> Tarefas.",
-      "syncError": "Não foi possível iniciar a sincronização.",
-      "signInAgain": "Voltar a ligar"
+      "backToConnectors": "Voltar a Conectores"
     },
     "csv": {
       "format": "Um ficheiro CSV com uma coluna name (ou title) e, opcionalmente, igdb_id e id. Sem linha de cabeçalho, a primeira coluna é o nome. Os jogos são adicionados com as predefinições deste conector; nada é removido.",

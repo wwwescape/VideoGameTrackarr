@@ -17,6 +17,7 @@ import MemoryIcon from "@mui/icons-material/Memory";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ScienceIcon from "@mui/icons-material/ScienceOutlined";
 import SellIcon from "@mui/icons-material/SellOutlined";
+import SettingsInputComponentIcon from "@mui/icons-material/SettingsInputComponent";
 import ShelvesIcon from "@mui/icons-material/Shelves";
 import SettingsIcon from "@mui/icons-material/SettingsOutlined";
 import DashboardIcon from "@mui/icons-material/SpaceDashboardOutlined";
@@ -172,6 +173,12 @@ export function settingsPages(): NavSubDestination[] {
     { to: "/settings/labs", labelKey: "nav.labs", icon: <ScienceIcon /> },
     { to: "/settings/jobs", labelKey: "nav.jobs", icon: <RefreshIcon /> },
     { to: "/settings/integrations", labelKey: "nav.integrations", icon: <CableIcon /> },
+    {
+      to: "/settings/connectors",
+      labelKey: "nav.connectors",
+      icon: <SettingsInputComponentIcon />,
+      lab: "connectors",
+    },
     { to: "/settings/emulation", labelKey: "nav.emulation", icon: <SportsEsportsIcon /> },
     {
       to: "/settings/game-cases",

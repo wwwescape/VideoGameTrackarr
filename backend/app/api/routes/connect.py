@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_session_factory
 from app.core.limiter import limiter
+from app.models.labs import LAB_CONNECTORS
 from app.schemas.connector import (
     PairRequest,
     PairResponse,
@@ -15,11 +16,13 @@ from app.schemas.connector import (
 )
 from app.services import connector_service
 from app.services.connector_service import ReportedGame
+from app.services.labs import require_lab
 
 # What other software talks to: no signed-in user here. A device pairs (its code approved by
 # someone signed in to the app), then sends its games with the token it got. See the
 # connector page in Settings -> Integrations for the same thing with examples.
-router = APIRouter(prefix="/api/connect", tags=["connect"])
+# While the Connectors lab is off every route here 404s, as if there were no such API.
+router = APIRouter(prefix="/api/connect", tags=["connect"], dependencies=[Depends(require_lab(LAB_CONNECTORS))])
 
 
 @router.post("/{slug}/pair", response_model=PairResponse)

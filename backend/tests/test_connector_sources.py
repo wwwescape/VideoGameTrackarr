@@ -1,21 +1,6 @@
 import json
 
-import pytest
-
 from app.services import nintendo_titledb
-from app.services.store_clients import code_from_paste
-
-
-@pytest.mark.parametrize(
-    ("pasted", "expected"),
-    [
-        ("abc123", "abc123"),
-        ('{"redirectUrl": "x", "authorizationCode": "abc123", "sid": null}', "abc123"),
-        ("https://embed.gog.com/on_login_success?origin=client&code=abc123", "abc123"),
-    ],
-)
-def test_a_store_sign_in_accepts_the_code_its_json_or_its_url(pasted, expected):
-    assert code_from_paste(pasted, "authorizationCode" if pasted.startswith("{") else "code") == expected
 
 
 def test_the_nintendo_title_index_is_read_entry_by_entry(tmp_path, monkeypatch):

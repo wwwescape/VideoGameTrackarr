@@ -49,7 +49,21 @@ describe("lab-gated nav entries", () => {
         .filter((page) => isSubDestinationEnabled(page, labs))
         .map((page) => page.to);
     expect(pages(off)).not.toContain("/settings/local-player-counts");
-    expect(pages(new Set<LabId>(["local_player_counts"]))).toContain("/settings/local-player-counts");
+    expect(pages(new Set<LabId>(["local_player_counts"]))).toContain(
+      "/settings/local-player-counts"
+    );
+  });
+
+  it("show Settings → Connectors only while its lab is on, right after Integrations", () => {
+    const pages = (labs: Set<LabId>) =>
+      settingsPages()
+        .filter((page) => isSubDestinationEnabled(page, labs))
+        .map((page) => page.to);
+    expect(pages(off)).not.toContain("/settings/connectors");
+    const on = pages(new Set<LabId>(["connectors"]));
+    expect(
+      on.slice(on.indexOf("/settings/integrations"), on.indexOf("/settings/integrations") + 3)
+    ).toEqual(["/settings/integrations", "/settings/connectors", "/settings/emulation"]);
   });
 
   it("put Labs right after Tag Manager, always shown", () => {
