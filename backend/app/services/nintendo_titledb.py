@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -20,6 +21,8 @@ TITLEDB_REGIONS = ("GB.en.json", "US.en.json")
 INDEX_PATH = DEFAULT_SQLITE_PATH.parent / "nintendo-titledb.json"
 
 _CHUNK_SIZE = 1 << 20
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -94,13 +97,17 @@ async def refresh_index(http_client: httpx.AsyncClient | None = None) -> int:
     try:
         for region in TITLEDB_REGIONS:
             target = INDEX_PATH.with_name(f".{region}.download")
+            # Listed before downloading, so a failed download's partial file is removed too.
+            downloads.append(target)
+            logger.info("Downloading the Nintendo title list for %s", region)
             async with client.stream("GET", TITLEDB_BASE_URL + region) as response:
                 response.raise_for_status()
                 with target.open("wb") as file:
                     async for chunk in response.aiter_bytes(_CHUNK_SIZE):
                         file.write(chunk)
-            downloads.append(target)
+            logger.info("Downloaded %s (%d MB)", region, target.stat().st_size // (1 << 20))
         titles = build_index(downloads)
+        logger.info("Indexed %d Nintendo Switch titles", len(titles))
     finally:
         for path in downloads:
             path.unlink(missing_ok=True)

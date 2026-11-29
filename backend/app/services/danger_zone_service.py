@@ -10,6 +10,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Collection, Franchise, Game
+from app.models.connector import ConnectorGame
 from app.models.epic import EpicLibraryEntry
 from app.models.events import EventGame
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
@@ -204,6 +205,9 @@ def _reset_library(db: Session, result: DangerZoneResult) -> tuple[list[str], li
     db.execute(delete(GogLibraryEntry))
     db.execute(delete(GogWishlistEntry))
     db.execute(delete(EpicLibraryEntry))
+    # Connectors and their devices are integration setup and stay; what they reported goes with
+    # the games, so a device's next sync starts the library afresh.
+    db.execute(delete(ConnectorGame))
     db.execute(delete(GogDownload))
     db.execute(delete(ItadPriceCache))
     db.execute(delete(PlatPricesCache))

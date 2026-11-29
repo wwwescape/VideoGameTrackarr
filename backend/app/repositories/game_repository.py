@@ -24,6 +24,7 @@ from app.models.catalog import (
     ReleaseDate,
     Screenshot,
 )
+from app.models.connector import ConnectorGame
 from app.models.epic import EpicLibraryEntry
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.igdb_import import IgdbImportEntry
@@ -1715,6 +1716,8 @@ def merge_game(db: Session, source: Game, target: Game) -> None:
             .values(game_id=None if target_has_gog else target.id)
         )
     db.execute(update(GogDownload).where(GogDownload.game_id == source.id).values(game_id=target.id))
+    # What a connector reported as the source game is the target now (its copies moved too).
+    db.execute(update(ConnectorGame).where(ConnectorGame.game_id == source.id).values(game_id=target.id))
     db.delete(source)
     db.flush()
 
@@ -1865,6 +1868,13 @@ def _delete_games(db: Session, game_ids: list[int]) -> list[str]:
         rom_filenames.extend(f for f in (stored, screenshot) if f)
     db.execute(delete(RomSaveState).where(RomSaveState.rom_file_id.in_(rom_ids)))
     db.execute(delete(RomFile).where(RomFile.library_item_id.in_(item_ids)))
+    # Connectors keep reporting the game (it's still on the device) but lose what it became;
+    # their next sync adds it again if it's still there.
+    db.execute(
+        update(ConnectorGame)
+        .where(ConnectorGame.game_id.in_(game_ids))
+        .values(game_id=None, library_item_id=None)
+    )
     db.execute(delete(LibraryItem).where(LibraryItem.game_id.in_(game_ids)))
     db.execute(delete(GameProgress).where(GameProgress.game_id.in_(game_ids)))
     db.execute(delete(PlaySession).where(PlaySession.game_id.in_(game_ids)))

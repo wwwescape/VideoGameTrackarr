@@ -2630,7 +2630,7 @@
     "absentModes": {
       "keep": "Keep games it no longer reports",
       "note": "Add a note to their copy",
-      "remove": "Remove their copy"
+      "remove": "Remove the copies it added"
     },
     "dialog": {
       "addTitle": "Add a connector",
@@ -2643,7 +2643,8 @@
       "format": "Format",
       "storefront": "Storefront",
       "wishlist": "Add to the wishlist instead of owned",
-      "absentMode": "When a full sync no longer lists a game"
+      "absentMode": "When a full sync no longer lists a game",
+      "removeWarning": "Copies it added are deleted when a full sync no longer lists their game, with anything on them (price, notes on the copy). A copy that was already in your library is only noted, and a full sync that lists no games at all changes nothing."
     },
     "help": {
       "show": "How to connect a device",

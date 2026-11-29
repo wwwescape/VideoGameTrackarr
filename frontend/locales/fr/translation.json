@@ -2630,7 +2630,7 @@
     "absentModes": {
       "keep": "Garder les jeux qu'il ne signale plus",
       "note": "Ajouter une note à leur exemplaire",
-      "remove": "Retirer leur exemplaire"
+      "remove": "Supprimer les copies qu'il a ajoutées"
     },
     "dialog": {
       "addTitle": "Ajouter un connecteur",
@@ -2643,7 +2643,8 @@
       "format": "Format",
       "storefront": "Boutique",
       "wishlist": "Ajouter à la liste de souhaits plutôt qu'aux jeux possédés",
-      "absentMode": "Quand une synchronisation complète ne liste plus un jeu"
+      "absentMode": "Quand une synchronisation complète ne liste plus un jeu",
+      "removeWarning": "Les copies qu'il a ajoutées sont supprimées quand une synchronisation complète ne liste plus leur jeu, avec tout ce qu'elles contiennent (prix, notes de la copie). Une copie déjà présente dans votre bibliothèque reçoit seulement une note, et une synchronisation complète sans aucun jeu ne change rien."
     },
     "help": {
       "show": "Comment connecter un appareil",

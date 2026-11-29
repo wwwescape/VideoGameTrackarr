@@ -25,7 +25,8 @@ class ConnectorAbsentMode(enum.Enum):
     KEEP = "keep"
     # Its copy gets a note saying the device no longer reports it.
     NOTE = "note"
-    # Its copy is removed (the game stays if it has other copies, notes or progress).
+    # Its copy is removed, when the connector added it (the game stays if it has other copies,
+    # notes or progress); a copy that was already in the library gets the note instead.
     REMOVE = "remove"
 
 
@@ -109,3 +110,6 @@ class ConnectorGame(TimestampMixin, Base):
     game_id: Mapped[int | None] = mapped_column(ForeignKey("games.id", ondelete="SET NULL"), index=True)
     library_item_id: Mapped[int | None] = mapped_column(ForeignKey("library_items.id", ondelete="SET NULL"))
     present: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
+    # Whether the connector created that copy, rather than reusing one already in the library
+    # (added by hand or by another sync). "Remove the copy" only ever removes the ones it made.
+    copy_added: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")

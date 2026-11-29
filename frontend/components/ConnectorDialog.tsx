@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -166,6 +167,9 @@ const ConnectorDialog = ({ connector, saving, onClose, onSave }: ConnectorDialog
             disableClearable
             fullWidth
           />
+          {absentMode === "remove" ? (
+            <Alert severity="warning">{t("connectors.dialog.removeWarning")}</Alert>
+          ) : null}
         </Stack>
       </DialogContent>
       <DialogActions>

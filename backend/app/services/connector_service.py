@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -30,6 +31,8 @@ from app.services import (
 )
 from app.services.exceptions import ConflictError, NotFoundError
 from app.services.igdb_import_service import normalize_name
+
+logger = logging.getLogger(__name__)
 
 PAIRING_LIFETIME = timedelta(minutes=10)
 # No 0/O or 1/I: a code is read off one screen and typed on another.
@@ -298,16 +301,17 @@ def _find_or_create_game(
     return game, True
 
 
-def _find_or_create_copy(db: Session, connector: Connector, game: Game) -> LibraryItem:
+def _find_or_create_copy(db: Session, connector: Connector, game: Game) -> tuple[LibraryItem, bool]:
     """The game's copy on the connector's platform (and storefront, for a digital one) —
-    so games already in the library by hand or from another sync aren't doubled."""
+    so games already in the library by hand or from another sync aren't doubled — and
+    whether it had to be created."""
     status = LibraryStatus.WISHLIST if connector.wishlist else LibraryStatus.OWNED
     digital = connector.media_format == MediaFormat.DIGITAL.value
     for item in library_item_repository.list_library_items(db, game.id):
         same_store = not digital or (item.digital_storefront or "") == (connector.digital_storefront or "")
         if item.platform_id == connector.platform_id and same_store:
-            return item
-    return library_item_repository.create_library_item(
+            return item, False
+    item = library_item_repository.create_library_item(
         db,
         game_id=game.id,
         platform_id=connector.platform_id,
@@ -315,6 +319,7 @@ def _find_or_create_copy(db: Session, connector: Connector, game: Game) -> Libra
         format=MediaFormat(connector.media_format) if connector.media_format else None,
         digital_storefront=connector.digital_storefront if digital else None,
     )
+    return item, True
 
 
 def _record_players(game: Game, connector: Connector, players: int | None) -> None:
@@ -333,8 +338,9 @@ def sync(
 ) -> SyncResult:
     """Adds what's new to the library with the connector's defaults and keeps track of it.
     A complete sync (the device's whole list) also handles what it no longer reports, per
-    the connector's absent mode; a partial one only adds. New custom games are then matched
-    by IGDB Import's jobs, in the background."""
+    the connector's absent mode; a partial one only adds, and so does a complete one that
+    reports nothing at all (far likelier a device glitch than an emptied library). New custom
+    games are then matched by IGDB Import's jobs, in the background."""
     result = SyncResult()
     known = connector_repository.games_by_external_id(db, connector.id)
     by_name = {normalize_name(name): game_id for game_id, name in db.execute(select(Game.id, Game.name))}
@@ -355,8 +361,11 @@ def sync(
             new_custom |= created and reported.igdb_id is None
             queued |= created and reported.igdb_id is not None
         item = db.get(LibraryItem, entry.library_item_id) if entry and entry.library_item_id else None
-        if item is None:
-            item = _find_or_create_copy(db, connector, game)
+        copy_added = bool(entry and entry.copy_added)
+        if item is None or item.game_id != game.id:
+            item, copy_added = _find_or_create_copy(db, connector, game)
+            if copy_added:
+                logger.info("%s: added %s as a new copy", connector.name, game.name)
         _set_note(item, _absent_note(connector), present=False)
         _record_players(game, connector, reported.players)
         if entry is None:
@@ -364,13 +373,14 @@ def sync(
             db.add(entry)
             known[reported.external_id] = entry
         entry.name, entry.game_id, entry.library_item_id, entry.present = reported.name, game.id, item.id, True
+        entry.copy_added = copy_added
         if created:
             result.added += 1
         else:
             result.existing += 1
         db.flush()
 
-    if complete:
+    if complete and seen:
         for external_id, entry in known.items():
             if external_id in seen or not entry.present:
                 continue
@@ -378,17 +388,35 @@ def sync(
             result.absent += 1
             item = db.get(LibraryItem, entry.library_item_id) if entry.library_item_id else None
             if item is None:
+                logger.info("%s: %s is no longer reported", connector.name, entry.name)
                 continue
-            if connector.absent_mode == ConnectorAbsentMode.NOTE:
-                _set_note(item, _absent_note(connector), present=True)
-            elif connector.absent_mode == ConnectorAbsentMode.REMOVE:
+            if connector.absent_mode == ConnectorAbsentMode.REMOVE and entry.copy_added:
+                logger.info("%s: %s is no longer reported, removed its copy", connector.name, entry.name)
                 entry.library_item_id = None
+                entry.copy_added = False
                 db.flush()
                 library_service.delete_library_item(db, item.id)
+            elif connector.absent_mode != ConnectorAbsentMode.KEEP:
+                # A copy that was in the library before the connector found it is never removed.
+                logger.info("%s: %s is no longer reported, noted on its copy", connector.name, entry.name)
+                _set_note(item, _absent_note(connector), present=True)
+            else:
+                logger.info("%s: %s is no longer reported, kept", connector.name, entry.name)
+    elif complete:
+        logger.warning("%s: a complete sync reported no games; nothing was marked as gone", connector.name)
 
     connector.last_sync_at = datetime.now(UTC)
     connector.last_sync_result = result.as_dict()
     db.commit()
+    logger.info(
+        "%s: synced %d reported game(s): %d added, %d already there, %d no longer reported, %d unknown",
+        connector.name,
+        len(games),
+        result.added,
+        result.existing,
+        result.absent,
+        len(result.unknown),
+    )
 
     if session_factory is not None:
         for job_id, needed in ((igdb_import_jobs.JOB_IGDB_LINK, queued), (igdb_import_jobs.JOB_IGDB_MATCH, new_custom)):
