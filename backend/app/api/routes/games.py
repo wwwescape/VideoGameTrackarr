@@ -417,6 +417,7 @@ def create_manual_game(body: ManualGameCreateRequest, db: Session = Depends(get_
         notes=body.notes,
         steam_app_id=body.steam_app_id,
         gog_product_id=body.gog_product_id,
+        epic_catalog_item_id=body.epic_catalog_item_id,
         screenshot_urls=body.screenshot_urls,
         artwork_urls=body.artwork_urls,
         videos=[(video.name, video.video_id) for video in body.videos],

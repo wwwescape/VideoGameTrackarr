@@ -30,6 +30,7 @@ import BookmarksOutlinedIcon from "@mui/icons-material/BookmarksOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import SlideshowIcon from "@mui/icons-material/SlideshowOutlined";
 import GamesIcon from "@mui/icons-material/Games";
+import EpicIcon from "../icons/EpicIcon";
 import GogIcon from "../icons/GogIcon";
 import IgdbIcon from "../icons/IgdbIcon";
 import LegoDimensionsIcon from "../icons/LegoDimensionsIcon";
@@ -210,6 +211,7 @@ export function settingsPages(): NavSubDestination[] {
     },
     { to: "/settings/steam-sync", labelKey: "nav.steamSync", icon: <SteamIcon /> },
     { to: "/settings/gog-sync", labelKey: "nav.gogSync", icon: <GogIcon /> },
+    { to: "/settings/epic-sync", labelKey: "nav.epicSync", icon: <EpicIcon /> },
     { to: "/settings/sale-tracked", labelKey: "nav.saleTracked", icon: <VisibilityIcon /> },
     { to: "/settings/sales-ignored", labelKey: "nav.salesIgnored", icon: <BlockIcon /> },
   ];

@@ -28,6 +28,7 @@ from app.models.catalog import (
     Screenshot,
 )
 from app.models.documents import TOYS_TO_LIFE_KINDS, DocumentFormat, DocumentSource, HardwareDocumentKind
+from app.models.epic import EpicLibraryEntry
 from app.models.game_cases import GameCase
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.hardware import (
@@ -808,10 +809,12 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
     db.execute(delete(ItadPriceCache))
     db.execute(delete(PlatPricesCache))
     db.execute(delete(IgdbImportEntry))
-    # GOG Sync entries keep their ignores but lose their match (the next Import re-matches
-    # them), and the installer download rows go. The GOG account itself is never in a backup.
+    # GOG Sync and Epic Store Sync entries keep their ignores but lose their match (the next
+    # Import re-matches them), and the installer download rows go. Neither account is ever in a
+    # backup.
     db.execute(update(GogLibraryEntry).values(game_id=None))
     db.execute(update(GogWishlistEntry).values(game_id=None))
+    db.execute(update(EpicLibraryEntry).values(game_id=None))
     db.execute(delete(GogDownload))
     db.execute(delete(PlaySession))
     db.execute(delete(GameProgress))

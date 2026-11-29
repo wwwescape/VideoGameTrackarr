@@ -10,6 +10,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Collection, Franchise, Game
+from app.models.epic import EpicLibraryEntry
 from app.models.events import EventGame
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.hardware import (
@@ -170,15 +171,17 @@ def _clear_tags(db: Session, result: DangerZoneResult) -> None:
 
 
 def _clear_sync_caches(db: Session, result: DangerZoneResult, keep_ignored: bool = True) -> None:
-    """Steam Sync's and GOG Sync's libraries and wishlists, IGDB Import's matches and the price caches — all
-    fetched again on their next run. Ignoring a game there is your choice, not cached data,
-    so those rows stay (except for Reset everything)."""
+    """Steam Sync's and GOG Sync's libraries and wishlists, Epic Store Sync's library, IGDB
+    Import's matches and the price caches — all fetched again on their next run. Ignoring a
+    game there is your choice, not cached data, so those rows stay (except for Reset
+    everything)."""
     removed = 0
     for model, flag in (
         (SteamLibraryEntry, SteamLibraryEntry.dismissed),
         (SteamWishlistEntry, SteamWishlistEntry.dismissed),
         (GogLibraryEntry, GogLibraryEntry.dismissed),
         (GogWishlistEntry, GogWishlistEntry.dismissed),
+        (EpicLibraryEntry, EpicLibraryEntry.dismissed),
         (IgdbImportEntry, IgdbImportEntry.dismissed),
         (ItadPriceCache, ItadPriceCache.ignored),
         (PlatPricesCache, PlatPricesCache.ignored),
@@ -200,6 +203,7 @@ def _reset_library(db: Session, result: DangerZoneResult) -> tuple[list[str], li
     db.execute(delete(SteamWishlistEntry))
     db.execute(delete(GogLibraryEntry))
     db.execute(delete(GogWishlistEntry))
+    db.execute(delete(EpicLibraryEntry))
     db.execute(delete(GogDownload))
     db.execute(delete(ItadPriceCache))
     db.execute(delete(PlatPricesCache))

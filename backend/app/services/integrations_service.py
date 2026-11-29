@@ -17,6 +17,8 @@ def get_status(user: User) -> IntegrationsStatusResponse:
         platprices_region=settings.platprices_region,
         gog_connected=bool(user.gog_refresh_token),
         gog_username=user.gog_username,
+        epic_connected=bool(user.epic_refresh_token),
+        epic_display_name=user.epic_display_name,
     )
 
 

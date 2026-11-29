@@ -205,6 +205,8 @@ class IGDBCredentialsError(Exception):
 
 # How many GOG product ids go into one external_games lookup.
 GOG_LOOKUP_BATCH_SIZE = 50
+# How many Epic ids (up to three per game) go into one external_games lookup.
+EPIC_LOOKUP_BATCH_SIZE = 150
 
 
 def _escape_apicalypse_string(value: str) -> str:
@@ -448,6 +450,24 @@ class IGDBClient:
             for row in response.json()
             if "game" in row and str(row.get("uid", "")).isdigit()
         }
+
+    async def get_igdb_ids_for_epic_uids(self, uids: list[str]) -> dict[str, int]:
+        """Epic ids -> IGDB game ids in one external_games query, like the GOG lookup above.
+        IGDB files an Epic Games Store game (external_game_source 26) under its catalog item
+        id, its namespace or its product id, depending on when it was added, so callers send
+        all three and keep whichever matched. Ids with no mapping are absent. Callers keep each
+        batch at or under EPIC_LOOKUP_BATCH_SIZE ids."""
+        if not uids:
+            return {}
+        headers = await self._auth_headers()
+        quoted = ", ".join(f'"{_escape_apicalypse_string(uid)}"' for uid in uids)
+        body = (
+            f"fields game, uid;\nwhere uid = ({quoted}) & external_game_source = {EXTERNAL_SOURCE_EPIC};\n"
+            f"limit {len(uids)};"
+        )
+        response = await self._request("POST", f"{IGDB_API_BASE}/external_games", headers=headers, content=body)
+        return {str(row["uid"]): int(row["game"]) for row in response.json() if "game" in row and row.get("uid")}
+
 
     async def get_igdb_id_for_external(self, source: int, uid: str) -> int | None:
         """Matches a store's own id to an IGDB game id via external_games, like

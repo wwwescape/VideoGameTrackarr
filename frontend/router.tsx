@@ -52,6 +52,7 @@ import {
   settingsCrumbs,
   steamSyncCrumbs,
   gogSyncCrumbs,
+  epicSyncCrumbs,
   igdbImportCrumbs,
   tagManagerCrumbs,
   toyCrumbs,
@@ -347,6 +348,11 @@ const router = createBrowserRouter([
             path: "/settings/gog-sync",
             lazy: page(() => import("./components/GogSyncPage")),
             handle: { crumbs: gogSyncCrumbs },
+          },
+          {
+            path: "/settings/epic-sync",
+            lazy: page(() => import("./components/EpicSyncPage")),
+            handle: { crumbs: epicSyncCrumbs },
           },
           {
             path: "/settings/sale-tracked",

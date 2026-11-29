@@ -15,6 +15,7 @@ import platpricesLogo from "../assets/services/platprices.png";
 import steamLogo from "../assets/services/steam.png";
 import { useIntegrationsStatus, useUpdateSteamId } from "../hooks/useIntegrations";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
+import EpicConnectSection from "./EpicConnectSection";
 import GogConnectSection from "./GogConnectSection";
 import ConnectorsSection from "./ConnectorsSection";
 import SettingsFrame from "./SettingsFrame";
@@ -130,6 +131,7 @@ const IntegrationsPage = () => {
         </SettingsGroup>
 
         <GogConnectSection />
+        <EpicConnectSection />
 
         <SettingsGroup
           title={

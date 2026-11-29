@@ -10,6 +10,8 @@ export interface IntegrationsStatus {
   platpricesRegion: string;
   gogConnected: boolean;
   gogUsername: string | null;
+  epicConnected: boolean;
+  epicDisplayName: string | null;
 }
 
 export async function getIntegrationsStatus(): Promise<IntegrationsStatus> {
@@ -397,4 +399,108 @@ export async function deleteGogDownload(downloadId: number): Promise<void> {
 export async function createGogDownloadLink(downloadId: number): Promise<string> {
   const response = await apiClient.post<{ url: string }>(`/api/integrations/gog/downloads/${downloadId}/file-link`);
   return response.data.url;
+}
+
+// --- Epic Store Sync ------------------------------------------------------------------------
+
+export interface EpicStatus {
+  connected: boolean;
+  displayName: string | null;
+  // Epic's sign-in page, opened in a popup from Settings → Integrations.
+  loginUrl: string;
+}
+
+// Like GOG: no playtime to bring over, so no "update_available".
+export type EpicEntryStatus = "no_match" | "new" | "up_to_date" | "ignored";
+
+export interface EpicEntry {
+  epicCatalogItemId: string;
+  epicName: string;
+  status: EpicEntryStatus;
+  gameId: number | null;
+  gameName: string | null;
+  gameSlug: string | null;
+  gameCoverUrl: string | null;
+  // The catalog's box art, shown until the entry is matched.
+  epicCoverUrl: string | null;
+}
+
+export interface EpicSyncResult {
+  synced: number;
+  failed: number;
+  failures: { epicCatalogItemId: string; error: string }[];
+}
+
+export interface EpicIgnoreResult {
+  ignored: number;
+  failed: number;
+  failures: { epicCatalogItemId: string; error: string }[];
+}
+
+export type EpicStoreDetails = SteamStoreDetails;
+
+const epicEntryUrl = (catalogItemId: string, action: string) =>
+  `/api/integrations/epic/${encodeURIComponent(catalogItemId)}/${action}`;
+
+export async function getEpicStatus(): Promise<EpicStatus> {
+  const response = await apiClient.get<EpicStatus>("/api/integrations/epic");
+  return response.data;
+}
+
+export async function connectEpic(pasted: string): Promise<EpicStatus> {
+  const response = await apiClient.post<EpicStatus>("/api/integrations/epic/connect", { pasted });
+  return response.data;
+}
+
+export async function disconnectEpic(): Promise<EpicStatus> {
+  const response = await apiClient.post<EpicStatus>("/api/integrations/epic/disconnect");
+  return response.data;
+}
+
+export async function getEpicEntries(): Promise<EpicEntry[]> {
+  const response = await apiClient.get<EpicEntry[]>("/api/integrations/epic/entries");
+  return response.data;
+}
+
+export async function syncEpicEntries(epicCatalogItemIds: string[]): Promise<EpicSyncResult> {
+  const response = await apiClient.post<EpicSyncResult>("/api/integrations/epic/sync", {
+    epicCatalogItemIds,
+  });
+  return response.data;
+}
+
+export async function ignoreEpicEntries(epicCatalogItemIds: string[]): Promise<EpicIgnoreResult> {
+  const response = await apiClient.post<EpicIgnoreResult>("/api/integrations/epic/ignore", {
+    epicCatalogItemIds,
+  });
+  return response.data;
+}
+
+export async function ignoreEpicEntry(catalogItemId: string): Promise<EpicEntry> {
+  const response = await apiClient.post<EpicEntry>(epicEntryUrl(catalogItemId, "ignore"));
+  return response.data;
+}
+
+export async function unignoreEpicEntry(catalogItemId: string): Promise<EpicEntry> {
+  const response = await apiClient.post<EpicEntry>(epicEntryUrl(catalogItemId, "unignore"));
+  return response.data;
+}
+
+export async function relinkEpicEntry(catalogItemId: string, gameId: number): Promise<EpicEntry> {
+  const response = await apiClient.post<EpicEntry>(epicEntryUrl(catalogItemId, "relink"), {
+    gameId,
+  });
+  return response.data;
+}
+
+export async function unlinkEpicEntry(catalogItemId: string): Promise<EpicEntry> {
+  const response = await apiClient.post<EpicEntry>(epicEntryUrl(catalogItemId, "unlink"));
+  return response.data;
+}
+
+export async function getEpicStoreDetails(catalogItemId: string): Promise<EpicStoreDetails> {
+  const response = await apiClient.get<EpicStoreDetails>(
+    epicEntryUrl(catalogItemId, "store-details")
+  );
+  return response.data;
 }
