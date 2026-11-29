@@ -39,7 +39,8 @@ def test_connectors_are_created_listed_edited_and_deleted(auth_client, seed_plat
     created = _create(auth_client, platformId=seed_platform.id, mediaFormat="digital", digitalStorefront="Steam")
 
     assert created["slug"] == "steam-deck"
-    assert created["signedIn"] is False
+    # No store sign-in any more: Epic and GOG are integrations, not connectors.
+    assert "signedIn" not in created
     assert [c["name"] for c in auth_client.get("/api/connectors").json()] == ["Steam Deck"]
 
     edited = auth_client.put(
