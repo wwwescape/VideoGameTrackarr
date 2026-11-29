@@ -131,7 +131,7 @@ def extract_store_urls(igdb_game: dict) -> dict[str, str | None]:
     return result
 
 
-# IGDB's external_game_source ids for the stores connectors read (Steam is 1, see
+# IGDB's external_game_source ids for GOG and Epic (Steam is 1, see
 # get_igdb_id_for_steam_appid).
 EXTERNAL_SOURCE_GOG = 5
 EXTERNAL_SOURCE_EPIC = 26
@@ -203,8 +203,6 @@ class IGDBCredentialsError(Exception):
     """Raised when IGDB_CLIENT_ID / IGDB_CLIENT_SECRET aren't configured."""
 
 
-# IGDB's external_game_source id for GOG (Steam is 1, see get_igdb_id_for_steam_appid).
-EXTERNAL_SOURCE_GOG = 5
 # How many GOG product ids go into one external_games lookup.
 GOG_LOOKUP_BATCH_SIZE = 50
 
