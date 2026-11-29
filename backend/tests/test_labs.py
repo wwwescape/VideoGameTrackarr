@@ -11,6 +11,7 @@ ALL_OFF = [
     {"id": "screensaver", "enabled": False},
     {"id": "linked_addons", "enabled": False},
     {"id": "filter_presets", "enabled": False},
+    {"id": "local_player_counts", "enabled": False},
 ]
 
 
