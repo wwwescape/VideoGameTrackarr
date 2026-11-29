@@ -116,6 +116,7 @@ def test_an_expired_sign_in_fails_the_run(db_session, test_user, monkeypatch):
 
 def test_ignored_and_already_matched_entries_are_not_looked_up_again(db_session, test_user, monkeypatch):
     game = _seed_game(db_session, igdb_id=1, name="Relinked")
+    game_id = game.id
     db_session.add_all(
         [
             EpicLibraryEntry(epic_catalog_item_id="a", epic_namespace="ns-a", epic_name="Relinked", game_id=game.id),
@@ -131,7 +132,7 @@ def test_ignored_and_already_matched_entries_are_not_looked_up_again(db_session,
     epic_jobs.run(lambda: db_session)
 
     assert calls == []
-    assert db_session.query(EpicLibraryEntry).filter_by(epic_catalog_item_id="a").one().game_id == game.id
+    assert db_session.query(EpicLibraryEntry).filter_by(epic_catalog_item_id="a").one().game_id == game_id
 
 
 def test_a_match_igdb_has_but_vgt_doesnt_is_imported(db_session, test_user, monkeypatch):
