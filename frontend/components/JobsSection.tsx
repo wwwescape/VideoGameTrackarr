@@ -80,6 +80,10 @@ const JOB_DISPLAY_KEYS: Record<string, { nameKey: string; descriptionKey: string
     nameKey: "settings.jobs.jobs.gogImport.name",
     descriptionKey: "settings.jobs.jobs.gogImport.description",
   },
+  epic_import: {
+    nameKey: "settings.jobs.jobs.epicImport.name",
+    descriptionKey: "settings.jobs.jobs.epicImport.description",
+  },
   itad_refresh: {
     nameKey: "settings.jobs.jobs.itadRefresh.name",
     descriptionKey: "settings.jobs.jobs.itadRefresh.description",

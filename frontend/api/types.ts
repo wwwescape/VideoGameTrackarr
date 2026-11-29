@@ -600,6 +600,8 @@ export interface ManualGameInput {
   steamAppId?: number;
   // The same link back for GOG Sync's "Add as custom game".
   gogProductId?: number;
+  // And for Epic Store Sync's.
+  epicCatalogItemId?: string;
   // Uploaded with uploadGameMedia, in display order (the first artwork is the hero background).
   screenshotUrls?: string[];
   artworkUrls?: string[];

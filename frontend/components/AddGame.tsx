@@ -60,6 +60,7 @@ interface StorePrefill {
 interface StorePrefillState {
   steamPrefill?: StorePrefill & { steamAppId?: number };
   gogPrefill?: StorePrefill & { gogProductId?: number };
+  epicPrefill?: StorePrefill & { epicCatalogItemId?: string };
 }
 
 // Matches backend's _IGDB_ID_QUERY_PATTERN (app/api/routes/igdb.py) — an exact-ID search
@@ -92,6 +93,8 @@ const AddGame = () => {
   const prefillState = location.state as StorePrefillState | null;
   const steamPrefill = prefillState?.steamPrefill;
   const gogPrefill = prefillState?.gogPrefill;
+  const epicPrefill = prefillState?.epicPrefill;
+  const storePrefill = steamPrefill ?? gogPrefill ?? epicPrefill;
   // Keyword and tab are remembered for the session (see hooks/useSessionState.ts).
   const [searchKeyword, setSearchKeyword] = useSessionState("addGame.searchKeyword", "");
   const [rememberedMode, setMode] = useSessionState<AddMode>("addGame.mode", "igdb");
@@ -103,8 +106,8 @@ const AddGame = () => {
   // Landing here from Settings → Steam Sync's "Add as custom game" (see SteamSyncPage.tsx)
   // skips straight to the manual form, pre-filled — there's no IGDB entry to search for —
   // whatever tab was remembered, until the user switches tabs themselves.
-  // GOG Sync's "Add as custom game" lands here the same way.
-  const [prefillForcesManual, setPrefillForcesManual] = useState(Boolean(steamPrefill ?? gogPrefill));
+  // GOG and Epic Store Sync's "Add as custom game" land here the same way.
+  const [prefillForcesManual, setPrefillForcesManual] = useState(Boolean(storePrefill));
   const mode: AddMode = prefillForcesManual ? "manual" : rememberedMode;
   // Only Options (card size): IGDB returns results by relevance a page at a time, so sorting or
   // filtering here would only reorder what has loaded so far.
@@ -396,9 +399,10 @@ const AddGame = () => {
         </SimpleTabPanel>
         <SimpleTabPanel value="manual" activeValue={mode} sx={{ py: 2 }}>
           <ManualGameForm
-            initialValues={steamPrefill ?? gogPrefill}
+            initialValues={storePrefill}
             steamAppId={steamPrefill?.steamAppId}
             gogProductId={gogPrefill?.gogProductId}
+            epicCatalogItemId={epicPrefill?.epicCatalogItemId}
           />
         </SimpleTabPanel>
       </Box>

@@ -24,6 +24,7 @@ from app.models.catalog import (
     ReleaseDate,
     Screenshot,
 )
+from app.models.epic import EpicLibraryEntry
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.igdb_import import IgdbImportEntry
 from app.models.labs import LAB_LINKED_ADDONS, LAB_LOCAL_PLAYER_COUNTS, LabFeature
@@ -1704,9 +1705,9 @@ def merge_game(db: Session, source: Game, target: Game) -> None:
         target.user_rating = source.user_rating
     # Source's IGDB Import match goes with it (target is linked, so has none to keep).
     db.execute(delete(IgdbImportEntry).where(IgdbImportEntry.game_id == source.id))
-    # A GOG Sync match (owned or wishlist) follows the game, unless the target already has
-    # one of its own in that table.
-    for gog_model in (GogLibraryEntry, GogWishlistEntry):
+    # A GOG Sync or Epic Store Sync match follows the game, unless the target already has one
+    # of its own in that table.
+    for gog_model in (GogLibraryEntry, GogWishlistEntry, EpicLibraryEntry):
         target_has_gog = db.scalar(select(exists().where(gog_model.game_id == target.id)))
         db.execute(
             update(gog_model)
@@ -1896,6 +1897,7 @@ def _delete_games(db: Session, game_ids: list[int]) -> list[str]:
     # downloaded installer rows go with the game.
     db.execute(update(GogLibraryEntry).where(GogLibraryEntry.game_id.in_(game_ids)).values(game_id=None))
     db.execute(update(GogWishlistEntry).where(GogWishlistEntry.game_id.in_(game_ids)).values(game_id=None))
+    db.execute(update(EpicLibraryEntry).where(EpicLibraryEntry.game_id.in_(game_ids)).values(game_id=None))
     db.execute(delete(GogDownload).where(GogDownload.game_id.in_(game_ids)))
     db.execute(
         delete(GameAddonLink).where(or_(GameAddonLink.addon_game_id.in_(game_ids), GameAddonLink.game_id.in_(game_ids)))

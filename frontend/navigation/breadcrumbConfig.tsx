@@ -344,6 +344,11 @@ export const gogSyncCrumbs: CrumbsFn = (_params, t) => [
   { label: t("nav.gogSync") },
 ];
 
+export const epicSyncCrumbs: CrumbsFn = (_params, t) => [
+  { label: t("nav.settings"), to: "/settings" },
+  { label: t("nav.epicSync") },
+];
+
 export const saleTrackedCrumbs: CrumbsFn = (_params, t) => [
   { label: t("nav.settings"), to: "/settings" },
   { label: t("nav.saleTracked") },

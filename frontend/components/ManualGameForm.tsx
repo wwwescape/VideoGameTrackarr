@@ -70,9 +70,16 @@ interface ManualGameFormProps {
   steamAppId?: number;
   // The same for GOG Sync's "Add as custom game" (links the GOG entry).
   gogProductId?: number;
+  // And for Epic Store Sync's.
+  epicCatalogItemId?: string;
 }
 
-const ManualGameForm = ({ initialValues, steamAppId, gogProductId }: ManualGameFormProps) => {
+const ManualGameForm = ({
+  initialValues,
+  steamAppId,
+  gogProductId,
+  epicCatalogItemId,
+}: ManualGameFormProps) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const navigate = useNavigate();
@@ -139,6 +146,7 @@ const ManualGameForm = ({ initialValues, steamAppId, gogProductId }: ManualGameF
         storeUrl: isAddonCategory ? storeUrl.trim() || null : null,
         steamAppId,
         gogProductId,
+        epicCatalogItemId,
         ...media,
       });
       toast.success(t("games.manualForm.addSuccessToast"), TOAST_OPTIONS);

@@ -12,7 +12,7 @@ from app.repositories import (
     steam_repository,
 )
 from app.repositories.game_repository import GameWithStatus
-from app.services import gog_service, upload_service
+from app.services import epic_service, gog_service, upload_service
 from app.services.exceptions import ConflictError, NotFoundError
 from app.services.game_service import get_game_detail
 from app.services.store_urls import store_url_columns
@@ -86,6 +86,7 @@ def create_manual_game(
     store_url: str | None = None,
     steam_app_id: int | None = None,
     gog_product_id: int | None = None,
+    epic_catalog_item_id: str | None = None,
     screenshot_urls: list[str] | None = None,
     artwork_urls: list[str] | None = None,
     videos: list[VideoInput] | None = None,
@@ -139,6 +140,9 @@ def create_manual_game(
     if gog_product_id is not None:
         # Same best-effort link for GOG Sync's "Add as custom game".
         gog_service.link_custom_game(db, gog_product_id, game.id)
+
+    if epic_catalog_item_id is not None:
+        epic_service.link_custom_game(db, epic_catalog_item_id, game.id)
 
     db.commit()
     return get_game_detail(db, game.id)

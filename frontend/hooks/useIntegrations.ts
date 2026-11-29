@@ -1,5 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  connectEpic,
+  disconnectEpic,
+  getEpicEntries,
+  getEpicStatus,
+  ignoreEpicEntries,
+  ignoreEpicEntry,
+  relinkEpicEntry,
+  syncEpicEntries,
+  unignoreEpicEntry,
+  unlinkEpicEntry,
+  type EpicStatus,
   connectGog,
   deleteGogDownload,
   downloadGogInstaller,
@@ -349,4 +360,79 @@ export function useRetryGogDownload() {
 
 export function useDeleteGogDownload() {
   return useGogDownloadMutation(deleteGogDownload);
+}
+
+// --- Epic Store Sync ------------------------------------------------------------------------
+
+const EPIC_STATUS_KEY = ["epic-status"];
+const EPIC_ENTRIES_KEY = ["epic-entries"];
+
+export function useEpicStatus() {
+  return useQuery({ queryKey: EPIC_STATUS_KEY, queryFn: getEpicStatus });
+}
+
+// Connecting or disconnecting changes both the Epic status and the Integrations summary.
+function useEpicAccountMutation<TArgs>(mutationFn: (args: TArgs) => Promise<EpicStatus>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: (status) => {
+      queryClient.setQueryData(EPIC_STATUS_KEY, status);
+      queryClient.invalidateQueries({ queryKey: ["integrations-status"] });
+    },
+  });
+}
+
+export function useConnectEpic() {
+  return useEpicAccountMutation((pasted: string) => connectEpic(pasted));
+}
+
+export function useDisconnectEpic() {
+  return useEpicAccountMutation<void>(() => disconnectEpic());
+}
+
+export function useEpicEntries() {
+  return useQuery({ queryKey: EPIC_ENTRIES_KEY, queryFn: getEpicEntries });
+}
+
+export function useSyncEpicEntries() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: syncEpicEntries,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: EPIC_ENTRIES_KEY });
+      queryClient.invalidateQueries({ queryKey: ["games"] });
+    },
+  });
+}
+
+function useEpicEntriesMutation<TArgs, TResult>(mutationFn: (args: TArgs) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: EPIC_ENTRIES_KEY }),
+  });
+}
+
+export function useIgnoreEpicEntry() {
+  return useEpicEntriesMutation(ignoreEpicEntry);
+}
+
+export function useUnignoreEpicEntry() {
+  return useEpicEntriesMutation(unignoreEpicEntry);
+}
+
+export function useIgnoreEpicEntries() {
+  return useEpicEntriesMutation(ignoreEpicEntries);
+}
+
+export function useRelinkEpicEntry() {
+  return useEpicEntriesMutation(
+    ({ epicCatalogItemId, gameId }: { epicCatalogItemId: string; gameId: number }) =>
+      relinkEpicEntry(epicCatalogItemId, gameId)
+  );
+}
+
+export function useUnlinkEpicEntry() {
+  return useEpicEntriesMutation(unlinkEpicEntry);
 }

@@ -31,6 +31,13 @@ class User(TimestampMixin, Base):
     )
     gog_user_id: Mapped[str | None] = mapped_column(String(64), comment="Connected GOG account id")
     gog_username: Mapped[str | None] = mapped_column(String(64), comment="Connected GOG account's username")
+    # The connected Epic Games account (see app/services/epic_service.py), kept the same way
+    # as GOG's: replaced after every Epic call, never sent to the browser or put in backups.
+    epic_refresh_token: Mapped[str | None] = mapped_column(
+        String(2048), comment="Epic Games OAuth refresh token, saved when Epic is connected on the Integrations page"
+    )
+    epic_account_id: Mapped[str | None] = mapped_column(String(64), comment="Connected Epic account id")
+    epic_display_name: Mapped[str | None] = mapped_column(String(64), comment="Connected Epic account's display name")
     currency: Mapped[str | None] = mapped_column(
         String(3), comment="Display currency (ISO 4217 code), shared by every browser"
     )

@@ -153,6 +153,9 @@ export function useCreateManualGame() {
         queryClient.invalidateQueries({ queryKey: ["gog-entries"] });
         queryClient.invalidateQueries({ queryKey: ["gog-wishlist-entries"] });
       }
+      if (input.epicCatalogItemId !== undefined) {
+        queryClient.invalidateQueries({ queryKey: ["epic-entries"] });
+      }
     },
   });
 }
