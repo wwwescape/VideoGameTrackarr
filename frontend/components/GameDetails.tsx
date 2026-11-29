@@ -83,7 +83,9 @@ const GameDetails = () => {
   const deleteNote = useDeleteNote(gameId);
 
   const routeCrumbs = useRouteCrumbs();
-  const screensaverLab = useEnabledLabs().has("screensaver");
+  const enabledLabs = useEnabledLabs();
+  const screensaverLab = enabledLabs.has("screensaver");
+  const playerCountsLab = enabledLabs.has("local_player_counts");
   const { shows: screensaverShows } = useScreensaverShows();
   const { back, toList } = useDetailBack("/games");
   // A rename (custom games) changes the address; correct it in place.
@@ -295,7 +297,7 @@ const GameDetails = () => {
           !isAutoDiscovered ? (
             <>
               <YourRatingSection gameId={gameId} rating={game.rating} />
-              <PlayersSection {...game} />
+              {playerCountsLab && <PlayersSection {...game} />}
               <GameLibrarySection
                 gameId={gameId}
                 gameName={game.name}

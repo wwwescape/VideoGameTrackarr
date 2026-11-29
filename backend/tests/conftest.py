@@ -286,6 +286,16 @@ def filter_presets_lab(db_session):
 
 
 @pytest.fixture()
+def local_player_counts_lab(db_session):
+    """The Local Player Counts lab turned on: counts set by hand or filled in count in the
+    Players filter, and their route and job are there."""
+    from app.models.labs import LAB_LOCAL_PLAYER_COUNTS, LabFeature
+
+    db_session.add(LabFeature(id=LAB_LOCAL_PLAYER_COUNTS, enabled=True))
+    db_session.commit()
+
+
+@pytest.fixture()
 def game_shelf_lab(db_session):
     """The Game Shelf lab turned on, with the curated game cases loaded from the CSV (the test
     schema is built from the models, so the seed migration's rows aren't there)."""

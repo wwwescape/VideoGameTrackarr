@@ -43,6 +43,15 @@ describe("lab-gated nav entries", () => {
     expect(pages(new Set<LabId>(["filter_presets"]))).toContain("/settings/filter-presets");
   });
 
+  it("show Settings → Local Player Counts only while its lab is on", () => {
+    const pages = (labs: Set<LabId>) =>
+      settingsPages()
+        .filter((page) => isSubDestinationEnabled(page, labs))
+        .map((page) => page.to);
+    expect(pages(off)).not.toContain("/settings/local-player-counts");
+    expect(pages(new Set<LabId>(["local_player_counts"]))).toContain("/settings/local-player-counts");
+  });
+
   it("put Labs right after Tag Manager, always shown", () => {
     const pages = settingsPages().filter((page) => isSubDestinationEnabled(page, off));
     expect(pages.slice(0, 2).map((page) => page.to)).toEqual(["/settings/tags", "/settings/labs"]);

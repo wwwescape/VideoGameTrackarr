@@ -79,6 +79,7 @@
     "screensaver": "Économiseur d'écran",
     "linkedAddons": "Compléments liés",
     "filterPresets": "Préréglages de filtres",
+    "localPlayerCounts": "Joueurs en local",
     "overview": "Vue d'ensemble",
     "settingsGeneral": "Général",
     "primary": "Navigation principale",
@@ -549,6 +550,10 @@
         "filter_presets": {
           "name": "Préréglages de filtres",
           "description": "Choisissez les champs qu'affiche la fenêtre Filtres des listes de jeux, et enregistrez ses filtres sous un nom (« Coop sur le canapé ») pour les réappliquer en un geste. Ajoute une flèche à côté du bouton Filtrer pour vos préréglages, et Paramètres → Préréglages de filtres."
+        },
+        "local_player_counts": {
+          "name": "Joueurs en local",
+          "description": "Indiquez à la main le nombre de joueurs en local d'un jeu quand IGDB n'en a pas ou se trompe, et complétez ceux qui manquent depuis PCGamingWiki et la boutique Steam. Le filtre Joueurs trouve alors les jeux de canapé qu'IGDB ne connaît pas. Ajoute une section Joueurs aux pages des jeux et Paramètres → Joueurs en local. Le désactiver garde vos nombres pour plus tard."
         }
       }
     },
@@ -719,6 +724,9 @@
     },
     "filterPresets": {
       "description": "Les champs qu'affiche la fenêtre Filtres des listes de jeux, et les préréglages enregistrés depuis la flèche à côté de son bouton Filtrer. Enregistré sur votre compte, pour que tous vos navigateurs les aient."
+    },
+    "localPlayerCounts": {
+      "description": "D'où vient le nombre de joueurs en local du filtre Joueurs : d'abord celui que vous indiquez sur la page du jeu, puis celui d'IGDB, puis celui complété ci-dessous depuis PCGamingWiki (jeux PC) ou la boutique Steam (jeux associés à Steam). Une resynchronisation ne change jamais ceux que vous indiquez ni ceux complétés."
     },
     "gameFilters": {
       "heading": "Listes de jeux",

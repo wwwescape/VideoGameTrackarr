@@ -65,6 +65,10 @@
   the ▾ on the Filter button and put them back in one tap; the preset in use shows as the first
   filter chip. In **Settings → Filter Presets**, switch off the Filter dialog fields you never
   use, and rename or delete your presets.
+- **Local Player Counts** (Labs) — set a game's local player count on its page when IGDB has
+  none or the wrong one, so the Players filter finds couch games IGDB knows nothing about. In
+  **Settings → Local Player Counts**, fill in the missing ones from PCGamingWiki (PC games) and
+  the Steam store (games matched to Steam).
 - **Labs** — opt-in features that are still taking shape, off by default and switched on in
   **Settings → Labs**.
 - **Hardware** — devices and accessories from a curated Sony, Microsoft, Nintendo, and Sega

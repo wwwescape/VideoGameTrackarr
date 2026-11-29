@@ -104,7 +104,8 @@ function PreviousRunIcon({ status }: { status: JobRunLogStatus }) {
   return <HourglassTopIcon color="info" titleAccess={label} sx={sx} />;
 }
 
-function JobCard({ job }: { job: JobSummary }) {
+// Also used on its own, for a job that lives on its feature's page (Settings → Local Player Counts).
+export function JobCard({ job }: { job: JobSummary }) {
   const { t } = useTranslation();
   const runJob = useRunJob();
   const acknowledge = useAcknowledgeJobStatus();

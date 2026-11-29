@@ -48,6 +48,8 @@ One row per game (IGDB-sourced or manually added).
 | similar_game_igdb_ids | JSON | Cached IGDB `similar_games`, powers recommendations |
 | screensaver_excluded | bool | Left out of the Screensaver lab's carousel (the game page's toggle, the Games list's bulk Hide/Show); every game starts in |
 | local_players | int, nullable | Most players on one console or screen, from IGDB's multiplayer modes (1 for a single-player-only game); null when IGDB doesn't say. The Games list's Local players filter |
+| local_players_override | int, nullable | Local Player Counts lab: the count set by hand on the game page; the Players filter uses it first (lab on). Never touched by a resync; kept in backups |
+| local_players_fallback, local_players_fallback_source | int / varchar(20), nullable | Local Player Counts lab: a count the Fill in player counts job found when IGDB had none, and where (`pcgamingwiki` or `steam`); the Players filter uses it after IGDB's (lab on) |
 | online_multiplayer, coop | bool, nullable | Online multiplayer and any co-op mode, from IGDB's multiplayer and game modes; null when IGDB doesn't say |
 | time_to_beat_main, time_to_beat_complete | int, nullable | Seconds, IGDB's "normally" and "completely" estimates; the Time to beat filter reads the first |
 | created_at, updated_at | timestamp | |
@@ -490,7 +492,7 @@ column but `shown` comes from the CSV; a re-import updates them and keeps `shown
 ### `lab_features`
 
 Settings → Labs: one row per lab feature you've switched on or off. The labs themselves
-(`game_shelf`, `screensaver`, `filter_presets`) are defined in code, in `app/services/labs.py`; no row means off.
+(`game_shelf`, `screensaver`, `linked_addons`, `filter_presets`, `local_player_counts`) are defined in code, in `app/services/labs.py`; no row means off.
 
 | Column | Type | Notes |
 |---|---|---|

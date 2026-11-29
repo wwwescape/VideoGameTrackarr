@@ -18,3 +18,6 @@ class LabFeature(TimestampMixin, Base):
 # Defined here rather than only in app/services/labs.py because repositories gate on it in SQL
 # (game_repository's manual add-on links), and they can't import the services layer.
 LAB_LINKED_ADDONS = "linked_addons"
+# Local player counts set by hand or filled in from PCGamingWiki/Steam: the Players filter
+# only uses them while the lab is on (game_repository).
+LAB_LOCAL_PLAYER_COUNTS = "local_player_counts"

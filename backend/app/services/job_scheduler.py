@@ -129,6 +129,10 @@ def _fire(
         # A scheduled tick landing while "Run now" (or a still-running previous tick) is in
         # flight should skip quietly, not crash the scheduler thread.
         logger.info("Skipped scheduled run of job %s: already running", job_id)
+    except job_registry.JobLabOffError:
+        # Its lab was turned off after the schedule was saved: the schedule stays for when it's
+        # back on.
+        logger.info("Skipped scheduled run of job %s: its lab is off", job_id)
     except NotFoundError:
         logger.warning("Skipped scheduled run of unknown job %s", job_id)
 

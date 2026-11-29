@@ -10,7 +10,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
-from app.models.labs import LAB_LINKED_ADDONS, LabFeature
+from app.models.labs import LAB_LINKED_ADDONS, LAB_LOCAL_PLAYER_COUNTS, LabFeature
 from app.services.exceptions import NotFoundError
 
 LAB_GAME_SHELF = "game_shelf"
@@ -33,6 +33,7 @@ LABS: tuple[Lab, ...] = (
     Lab(LAB_SCREENSAVER),
     Lab(LAB_LINKED_ADDONS),
     Lab(LAB_FILTER_PRESETS),
+    Lab(LAB_LOCAL_PLAYER_COUNTS),
 )
 _KNOWN = {lab.id for lab in LABS}
 

@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.models.labs import LabFeature
 from app.services import job_run_log_service
 from app.services.exceptions import ConflictError, NotFoundError
 
@@ -47,6 +48,13 @@ class JobDefinition:
     # False for a job only started from its own page (IGDB Import's bulk Link works through
     # the games queued there), which Settings -> Jobs doesn't list or offer to schedule.
     listed: bool = True
+    # The lab it belongs to (app/services/labs.py): while that's off, the job is as if it
+    # weren't there — not listed, its routes 404, and neither "Run now" nor a schedule starts it.
+    lab: str | None = None
+
+
+class JobLabOffError(NotFoundError):
+    """The job belongs to a lab that's off."""
 
 
 # Process-global, in-memory — generalizes app/services/restore_job.py's single global slot
@@ -68,6 +76,17 @@ def register(definition: JobDefinition) -> None:
 
 def list_jobs() -> list[JobDefinition]:
     return list(_definitions.values())
+
+
+def is_available(db: Session, job_id: str) -> bool:
+    """False for a job whose lab is off (and for an unknown one)."""
+    definition = _definitions.get(job_id)
+    if definition is None:
+        return False
+    if definition.lab is None:
+        return True
+    row = db.get(LabFeature, definition.lab)
+    return bool(row and row.enabled)
 
 
 def _lock_for(job_id: str) -> threading.Lock:
@@ -92,6 +111,13 @@ def trigger_run(
     the run's log."""
     if job_id not in _definitions:
         raise NotFoundError(f"Job {job_id} not found")
+    if _definitions[job_id].lab is not None:
+        db = session_factory()
+        try:
+            if not is_available(db, job_id):
+                raise JobLabOffError(f"Job {job_id} not found")
+        finally:
+            db.close()
 
     lock = _locks[job_id]
     with lock:

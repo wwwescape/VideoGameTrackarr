@@ -79,6 +79,7 @@
     "screensaver": "Salvapantallas",
     "linkedAddons": "Expansiones vinculadas",
     "filterPresets": "Preajustes de filtros",
+    "localPlayerCounts": "Jugadores en local",
     "overview": "Resumen",
     "settingsGeneral": "General",
     "primary": "Navegación principal",
@@ -549,6 +550,10 @@
         "filter_presets": {
           "name": "Preajustes de filtros",
           "description": "Elige qué campos muestra el diálogo Filtros de las listas de juegos y guarda sus filtros con un nombre («Cooperativo en el sofá») para volver a aplicarlos con un toque. Añade una flecha junto al botón Filtrar con tus preajustes, y Configuración → Preajustes de filtros."
+        },
+        "local_player_counts": {
+          "name": "Jugadores en local",
+          "description": "Indica a mano cuántos jugadores en local admite un juego cuando IGDB no lo sabe o se equivoca, y completa los que faltan desde PCGamingWiki y la tienda de Steam. Así el filtro Jugadores encuentra juegos de sofá que IGDB no conoce. Añade una sección Jugadores a las páginas de juegos y Ajustes → Jugadores en local. Desactivarlo conserva tus números para más adelante."
         }
       }
     },
@@ -719,6 +724,9 @@
     },
     "filterPresets": {
       "description": "Qué campos muestra el diálogo Filtros de las listas de juegos, y los preajustes guardados desde la flecha junto a su botón Filtrar. Guardado en tu cuenta, así que todos tus navegadores los tienen."
+    },
+    "localPlayerCounts": {
+      "description": "De dónde sale el número de jugadores en local del filtro Jugadores: primero el que indicas en la página del juego, luego el de IGDB y luego el completado abajo desde PCGamingWiki (juegos de PC) o la tienda de Steam (juegos asociados a Steam). Una resincronización nunca cambia los que indicas ni los completados."
     },
     "gameFilters": {
       "heading": "Listas de juegos",

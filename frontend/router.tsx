@@ -44,6 +44,7 @@ import {
   screensaverSettingsCrumbs,
   linkedAddonsSettingsCrumbs,
   filterPresetsSettingsCrumbs,
+  localPlayerCountsSettingsCrumbs,
   platformCrumbs,
   platformsCrumbs,
   seriesCrumbs,
@@ -320,6 +321,11 @@ const router = createBrowserRouter([
             path: "/settings/filter-presets",
             lazy: page(() => import("./components/FilterPresetsSettingsPage")),
             handle: { crumbs: filterPresetsSettingsCrumbs },
+          },
+          {
+            path: "/settings/local-player-counts",
+            lazy: page(() => import("./components/LocalPlayerCountsSettingsPage")),
+            handle: { crumbs: localPlayerCountsSettingsCrumbs },
           },
           {
             path: "/settings/igdb-import",

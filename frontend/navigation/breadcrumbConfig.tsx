@@ -323,6 +323,11 @@ export const filterPresetsSettingsCrumbs: CrumbsFn = (_params, t) => [
   { label: t("nav.filterPresets") },
 ];
 
+export const localPlayerCountsSettingsCrumbs: CrumbsFn = (_params, t) => [
+  { label: t("nav.settings"), to: "/settings" },
+  { label: t("nav.localPlayerCounts") },
+];
+
 export const steamSyncCrumbs: CrumbsFn = (_params, t) => [
   { label: t("nav.settings"), to: "/settings" },
   { label: t("nav.steamSync") },
