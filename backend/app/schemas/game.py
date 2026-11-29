@@ -208,7 +208,10 @@ def game_detail_from_orm(
     on_sale_game_ids: frozenset[int] = frozenset(),
     owned_via: list[Game] | None = None,
     wishlisted_via: list[Game] | None = None,
+    local_player_counts: bool = False,
 ) -> GameDetailResponse:
+    """local_player_counts: whether the Local Player Counts lab is on; while it's off, the counts
+    set by hand or filled in aren't sent (IGDB's still are)."""
     game = status.game
     # parent_game_name comes from the `parent_game` relationship, not a plain column, so
     # this can't just be GameDetailResponse.model_validate(game, from_attributes=True).
@@ -238,9 +241,9 @@ def game_detail_from_orm(
         owned_via=[game_ref_from_orm(other) for other in owned_via or []],
         wishlisted_via=[game_ref_from_orm(other) for other in wishlisted_via or []],
         local_players=game.local_players,
-        local_players_override=game.local_players_override,
-        local_players_fallback=game.local_players_fallback,
-        local_players_fallback_source=game.local_players_fallback_source,
+        local_players_override=game.local_players_override if local_player_counts else None,
+        local_players_fallback=game.local_players_fallback if local_player_counts else None,
+        local_players_fallback_source=game.local_players_fallback_source if local_player_counts else None,
         online_multiplayer=game.online_multiplayer,
         coop=game.coop,
         time_to_beat_main=game.time_to_beat_main,

@@ -26,7 +26,7 @@ from app.models.catalog import (
 )
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.igdb_import import IgdbImportEntry
-from app.models.labs import LAB_LINKED_ADDONS, LabFeature
+from app.models.labs import LAB_LINKED_ADDONS, LAB_LOCAL_PLAYER_COUNTS, LabFeature
 from app.models.library import (
     GameDocument,
     GameProgress,
@@ -149,6 +149,23 @@ def _linked_addons_lab_on() -> ColumnElement[bool]:
     """Whether the Linked Add-ons lab is on, checked in SQL: while it's off, manual links stay
     stored but count nowhere (a game's Add-ons, the Include add-ons filters)."""
     return exists().where(LabFeature.id == LAB_LINKED_ADDONS, LabFeature.enabled.is_(True))
+
+
+def _local_player_counts_lab_on() -> ColumnElement[bool]:
+    """Whether the Local Player Counts lab is on, checked in SQL: while it's off, counts set by
+    hand or filled in stay stored but the Players filter goes by IGDB's alone."""
+    return exists().where(LabFeature.id == LAB_LOCAL_PLAYER_COUNTS, LabFeature.enabled.is_(True))
+
+
+def _effective_local_players() -> ColumnElement[int | None]:
+    """The count the Players filter goes by: set by hand, else IGDB's, else filled in from
+    another source (players_fill_jobs.py); IGDB's alone while the lab is off."""
+    lab_on = _local_player_counts_lab_on()
+    return func.coalesce(
+        case((lab_on, Game.local_players_override)),
+        Game.local_players,
+        case((lab_on, Game.local_players_fallback)),
+    )
 
 
 def _stored_linked_addon_ids(game_id: Any) -> Select[tuple[int]]:
@@ -790,10 +807,7 @@ def _game_filters(
     # The IGDB-backed columns below are NULL when IGDB has no data, and a NULL never satisfies
     # a comparison — so each of these filters only keeps games IGDB actually knows about.
     if local_players_min is not None:
-        filters.on_game_only(
-            func.coalesce(Game.local_players_override, Game.local_players, Game.local_players_fallback)
-            >= local_players_min
-        )
+        filters.on_game_only(_effective_local_players() >= local_players_min)
     if online_multiplayer_only:
         filters.on_game_only(Game.online_multiplayer.is_(True))
     if coop_only:

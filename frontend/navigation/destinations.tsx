@@ -27,6 +27,7 @@ import VideogameAssetIcon from "@mui/icons-material/VideogameAsset";
 import VisibilityIcon from "@mui/icons-material/VisibilityOutlined";
 import ViewWeekIcon from "@mui/icons-material/ViewWeekOutlined";
 import BookmarksOutlinedIcon from "@mui/icons-material/BookmarksOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import SlideshowIcon from "@mui/icons-material/SlideshowOutlined";
 import GamesIcon from "@mui/icons-material/Games";
 import GogIcon from "../icons/GogIcon";
@@ -194,6 +195,12 @@ export function settingsPages(): NavSubDestination[] {
       labelKey: "nav.filterPresets",
       icon: <BookmarksOutlinedIcon />,
       lab: "filter_presets",
+    },
+    {
+      to: "/settings/local-player-counts",
+      labelKey: "nav.localPlayerCounts",
+      icon: <GroupsOutlinedIcon />,
+      lab: "local_player_counts",
     },
     {
       to: "/settings/igdb-import",

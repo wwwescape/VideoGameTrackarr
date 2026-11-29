@@ -56,13 +56,20 @@ from app.services import (
     game_service,
     game_shelf_service,
     insight_service,
+    labs,
     manual_game_service,
     progress_service,
     screensaver_service,
     tag_service,
 )
 from app.services.igdb_client import IGDBClient
-from app.services.labs import LAB_GAME_SHELF, LAB_LINKED_ADDONS, LAB_SCREENSAVER, require_lab
+from app.services.labs import (
+    LAB_GAME_SHELF,
+    LAB_LINKED_ADDONS,
+    LAB_LOCAL_PLAYER_COUNTS,
+    LAB_SCREENSAVER,
+    require_lab,
+)
 
 router = APIRouter(prefix="/api/games", tags=["games"], dependencies=[Depends(get_current_user)])
 
@@ -80,6 +87,7 @@ def _game_detail_response(db: Session, game: GameWithStatus) -> GameDetailRespon
         on_sale_game_ids=on_sale_game_ids,
         owned_via=addon_link_service.owned_via(db, game.game.id),
         wishlisted_via=addon_link_service.wishlisted_via(db, game.game.id),
+        local_player_counts=labs.is_enabled(db, LAB_LOCAL_PLAYER_COUNTS),
     )
 
 
@@ -222,7 +230,12 @@ def set_rating(game_id: int, body: GameRatingRequest, db: Session = Depends(get_
     return GameRatingResponse(rating=game_service.set_user_rating(db, game_id, body.rating))
 
 
-@router.put("/{game_id}/local-players", response_model=GameLocalPlayersResponse)
+# Only there while the Local Player Counts lab is on.
+@router.put(
+    "/{game_id}/local-players",
+    response_model=GameLocalPlayersResponse,
+    dependencies=[Depends(require_lab(LAB_LOCAL_PLAYER_COUNTS))],
+)
 def set_local_players(
     game_id: int, body: GameLocalPlayersRequest, db: Session = Depends(get_db)
 ) -> GameLocalPlayersResponse:

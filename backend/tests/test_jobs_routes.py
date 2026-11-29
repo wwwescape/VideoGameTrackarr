@@ -1,5 +1,7 @@
 import time
 
+import pytest
+
 
 def _wait_for_completion(client, job_id: str, timeout: float = 5.0) -> dict:
     deadline = time.monotonic() + timeout
@@ -79,3 +81,32 @@ def test_update_schedule_with_valid_cron_returns_next_run(auth_client):
     )
     assert disable_response.status_code == 200
     assert disable_response.json()["schedule"]["nextRunAt"] is None
+
+
+def test_a_job_whose_lab_is_off_is_not_there(auth_client):
+    # players_fill belongs to the Local Player Counts lab, which is off by default.
+    assert "players_fill" not in {job["id"] for job in auth_client.get("/api/jobs").json()}
+    assert auth_client.get("/api/jobs/players_fill/status").status_code == 404
+    assert auth_client.post("/api/jobs/players_fill/run").status_code == 404
+    assert auth_client.get("/api/jobs/players_fill/logs").status_code == 404
+    response = auth_client.put("/api/jobs/players_fill/schedule", json={"enabled": True, "cronExpression": "0 3 * * *"})
+    assert response.status_code == 404
+
+
+def test_a_lab_job_is_on_its_own_page_not_the_jobs_list(auth_client, local_player_counts_lab):
+    assert "players_fill" not in {job["id"] for job in auth_client.get("/api/jobs").json()}
+    response = auth_client.get("/api/jobs/players_fill/status")
+    assert response.status_code == 200
+    assert response.json()["run"]["status"] == "idle"
+
+
+def test_a_scheduled_run_skips_a_job_whose_lab_is_off(db_session):
+    from sqlalchemy.orm import Session
+
+    from app.services import job_registry
+    from app.services.exceptions import NotFoundError
+
+    with pytest.raises(job_registry.JobLabOffError):
+        job_registry.trigger_run("players_fill", lambda: Session(bind=db_session.bind))
+    assert issubclass(job_registry.JobLabOffError, NotFoundError)
+    assert job_registry.get_state("players_fill").status == job_registry.JobRunStatus.IDLE

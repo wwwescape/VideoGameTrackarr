@@ -79,6 +79,7 @@
     "screensaver": "Screensaver",
     "linkedAddons": "Linked Add-ons",
     "filterPresets": "Filter Presets",
+    "localPlayerCounts": "Local Player Counts",
     "overview": "Overview",
     "settingsGeneral": "General",
     "primary": "Main navigation",
@@ -549,6 +550,10 @@
         "filter_presets": {
           "name": "Filter Presets",
           "description": "Choose which fields the game lists' Filter dialog shows, and save its filters under a name (\"Couch co-op\") to put back in one tap. Adds an arrow beside the Filter button for your presets, and Settings → Filter Presets."
+        },
+        "local_player_counts": {
+          "name": "Local Player Counts",
+          "description": "Set a game's local player count by hand when IGDB has none or the wrong one, and fill in the missing ones from PCGamingWiki and the Steam store. The Players filter then finds couch games IGDB knows nothing about. Adds a Players section to game pages and Settings → Local Player Counts. Turning it off keeps your counts for later."
         }
       }
     },
@@ -719,6 +724,9 @@
     },
     "filterPresets": {
       "description": "Which fields the game lists' Filter dialog shows, and the presets saved from the arrow beside their Filter button. Saved to your account, so every browser has them."
+    },
+    "localPlayerCounts": {
+      "description": "Where the Players filter's local player count comes from: the one you set on a game's page first, then IGDB's, then one filled in below from PCGamingWiki (PC games) or the Steam store (games matched to Steam). A resync never changes the ones you set or the ones filled in."
     },
     "gameFilters": {
       "heading": "Game lists",
