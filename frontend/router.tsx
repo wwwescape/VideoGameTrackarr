@@ -32,6 +32,7 @@ import {
   integrationsCrumbs,
   connectorApproveCrumbs,
   connectorsSettingsCrumbs,
+  connectorCrumbs,
   jobsCrumbs,
   emulationCrumbs,
   missingAddonsCrumbs,
@@ -304,6 +305,11 @@ const router = createBrowserRouter([
             path: "/settings/connectors",
             lazy: page(() => import("./components/ConnectorsSettingsPage")),
             handle: { crumbs: connectorsSettingsCrumbs },
+          },
+          {
+            path: "/settings/connectors/:connectorId",
+            lazy: page(() => import("./components/ConnectorPage")),
+            handle: { crumbs: connectorCrumbs },
           },
           {
             path: "/connectors/approve",

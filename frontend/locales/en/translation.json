@@ -567,7 +567,7 @@
         },
         "connectors": {
           "name": "Connectors",
-          "description": "Let other software add games to your library: a Nintendo Switch running NX Remote Launcher, a script or launcher sending a list of games over HTTP, or a CSV file from a store with no API. Adds Settings → Connectors. While it's off, the connector API answers nothing and the Nintendo title list isn't downloaded; turning it off keeps your connectors and their games."
+          "description": "Let other software add games to your library: a Nintendo Switch running NX Remote Launcher (built in), a script or launcher sending a list of games over HTTP, or a CSV file from a store with no API. Adds Settings → Connectors. Nothing runs or downloads on its own: the Switch connector's Nintendo title list is only fetched when you ask. While the lab is off the connector API answers nothing; turning it off keeps your connectors and their games."
         }
       }
     },
@@ -771,7 +771,7 @@
       "lookUpAgainError": "Couldn't start the lookup. Please try again."
     },
     "connectors": {
-      "description": "Each connector has its own address and the defaults its copies get (platform, format, storefront, owned or wishlisted). A device pairs once by showing a code you approve. The built-in Nintendo Switch connector reads the Nintendo title list below, downloaded when the lab is turned on."
+      "description": "Each connector has its own address and the defaults its copies get (platform, format, storefront, owned or wishlisted). Every connector starts off, the built-in Nintendo Switch one included: turn on the ones you use. A device pairs once by showing a code you approve."
     },
     "gameFilters": {
       "heading": "Game lists",
@@ -2672,6 +2672,52 @@
       "empty": "No game found in this file.",
       "done": "{{added}} added, {{existing}} already there.",
       "error": "Couldn't import this file."
+    },
+    "list": {
+      "lastSync": "Synced {{when}}",
+      "games_one": "{{count}} game",
+      "games_other": "{{count}} games",
+      "devices_one": "{{count}} device",
+      "devices_other": "{{count}} devices",
+      "off": "Off",
+      "toggleAria": "Turn {{name}} on or off",
+      "toggleError": "Couldn't turn the connector on or off. Please try again.",
+      "empty": "No connectors yet. Add one to let a device, a script or a CSV file add games. Connectors start off: turn on the ones you use.",
+      "added": "{{name}} is added, turned off. Turn it on to use it."
+    },
+    "page": {
+      "overview": "Overview",
+      "addressHelp": "Where its devices send games. Copy it into the device or script.",
+      "copyAddress": "Copy address",
+      "addressCopied": "Address copied.",
+      "copyError": "Couldn't copy the address.",
+      "notSet": "Not set",
+      "addsTo": "Adds games as",
+      "owned": "Owned copies",
+      "wishlist": "Wishlist entries",
+      "lastSync": "Last sync",
+      "lastSyncResult": "{{when}}: {{added}} added, {{existing}} already there, {{absent}} no longer reported",
+      "devices": "Devices",
+      "approveCode": "Approve a device by its code",
+      "games": "Games",
+      "filterAll": "All ({{count}})",
+      "filterPresent": "Reported",
+      "filterAbsent": "No longer reported",
+      "noGames": "Nothing reported yet.",
+      "noGamesHere": "No games here.",
+      "notInLibrary": "No longer in your library",
+      "reported": "Reported",
+      "noLongerReported": "No longer reported",
+      "howToConnect": "How to connect",
+      "howToConnectCollapsed": "The two calls a device or script makes: pair once, then send its games.",
+      "titleList": "Nintendo title list",
+      "titleListHelp": "Names and player counts for the title IDs a Switch sends. Downloaded only when you run it (a few minutes, about 180 MB); weekly is plenty once you use it.",
+      "titleListReady": "The title list is downloaded: title IDs a Switch sends get their names.",
+      "titleListMissing": "The title list isn't downloaded yet, so titles a Switch sends without a name come back as unknown. Run it below when you start using a Switch.",
+      "csv": "Import a CSV file",
+      "edit": "Edit",
+      "turnOff": "Turn off",
+      "turnedOff": "{{name}} is off. Turn it on from the list."
     }
   }
 }

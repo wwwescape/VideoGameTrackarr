@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
@@ -207,6 +208,20 @@ class IGDBCredentialsError(Exception):
 GOG_LOOKUP_BATCH_SIZE = 50
 # How many Epic ids (up to three per game) go into one external_games lookup.
 EPIC_LOOKUP_BATCH_SIZE = 150
+# How many Epic titles go into one external_games name lookup (a title can have a few rows).
+EPIC_NAME_BATCH_SIZE = 100
+_TRADEMARK_SIGNS = re.compile(r"[™®©]")
+
+
+def epic_title_key(title: str) -> str:
+    """An Epic store title as IGDB's Epic entries name it, for comparing: without ™/®/©,
+    spaces collapsed, case ignored."""
+    return " ".join(_TRADEMARK_SIGNS.sub("", title).split()).casefold()
+
+
+def epic_title_for_lookup(title: str) -> str:
+    """The title sent to IGDB: Epic's own, without ™/®/© (IGDB's Epic names leave them out)."""
+    return " ".join(_TRADEMARK_SIGNS.sub("", title).split())
 
 
 def _escape_apicalypse_string(value: str) -> str:
@@ -453,9 +468,10 @@ class IGDBClient:
 
     async def get_igdb_ids_for_epic_uids(self, uids: list[str]) -> dict[str, int]:
         """Epic ids -> IGDB game ids in one external_games query, like the GOG lookup above.
-        IGDB files an Epic Games Store game (external_game_source 26) under its catalog item
-        id, its namespace or its product id, depending on when it was added, so callers send
-        all three and keep whichever matched. Ids with no mapping are absent. Callers keep each
+        IGDB files an Epic Games Store game (external_game_source 26) under its store offer id
+        (checked against Epic's own listings), which the library API doesn't give; callers send
+        the ids it does (catalog item id, namespace, product id) in case one matches, then fall
+        back to get_igdb_ids_for_epic_names. Ids with no mapping are absent. Callers keep each
         batch at or under EPIC_LOOKUP_BATCH_SIZE ids."""
         if not uids:
             return {}
@@ -468,6 +484,26 @@ class IGDBClient:
         response = await self._request("POST", f"{IGDB_API_BASE}/external_games", headers=headers, content=body)
         return {str(row["uid"]): int(row["game"]) for row in response.json() if "game" in row and row.get("uid")}
 
+    async def get_igdb_ids_for_epic_names(self, names: list[str]) -> dict[str, int]:
+        """Epic store titles -> IGDB game ids, matching only IGDB's Epic Games Store entries
+        (external_game_source 26), whose name is the store title. Keyed by epic_title_key, so
+        "DEATHLOOP" and "Dishonored®: Death of the Outsider™" find theirs. A title IGDB maps to
+        more than one game is left out rather than guessed. Callers keep each batch at or under
+        EPIC_NAME_BATCH_SIZE titles."""
+        if not names:
+            return {}
+        headers = await self._auth_headers()
+        quoted = ", ".join(f'"{_escape_apicalypse_string(name)}"' for name in names)
+        body = (
+            f"fields game, name;\nwhere name = ({quoted}) & external_game_source = {EXTERNAL_SOURCE_EPIC};\n"
+            "limit 500;"
+        )
+        response = await self._request("POST", f"{IGDB_API_BASE}/external_games", headers=headers, content=body)
+        games: dict[str, set[int]] = {}
+        for row in response.json():
+            if "game" in row and row.get("name"):
+                games.setdefault(epic_title_key(str(row["name"])), set()).add(int(row["game"]))
+        return {key: next(iter(ids)) for key, ids in games.items() if len(ids) == 1}
 
     async def get_upcoming_events(self) -> list[dict]:
         """Events whose end_time hasn't passed yet, soonest first — matches the app's

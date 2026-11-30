@@ -87,7 +87,7 @@ const ConnectorApprovePage = () => {
           <SettingRow stacked>
             <Button
               component={RouterLink}
-              to="/settings/connectors"
+              to={pairing.data ? `/settings/connectors/${pairing.data.connectorId}` : "/settings/connectors"}
               sx={{ alignSelf: "flex-start", px: 0 }}
             >
               {t("connectors.approve.backToConnectors")}

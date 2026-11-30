@@ -567,7 +567,7 @@
         },
         "connectors": {
           "name": "Conectores",
-          "description": "Deja que otro software añada juegos a tu biblioteca: una Nintendo Switch con NX Remote Launcher, un script o lanzador que envía una lista de juegos por HTTP, o un archivo CSV de una tienda sin API. Añade Ajustes → Conectores. Mientras está desactivado, la API de conectores no responde y no se descarga la lista de títulos de Nintendo; al desactivarlo se conservan tus conectores y sus juegos."
+          "description": "Deja que otro software añada juegos a tu biblioteca: una Nintendo Switch con NX Remote Launcher (integrado), un script o lanzador que envía una lista de juegos por HTTP, o un archivo CSV de una tienda sin API. Añade Ajustes → Conectores. Nada se ejecuta ni se descarga por sí solo: la lista de títulos de Nintendo del conector de Switch solo se descarga cuando lo pides. Mientras el lab está desactivado, la API de conectores no responde; al desactivarlo se conservan tus conectores y sus juegos."
         }
       }
     },
@@ -771,7 +771,7 @@
       "lookUpAgainError": "No se pudo iniciar la búsqueda. Inténtalo de nuevo."
     },
     "connectors": {
-      "description": "Cada conector tiene su propia dirección y los valores con que se crean sus copias (plataforma, formato, tienda, propio o deseado). Un dispositivo se empareja una vez mostrando un código que apruebas. El conector integrado de Nintendo Switch usa la lista de títulos de Nintendo de abajo, que se descarga al activar el lab."
+      "description": "Cada conector tiene su propia dirección y los valores con que se crean sus copias (plataforma, formato, tienda, propio o deseado). Todos los conectores empiezan desactivados, también el de Nintendo Switch integrado: activa los que uses. Un dispositivo se empareja una vez mostrando un código que apruebas."
     },
     "gameFilters": {
       "heading": "Listas de juegos",
@@ -2672,6 +2672,52 @@
       "empty": "No se encontró ningún juego en este archivo.",
       "done": "{{added}} añadidos, {{existing}} ya estaban.",
       "error": "No se pudo importar este archivo."
+    },
+    "list": {
+      "lastSync": "Sincronizado {{when}}",
+      "games_one": "{{count}} juego",
+      "games_other": "{{count}} juegos",
+      "devices_one": "{{count}} dispositivo",
+      "devices_other": "{{count}} dispositivos",
+      "off": "Desactivado",
+      "toggleAria": "Activar o desactivar {{name}}",
+      "toggleError": "No se pudo activar o desactivar el conector. Inténtalo de nuevo.",
+      "empty": "Aún no hay conectores. Añade uno para que un dispositivo, un script o un archivo CSV añadan juegos. Los conectores empiezan desactivados: activa los que uses.",
+      "added": "{{name}} añadido, desactivado. Actívalo para usarlo."
+    },
+    "page": {
+      "overview": "Resumen",
+      "addressHelp": "Donde sus dispositivos envían juegos. Cópiala en el dispositivo o script.",
+      "copyAddress": "Copiar dirección",
+      "addressCopied": "Dirección copiada.",
+      "copyError": "No se pudo copiar la dirección.",
+      "notSet": "Sin definir",
+      "addsTo": "Añade los juegos como",
+      "owned": "Copias propias",
+      "wishlist": "Entradas de la lista de deseos",
+      "lastSync": "Última sincronización",
+      "lastSyncResult": "{{when}}: {{added}} añadidos, {{existing}} ya estaban, {{absent}} ya no aparecen",
+      "devices": "Dispositivos",
+      "approveCode": "Aprobar un dispositivo por su código",
+      "games": "Juegos",
+      "filterAll": "Todos ({{count}})",
+      "filterPresent": "Presentes",
+      "filterAbsent": "Ya no aparecen",
+      "noGames": "Aún no ha enviado nada.",
+      "noGamesHere": "No hay juegos aquí.",
+      "notInLibrary": "Ya no está en tu biblioteca",
+      "reported": "Presente",
+      "noLongerReported": "Ya no aparece",
+      "howToConnect": "Cómo conectar",
+      "howToConnectCollapsed": "Las dos llamadas que hace un dispositivo o script: emparejarse una vez y luego enviar sus juegos.",
+      "titleList": "Lista de títulos de Nintendo",
+      "titleListHelp": "Nombres y número de jugadores de los ID de título que envía una Switch. Solo se descarga cuando la ejecutas (unos minutos, unos 180 MB); una vez por semana basta cuando la uses.",
+      "titleListReady": "La lista de títulos está descargada: los ID de título que envía una Switch reciben su nombre.",
+      "titleListMissing": "La lista de títulos aún no está descargada, así que los títulos que una Switch envía sin nombre aparecen como desconocidos. Ejecútala abajo cuando empieces a usar una Switch.",
+      "csv": "Importar un archivo CSV",
+      "edit": "Editar",
+      "turnOff": "Desactivar",
+      "turnedOff": "{{name}} está desactivado. Actívalo desde la lista."
     }
   }
 }

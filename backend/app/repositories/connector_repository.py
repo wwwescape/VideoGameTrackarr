@@ -72,9 +72,26 @@ def nintendo_title_ids_by_game(db: Session) -> dict[int, list[str]]:
     rows = db.execute(
         select(ConnectorGame.game_id, ConnectorGame.external_id)
         .join(Connector, Connector.id == ConnectorGame.connector_id)
-        .where(Connector.kind == ConnectorKind.NX_REMOTE_LAUNCHER, ConnectorGame.game_id.is_not(None))
+        .where(
+            Connector.kind == ConnectorKind.NX_REMOTE_LAUNCHER,
+            Connector.enabled.is_(True),
+            ConnectorGame.game_id.is_not(None),
+        )
     )
     title_ids: dict[int, list[str]] = {}
     for game_id, external_id in rows:
         title_ids.setdefault(game_id, []).append(external_id)
     return title_ids
+
+
+def has_enabled_switch_connector(db: Session) -> bool:
+    """Whether an enabled NX Remote Launcher connector exists: the Nintendo title list job is
+    only there while one does."""
+    return (
+        db.scalar(
+            select(Connector.id).where(
+                Connector.kind == ConnectorKind.NX_REMOTE_LAUNCHER, Connector.enabled.is_(True)
+            )
+        )
+        is not None
+    )

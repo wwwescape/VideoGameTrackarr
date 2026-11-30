@@ -130,9 +130,9 @@ def _fire(
         # flight should skip quietly, not crash the scheduler thread.
         logger.info("Skipped scheduled run of job %s: already running", job_id)
     except job_registry.JobLabOffError:
-        # Its lab was turned off after the schedule was saved: the schedule stays for when it's
-        # back on.
-        logger.info("Skipped scheduled run of job %s: its lab is off", job_id)
+        # Its lab was turned off (or what it needs went away, like the Switch connector for the
+        # Nintendo title list) after the schedule was saved: the schedule stays for when it's back.
+        logger.info("Skipped scheduled run of job %s: its lab is off or it has nothing to run for", job_id)
     except NotFoundError:
         logger.warning("Skipped scheduled run of unknown job %s", job_id)
 

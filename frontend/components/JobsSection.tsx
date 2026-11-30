@@ -113,6 +113,21 @@ function PreviousRunIcon({ status }: { status: JobRunLogStatus }) {
 }
 
 // Also used on its own, for a job that lives on its feature's page (Settings → Local Player Counts).
+// A job's result is free-form; only one with the usual counts gets the summary and failure
+// list, so a job that returns something else (the title list job before 2.19.1: { titles })
+// can't break the card.
+function isResyncJobResult(
+  result: Record<string, unknown> | null
+): result is ResyncJobResult & Record<string, unknown> {
+  return (
+    result !== null &&
+    typeof result.total === "number" &&
+    typeof result.succeeded === "number" &&
+    typeof result.failed === "number" &&
+    Array.isArray(result.failures)
+  );
+}
+
 export function JobCard({ job }: { job: JobSummary }) {
   const { t } = useTranslation();
   const runJob = useRunJob();
@@ -132,7 +147,7 @@ export function JobCard({ job }: { job: JobSummary }) {
   }, [job.schedule.enabled, job.schedule.cronExpression]);
 
   const isRunning = job.run.status === "running";
-  const result = job.run.result as ResyncJobResult | null;
+  const result = isResyncJobResult(job.run.result) ? job.run.result : null;
 
   const handleRun = async () => {
     try {

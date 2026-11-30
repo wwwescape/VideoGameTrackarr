@@ -289,7 +289,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         job_scheduler.start(db, SessionLocal)
         # Only while the Connectors lab is on; turning it on does the same (routes/labs.py).
         if lab_is_enabled(db, LAB_CONNECTORS):
-            connector_service.start_lab(db, SessionLocal)
+            connector_service.start_lab(db)
         try:
             cleared = platprices_service.clear_prices_from_other_regions(db)
             if cleared:

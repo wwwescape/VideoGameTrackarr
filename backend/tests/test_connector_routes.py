@@ -21,10 +21,12 @@ def triggered_jobs(monkeypatch):
 
 
 def _create(auth_client, **overrides):
+    """A connector, turned on (every connector starts off)."""
     body = {"name": "Steam Deck", "slug": "steam-deck", "kind": "custom", **overrides}
     response = auth_client.post("/api/connectors", json=body)
     assert response.status_code == 201, response.text
-    return response.json()
+    assert response.json()["enabled"] is False
+    return auth_client.put(f"/api/connectors/{response.json()['id']}/enabled", json={"enabled": True}).json()
 
 
 def _pair(client, slug: str) -> str:
@@ -158,6 +160,8 @@ def test_nx_remote_launcher_names_title_ids_from_the_nintendo_title_database(aut
     index = {"01004EA00DF70000": {"name": "PICO PARK", "players": 8}}
     monkeypatch.setattr(nintendo_titledb, "load_index", lambda: index)
     connector_service.ensure_builtin_connectors(db_session)
+    db_session.query(Connector).filter_by(kind=ConnectorKind.NX_REMOTE_LAUNCHER).update({"enabled": True})
+    db_session.commit()
     token = _pair(auth_client, "switch")
 
     response = auth_client.post(
@@ -205,3 +209,26 @@ def test_a_csv_connector_only_adds_the_file_games(auth_client, db_session):
 
     assert response.json()["added"] == 1
     assert db_session.query(Game).filter_by(name="Diablo IV").count() == 1
+
+
+def test_a_connectors_games_come_with_the_library_game_they_became(auth_client, db_session, seed_platform):
+    connector = _create(auth_client, platformId=seed_platform.id)
+    token = _pair(auth_client, "steam-deck")
+    auth_client.post(
+        "/api/connect/steam-deck/sync",
+        json={"games": [{"id": "h", "name": "Hades"}]},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    hades = db_session.query(Game).filter_by(name="Hades").one()
+
+    [row] = auth_client.get(f"/api/connectors/{connector['id']}/games").json()
+
+    assert row == {
+        "externalId": "h",
+        "name": "Hades",
+        "gameId": hades.id,
+        "gameName": "Hades",
+        "gameSlug": hades.slug,
+        "gameUuid": hades.uuid,
+        "present": True,
+    }

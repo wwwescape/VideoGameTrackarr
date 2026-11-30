@@ -27,7 +27,6 @@ from app.services import (
     library_service,
     manual_game_service,
     nintendo_titledb,
-    nintendo_titledb_jobs,
 )
 from app.services.exceptions import ConflictError, NotFoundError
 from app.services.igdb_import_service import normalize_name
@@ -85,17 +84,41 @@ def ensure_builtin_connectors(db: Session) -> None:
             kind=ConnectorKind.NX_REMOTE_LAUNCHER,
             platform_id=platform.id if platform else None,
             absent_mode=ConnectorAbsentMode.NOTE,
+            enabled=False,
         )
     )
     db.commit()
 
 
-def start_lab(db: Session, session_factory: Callable[[], Session]) -> None:
+def start_lab(db: Session) -> None:
     """What the Connectors lab needs once it's on (and again at every startup while it is): the
-    built-in Nintendo Switch connector, and the Nintendo title list it reads, fetched in the
-    background when it isn't on disk yet. Nothing of it happens while the lab is off."""
+    built-in Nintendo Switch connector, which shows what the lab can do. Only the connector:
+    nothing runs or downloads on its own; its Nintendo title list is fetched from its page."""
     ensure_builtin_connectors(db)
-    nintendo_titledb_jobs.fetch_index_if_missing(session_factory)
+
+
+def require_enabled_by_slug(db: Session, slug: str) -> Connector:
+    """A connector a device may talk to: a disabled one is as if it weren't there."""
+    connector = require_by_slug(db, slug)
+    if not connector.enabled:
+        raise NotFoundError(f"Connector {slug} not found")
+    return connector
+
+
+def set_enabled(db: Session, connector_id: int, enabled: bool) -> Connector:
+    """Switches a connector on or off. Off, its devices can't pair or sync and it can't import;
+    its devices, games and settings stay for when it's back on."""
+    connector = _require(db, connector_id)
+    connector.enabled = enabled
+    db.commit()
+    db.refresh(connector)
+    return connector
+
+
+def title_list_ready() -> bool:
+    """Whether the Nintendo title list has been downloaded (the Switch connector names title IDs
+    with it)."""
+    return bool(nintendo_titledb.load_index())
 
 
 def create_connector(db: Session, **fields: Any) -> Connector:
@@ -146,7 +169,7 @@ def revoke_device(db: Session, connector_id: int, device_id: int) -> None:
 
 def start_pairing(db: Session, slug: str, device_name: str) -> tuple[ConnectorPairing, str]:
     """A pairing code for the device to show, and the poll token it keeps to itself."""
-    connector = require_by_slug(db, slug)
+    connector = require_enabled_by_slug(db, slug)
     now = datetime.now(UTC)
     connector_repository.delete_expired_pairings(db, now)
     code = _new_code()
@@ -175,6 +198,8 @@ def get_pairing(db: Session, code: str) -> tuple[ConnectorPairing, Connector]:
 
 def approve_pairing(db: Session, code: str) -> ConnectorDevice:
     pairing, connector = get_pairing(db, code)
+    if not connector.enabled:
+        raise ConflictError(f"{connector.name} is turned off: turn it on to let a device in")
     token = secrets.token_urlsafe(32)
     device = ConnectorDevice(connector_id=connector.id, name=pairing.device_name, token_hash=hash_token(token))
     db.add(device)
@@ -187,7 +212,7 @@ def approve_pairing(db: Session, code: str) -> ConnectorDevice:
 def poll_pairing(db: Session, slug: str, poll_token: str) -> tuple[str, str | None]:
     """("pending" | "approved" | "expired", the device token on the first poll after
     approval). The token is handed over once, then forgotten."""
-    connector = require_by_slug(db, slug)
+    connector = require_enabled_by_slug(db, slug)
     pairing = connector_repository.get_pairing_by_poll_token_hash(db, connector.id, hash_token(poll_token))
     if pairing is None or pairing.expires_at < datetime.now(UTC):
         return "expired", None
@@ -200,7 +225,7 @@ def poll_pairing(db: Session, slug: str, poll_token: str) -> tuple[str, str | No
 
 
 def authenticate_device(db: Session, slug: str, token: str) -> tuple[Connector, ConnectorDevice]:
-    connector = require_by_slug(db, slug)
+    connector = require_enabled_by_slug(db, slug)
     device = connector_repository.get_device_by_token_hash(db, connector.id, hash_token(token))
     if device is None:
         raise PermissionError("Unknown device token")
@@ -433,6 +458,8 @@ def import_games(
 ) -> SyncResult:
     """A CSV connector's rows: only adds (a file is rarely the whole list)."""
     connector = _require(db, connector_id)
+    if not connector.enabled:
+        raise ConflictError(f"{connector.name} is turned off")
     if connector.kind != ConnectorKind.CSV:
         raise ConflictError(f"{connector.name} isn't a CSV connector")
     return sync(db, connector, games, complete=False, session_factory=session_factory)

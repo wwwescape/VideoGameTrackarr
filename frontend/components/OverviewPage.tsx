@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
 import TuneIcon from "@mui/icons-material/Tune";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
@@ -29,7 +28,7 @@ import GameCard from "./GameCard";
 import { CARD_SIZE_DEFAULT } from "./GameListViews";
 import HardwareCard from "./HardwareCard";
 import OnSaleTeaserSection from "./OnSaleTeaserSection";
-import Page from "./Page";
+import Page, { ToolbarButton } from "./Page";
 import ReleaseCalendarSection from "./ReleaseCalendarSection";
 import { formatPlaytime, StatTile, TileGrid } from "./Stats";
 
@@ -309,10 +308,13 @@ const OverviewPage = () => {
 
   return (
     <Page
-      actions={
-        <Button size="small" startIcon={<TuneIcon />} onClick={() => setCustomizing(true)}>
-          {t("overview.customize.button")}
-        </Button>
+      // On the page's own toolbar row, which stays put as the page scrolls (as on DCT).
+      toolbarEnd={
+        <ToolbarButton
+          icon={<TuneIcon />}
+          label={t("overview.customize.button")}
+          onClick={() => setCustomizing(true)}
+        />
       }
     >
       {isEmpty ? (

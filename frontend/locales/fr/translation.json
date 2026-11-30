@@ -567,7 +567,7 @@
         },
         "connectors": {
           "name": "Connecteurs",
-          "description": "Laissez d'autres logiciels ajouter des jeux à votre bibliothèque : une Nintendo Switch avec NX Remote Launcher, un script ou un lanceur qui envoie une liste de jeux en HTTP, ou un fichier CSV d'une boutique sans API. Ajoute Paramètres → Connecteurs. Tant qu'il est désactivé, l'API des connecteurs ne répond pas et la liste des titres Nintendo n'est pas téléchargée ; le désactiver conserve vos connecteurs et leurs jeux."
+          "description": "Laissez d'autres logiciels ajouter des jeux à votre bibliothèque : une Nintendo Switch avec NX Remote Launcher (intégré), un script ou un lanceur qui envoie une liste de jeux en HTTP, ou un fichier CSV d'une boutique sans API. Ajoute Paramètres → Connecteurs. Rien ne s'exécute ni ne se télécharge tout seul : la liste des titres Nintendo du connecteur Switch n'est récupérée que quand vous le demandez. Tant que le lab est désactivé, l'API des connecteurs ne répond pas ; le désactiver conserve vos connecteurs et leurs jeux."
         }
       }
     },
@@ -771,7 +771,7 @@
       "lookUpAgainError": "Impossible de lancer la recherche. Veuillez réessayer."
     },
     "connectors": {
-      "description": "Chaque connecteur a sa propre adresse et les valeurs données à ses copies (plateforme, format, boutique, possédé ou souhaité). Un appareil s'appaire une fois en affichant un code que vous approuvez. Le connecteur Nintendo Switch intégré lit la liste des titres Nintendo ci-dessous, téléchargée à l'activation du lab."
+      "description": "Chaque connecteur a sa propre adresse et les valeurs données à ses copies (plateforme, format, boutique, possédé ou souhaité). Tous les connecteurs démarrent désactivés, y compris le connecteur Nintendo Switch intégré : activez ceux que vous utilisez. Un appareil s'appaire une fois en affichant un code que vous approuvez."
     },
     "gameFilters": {
       "heading": "Listes de jeux",
@@ -2672,6 +2672,52 @@
       "empty": "Aucun jeu trouvé dans ce fichier.",
       "done": "{{added}} ajoutés, {{existing}} déjà présents.",
       "error": "Impossible d'importer ce fichier."
+    },
+    "list": {
+      "lastSync": "Synchronisé {{when}}",
+      "games_one": "{{count}} jeu",
+      "games_other": "{{count}} jeux",
+      "devices_one": "{{count}} appareil",
+      "devices_other": "{{count}} appareils",
+      "off": "Désactivé",
+      "toggleAria": "Activer ou désactiver {{name}}",
+      "toggleError": "Impossible d'activer ou de désactiver le connecteur. Veuillez réessayer.",
+      "empty": "Aucun connecteur pour l'instant. Ajoutez-en un pour qu'un appareil, un script ou un fichier CSV ajoute des jeux. Les connecteurs démarrent désactivés : activez ceux que vous utilisez.",
+      "added": "{{name}} est ajouté, désactivé. Activez-le pour l'utiliser."
+    },
+    "page": {
+      "overview": "Aperçu",
+      "addressHelp": "Là où ses appareils envoient les jeux. Copiez-la dans l'appareil ou le script.",
+      "copyAddress": "Copier l'adresse",
+      "addressCopied": "Adresse copiée.",
+      "copyError": "Impossible de copier l'adresse.",
+      "notSet": "Non défini",
+      "addsTo": "Ajoute les jeux comme",
+      "owned": "Copies possédées",
+      "wishlist": "Entrées de la liste de souhaits",
+      "lastSync": "Dernière synchronisation",
+      "lastSyncResult": "{{when}} : {{added}} ajoutés, {{existing}} déjà présents, {{absent}} plus listés",
+      "devices": "Appareils",
+      "approveCode": "Approuver un appareil par son code",
+      "games": "Jeux",
+      "filterAll": "Tous ({{count}})",
+      "filterPresent": "Listés",
+      "filterAbsent": "Plus listés",
+      "noGames": "Rien d'envoyé pour l'instant.",
+      "noGamesHere": "Aucun jeu ici.",
+      "notInLibrary": "N'est plus dans votre bibliothèque",
+      "reported": "Listé",
+      "noLongerReported": "Plus listé",
+      "howToConnect": "Comment se connecter",
+      "howToConnectCollapsed": "Les deux appels d'un appareil ou d'un script : s'appairer une fois, puis envoyer ses jeux.",
+      "titleList": "Liste des titres Nintendo",
+      "titleListHelp": "Noms et nombre de joueurs des ID de titre qu'envoie une Switch. Téléchargée seulement quand vous la lancez (quelques minutes, environ 180 Mo) ; une fois par semaine suffit quand vous l'utilisez.",
+      "titleListReady": "La liste des titres est téléchargée : les ID de titre qu'envoie une Switch reçoivent leur nom.",
+      "titleListMissing": "La liste des titres n'est pas encore téléchargée : les titres qu'une Switch envoie sans nom reviennent comme inconnus. Lancez-la ci-dessous quand vous commencez à utiliser une Switch.",
+      "csv": "Importer un fichier CSV",
+      "edit": "Modifier",
+      "turnOff": "Désactiver",
+      "turnedOff": "{{name}} est désactivé. Réactivez-le depuis la liste."
     }
   }
 }

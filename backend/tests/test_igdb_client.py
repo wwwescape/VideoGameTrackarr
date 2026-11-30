@@ -10,6 +10,7 @@ from app.services.igdb_client import (
     IGDB_TOKEN_URL,
     IGDBClient,
     IGDBCredentialsError,
+    epic_title_key,
     extract_play_fields,
     extract_store_urls,
 )
@@ -353,3 +354,36 @@ def test_extract_play_fields_leaves_unknown_data_as_none():
         "time_to_beat_main": None,
         "time_to_beat_complete": None,
     }
+
+
+@respx.mock
+async def test_epic_titles_match_only_igdbs_epic_entries_and_skip_ambiguous_ones():
+    respx.post(IGDB_TOKEN_URL).mock(return_value=TOKEN_RESPONSE)
+    route = respx.post(f"{IGDB_API_BASE}/external_games").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {"id": 1, "game": 113598, "name": "DEATHLOOP"},
+                {"id": 2, "game": 113598, "name": "DEATHLOOP"},
+                {"id": 3, "game": 37030, "name": "Dishonored: Death of the Outsider"},
+                {"id": 4, "game": 10, "name": "Twin Name"},
+                {"id": 5, "game": 11, "name": "Twin Name"},
+            ],
+        )
+    )
+    client = make_client()
+
+    result = await client.get_igdb_ids_for_epic_names(["DEATHLOOP", "Dishonored: Death of the Outsider", "Twin Name"])
+
+    assert result == {
+        epic_title_key("DEATHLOOP"): 113598,
+        epic_title_key("Dishonored®: Death of the Outsider™"): 37030,
+    }
+    body = route.calls.last.request.content.decode()
+    assert "external_game_source = 26" in body
+    assert 'name = ("DEATHLOOP", "Dishonored: Death of the Outsider", "Twin Name")' in body
+    await client.aclose()
+
+
+def test_epic_title_key_ignores_trademark_signs_spacing_and_case():
+    assert epic_title_key("Dishonored®: Death  of the Outsider™") == "dishonored: death of the outsider"

@@ -39,13 +39,20 @@ def _fake_library(monkeypatch, games, rotated_token="refresh-2"):
     monkeypatch.setattr(EpicClient, "get_owned_games", fake_get_owned_games)
 
 
-def _fake_igdb(monkeypatch, mapping, calls=None):
+def _fake_igdb(monkeypatch, mapping, calls=None, by_title=None, title_calls=None):
     async def fake_lookup(self, uids):
         if calls is not None:
             calls.append(list(uids))
         return {uid: mapping[uid] for uid in uids if uid in mapping}
 
+    # Keyed like the real one, by epic_title_key; nothing matches by title unless given.
+    async def fake_title_lookup(self, titles):
+        if title_calls is not None:
+            title_calls.append(list(titles))
+        return {key: igdb_id for key, igdb_id in (by_title or {}).items()}
+
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
 
 
 @pytest.fixture(autouse=True)
@@ -90,6 +97,42 @@ def test_a_game_igdb_files_under_its_namespace_or_product_id_still_matches(db_se
     entries = {entry.epic_catalog_item_id: entry.game_id for entry in db_session.query(EpicLibraryEntry).all()}
     assert entries == {"a": by_namespace, "b": by_product}
     assert calls == [["a", "ns-hex", "b", "ns-b", "prod-hex"]]
+
+
+def test_games_igdb_has_under_their_store_title_match_by_it(db_session, test_user, monkeypatch):
+    deathloop = _seed_game(db_session, igdb_id=113598, name="Deathloop").id
+    dishonored = _seed_game(db_session, igdb_id=37030, name="Dishonored: Death of the Outsider").id
+    _connect(db_session, test_user)
+    _fake_library(
+        monkeypatch,
+        [_owned("a", "DEATHLOOP"), _owned("b", "Dishonored®: Death of the Outsider™"), _owned("c", "Unknown")],
+    )
+    title_calls: list[list[str]] = []
+    _fake_igdb(
+        monkeypatch,
+        {},
+        by_title={"deathloop": 113598, "dishonored: death of the outsider": 37030},
+        title_calls=title_calls,
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    entries = {entry.epic_catalog_item_id: entry.game_id for entry in db_session.query(EpicLibraryEntry).all()}
+    assert entries == {"a": deathloop, "b": dishonored, "c": None}
+    # Sent to IGDB without the trademark signs its Epic entries leave out.
+    assert title_calls == [["DEATHLOOP", "Dishonored: Death of the Outsider", "Unknown"]]
+
+
+def test_a_game_matched_by_id_is_not_looked_up_by_title(db_session, test_user, monkeypatch):
+    _seed_game(db_session, igdb_id=1, name="By Id")
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "By Id"), _owned("b", "By Title")])
+    title_calls: list[list[str]] = []
+    _fake_igdb(monkeypatch, {"a": 1}, title_calls=title_calls)
+
+    epic_jobs.run(lambda: db_session)
+
+    assert title_calls == [["By Title"]]
 
 
 def test_run_saves_the_rotated_refresh_token(db_session, test_user, monkeypatch):

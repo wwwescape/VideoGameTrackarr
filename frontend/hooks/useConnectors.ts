@@ -5,8 +5,10 @@ import {
   deleteConnector,
   getConnectorPairing,
   importConnectorGames,
+  listConnectorGames,
   listConnectors,
   revokeConnectorDevice,
+  setConnectorEnabled,
   updateConnector,
 } from "../api/connectors";
 import type { ConnectorInput, ReportedGame } from "../api/types";
@@ -15,6 +17,14 @@ export const connectorsQueryKey = ["connectors"] as const;
 
 export function useConnectors() {
   return useQuery({ queryKey: connectorsQueryKey, queryFn: listConnectors });
+}
+
+// What one connector reported, for the Games section of its page.
+export function useConnectorGames(id: number) {
+  return useQuery({
+    queryKey: [...connectorsQueryKey, id, "games"],
+    queryFn: () => listConnectorGames(id),
+  });
 }
 
 // Every change refetches the list: a sync, a device or a pairing all show up there.
@@ -32,6 +42,11 @@ export const useCreateConnector = () =>
 export const useUpdateConnector = () =>
   useConnectorMutation(({ id, input }: { id: number; input: ConnectorInput }) =>
     updateConnector(id, input)
+  );
+
+export const useSetConnectorEnabled = () =>
+  useConnectorMutation(({ id, enabled }: { id: number; enabled: boolean }) =>
+    setConnectorEnabled(id, enabled)
   );
 
 export const useDeleteConnector = () => useConnectorMutation((id: number) => deleteConnector(id));

@@ -51,6 +51,9 @@ class JobDefinition:
     # The lab it belongs to (app/services/labs.py): while that's off, the job is as if it
     # weren't there — not listed, its routes 404, and neither "Run now" nor a schedule starts it.
     lab: str | None = None
+    # Anything else it needs to make sense (the Nintendo title list job: an enabled Switch
+    # connector). While this says no, it behaves exactly like a job whose lab is off.
+    available: Callable[[Session], bool] | None = None
 
 
 class JobLabOffError(NotFoundError):
@@ -83,10 +86,11 @@ def is_available(db: Session, job_id: str) -> bool:
     definition = _definitions.get(job_id)
     if definition is None:
         return False
-    if definition.lab is None:
-        return True
-    row = db.get(LabFeature, definition.lab)
-    return bool(row and row.enabled)
+    if definition.lab is not None:
+        row = db.get(LabFeature, definition.lab)
+        if not (row and row.enabled):
+            return False
+    return definition.available is None or definition.available(db)
 
 
 def _lock_for(job_id: str) -> threading.Lock:
@@ -111,7 +115,7 @@ def trigger_run(
     the run's log."""
     if job_id not in _definitions:
         raise NotFoundError(f"Job {job_id} not found")
-    if _definitions[job_id].lab is not None:
+    if _definitions[job_id].lab is not None or _definitions[job_id].available is not None:
         db = session_factory()
         try:
             if not is_available(db, job_id):

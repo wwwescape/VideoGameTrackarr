@@ -45,6 +45,10 @@ class ConnectorResponse(CamelModel):
     last_sync_at: datetime | None
     last_sync_result: dict[str, Any] | None
     devices: list[ConnectorDeviceResponse]
+    enabled: bool
+    # Only meaningful for the Nintendo Switch connector: whether the title list it names title IDs
+    # with has been downloaded (from its page; never automatically).
+    title_list_ready: bool
     # Games it reports now, and ones a complete sync no longer listed.
     present_count: int
     absent_count: int
@@ -54,7 +58,15 @@ class ConnectorGameResponse(CamelModel):
     external_id: str
     name: str
     game_id: int | None
+    # The library game it became, for a link on the connector's page (None once it's gone).
+    game_name: str | None = None
+    game_slug: str | None = None
+    game_uuid: str | None = None
     present: bool
+
+
+class ConnectorEnabledRequest(CamelModel):
+    enabled: bool
 
 
 class PairingInfoResponse(CamelModel):

@@ -9,7 +9,13 @@ from app.models.system import User
 from app.repositories import epic_repository, game_repository
 from app.services import epic_service, game_service
 from app.services.epic_client import EpicNotConnectedError, EpicOwnedGame
-from app.services.igdb_client import EPIC_LOOKUP_BATCH_SIZE, IGDBClient
+from app.services.igdb_client import (
+    EPIC_LOOKUP_BATCH_SIZE,
+    EPIC_NAME_BATCH_SIZE,
+    IGDBClient,
+    epic_title_for_lookup,
+    epic_title_key,
+)
 from app.services.job_registry import JobDefinition
 
 JOB_EPIC_IMPORT = "epic_import"
@@ -91,9 +97,7 @@ async def _cache_and_match(
 
     for batch in _batches(to_match):
         try:
-            igdb_ids = await igdb_client.get_igdb_ids_for_epic_uids(
-                [uid for game in batch for uid in game.lookup_ids()]
-            )
+            igdb_ids = await _match_batch(igdb_client, batch)
         except Exception as exc:  # noqa: BLE001 - one failed lookup batch must not abort the rest
             for game in batch:
                 succeeded -= 1
@@ -103,7 +107,7 @@ async def _cache_and_match(
             continue
 
         for game in batch:
-            igdb_id = next((igdb_ids[uid] for uid in game.lookup_ids() if uid in igdb_ids), None)
+            igdb_id = igdb_ids.get(game.catalog_item_id)
             if igdb_id is not None:
                 try:
                     game_id = await _local_game_id(db, igdb_client, igdb_id)
@@ -119,6 +123,28 @@ async def _cache_and_match(
             report_progress(done, total)
 
     return {"total": total, "succeeded": succeeded, "failed": len(failures), "failures": failures}
+
+
+async def _match_batch(igdb_client: IGDBClient, batch: list[EpicOwnedGame]) -> dict[str, int]:
+    """Catalog item id -> IGDB game id for the games IGDB knows. First by Epic's ids, in case
+    IGDB has one of them; then, since IGDB keys Epic games by store offer id (which the library
+    doesn't give), the rest by store title among IGDB's Epic Games Store entries."""
+    by_uid = await igdb_client.get_igdb_ids_for_epic_uids([uid for game in batch for uid in game.lookup_ids()])
+    matched = {
+        game.catalog_item_id: igdb_id
+        for game in batch
+        if (igdb_id := next((by_uid[uid] for uid in game.lookup_ids() if uid in by_uid), None)) is not None
+    }
+    by_title = [game for game in batch if game.catalog_item_id not in matched]
+    for start in range(0, len(by_title), EPIC_NAME_BATCH_SIZE):
+        chunk = by_title[start : start + EPIC_NAME_BATCH_SIZE]
+        titles = list(dict.fromkeys(epic_title_for_lookup(game.name) for game in chunk))
+        by_name = await igdb_client.get_igdb_ids_for_epic_names(titles)
+        for game in chunk:
+            igdb_id = by_name.get(epic_title_key(game.name))
+            if igdb_id is not None:
+                matched[game.catalog_item_id] = igdb_id
+    return matched
 
 
 def _batches(games: list[EpicOwnedGame]) -> list[list[EpicOwnedGame]]:

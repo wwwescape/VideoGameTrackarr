@@ -55,6 +55,17 @@ describe("JobsSection", () => {
     expect(within(group()).getByRole("button", { name: "Run now" })).toBeDisabled();
   });
 
+  it("doesn't break on a completed job whose result isn't the usual counts", () => {
+    jobs = [
+      job({
+        run: { status: "completed", startedAt: null, finishedAt: null, result: { titles: 41000 }, error: null, progress: null },
+      }),
+    ];
+    render(<JobsSection />);
+
+    expect(within(group()).getByRole("button", { name: "Run now" })).toBeEnabled();
+  });
+
   it("saves a schedule", async () => {
     jobs = [job()];
     const user = userEvent.setup();

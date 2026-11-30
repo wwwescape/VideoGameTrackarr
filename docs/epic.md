@@ -23,7 +23,9 @@ paste the new page. **Disconnect** forgets the sign-in; your Epic Store Sync lis
 links stay.
 
 Then click **Run Import** on the Epic Store Sync page. The import fetches your library and
-matches it to IGDB by Epic's own ids; it never changes your collection on its own.
+matches it to IGDB's Epic Games Store entries by each game's store title; it never changes your
+collection on its own. Running Import again re-matches every row still showing **No catalog
+match**.
 
 ## Games IGDB doesn't match
 

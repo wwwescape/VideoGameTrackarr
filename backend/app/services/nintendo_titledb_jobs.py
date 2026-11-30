@@ -5,8 +5,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models.labs import LAB_CONNECTORS
-from app.services import job_registry, nintendo_titledb
-from app.services.exceptions import ConflictError
+from app.repositories import connector_repository
+from app.services import nintendo_titledb
 from app.services.job_registry import JobDefinition
 
 JOB_NINTENDO_TITLEDB = "nintendo_titledb"
@@ -17,21 +17,19 @@ def run(
     report_progress: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
     """Re-downloads the Nintendo title database NX Remote Launcher connectors resolve title
-    IDs with (a few minutes; it changes as new games come out, so weekly is plenty)."""
-    return {"titles": asyncio.run(nintendo_titledb.refresh_index())}
+    IDs with (a few minutes; it changes as new games come out, so weekly is plenty). Reported in
+    the usual job result shape, so its card shows the title count like any other run."""
+    titles = asyncio.run(nintendo_titledb.refresh_index())
+    return {"total": titles, "succeeded": titles, "failed": 0, "failures": []}
 
 
-# Run and scheduled from Settings -> Connectors (not the general Jobs page), and only while the
-# Connectors lab is on: nothing else reads the title list.
-DEFINITION_NINTENDO_TITLEDB = JobDefinition(id=JOB_NINTENDO_TITLEDB, run=run, listed=False, lab=LAB_CONNECTORS)
-
-
-def fetch_index_if_missing(session_factory: Callable[[], Session]) -> None:
-    """The built-in Nintendo Switch connector needs the title list before its first sync;
-    the weekly job would otherwise only fetch it on Monday."""
-    if nintendo_titledb.load_index():
-        return
-    try:
-        job_registry.trigger_run(JOB_NINTENDO_TITLEDB, session_factory)
-    except ConflictError:
-        pass
+# Run and scheduled from the Nintendo Switch connector's page, never on its own (not when the lab
+# is turned on, not the first time): only while the Connectors lab is on and the Switch connector
+# is enabled, since nothing else reads the title list.
+DEFINITION_NINTENDO_TITLEDB = JobDefinition(
+    id=JOB_NINTENDO_TITLEDB,
+    run=run,
+    listed=False,
+    lab=LAB_CONNECTORS,
+    available=connector_repository.has_enabled_switch_connector,
+)

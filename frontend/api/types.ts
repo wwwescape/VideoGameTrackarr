@@ -1525,6 +1525,10 @@ export interface Connector {
   lastSyncAt: string | null;
   lastSyncResult: { added: number; existing: number; absent: number; unknown: string[] } | null;
   devices: ConnectorDevice[];
+  // Off: its devices can't pair or sync, and its page isn't reachable; everything is kept.
+  enabled: boolean;
+  // The Nintendo Switch connector only: whether its title list has been downloaded.
+  titleListReady: boolean;
   presentCount: number;
   absentCount: number;
 }
@@ -1533,6 +1537,18 @@ export type ConnectorInput = Pick<
   Connector,
   "name" | "slug" | "platformId" | "mediaFormat" | "digitalStorefront" | "wishlist" | "absentMode"
 > & { kind?: ConnectorKind };
+
+// One game a connector reported, with the library game it became (null once that's gone).
+export interface ConnectorGameEntry {
+  externalId: string;
+  name: string;
+  gameId: number | null;
+  gameName: string | null;
+  gameSlug: string | null;
+  gameUuid: string | null;
+  // False once a complete sync no longer listed it.
+  present: boolean;
+}
 
 export interface ConnectorSyncResult {
   added: number;

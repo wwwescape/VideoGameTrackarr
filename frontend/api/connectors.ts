@@ -2,6 +2,7 @@ import { apiClient } from "./client";
 import type {
   Connector,
   ConnectorDevice,
+  ConnectorGameEntry,
   ConnectorInput,
   ConnectorPairing,
   ConnectorSyncResult,
@@ -23,8 +24,18 @@ export async function updateConnector(id: number, input: ConnectorInput): Promis
   return response.data;
 }
 
+export async function setConnectorEnabled(id: number, enabled: boolean): Promise<Connector> {
+  const response = await apiClient.put<Connector>(`/api/connectors/${id}/enabled`, { enabled });
+  return response.data;
+}
+
 export async function deleteConnector(id: number): Promise<void> {
   await apiClient.delete(`/api/connectors/${id}`);
+}
+
+export async function listConnectorGames(id: number): Promise<ConnectorGameEntry[]> {
+  const response = await apiClient.get<ConnectorGameEntry[]>(`/api/connectors/${id}/games`);
+  return response.data;
 }
 
 export async function revokeConnectorDevice(connectorId: number, deviceId: number): Promise<void> {

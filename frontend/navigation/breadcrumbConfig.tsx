@@ -15,6 +15,7 @@ import { useHardwarePlatformBySlug } from "../hooks/useHardwareLookups";
 import { useToysToLifeItem, useToysToLifeLines } from "../hooks/useToysToLife";
 import { parsePlatformScope, platformDisplayName } from "../utils/platformScope";
 import { setNumberFromIdentifier } from "../utils/toysToLife";
+import { useConnectors } from "../hooks/useConnectors";
 
 export interface Crumb {
   label: ReactNode;
@@ -291,6 +292,19 @@ export const integrationsCrumbs: CrumbsFn = (_params, t) => [
 export const connectorsSettingsCrumbs: CrumbsFn = (_params, t) => [
   { label: t("nav.settings"), to: "/settings" },
   { label: t("nav.connectors") },
+];
+
+const ConnectorCrumbLabel = ({ connectorId }: { connectorId: string | undefined }) => {
+  const { t } = useTranslation();
+  const { data: connectors } = useConnectors();
+  const connector = connectors?.find((entry) => String(entry.id) === connectorId);
+  return <>{connector?.name ?? t("common.loading")}</>;
+};
+
+export const connectorCrumbs: CrumbsFn = (params, t) => [
+  { label: t("nav.settings"), to: "/settings" },
+  { label: t("nav.connectors"), to: "/settings/connectors" },
+  { label: <ConnectorCrumbLabel connectorId={params.connectorId} /> },
 ];
 
 export const connectorApproveCrumbs: CrumbsFn = (_params, t) => [

@@ -49,6 +49,10 @@ class Connector(TimestampMixin, Base):
     absent_mode: Mapped[ConnectorAbsentMode] = mapped_column(
         enum_column(ConnectorAbsentMode), nullable=False, default=ConnectorAbsentMode.KEEP
     )
+    # Off: its device API answers 404 and nothing syncs into it; devices, games and settings
+    # are kept for when it's back on. Every connector starts off, the built-in one included
+    # (which can be switched off, never deleted): you turn on the ones you use.
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     last_sync_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     last_sync_result: Mapped[dict | None] = mapped_column(JSON)
 

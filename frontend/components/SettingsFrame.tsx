@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import { useTranslation } from "react-i18next";
 import { useEnabledLabs } from "../hooks/useLabs";
 import {
+  isPathWithin,
   isSubDestinationEnabled,
   settingsGeneralPage,
   settingsPages,
@@ -37,7 +38,8 @@ const SettingsFrame = ({ description, toolbarEnd, children }: SettingsFrameProps
             to={page.to}
             icon={page.icon}
             label={t(page.labelKey)}
-            active={pathname === page.to}
+            // A sub-page (a connector's own page) keeps its section's tab lit; General only on itself.
+            active={page.to === settingsGeneralPage.to ? pathname === page.to : isPathWithin(pathname, page.to)}
           />
         </Fragment>
       ))}
