@@ -19,7 +19,7 @@ import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { resolveAssetUrl } from "../api/client";
-import type { GameCategory, GameSummary } from "../api/types";
+import type { GameCategory, GameDetail, GameSummary } from "../api/types";
 import { useCompanies } from "../hooks/useCompanies";
 import { useCreateManualGame, useGames } from "../hooks/useGames";
 import { usePlatforms } from "../hooks/usePlatforms";
@@ -72,6 +72,11 @@ interface ManualGameFormProps {
   gogProductId?: number;
   // And for Epic Store Sync's.
   epicCatalogItemId?: string;
+  // Set when the form is embedded in a relink dialog ("Create a new game"): instead of
+  // toasting and navigating to the new game page, the created game is handed back so
+  // the caller can link it (relink mutation) and close with the relink toast. The
+  // caller owns all feedback and navigation in that case.
+  onCreated?: (game: GameDetail) => void;
 }
 
 const ManualGameForm = ({
@@ -79,6 +84,7 @@ const ManualGameForm = ({
   steamAppId,
   gogProductId,
   epicCatalogItemId,
+  onCreated,
 }: ManualGameFormProps) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -149,6 +155,10 @@ const ManualGameForm = ({
         epicCatalogItemId,
         ...media,
       });
+      if (onCreated) {
+        onCreated(game);
+        return;
+      }
       toast.success(t("games.manualForm.addSuccessToast"), TOAST_OPTIONS);
       navigate(`/game/${gameIdentifier(game)}`, { replace: true });
     } catch (error) {

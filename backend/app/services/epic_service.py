@@ -4,19 +4,19 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.models.catalog import Platform
 from app.models.epic import EpicLibraryEntry
 from app.models.library import LibraryItem, LibraryStatus, MediaFormat
 from app.models.system import User
 from app.repositories import epic_repository, game_repository, library_item_repository, platform_repository
-from app.services import library_service
+from app.services import integrations_service, library_service
 from app.services.epic_client import (
     EPIC_LOGIN_URL,
     EpicClient,
     EpicNotConnectedError,
     extract_code,
 )
-from app.services.exceptions import ConflictError, NotFoundError
-from app.services.steam_service import PC_IGDB_PLATFORM_ID
+from app.services.exceptions import NotFoundError
 
 # The storefront label the copy dialog offers (see storefront_matching.py), so price tracking
 # and the PC · Epic Games Store card pick these copies up.
@@ -38,6 +38,67 @@ class EpicEntryWithStatus:
     status: EpicEntryStatus
 
 
+# IGDB's platform ids for the platforms Epic's catalog tags can name. Windows is 6
+# (PC_IGDB_PLATFORM_ID in steam_service.py, used for the Epic default); Mac, Android
+# and iOS use the same well-known IGDB ids. Verified against the tree: no in-tree
+# reference contradicts them, the ITAD eligible slugs confirm "mac"/"android" as
+# IGDB slugs, and game_service passes IGDB's own platform ids straight through
+# get_or_create_by_igdb — so these only ever have to match IGDB's catalog, and a
+# row IGDB itself already created (by id, or by bare slug) is reused, never duplicated.
+_MAC_IGDB_PLATFORM_ID = 14
+_ANDROID_IGDB_PLATFORM_ID = 34
+_IOS_IGDB_PLATFORM_ID = 39
+
+# Epic's platformTag values, lowercased: "macOS" is accepted as a Mac alias alongside
+# "Mac" because the store names the platform both ways.
+_MAC_TAGS = frozenset({"mac", "macos"})
+
+
+def resolve_tag_platform(db: Session, platform_tags: list[str]) -> Platform | None:
+    """The platform Epic's catalog tags move this title to, or None when the tags leave
+    it on the picked/default platform: Windows present — a title released for both PC
+    and mobile is a PC game in this library — or no usable tags at all. Only a
+    mobile-only or Mac-only title moves, Android before iOS before Mac. A mobile-only
+    title lands on the platform picked for that kind under the Epic integration when
+    one is set, else the IGDB Android / iOS row."""
+    tags = {tag.strip().lower() for tag in platform_tags or [] if isinstance(tag, str)}
+    if not tags or "windows" in tags:
+        return None
+    if "android" in tags:
+        picked = integrations_service.resolve_epic_mobile_platform(db, "android")
+        if picked is not None:
+            return picked
+        return platform_repository.get_or_create_by_igdb(
+            db, igdb_id=_ANDROID_IGDB_PLATFORM_ID, name="Android", slug="android", abbreviation="Android"
+        )
+    if "ios" in tags:
+        picked = integrations_service.resolve_epic_mobile_platform(db, "ios")
+        if picked is not None:
+            return picked
+        return platform_repository.get_or_create_by_igdb(
+            db, igdb_id=_IOS_IGDB_PLATFORM_ID, name="iOS", slug="ios", abbreviation="iOS"
+        )
+    if tags & _MAC_TAGS:
+        return platform_repository.get_or_create_by_igdb(
+            db, igdb_id=_MAC_IGDB_PLATFORM_ID, name="Mac", slug="mac", abbreviation="Mac"
+        )
+    return None
+
+
+def tags_include_windows(platform_tags: list[str]) -> bool:
+    """Whether the tags name Windows. The import re-resolves the entry's platform on
+    every run, and a title whose tags now say Windows goes back to the picked/default
+    platform (stored platform cleared) instead of keeping a stale mobile/Mac row."""
+    return any(isinstance(tag, str) and tag.strip().lower() == "windows" for tag in platform_tags or [])
+
+
+def effective_platform(db: Session, entry: EpicLibraryEntry) -> Platform:
+    """The platform an entry's copy will land on when synced: the platform the catalog
+    tags decided, when one is stored (and the row still exists), else the platform
+    picked for Epic Store Sync — PC (Microsoft Windows) when none is picked."""
+    return entry.platform or integrations_service.resolve_sync_platform(db, "epic")
+
+
 def list_entries(db: Session) -> list[EpicEntryWithStatus]:
     """Every cached Epic entry with its status — the Epic Store Sync table, NO_MATCH and
     ignored entries too, like GOG Sync."""
@@ -46,8 +107,10 @@ def list_entries(db: Session) -> list[EpicEntryWithStatus]:
 
 def sync_entries(db: Session, catalog_item_ids: list[str]) -> dict[str, Any]:
     """The explicit, confirmed "Sync" from the Epic Store Sync page: adds an owned
-    Digital/Epic Games Store copy for each matched game that doesn't have one. A NO_MATCH or
-    already-synced id is a harmless no-op, so a bulk selection never fails on such a row."""
+    Digital/Epic Games Store copy for each matched game that doesn't have one on that
+    entry's platform. One game sold as separate per-platform listings gets one copy
+    per platform. A NO_MATCH or already-synced id is a harmless no-op, so a bulk
+    selection never fails on such a row."""
     synced = 0
     failures: list[dict[str, Any]] = []
     for catalog_item_id in catalog_item_ids:
@@ -87,13 +150,13 @@ def ignore_entries(db: Session, catalog_item_ids: list[str]) -> dict[str, Any]:
 
 
 def relink_entry(db: Session, catalog_item_id: str, game_id: int) -> EpicEntryWithStatus:
-    """Points an entry at a different game, for when IGDB's Epic mapping is wrong or missing."""
+    """Points an entry at a different game, for when IGDB's Epic mapping is wrong or missing.
+    Several Epic entries may point at the same game: one game is sold as separate
+    per-platform listings (PC, Android, iOS), each its own owned copy on its platform —
+    so, unlike the other stores, there is no already-linked conflict here."""
     entry = _require_entry(db, catalog_item_id)
     if game_repository.get_game(db, game_id) is None:
         raise NotFoundError(f"Game {game_id} not found")
-    existing = epic_repository.get_entry_by_game_id(db, game_id)
-    if existing is not None and existing.epic_catalog_item_id != catalog_item_id:
-        raise ConflictError(f"Game {game_id} is already linked to a different Epic entry")
     epic_repository.set_game_id(db, entry, game_id)
     db.commit()
     return _with_status(db, entry)
@@ -107,11 +170,12 @@ def unlink_entry(db: Session, catalog_item_id: str) -> EpicEntryWithStatus:
 
 
 def link_custom_game(db: Session, catalog_item_id: str, game_id: int) -> None:
-    """Best-effort link from "Add as custom game". A missing or already-claimed entry is a
-    silent no-op: linking is a bonus, not a requirement for creating the game. The caller
-    commits."""
+    """Best-effort link from "Add as custom game". A missing entry is a silent no-op:
+    linking is a bonus, not a requirement for creating the game. Several Epic entries
+    may point at the same game (the per-platform listings of one title), so a game
+    another Epic entry already claims is linked too. The caller commits."""
     entry = epic_repository.get_entry(db, catalog_item_id)
-    if entry is not None and entry.game_id is None and epic_repository.get_entry_by_game_id(db, game_id) is None:
+    if entry is not None and entry.game_id is None:
         epic_repository.set_game_id(db, entry, game_id)
 
 
@@ -122,29 +186,36 @@ def _set_ignored(db: Session, catalog_item_id: str, ignored: bool) -> EpicEntryW
     return _with_status(db, entry)
 
 
-def _find_epic_library_item(db: Session, game_id: int) -> LibraryItem | None:
-    """The owned copy Epic Store Sync is responsible for (Digital, storefront Epic Games
-    Store), matched on format + storefront rather than platform, like GOG Sync."""
+def _find_epic_library_item(db: Session, game_id: int, platform_id: int) -> LibraryItem | None:
+    """The owned copy Epic Store Sync is responsible for on one platform (Digital,
+    storefront Epic Games Store). One game is sold as separate per-platform listings,
+    so each entry owns the copy on its own effective platform — a PC copy does not
+    satisfy the Android entry, and vice versa. A copy the user repointed to another
+    platform is not found here: it belongs to no entry, and the entry's own platform
+    copy is recreated on the next sync instead (sync never moves or deletes copies)."""
     return next(
         (
             item
             for item in library_item_repository.list_library_items(db, game_id, status=LibraryStatus.OWNED)
-            if item.format == MediaFormat.DIGITAL and item.digital_storefront == EPIC_STOREFRONT
+            if item.format == MediaFormat.DIGITAL
+            and item.digital_storefront == EPIC_STOREFRONT
+            and item.platform_id == platform_id
         ),
         None,
     )
 
 
 def _sync_one(db: Session, entry: EpicLibraryEntry) -> None:
-    if _find_epic_library_item(db, entry.game_id) is None:
-        # PC (Windows) by default, the same as Steam and GOG Sync; the user can repoint it.
-        pc_platform = platform_repository.get_or_create_by_igdb(
-            db, igdb_id=PC_IGDB_PLATFORM_ID, name="PC (Microsoft Windows)", slug="win", abbreviation="PC"
-        )
+    # New copies land on the platform the entry's catalog tags decided (mobile/
+    # Mac-only titles), else the platform picked for Epic Store Sync — PC
+    # (Microsoft Windows) when none is picked; the user can repoint it.
+    # Already-synced copies are never repointed.
+    platform = effective_platform(db, entry)
+    if _find_epic_library_item(db, entry.game_id, platform.id) is None:
         library_service.add_library_item(
             db,
             entry.game_id,
-            platform_id=pc_platform.id,
+            platform_id=platform.id,
             status=LibraryStatus.OWNED,
             format=MediaFormat.DIGITAL,
             digital_storefront=EPIC_STOREFRONT,
@@ -156,7 +227,7 @@ def _with_status(db: Session, entry: EpicLibraryEntry) -> EpicEntryWithStatus:
         return EpicEntryWithStatus(entry, EpicEntryStatus.IGNORED)
     if entry.game_id is None or entry.game is None:
         return EpicEntryWithStatus(entry, EpicEntryStatus.NO_MATCH)
-    if _find_epic_library_item(db, entry.game_id) is None:
+    if _find_epic_library_item(db, entry.game_id, effective_platform(db, entry).id) is None:
         return EpicEntryWithStatus(entry, EpicEntryStatus.NEW)
     return EpicEntryWithStatus(entry, EpicEntryStatus.UP_TO_DATE)
 

@@ -729,7 +729,19 @@
       "epicStepPaste": "Pégala abajo. VGT se conecta enseguida y cierra la ventana de Epic.",
       "epicPasteLabel": "Lo que mostró la página de Epic",
       "epicPasteHelperText": "El texto entero, o solo el valor de authorizationCode",
-      "epicConnectRejected": "Epic no aceptó ese inicio de sesión. Vuelve a iniciar sesión y pega la nueva página — cada código solo funciona una vez y durante unos minutos."
+      "epicConnectRejected": "Epic no aceptó ese inicio de sesión. Vuelve a iniciar sesión y pega la nueva página — cada código solo funciona una vez y durante unos minutos.",
+      "syncPlatformLabel": "Platform for imported games",
+      "syncPlatformAndroidLabel": "Platform for Android games",
+      "syncPlatformIosLabel": "Platform for iOS games",
+      "syncPlatformHelper": "New games imported or synced from {{store}} land on this platform.",
+      "syncPlatformDefault": "Default ({{name}})",
+      "syncPlatformSaved": "Sync platform saved.",
+      "syncPlatformSaveError": "Couldn't save the sync platform.",
+      "resetEpicImportButton": "Reset Epic import",
+      "resetEpicImportConfirmTitle": "Reset Epic import?",
+      "resetEpicImportConfirmText": "Every Epic sync entry will be deleted, including ignored and unmatched ones. The next import will re-fetch everything from scratch. Your library games are not affected. This can't be undone.",
+      "resetEpicImportSuccess": "Reset Epic import — deleted {{count}} sync entries",
+      "resetEpicImportError": "Reset failed — nothing was changed."
     },
     "emulation": {
       "description": "Algunos sistemas necesitan la BIOS de la consola para jugar en el navegador. Súbela aquí una vez y todos los juegos de ese sistema podrán usarla.",
@@ -1806,7 +1818,9 @@
       "ignoreSelectedButton": "Ignorar seleccionados",
       "syncSelectedButton": "Sincronizar seleccionados",
       "hideSyncedLabel": "Ocultar sincronizados",
+      "ignoredOnlyLabel": "Ignored only",
       "allSyncedState": "Todo está sincronizado. Desactiva Ocultar sincronizados para ver todas las entradas.",
+      "ignoredEmptyState": "No ignored entries.",
       "selectAllTooltip": "Selecciona todas las filas de esta página, incluidos los DLC ocultos",
       "confirmSingleTitle": "¿Sincronizar \"{{name}}\"?",
       "confirmBulkTitle": "¿Sincronizar {{count}} entradas?",
@@ -1830,6 +1844,8 @@
       "confirmBulkDescription_other": "Esto añadirá {{count}} juegos a tu biblioteca como copias de PC, Digital, Epic Games Store.",
       "relinkButton": "Vincular a un juego de tu biblioteca",
       "relinkDialogTitle": "Vincular a un juego de tu biblioteca",
+      "relinkCreateButton": "Create a new game",
+      "syncAllButton": "Sync all",
       "storeDetailsErrorToast": "No se pudieron cargar los datos de Epic de este juego. Inténtalo de nuevo."
     },
     "saleTracked": {

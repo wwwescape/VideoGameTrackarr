@@ -24,5 +24,10 @@ class EpicLibraryEntry(TimestampMixin, Base):
     epic_cover_url: Mapped[str | None] = mapped_column(String(1024))
     game_id: Mapped[int | None] = mapped_column(ForeignKey("games.id"), index=True)
     dismissed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    # The platform Epic's catalog tags decided for this title (mobile-only / Mac-only),
+    # re-resolved on every import — null means the tags didn't decide, so the picked/
+    # default Epic sync platform governs at sync time (see epic_service.py).
+    platform_id: Mapped[int | None] = mapped_column(ForeignKey("platforms.id"), index=True)
 
     game: Mapped["Game | None"] = relationship()  # noqa: F821
+    platform: Mapped["Platform | None"] = relationship()  # noqa: F821

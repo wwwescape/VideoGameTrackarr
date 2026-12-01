@@ -27,6 +27,7 @@ from app.schemas.integrations import (
     GogStoreDetailsResponse,
     GogSyncResultResponse,
     IgnoreResultResponse,
+    ImportResetResponse,
     IntegrationsStatusResponse,
     RelinkSteamEntryRequest,
     SteamEntryResponse,
@@ -37,6 +38,7 @@ from app.schemas.integrations import (
     SyncResultResponse,
     SyncSteamEntriesRequest,
     UpdateSteamIdRequest,
+    UpdateSyncPlatformRequest,
 )
 from app.services import (
     epic_service,
@@ -44,6 +46,7 @@ from app.services import (
     gog_jobs,
     gog_service,
     gog_wishlist_service,
+    import_reset_service,
     integrations_service,
     steam_service,
     steam_wishlist_service,
@@ -68,6 +71,51 @@ def update_steam_id(
     current_user: User = Depends(get_current_user),
 ) -> IntegrationsStatusResponse:
     updated_user = integrations_service.set_steam_id(db, current_user, payload.steam_id_64)
+    return integrations_service.get_status(updated_user)
+
+
+@router.put("/api/integrations/epic/sync-platform", response_model=IntegrationsStatusResponse)
+def update_epic_sync_platform(
+    payload: UpdateSyncPlatformRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> IntegrationsStatusResponse:
+    try:
+        updated_user = integrations_service.set_sync_platform(db, current_user, "epic", payload.platform_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return integrations_service.get_status(updated_user)
+
+
+@router.put(
+    "/api/integrations/epic/sync-platform/android", response_model=IntegrationsStatusResponse
+)
+def update_epic_android_sync_platform(
+    payload: UpdateSyncPlatformRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> IntegrationsStatusResponse:
+    try:
+        updated_user = integrations_service.set_sync_platform(
+            db, current_user, "epic-android", payload.platform_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return integrations_service.get_status(updated_user)
+
+
+@router.put("/api/integrations/epic/sync-platform/ios", response_model=IntegrationsStatusResponse)
+def update_epic_ios_sync_platform(
+    payload: UpdateSyncPlatformRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> IntegrationsStatusResponse:
+    try:
+        updated_user = integrations_service.set_sync_platform(
+            db, current_user, "epic-ios", payload.platform_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return integrations_service.get_status(updated_user)
 
 
@@ -313,7 +361,12 @@ def disconnect_epic(
 
 @router.get("/api/integrations/epic/entries", response_model=list[EpicEntryResponse])
 def get_epic_entries(db: Session = Depends(get_db)) -> list[EpicEntryResponse]:
-    return [_epic_entry_response(item) for item in epic_service.list_entries(db)]
+    return [_epic_entry_response(db, item) for item in epic_service.list_entries(db)]
+
+
+@router.post("/api/integrations/epic/reset-import", response_model=ImportResetResponse)
+def reset_epic_import(db: Session = Depends(get_db)) -> ImportResetResponse:
+    return ImportResetResponse.model_validate(import_reset_service.reset_epic_import(db))
 
 
 @router.post("/api/integrations/epic/sync", response_model=EpicSyncResultResponse)
@@ -328,24 +381,24 @@ def ignore_epic_entries(payload: SyncEpicEntriesRequest, db: Session = Depends(g
 
 @router.post("/api/integrations/epic/{catalog_item_id}/ignore", response_model=EpicEntryResponse)
 def ignore_epic_entry(catalog_item_id: str, db: Session = Depends(get_db)) -> EpicEntryResponse:
-    return _epic_entry_response(epic_service.ignore_entry(db, catalog_item_id))
+    return _epic_entry_response(db, epic_service.ignore_entry(db, catalog_item_id))
 
 
 @router.post("/api/integrations/epic/{catalog_item_id}/unignore", response_model=EpicEntryResponse)
 def unignore_epic_entry(catalog_item_id: str, db: Session = Depends(get_db)) -> EpicEntryResponse:
-    return _epic_entry_response(epic_service.unignore_entry(db, catalog_item_id))
+    return _epic_entry_response(db, epic_service.unignore_entry(db, catalog_item_id))
 
 
 @router.post("/api/integrations/epic/{catalog_item_id}/relink", response_model=EpicEntryResponse)
 def relink_epic_entry(
     catalog_item_id: str, payload: RelinkSteamEntryRequest, db: Session = Depends(get_db)
 ) -> EpicEntryResponse:
-    return _epic_entry_response(epic_service.relink_entry(db, catalog_item_id, payload.game_id))
+    return _epic_entry_response(db, epic_service.relink_entry(db, catalog_item_id, payload.game_id))
 
 
 @router.post("/api/integrations/epic/{catalog_item_id}/unlink", response_model=EpicEntryResponse)
 def unlink_epic_entry(catalog_item_id: str, db: Session = Depends(get_db)) -> EpicEntryResponse:
-    return _epic_entry_response(epic_service.unlink_entry(db, catalog_item_id))
+    return _epic_entry_response(db, epic_service.unlink_entry(db, catalog_item_id))
 
 
 @router.get("/api/integrations/epic/{catalog_item_id}/store-details", response_model=GogStoreDetailsResponse)
@@ -472,7 +525,7 @@ def save_gog_download(download_id: int, token: str, filename: str, db: Session =
     return FileResponse(path, media_type="application/octet-stream", filename=row.filename)
 
 
-def _epic_entry_response(item: epic_service.EpicEntryWithStatus) -> EpicEntryResponse:
+def _epic_entry_response(db: Session, item: epic_service.EpicEntryWithStatus) -> EpicEntryResponse:
     entry = item.entry
     game = entry.game
     return EpicEntryResponse(
@@ -484,6 +537,9 @@ def _epic_entry_response(item: epic_service.EpicEntryWithStatus) -> EpicEntryRes
         game_slug=game.slug if game else None,
         game_cover_url=game.cover_url if game else None,
         epic_cover_url=entry.epic_cover_url,
+        # Always the platform the row will land on: the stored tag-decided platform,
+        # else the platform picked for Epic Store Sync, resolved server-side.
+        platform_name=epic_service.effective_platform(db, entry).name,
     )
 
 

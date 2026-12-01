@@ -17,6 +17,7 @@ from app.services.igdb_client import (
     epic_title_key,
 )
 from app.services.job_registry import JobDefinition
+from app.services.sync_manual_match import find_unique_manual_game
 
 JOB_EPIC_IMPORT = "epic_import"
 
@@ -83,6 +84,16 @@ async def _cache_and_match(
                 name=game.name,
                 cover_url=game.cover_url,
             )
+            # Re-resolve the landing platform from this run's tags: a mobile-only or
+            # Mac-only title lands on its platform, a title whose tags now say
+            # Windows goes back to the picked/default platform (stored platform
+            # cleared), and a run with no usable tags leaves the stored platform
+            # alone — a flaky catalog response must not erase a decision.
+            platform = epic_service.resolve_tag_platform(db, game.platform_tags)
+            if platform is not None:
+                epic_repository.set_platform_id(db, entry, platform.id)
+            elif epic_service.tags_include_windows(game.platform_tags):
+                epic_repository.set_platform_id(db, entry, None)
             db.commit()
             if entry.game_id is None and not entry.dismissed:
                 to_match.append(game)
@@ -95,16 +106,25 @@ async def _cache_and_match(
     done = total - len(to_match)
     report_progress(done, total)
 
-    for batch in _batches(to_match):
-        try:
-            igdb_ids = await _match_batch(igdb_client, batch)
-        except Exception as exc:  # noqa: BLE001 - one failed lookup batch must not abort the rest
+    # The IGDB lookups for all batches run at once — the IGDB client spaces
+    # request starts 0.25s apart itself, so the 4/s tier still holds while
+    # responses overlap — and the results are applied in batch order, so
+    # progress reporting and row outcomes match the sequential run exactly.
+    match_batches = _batches(to_match)
+    match_results = await asyncio.gather(
+        *(_match_batch(igdb_client, batch) for batch in match_batches),
+        return_exceptions=True,
+    )
+    for batch, match_result in zip(match_batches, match_results, strict=True):
+        if isinstance(match_result, Exception):
+            # One failed lookup batch must not abort the rest.
             for game in batch:
                 succeeded -= 1
-                failures.append({"gameId": game.catalog_item_id, "gameName": game.name, "error": str(exc)})
+                failures.append({"gameId": game.catalog_item_id, "gameName": game.name, "error": str(match_result)})
             done += len(batch)
             report_progress(done, total)
             continue
+        igdb_ids = match_result
 
         for game in batch:
             igdb_id = igdb_ids.get(game.catalog_item_id)
@@ -119,6 +139,24 @@ async def _cache_and_match(
                     db.rollback()
                     succeeded -= 1
                     failures.append({"gameId": game.catalog_item_id, "gameName": game.name, "error": str(exc)})
+            else:
+                # No IGDB match: fall back to a lone hand-added game with the same
+                # (normalized) name, if there is one. Best-effort and local-only, so
+                # a failure here is never an import failure — the entry just stays
+                # unmatched. Only entries that are still unlinked are in to_match,
+                # so an existing link (relink, custom-game link) is never touched.
+                # Several Epic entries may point at the same manual game (the PC
+                # and Android listings of one title), so — unlike the other stores —
+                # no already-linked game is excluded here.
+                try:
+                    manual = find_unique_manual_game(db, game.name)
+                    if manual is not None:
+                        entry = epic_repository.get_entry(db, game.catalog_item_id)
+                        if entry is not None and entry.game_id is None:
+                            epic_repository.set_game_id(db, entry, manual.id)
+                            db.commit()
+                except Exception:  # noqa: BLE001 - see comment above
+                    db.rollback()
             done += 1
             report_progress(done, total)
 
