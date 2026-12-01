@@ -1706,15 +1706,21 @@ def merge_game(db: Session, source: Game, target: Game) -> None:
         target.user_rating = source.user_rating
     # Source's IGDB Import match goes with it (target is linked, so has none to keep).
     db.execute(delete(IgdbImportEntry).where(IgdbImportEntry.game_id == source.id))
-    # A GOG Sync or Epic Store Sync match follows the game, unless the target already has one
+    # A GOG Sync match follows the game, unless the target already has one
     # of its own in that table.
-    for gog_model in (GogLibraryEntry, GogWishlistEntry, EpicLibraryEntry):
+    for gog_model in (GogLibraryEntry, GogWishlistEntry):
         target_has_gog = db.scalar(select(exists().where(gog_model.game_id == target.id)))
         db.execute(
             update(gog_model)
             .where(gog_model.game_id == source.id)
             .values(game_id=None if target_has_gog else target.id)
         )
+    # An Epic Store Sync match follows the game: several Epic entries may point at
+    # one game (the per-platform listings of a single title), so every source
+    # entry moves to the target.
+    db.execute(
+        update(EpicLibraryEntry).where(EpicLibraryEntry.game_id == source.id).values(game_id=target.id)
+    )
     db.execute(update(GogDownload).where(GogDownload.game_id == source.id).values(game_id=target.id))
     # What a connector reported as the source game is the target now (its copies moved too).
     db.execute(update(ConnectorGame).where(ConnectorGame.game_id == source.id).values(game_id=target.id))

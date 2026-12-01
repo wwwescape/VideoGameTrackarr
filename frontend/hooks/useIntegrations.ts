@@ -7,9 +7,12 @@ import {
   ignoreEpicEntries,
   ignoreEpicEntry,
   relinkEpicEntry,
+  resetEpicImport,
   syncEpicEntries,
   unignoreEpicEntry,
   unlinkEpicEntry,
+  updateEpicMobileSyncPlatform,
+  updateSyncPlatform,
   type EpicStatus,
   connectGog,
   deleteGogDownload,
@@ -433,6 +436,32 @@ export function useRelinkEpicEntry() {
   );
 }
 
+export function useUpdateSyncPlatform(store: "epic") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (platformId: number | null) => updateSyncPlatform(store, platformId),
+    onSuccess: (status) => queryClient.setQueryData(["integrations-status"], status),
+  });
+}
+
+export function useUpdateEpicMobileSyncPlatform(kind: "android" | "ios") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (platformId: number | null) => updateEpicMobileSyncPlatform(kind, platformId),
+    onSuccess: (status) => queryClient.setQueryData(["integrations-status"], status),
+  });
+}
+
 export function useUnlinkEpicEntry() {
   return useEpicEntriesMutation(unlinkEpicEntry);
+}
+
+// Each reset wipes one store's sync-entry cache; the sync page refetches empty
+// afterwards. Library games are untouched, so no "games" invalidation is needed.
+export function useResetEpicImport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: resetEpicImport,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["epic-entries"] }),
+  });
 }

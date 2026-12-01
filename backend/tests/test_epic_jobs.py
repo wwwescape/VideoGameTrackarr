@@ -205,3 +205,32 @@ def test_lookups_are_batched_by_id_count(monkeypatch):
 
     # Two ids each (catalog item id and namespace), so two games per batch of four.
     assert [len(batch) for batch in batches] == [2, 2, 1]
+
+
+def test_a_failed_lookup_batch_does_not_abort_the_other_batches(db_session, test_user, monkeypatch):
+    # The lookup batches run concurrently, so a failure in one must still be
+    # contained to that batch — the others match and link as before.
+    monkeypatch.setattr(epic_jobs, "EPIC_LOOKUP_BATCH_SIZE", 4)
+    _connect(db_session, test_user)
+    _seed_game(db_session, igdb_id=1, name="A")
+    _seed_game(db_session, igdb_id=2, name="B")
+    _fake_library(monkeypatch, [_owned("a", "A"), _owned("b", "B"), _owned("c", "C"), _owned("d", "D")])
+
+    async def fake_lookup(self, uids):
+        if any(uid in ("c", "ns-c", "d", "ns-d") for uid in uids):
+            raise RuntimeError("IGDB is down")
+        return {uid: igdb_id for uid, igdb_id in (("a", 1), ("ns-a", 1), ("b", 2), ("ns-b", 2)) if uid in uids}
+
+    async def fake_title_lookup(self, titles):
+        return {}
+
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
+
+    result = epic_jobs.run(lambda: db_session)
+
+    assert result["total"] == 4
+    assert result["succeeded"] == 2
+    assert result["failed"] == 2
+    assert {failure["gameId"] for failure in result["failures"]} == {"c", "d"}
+    assert db_session.query(EpicLibraryEntry).filter(EpicLibraryEntry.game_id.isnot(None)).count() == 2

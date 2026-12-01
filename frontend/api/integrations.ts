@@ -12,6 +12,9 @@ export interface IntegrationsStatus {
   gogUsername: string | null;
   epicConnected: boolean;
   epicDisplayName: string | null;
+  epicSyncPlatformId: number | null;
+  epicAndroidSyncPlatformId: number | null;
+  epicIosSyncPlatformId: number | null;
 }
 
 export async function getIntegrationsStatus(): Promise<IntegrationsStatus> {
@@ -23,6 +26,28 @@ export async function updateSteamId(steamId64: string | null): Promise<Integrati
   const response = await apiClient.put<IntegrationsStatus>("/api/integrations/steam", {
     steamId64,
   });
+  return response.data;
+}
+
+export async function updateSyncPlatform(
+  store: "epic",
+  platformId: number | null
+): Promise<IntegrationsStatus> {
+  const response = await apiClient.put<IntegrationsStatus>(
+    `/api/integrations/${store}/sync-platform`,
+    { platformId }
+  );
+  return response.data;
+}
+
+export async function updateEpicMobileSyncPlatform(
+  kind: "android" | "ios",
+  platformId: number | null
+): Promise<IntegrationsStatus> {
+  const response = await apiClient.put<IntegrationsStatus>(
+    `/api/integrations/epic/sync-platform/${kind}`,
+    { platformId }
+  );
   return response.data;
 }
 
@@ -423,6 +448,10 @@ export interface EpicEntry {
   gameCoverUrl: string | null;
   // The catalog's box art, shown until the entry is matched.
   epicCoverUrl: string | null;
+  // The platform the entry will land on: the stored platform's name when the
+  // entry has one, else the resolved picked/default platform name. Always
+  // populated by the server — the frontend never computes a default.
+  platformName: string | null;
 }
 
 export interface EpicSyncResult {
@@ -502,5 +531,16 @@ export async function getEpicStoreDetails(catalogItemId: string): Promise<EpicSt
   const response = await apiClient.get<EpicStoreDetails>(
     epicEntryUrl(catalogItemId, "store-details")
   );
+  return response.data;
+}
+
+// Deletes one store's sync entries so its next import starts from scratch.
+// The user's library games are never touched.
+export interface ImportResetResult {
+  cleared: number;
+}
+
+export async function resetEpicImport(): Promise<ImportResetResult> {
+  const response = await apiClient.post<ImportResetResult>("/api/integrations/epic/reset-import");
   return response.data;
 }

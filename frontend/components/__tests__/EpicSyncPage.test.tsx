@@ -58,7 +58,12 @@ vi.mock("../RelinkEpicEntryDialog", () => ({
     target ? <div role="dialog">Relink {target.epicName}</div> : null,
 }));
 
-function entry(id: string, name: string, status: EpicEntry["status"]): EpicEntry {
+function entry(
+  id: string,
+  name: string,
+  status: EpicEntry["status"],
+  platformName: string | null = "PC (Microsoft Windows)"
+): EpicEntry {
   return {
     epicCatalogItemId: id,
     epicName: name,
@@ -68,6 +73,7 @@ function entry(id: string, name: string, status: EpicEntry["status"]): EpicEntry
     gameSlug: null,
     gameCoverUrl: null,
     epicCoverUrl: null,
+    platformName,
   };
 }
 
@@ -84,6 +90,63 @@ function renderPage() {
 }
 
 const headerCheckbox = () => within(screen.getAllByRole("rowgroup")[0]).getByRole("checkbox");
+
+describe("EpicSyncPage Ignored only", { timeout: 20_000 }, () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+    epicStatus = { connected: true, displayName: "Jill", loginUrl: "https://epic.test" };
+    entries = [];
+  });
+
+  const ignoredOnlyCheckbox = () => screen.getByLabelText("Ignored only");
+
+  it("shows only ignored rows when checked, and takes precedence over Hide synced", () => {
+    entries = [
+      entry("a1", "New Game", "new"),
+      entry("a2", "Synced Game", "up_to_date"),
+      entry("a3", "Unmatched Game", "no_match"),
+      entry("a4", "Ignored Game", "ignored"),
+    ];
+    renderPage();
+
+    // Hide synced is on by default, so the ignored row starts hidden
+    expect(screen.queryByText("Ignored Game")).not.toBeInTheDocument();
+
+    fireEvent.click(ignoredOnlyCheckbox());
+
+    expect(screen.getByText("Ignored Game")).toBeInTheDocument();
+    expect(screen.queryByText("New Game")).not.toBeInTheDocument();
+    expect(screen.queryByText("Synced Game")).not.toBeInTheDocument();
+    expect(screen.queryByText("Unmatched Game")).not.toBeInTheDocument();
+    expect(screen.getByText("1–1 of 1")).toBeInTheDocument();
+
+    // Turning Hide synced off must not bring the other rows back while
+    // Ignored only is on
+    fireEvent.click(screen.getByLabelText("Hide synced"));
+    expect(screen.getByText("Ignored Game")).toBeInTheDocument();
+    expect(screen.queryByText("New Game")).not.toBeInTheDocument();
+
+    // Unchecking returns to the previous filter (Hide synced off: everything)
+    fireEvent.click(ignoredOnlyCheckbox());
+    expect(screen.getByText("New Game")).toBeInTheDocument();
+    expect(screen.getByText("Synced Game")).toBeInTheDocument();
+    expect(screen.getByText("Unmatched Game")).toBeInTheDocument();
+  });
+
+  it("says so when nothing is ignored, and remembers the checkbox for the session", () => {
+    entries = [entry("a1", "New Game", "new")];
+    const { unmount } = renderPage();
+
+    fireEvent.click(ignoredOnlyCheckbox());
+    expect(screen.getByText("No ignored entries.")).toBeInTheDocument();
+    unmount();
+
+    renderPage();
+    expect(ignoredOnlyCheckbox()).toBeChecked();
+    expect(screen.getByText("No ignored entries.")).toBeInTheDocument();
+  });
+});
 
 describe("EpicSyncPage", { timeout: 20_000 }, () => {
   beforeEach(() => {
@@ -134,6 +197,9 @@ describe("EpicSyncPage", { timeout: 20_000 }, () => {
     ];
     renderPage();
 
+    // Hide synced is on by default — turn it off to see every status
+    fireEvent.click(screen.getByLabelText("Hide synced"));
+
     for (const label of ["New", "Up to date", "No catalog match", "Ignored"]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
@@ -170,6 +236,19 @@ describe("EpicSyncPage", { timeout: 20_000 }, () => {
     await waitFor(() => expect(sync).toHaveBeenCalledWith(["a1", "a2"]));
   });
 
+  it("syncs all actionable rows with Sync all", async () => {
+    entries = [entry("a1", "One", "new"), entry("a2", "Two", "new"), entry("a3", "Done", "up_to_date")];
+    sync.mockResolvedValue({ synced: 2, failed: 0, failures: [] });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sync all" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/This will add 2 games to your library/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Sync" }));
+    await waitFor(() => expect(sync).toHaveBeenCalledWith(["a1", "a2"]));
+  });
+
   it("hides synced and ignored rows but keeps No catalog match", () => {
     entries = [
       entry("a1", "New Game", "new"),
@@ -179,12 +258,18 @@ describe("EpicSyncPage", { timeout: 20_000 }, () => {
     ];
     renderPage();
 
-    fireEvent.click(screen.getByLabelText("Hide synced"));
-
+    // Hide synced is on by default
+    expect(screen.getByLabelText("Hide synced")).toBeChecked();
     expect(screen.getByText("New Game")).toBeInTheDocument();
     expect(screen.getByText("Unmatched Game")).toBeInTheDocument();
     expect(screen.queryByText("Synced Game")).not.toBeInTheDocument();
     expect(screen.queryByText("Ignored Game")).not.toBeInTheDocument();
+
+    // Turning it off brings the hidden rows back
+    fireEvent.click(screen.getByLabelText("Hide synced"));
+
+    expect(screen.getByText("Synced Game")).toBeInTheDocument();
+    expect(screen.getByText("Ignored Game")).toBeInTheDocument();
   });
 
   it("ignores the selection after confirming", async () => {
@@ -203,10 +288,35 @@ describe("EpicSyncPage", { timeout: 20_000 }, () => {
     unignore.mockResolvedValue(entry("a4", "Ignored Game", "no_match"));
     renderPage();
 
+    // Hide synced is on by default — turn it off to see the ignored row
+    fireEvent.click(screen.getByLabelText("Hide synced"));
+
     fireEvent.click(screen.getByRole("button", { name: "Un-ignore" }));
 
     await waitFor(() => expect(unignore).toHaveBeenCalledWith("a4"));
     expect(toast.info).toHaveBeenCalled();
+  });
+
+  it("shows the landing platform next to the status on each row", () => {
+    entries = [
+      entry("a1", "Mobile Game", "new", "Android"),
+      entry("a2", "Desktop Game", "new", "PC (Microsoft Windows)"),
+    ];
+    renderPage();
+
+    expect(screen.getByText("Android")).toBeInTheDocument();
+    expect(screen.getByText("PC (Microsoft Windows)")).toBeInTheDocument();
+  });
+
+  it("shows no platform chip when the platform is null", () => {
+    entries = [entry("a1", "Unknown Platform Game", "new", null)];
+    renderPage();
+
+    const row = screen.getByText("Unknown Platform Game").closest("tr");
+    expect(row).not.toBeNull();
+    // Only the status chip renders — no empty platform chip.
+    expect(row!.querySelectorAll(".MuiChip-root")).toHaveLength(1);
+    expect(screen.getByText("New")).toBeInTheDocument();
   });
 
   it("lets an unmatched row be linked to a library game", () => {

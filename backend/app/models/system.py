@@ -38,6 +38,23 @@ class User(TimestampMixin, Base):
     )
     epic_account_id: Mapped[str | None] = mapped_column(String(64), comment="Connected Epic account id")
     epic_display_name: Mapped[str | None] = mapped_column(String(64), comment="Connected Epic account's display name")
+    # The platform Epic Store Sync lands new copies on, chosen on the Integrations page.
+    # Null means the store default (PC (Microsoft Windows)). No foreign key — deleting
+    # a platform must never be blocked by this; a stored id that no longer resolves
+    # falls back to the default at sync time.
+    epic_sync_platform_id: Mapped[int | None] = mapped_column(
+        Integer, comment="Platform Epic Store Sync lands new copies on — null means PC (Microsoft Windows)"
+    )
+    # The platform Epic Android-only / iOS-only titles land on, chosen on the
+    # Integrations page under the Epic section. Null means the store default
+    # for that kind (the IGDB Android / iOS row). Same no-foreign-key rule as
+    # the per-store pick above.
+    epic_android_sync_platform_id: Mapped[int | None] = mapped_column(
+        Integer, comment="Platform Epic Android-only titles land on — null means the IGDB Android row"
+    )
+    epic_ios_sync_platform_id: Mapped[int | None] = mapped_column(
+        Integer, comment="Platform Epic iOS-only titles land on — null means the IGDB iOS row"
+    )
     currency: Mapped[str | None] = mapped_column(
         String(3), comment="Display currency (ISO 4217 code), shared by every browser"
     )

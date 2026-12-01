@@ -100,7 +100,8 @@ const EpicSyncPage = () => {
   const [ignoreTarget, setIgnoreTarget] = useState<EpicEntry[] | null>(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const [hideSynced, setHideSynced] = useSessionState("epicSync.hideSynced", false);
+  const [hideSynced, setHideSynced] = useSessionState("epicSync.hideSynced", true);
+  const [ignoredOnly, setIgnoredOnly] = useSessionState("epicSync.ignoredOnly", false);
 
   const isImporting = jobs?.find((job) => job.id === EPIC_IMPORT_JOB_ID)?.run.status === "running";
   const connected = epicStatus?.connected ?? false;
@@ -146,9 +147,16 @@ const EpicSyncPage = () => {
     </SortHeaderCell>
   );
 
+  // "Ignored only" takes precedence over "Hide synced" (which normally hides ignored
+  // rows): only ignored rows show, paged normally.
   const displayedRows = useMemo(
-    () => (hideSynced ? rows.filter((entry) => !isRowDone(entry)) : rows),
-    [rows, hideSynced]
+    () =>
+      ignoredOnly
+        ? rows.filter((entry) => entry.status === "ignored")
+        : hideSynced
+          ? rows.filter((entry) => !isRowDone(entry))
+          : rows,
+    [rows, hideSynced, ignoredOnly]
   );
   const lastPage = Math.max(0, Math.ceil(displayedRows.length / rowsPerPage) - 1);
   const currentPage = Math.min(page, lastPage);
@@ -160,6 +168,7 @@ const EpicSyncPage = () => {
   // Selection works exactly like GOG Sync's: per page with the header checkbox, across pages
   // with "Select all N games", shift-click ranges over what's on screen.
   const allActionableKeys = useMemo(() => rows.filter(isRowActionable).map(rowKey), [rows]);
+  const actionableRows = useMemo(() => rows.filter(isRowActionable), [rows]);
   const selectedRows = rows.filter(
     (entry) => selectedSet.has(rowKey(entry)) && isRowActionable(entry)
   );
@@ -411,7 +420,12 @@ const EpicSyncPage = () => {
           )}
         </TableCell>
         <TableCell>
-          <Chip size="small" color={chip.color} label={t(chip.labelKey)} />
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+            <Chip size="small" color={chip.color} label={t(chip.labelKey)} />
+            {entry.platformName !== null && (
+              <Chip size="small" variant="outlined" label={entry.platformName} />
+            )}
+          </Stack>
         </TableCell>
         <TableCell align="right">{renderActions(entry)}</TableCell>
       </TableRow>
@@ -524,29 +538,54 @@ const EpicSyncPage = () => {
               </Button>
             </Stack>
           ) : (
-            <Tooltip title={t("insights.epicSync.hideSyncedTooltip")} describeChild>
+            <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0, alignItems: "center" }}>
+              <Tooltip title={t("insights.epicSync.hideSyncedTooltip")} describeChild>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={hideSynced}
+                      onChange={(event) => {
+                        setHideSynced(event.target.checked);
+                        setPage(0);
+                      }}
+                    />
+                  }
+                  label={t("insights.epicSync.hideSyncedLabel")}
+                  sx={{ flexShrink: 0, mr: 0 }}
+                />
+              </Tooltip>
               <FormControlLabel
                 control={
-                  <Switch
-                    checked={hideSynced}
+                  <Checkbox
+                    checked={ignoredOnly}
                     onChange={(event) => {
-                      setHideSynced(event.target.checked);
+                      setIgnoredOnly(event.target.checked);
                       setPage(0);
                     }}
                   />
                 }
-                label={t("insights.epicSync.hideSyncedLabel")}
+                label={t("insights.epicSync.ignoredOnlyLabel")}
                 sx={{ flexShrink: 0, mr: 0 }}
               />
-            </Tooltip>
+            </Stack>
           )}
+          <Button
+            startIcon={<SyncIcon />}
+            onClick={() => setConfirmTarget(actionableRows)}
+            disabled={actionableRows.length === 0 || syncEntries.isPending}
+            sx={{ flexShrink: 0 }}
+          >
+            {t("insights.epicSync.syncAllButton")}
+          </Button>
         </Toolbar>
 
         {rows.length === 0 ? (
           <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>{emptyMessage}</Box>
         ) : displayedRows.length === 0 ? (
           <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
-            {t("insights.epicSync.allSyncedState")}
+            {ignoredOnly
+              ? t("insights.epicSync.ignoredEmptyState")
+              : t("insights.epicSync.allSyncedState")}
           </Box>
         ) : (
           <TableContainer>

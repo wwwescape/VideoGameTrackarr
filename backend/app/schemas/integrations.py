@@ -17,10 +17,17 @@ class IntegrationsStatusResponse(CamelModel):
     gog_username: str | None
     epic_connected: bool
     epic_display_name: str | None
+    epic_sync_platform_id: int | None
+    epic_android_sync_platform_id: int | None
+    epic_ios_sync_platform_id: int | None
 
 
 class UpdateSteamIdRequest(CamelModel):
     steam_id_64: str | None
+
+
+class UpdateSyncPlatformRequest(CamelModel):
+    platform_id: int | None
 
 
 class SteamEntryResponse(CamelModel):
@@ -62,6 +69,11 @@ class IgnoreResultResponse(CamelModel):
     ignored: int
     failed: int
     failures: list[SyncResultFailure]
+
+
+class ImportResetResponse(CamelModel):
+    # How many sync entries were deleted for that store.
+    cleared: int
 
 
 class SteamStoreDetailsResponse(CamelModel):
@@ -155,6 +167,9 @@ class EpicEntryResponse(CamelModel):
     game_cover_url: str | None
     # The catalog's box art, shown until the entry is matched.
     epic_cover_url: str | None
+    # The platform the row will land on when synced: the platform the catalog tags
+    # decided, else the platform picked for Epic Store Sync.
+    platform_name: str | None
 
 
 class SyncEpicEntriesRequest(CamelModel):

@@ -246,12 +246,18 @@ def test_relink_an_unmatched_entry_then_unlink_it(auth_client, db_session):
     assert unlinked["status"] == "no_match"
 
 
-def test_relink_to_a_game_another_entry_owns_is_a_conflict(auth_client, db_session):
-    taken = _game(db_session, "Taken", igdb_id=1)
-    _entry(db_session, "a", taken, name="Taken")
+def test_relink_a_second_entry_to_the_same_game_succeeds(auth_client, db_session):
+    # One game sold as separate per-platform listings (PC + Android) is two
+    # entries pointing at one game — relinking the second entry is not a conflict.
+    game = _game(db_session, "Taken", igdb_id=1)
+    _entry(db_session, "a", game, name="Taken")
     _entry(db_session, "b", None, name="Other")
 
-    assert auth_client.post("/api/integrations/epic/b/relink", json={"gameId": taken.id}).status_code == 409
+    response = auth_client.post("/api/integrations/epic/b/relink", json={"gameId": game.id})
+
+    assert response.status_code == 200
+    assert response.json()["gameId"] == game.id
+    assert db_session.query(EpicLibraryEntry).filter_by(game_id=game.id).count() == 2
 
 
 def test_actions_on_an_unknown_entry_are_404(auth_client):
