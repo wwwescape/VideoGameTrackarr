@@ -39,7 +39,9 @@ def _fake_library(monkeypatch, games, rotated_token="refresh-2"):
     monkeypatch.setattr(EpicClient, "get_owned_games", fake_get_owned_games)
 
 
-def _fake_igdb(monkeypatch, mapping, calls=None, by_title=None, title_calls=None):
+def _fake_igdb(
+    monkeypatch, mapping, calls=None, by_title=None, title_calls=None, by_game_table=None, game_table_calls=None
+):
     async def fake_lookup(self, uids):
         if calls is not None:
             calls.append(list(uids))
@@ -51,8 +53,15 @@ def _fake_igdb(monkeypatch, mapping, calls=None, by_title=None, title_calls=None
             title_calls.append(list(titles))
         return {key: igdb_id for key, igdb_id in (by_title or {}).items()}
 
+    # Keyed like the real games-table leg, by epic_title_key.
+    async def fake_game_table_lookup(self, titles):
+        if game_table_calls is not None:
+            game_table_calls.append(list(titles))
+        return {key: igdb_id for key, igdb_id in (by_game_table or {}).items()}
+
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
 
 
 @pytest.fixture(autouse=True)
@@ -224,8 +233,12 @@ def test_a_failed_lookup_batch_does_not_abort_the_other_batches(db_session, test
     async def fake_title_lookup(self, titles):
         return {}
 
+    async def fake_game_table_lookup(self, titles):
+        return {}
+
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
 
     result = epic_jobs.run(lambda: db_session)
 
@@ -234,3 +247,136 @@ def test_a_failed_lookup_batch_does_not_abort_the_other_batches(db_session, test
     assert result["failed"] == 2
     assert {failure["gameId"] for failure in result["failures"]} == {"c", "d"}
     assert db_session.query(EpicLibraryEntry).filter(EpicLibraryEntry.game_id.isnot(None)).count() == 2
+
+
+def test_games_table_leg_links_an_entry_the_source_26_leg_missed(db_session, test_user, monkeypatch):
+    game_id = _seed_game(db_session, igdb_id=777, name="Some Game").id
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "Some Game")])
+    title_calls: list[list[str]] = []
+    game_table_calls: list[list[str]] = []
+    _fake_igdb(
+        monkeypatch,
+        {},
+        by_title={},
+        title_calls=title_calls,
+        by_game_table={"some game": 777},
+        game_table_calls=game_table_calls,
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    assert db_session.query(EpicLibraryEntry).one().game_id == game_id
+    # The source-26 leg tried the raw title first and missed; the games-table leg
+    # then tried the same raw title and hit.
+    assert title_calls == [["Some Game"]]
+    assert game_table_calls == [["Some Game"]]
+
+
+def test_source_26_match_wins_and_the_games_table_leg_never_runs_for_it(db_session, test_user, monkeypatch):
+    game_id = _seed_game(db_session, igdb_id=113598, name="Deathloop").id
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "Deathloop")])
+    game_table_calls: list[list[str]] = []
+    _fake_igdb(
+        monkeypatch,
+        {},
+        by_title={"deathloop": 113598},
+        by_game_table={"deathloop": 999},
+        game_table_calls=game_table_calls,
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    assert db_session.query(EpicLibraryEntry).one().game_id == game_id
+    assert game_table_calls == []
+
+
+def test_normalized_source_26_variant_matches_when_the_raw_title_does_not(db_session, test_user, monkeypatch):
+    game_id = _seed_game(db_session, igdb_id=100, name="Civilization VI").id
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "Sid Meier's Civilization VI")])
+    title_calls: list[list[str]] = []
+    game_table_calls: list[list[str]] = []
+    _fake_igdb(
+        monkeypatch,
+        {},
+        by_title={"civilization vi": 100},
+        title_calls=title_calls,
+        by_game_table={},
+        game_table_calls=game_table_calls,
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    assert db_session.query(EpicLibraryEntry).one().game_id == game_id
+    # Raw first, then the normalized form — and the games-table leg never ran.
+    assert title_calls == [["Sid Meier's Civilization VI"], ["Civilization VI"]]
+    assert game_table_calls == []
+
+
+def test_edition_suffix_variant_matches_when_the_raw_title_does_not(db_session, test_user, monkeypatch):
+    game_id = _seed_game(db_session, igdb_id=200, name="Hades").id
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "Hades: Game of the Year Edition")])
+    title_calls: list[list[str]] = []
+    _fake_igdb(monkeypatch, {}, by_title={"hades": 200}, title_calls=title_calls)
+
+    epic_jobs.run(lambda: db_session)
+
+    assert db_session.query(EpicLibraryEntry).one().game_id == game_id
+    assert title_calls == [["Hades: Game of the Year Edition"], ["Hades"]]
+
+
+def test_a_normalized_match_never_beats_an_exact_one(db_session, test_user, monkeypatch):
+    exact_id = _seed_game(db_session, igdb_id=300, name="Game: Definitive Edition").id
+    _seed_game(db_session, igdb_id=400, name="Game")
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "Game: Definitive Edition")])
+    title_calls: list[list[str]] = []
+    game_table_calls: list[list[str]] = []
+    _fake_igdb(
+        monkeypatch,
+        {},
+        by_title={"game: definitive edition": 300, "game": 400},
+        title_calls=title_calls,
+        by_game_table={"game": 400},
+        game_table_calls=game_table_calls,
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    # The raw title matched its own game first; the normalized "Game" (a different
+    # game) was never even tried for this entry.
+    assert db_session.query(EpicLibraryEntry).one().game_id == exact_id
+    assert title_calls == [["Game: Definitive Edition"]]
+    assert game_table_calls == []
+
+
+def test_games_table_leg_tries_the_normalized_title_when_the_raw_one_misses(db_session, test_user, monkeypatch):
+    game_id = _seed_game(db_session, igdb_id=500, name="Civilization VI").id
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [_owned("a", "Sid Meier's Civilization VI: Definitive Edition")])
+    title_calls: list[list[str]] = []
+    game_table_calls: list[list[str]] = []
+    _fake_igdb(
+        monkeypatch,
+        {},
+        by_title={},
+        title_calls=title_calls,
+        by_game_table={"civilization vi": 500},
+        game_table_calls=game_table_calls,
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    assert db_session.query(EpicLibraryEntry).one().game_id == game_id
+    # Both legs tried the raw title, then both tried the stripped form.
+    assert title_calls == [
+        ["Sid Meier's Civilization VI: Definitive Edition"],
+        ["Civilization VI"],
+    ]
+    assert game_table_calls == [
+        ["Sid Meier's Civilization VI: Definitive Edition"],
+        ["Civilization VI"],
+    ]

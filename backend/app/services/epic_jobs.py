@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from sqlalchemy import select
@@ -13,6 +13,7 @@ from app.services.igdb_client import (
     EPIC_LOOKUP_BATCH_SIZE,
     EPIC_NAME_BATCH_SIZE,
     IGDBClient,
+    epic_normalized_title_for_lookup,
     epic_title_for_lookup,
     epic_title_key,
 )
@@ -166,23 +167,49 @@ async def _cache_and_match(
 async def _match_batch(igdb_client: IGDBClient, batch: list[EpicOwnedGame]) -> dict[str, int]:
     """Catalog item id -> IGDB game id for the games IGDB knows. First by Epic's ids, in case
     IGDB has one of them; then, since IGDB keys Epic games by store offer id (which the library
-    doesn't give), the rest by store title among IGDB's Epic Games Store entries."""
+    doesn't give), the rest by store title among IGDB's Epic Games Store entries; then, for
+    titles IGDB has no source-26 row for, by title against IGDB's main games table. Each title
+    is tried raw first, then with edition suffixes / the "Sid Meier's" prefix stripped — a
+    normalized match never beats an exact one, because the exact pass always runs first and
+    each later pass only covers games still unmatched."""
     by_uid = await igdb_client.get_igdb_ids_for_epic_uids([uid for game in batch for uid in game.lookup_ids()])
     matched = {
         game.catalog_item_id: igdb_id
         for game in batch
         if (igdb_id := next((by_uid[uid] for uid in game.lookup_ids() if uid in by_uid), None)) is not None
     }
-    by_title = [game for game in batch if game.catalog_item_id not in matched]
-    for start in range(0, len(by_title), EPIC_NAME_BATCH_SIZE):
-        chunk = by_title[start : start + EPIC_NAME_BATCH_SIZE]
-        titles = list(dict.fromkeys(epic_title_for_lookup(game.name) for game in chunk))
-        by_name = await igdb_client.get_igdb_ids_for_epic_names(titles)
+    for lookup, title_fn in (
+        (igdb_client.get_igdb_ids_for_epic_names, epic_title_for_lookup),
+        (igdb_client.get_igdb_ids_for_epic_names, epic_normalized_title_for_lookup),
+        (igdb_client.get_igdb_ids_for_game_names, epic_title_for_lookup),
+        (igdb_client.get_igdb_ids_for_game_names, epic_normalized_title_for_lookup),
+    ):
+        await _match_by_titles(batch, matched, lookup, title_fn)
+    return matched
+
+
+async def _match_by_titles(
+    batch: list[EpicOwnedGame],
+    matched: dict[str, int],
+    lookup: Callable[[list[str]], Awaitable[dict[str, int]]],
+    title_fn: Callable[[str], str | None],
+) -> None:
+    """One title-lookup pass over the games still unmatched: sends each game's title
+    (transformed by title_fn — None means the game has no variant to try, so it is
+    skipped) in EPIC_NAME_BATCH_SIZE chunks and records any exact-one hit. Mutates
+    matched in place."""
+    pending = [game for game in batch if game.catalog_item_id not in matched]
+    variants = {game.catalog_item_id: variant for game in pending if (variant := title_fn(game.name)) is not None}
+    for start in range(0, len(pending), EPIC_NAME_BATCH_SIZE):
+        chunk = [game for game in pending[start : start + EPIC_NAME_BATCH_SIZE] if game.catalog_item_id in variants]
+        if not chunk:
+            continue
+        titles = list(dict.fromkeys(variants[game.catalog_item_id] for game in chunk))
+        by_name = await lookup(titles)
         for game in chunk:
-            igdb_id = by_name.get(epic_title_key(game.name))
+            igdb_id = by_name.get(epic_title_key(variants[game.catalog_item_id]))
             if igdb_id is not None:
                 matched[game.catalog_item_id] = igdb_id
-    return matched
 
 
 def _batches(games: list[EpicOwnedGame]) -> list[list[EpicOwnedGame]]:

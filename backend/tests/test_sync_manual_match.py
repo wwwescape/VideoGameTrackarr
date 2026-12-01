@@ -138,8 +138,12 @@ def _epic_igdb(monkeypatch, mapping):
     async def fake_title_lookup(self, titles):
         return {}
 
+    async def fake_game_table_lookup(self, titles):
+        return {}
+
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
 
 
 def _epic_owned(item_id: str, name: str) -> EpicOwnedGame:

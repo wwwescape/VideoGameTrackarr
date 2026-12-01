@@ -10,6 +10,7 @@ from app.services.igdb_client import (
     IGDB_TOKEN_URL,
     IGDBClient,
     IGDBCredentialsError,
+    epic_normalized_title_for_lookup,
     epic_title_key,
     extract_play_fields,
     extract_store_urls,
@@ -387,3 +388,61 @@ async def test_epic_titles_match_only_igdbs_epic_entries_and_skip_ambiguous_ones
 
 def test_epic_title_key_ignores_trademark_signs_spacing_and_case():
     assert epic_title_key("Dishonored®: Death  of the Outsider™") == "dishonored: death of the outsider"
+
+
+@respx.mock
+async def test_get_igdb_ids_for_game_names_matches_base_games_and_skips_dlcs_and_ambiguous_ones():
+    respx.post(IGDB_TOKEN_URL).mock(return_value=TOKEN_RESPONSE)
+    route = respx.post(f"{IGDB_API_BASE}/games").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {"id": 1, "name": "Hades", "game_type": 0},
+                {"id": 2, "name": "Hades", "game_type": 0},
+                {"id": 3, "name": "Control", "game_type": None},
+                {"id": 4, "name": "Control: The Foundation", "game_type": 1},
+                {"id": 5, "name": "Control: The Foundation", "game_type": 0},
+            ],
+        )
+    )
+    client = make_client()
+
+    result = await client.get_igdb_ids_for_game_names(["Hades", "Control", "Control: The Foundation"])
+
+    # "Hades" maps to two base games, so it is left out rather than guessed; the DLC
+    # row for "Control: The Foundation" is skipped, leaving its base-game row.
+    assert result == {
+        epic_title_key("Control"): 3,
+        epic_title_key("Control: The Foundation"): 5,
+    }
+    body = route.calls.last.request.content.decode()
+    assert 'name = ("Hades", "Control", "Control: The Foundation")' in body
+    assert "(game_type = 0 | game_type = null)" in body
+    await client.aclose()
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Hades", None),
+        ("DEATHLOOP", None),
+        ("Sid Meier's Civilization VI", "Civilization VI"),
+        ("Sid Meier’s Civilization VI", "Civilization VI"),
+        ("Hades: Game of the Year Edition", "Hades"),
+        ("Hades: GOTY Edition", "Hades"),
+        ("Hades - Deluxe Edition", "Hades"),
+        ("Hades: Complete Edition", "Hades"),
+        ("Hades: Definitive Edition", "Hades"),
+        ("Hades: Gold Edition", "Hades"),
+        ("Hades: Ultimate Edition", "Hades"),
+        ("Hades: Enhanced Edition", "Hades"),
+        ("Hades Remastered", "Hades"),
+        ("Hades Remaster", "Hades"),
+        ("Sid Meier's Civilization VI: Gathering Storm — Deluxe Edition", "Civilization VI: Gathering Storm"),
+        ("The Witcher 3: Wild Hunt - Game of the Year Edition", "The Witcher 3: Wild Hunt"),
+        ("Game: GOTY Edition Remastered", "Game"),
+        ("Dishonored®: Death of the Outsider™", None),
+    ],
+)
+def test_epic_normalized_title_for_lookup_strips_edition_suffixes_and_sid_meiers_prefix(title, expected):
+    assert epic_normalized_title_for_lookup(title) == expected

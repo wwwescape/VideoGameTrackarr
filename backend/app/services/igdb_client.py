@@ -224,6 +224,55 @@ def epic_title_for_lookup(title: str) -> str:
     return " ".join(_TRADEMARK_SIGNS.sub("", title).split())
 
 
+# Edition suffixes a catalog title can carry while IGDB files the game under its base
+# title ("Hades: Game of the Year Edition" is IGDB's "Hades"), longest first so the
+# alternation below prefers the whole suffix over a shorter tail of it.
+_EDITION_SUFFIXES = (
+    "game of the year edition",
+    "remastered edition",
+    "collector's edition",
+    "anniversary edition",
+    "definitive edition",
+    "complete edition",
+    "deluxe edition",
+    "enhanced edition",
+    "special edition",
+    "ultimate edition",
+    "goty edition",
+    "gold edition",
+    "director's cut",
+    "remastered",
+    "remaster",
+)
+_EDITION_SUFFIX_PATTERN = re.compile(
+    r"[\s:–—-]+(" + "|".join(re.escape(suffix) for suffix in _EDITION_SUFFIXES) + r")$",
+    re.IGNORECASE,
+)
+_SID_MEIER_PREFIX = re.compile(r"^sid meier['’]s\s+", re.IGNORECASE)
+
+
+def epic_normalized_title_for_lookup(title: str) -> str | None:
+    """The title with the "Sid Meier's" prefix and any edition suffix stripped, for a
+    second-chance lookup when the raw title matched nothing. Returns None when the
+    title has nothing to strip, so callers don't re-query what already failed.
+    "Sid Meier's Civilization VI: Gathering Storm — Deluxe Edition" becomes
+    "Civilization VI: Gathering Storm"; "Hades" stays None."""
+    normalized = epic_title_for_lookup(title).replace("’", "'")
+    lookup = normalized
+    # Prefix first: "Sid Meier's Civilization VI" -> "Civilization VI".
+    normalized = _SID_MEIER_PREFIX.sub("", normalized)
+    # Then edition suffixes, looping so "Game: GOTY Edition Remastered" sheds both.
+    for _ in range(3):
+        stripped = _EDITION_SUFFIX_PATTERN.sub("", normalized).strip()
+        if stripped == normalized:
+            break
+        normalized = stripped
+    normalized = normalized.rstrip(": -–—").strip()
+    if not normalized or normalized == lookup:
+        return None
+    return normalized
+
+
 def _escape_apicalypse_string(value: str) -> str:
     """Apicalypse (IGDB's query language) delimits strings with double quotes; without
     escaping, a search term containing a `"` could break out of the string and inject
@@ -503,6 +552,37 @@ class IGDBClient:
         for row in response.json():
             if "game" in row and row.get("name"):
                 games.setdefault(epic_title_key(str(row["name"])), set()).add(int(row["game"]))
+        return {key: next(iter(ids)) for key, ids in games.items() if len(ids) == 1}
+
+    async def get_igdb_ids_for_game_names(self, names: list[str]) -> dict[str, int]:
+        """IGDB game ids by exact title from the main games table, for titles with no
+        source-26 external_games row — the second leg for Epic matching, after
+        get_igdb_ids_for_epic_names. Keyed by epic_title_key, so "DEATHLOOP" and
+        "Dishonored®: Death of the Outsider™" find theirs. A title IGDB maps to more
+        than one game is left out rather than guessed. Only base games (game_type 0
+        or null): DLC, expansions and packs are out of scope for auto-matching, so a
+        DLC-titled entry never links to a DLC record here. Callers keep each batch at
+        or under EPIC_NAME_BATCH_SIZE titles."""
+        if not names:
+            return {}
+        headers = await self._auth_headers()
+        quoted = ", ".join(f'"{_escape_apicalypse_string(name)}"' for name in names)
+        body = (
+            "fields id, name, game_type;\n"
+            f"where name = ({quoted}) & (game_type = 0 | game_type = null);\n"
+            "limit 500;"
+        )
+        response = await self._request("POST", f"{IGDB_API_BASE}/games", headers=headers, content=body)
+        games: dict[str, set[int]] = {}
+        for row in response.json():
+            # The where clause already excludes DLC/expansions/packs; the client-side
+            # check is belt-and-braces for a row IGDB returns without a game_type it
+            # filtered on (a missing game_type reads as a base game, like elsewhere).
+            game_type = row.get("game_type")
+            if game_type is not None and game_type != 0:
+                continue
+            if row.get("id") and row.get("name"):
+                games.setdefault(epic_title_key(str(row["name"])), set()).add(int(row["id"]))
         return {key: next(iter(ids)) for key, ids in games.items() if len(ids) == 1}
 
     async def get_upcoming_events(self) -> list[dict]:
