@@ -12,9 +12,6 @@ export interface IntegrationsStatus {
   gogUsername: string | null;
   epicConnected: boolean;
   epicDisplayName: string | null;
-  epicSyncPlatformId: number | null;
-  epicAndroidSyncPlatformId: number | null;
-  epicIosSyncPlatformId: number | null;
 }
 
 export async function getIntegrationsStatus(): Promise<IntegrationsStatus> {
@@ -26,28 +23,6 @@ export async function updateSteamId(steamId64: string | null): Promise<Integrati
   const response = await apiClient.put<IntegrationsStatus>("/api/integrations/steam", {
     steamId64,
   });
-  return response.data;
-}
-
-export async function updateSyncPlatform(
-  store: "epic",
-  platformId: number | null
-): Promise<IntegrationsStatus> {
-  const response = await apiClient.put<IntegrationsStatus>(
-    `/api/integrations/${store}/sync-platform`,
-    { platformId }
-  );
-  return response.data;
-}
-
-export async function updateEpicMobileSyncPlatform(
-  kind: "android" | "ios",
-  platformId: number | null
-): Promise<IntegrationsStatus> {
-  const response = await apiClient.put<IntegrationsStatus>(
-    `/api/integrations/epic/sync-platform/${kind}`,
-    { platformId }
-  );
   return response.data;
 }
 
@@ -448,9 +423,8 @@ export interface EpicEntry {
   gameCoverUrl: string | null;
   // The catalog's box art, shown until the entry is matched.
   epicCoverUrl: string | null;
-  // The platform the entry will land on: the stored platform's name when the
-  // entry has one, else the resolved picked/default platform name. Always
-  // populated by the server — the frontend never computes a default.
+  // The platform the entry lands on: the Android, iOS or Mac row Epic's library says,
+  // else PC (Microsoft Windows). Always set by the server.
   platformName: string | null;
 }
 

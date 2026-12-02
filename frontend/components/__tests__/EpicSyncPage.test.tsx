@@ -158,12 +158,13 @@ describe("EpicSyncPage", { timeout: 20_000 }, () => {
     entries = [];
   });
 
-  it("has Name, VGT Status and Actions columns and no store status column", () => {
+  it("has Name, Platform, VGT Status and Actions columns and no store status column", () => {
     entries = [entry("a1", "Control", "new")];
     renderPage();
 
     const head = within(screen.getAllByRole("rowgroup")[0]);
     expect(head.getByText("Name")).toBeInTheDocument();
+    expect(head.getByText("Platform")).toBeInTheDocument();
     expect(head.getByText("VGT Status")).toBeInTheDocument();
     expect(head.getByText("Actions")).toBeInTheDocument();
     expect(screen.queryByText("GOG Status")).not.toBeInTheDocument();
@@ -297,18 +298,25 @@ describe("EpicSyncPage", { timeout: 20_000 }, () => {
     expect(toast.info).toHaveBeenCalled();
   });
 
-  it("shows the landing platform next to the status on each row", () => {
+  it("shows each row's landing platform in its own column, and sorts by it", async () => {
     entries = [
-      entry("a1", "Mobile Game", "new", "Android"),
-      entry("a2", "Desktop Game", "new", "PC (Microsoft Windows)"),
+      entry("a1", "A Desktop Game", "new", "PC (Microsoft Windows)"),
+      entry("a2", "B Mobile Game", "new", "Android"),
     ];
     renderPage();
 
-    expect(screen.getByText("Android")).toBeInTheDocument();
-    expect(screen.getByText("PC (Microsoft Windows)")).toBeInTheDocument();
+    const cells = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[3].textContent);
+    expect(cells()).toEqual(["PC (Microsoft Windows)", "Android"]);
+    fireEvent.click(within(screen.getAllByRole("rowgroup")[0]).getByText("Platform"));
+
+    await waitFor(() => expect(cells()).toEqual(["Android", "PC (Microsoft Windows)"]));
   });
 
-  it("shows no platform chip when the platform is null", () => {
+  it("leaves the platform cell empty when the platform is null", () => {
     entries = [entry("a1", "Unknown Platform Game", "new", null)];
     renderPage();
 

@@ -71,7 +71,7 @@ const STATUS_CHIP: Record<
   ignored: { color: "default", labelKey: "insights.epicSync.status.ignored" },
 };
 
-type SyncSort = "name" | "vgt_status";
+type SyncSort = "name" | "platform" | "vgt_status";
 
 // The Epic counterpart of GOG Sync: the same table, selection, Import, Sync, Ignore, Relink and
 // "Add as custom game", for owned games only. The Epic import leaves DLC out, so there is no
@@ -117,6 +117,7 @@ const EpicSyncPage = () => {
 
   const sortFields: SortField<SyncSort>[] = [
     { field: "name", label: t("insights.epicSync.columnName") },
+    { field: "platform", label: t("insights.epicSync.columnPlatform") },
     { field: "vgt_status", label: t("insights.epicSync.columnVgtStatus") },
   ];
   const sort = useListSort("epicSync.sortBy", sortFields, { field: "name", direction: "asc" });
@@ -128,6 +129,7 @@ const EpicSyncPage = () => {
         sort.sort,
         {
           name: rowName,
+          platform: (entry) => entry.platformName ?? "",
           vgt_status: (entry) => t(STATUS_CHIP[entry.status].labelKey),
         },
         rowName
@@ -419,13 +421,10 @@ const EpicSyncPage = () => {
             entry.epicName
           )}
         </TableCell>
+        {/* Where Sync puts the copy: the Android, iOS or Mac row Epic's library says, else PC. */}
+        <TableCell>{entry.platformName}</TableCell>
         <TableCell>
-          <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-            <Chip size="small" color={chip.color} label={t(chip.labelKey)} />
-            {entry.platformName !== null && (
-              <Chip size="small" variant="outlined" label={entry.platformName} />
-            )}
-          </Stack>
+          <Chip size="small" color={chip.color} label={t(chip.labelKey)} />
         </TableCell>
         <TableCell align="right">{renderActions(entry)}</TableCell>
       </TableRow>
@@ -610,6 +609,7 @@ const EpicSyncPage = () => {
                   </TableCell>
                   <TableCell />
                   {header("name")}
+                  {header("platform")}
                   {header("vgt_status")}
                   <TableCell align="right">{t("insights.epicSync.columnActions")}</TableCell>
                 </TableRow>
