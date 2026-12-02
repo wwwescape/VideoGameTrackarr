@@ -14,6 +14,7 @@ from app.services.igdb_client import (
     epic_title_key,
     extract_play_fields,
     extract_store_urls,
+    igdb_slug,
 )
 
 TOKEN_RESPONSE = httpx.Response(200, json={"access_token": "test-token", "expires_in": 3600})
@@ -391,34 +392,54 @@ def test_epic_title_key_ignores_trademark_signs_spacing_and_case():
 
 
 @respx.mock
-async def test_get_igdb_ids_for_game_names_matches_base_games_and_skips_dlcs_and_ambiguous_ones():
+async def test_games_and_editions_match_by_slug_once_and_skip_ambiguous_and_add_on_records():
     respx.post(IGDB_TOKEN_URL).mock(return_value=TOKEN_RESPONSE)
     route = respx.post(f"{IGDB_API_BASE}/games").mock(
         return_value=httpx.Response(
             200,
             json=[
-                {"id": 1, "name": "Hades", "game_type": 0},
-                {"id": 2, "name": "Hades", "game_type": 0},
-                {"id": 3, "name": "Control", "game_type": None},
-                {"id": 4, "name": "Control: The Foundation", "game_type": 1},
-                {"id": 5, "name": "Control: The Foundation", "game_type": 0},
+                {"id": 1, "slug": "hades", "game_type": 0},
+                {"id": 2, "slug": "hades--1", "game_type": 0},
+                {"id": 3, "slug": "control", "game_type": None},
+                {"id": 4, "slug": "control-the-foundation", "game_type": 1},
+                {"id": 5, "slug": "dishonored-death-of-the-outsider", "game_type": 4},
+                {"id": 6, "slug": "forza-horizon-5-premium-edition", "game_type": 3, "version_parent": 7},
             ],
         )
     )
     client = make_client()
+    titles = [
+        "Hades",
+        "Control",
+        "Control: The Foundation",
+        "Dishonored®: Death of the Outsider™",
+        "Forza Horizon 5 Premium Edition",
+    ]
 
-    result = await client.get_igdb_ids_for_game_names(["Hades", "Control", "Control: The Foundation"])
+    games = await client.get_igdb_ids_for_game_names(titles)
+    editions = await client.get_igdb_ids_for_edition_names(titles)
 
-    # "Hades" maps to two base games, so it is left out rather than guessed; the DLC
-    # row for "Control: The Foundation" is skipped, leaving its base-game row.
-    assert result == {
-        epic_title_key("Control"): 3,
-        epic_title_key("Control: The Foundation"): 5,
-    }
+    # Two games called Hades: left out. The DLC is never a game of its own; the standalone
+    # expansion is. The edition record only matches as an edition, colon or not.
+    assert games == {epic_title_key("Control"): 3, epic_title_key("Dishonored®: Death of the Outsider™"): 5}
+    assert editions == {epic_title_key("Forza Horizon 5 Premium Edition"): 6}
     body = route.calls.last.request.content.decode()
-    assert 'name = ("Hades", "Control", "Control: The Foundation")' in body
-    assert "(game_type = 0 | game_type = null)" in body
+    assert 'slug = ("hades", "control", "control-the-foundation"' in body
+    assert 'slug ~ "hades--"*' in body
     await client.aclose()
+
+
+@pytest.mark.parametrize(
+    ("title", "slug"),
+    [
+        ("Forza Horizon 5: Premium Edition", "forza-horizon-5-premium-edition"),
+        ("Pokémon: Let's Go, Pikachu!", "pokemon-lets-go-pikachu"),
+        ("Sid Meier’s Civilization® VI", "sid-meiers-civilization-vi"),
+        ("Forza Horizon 5: Hide & Seek", "forza-horizon-5-hide-and-seek"),
+    ],
+)
+def test_igdb_slug_follows_igdbs_own_slugs(title, slug):
+    assert igdb_slug(title) == slug
 
 
 @pytest.mark.parametrize(
@@ -431,18 +452,45 @@ async def test_get_igdb_ids_for_game_names_matches_base_games_and_skips_dlcs_and
         ("Hades: Game of the Year Edition", "Hades"),
         ("Hades: GOTY Edition", "Hades"),
         ("Hades - Deluxe Edition", "Hades"),
-        ("Hades: Complete Edition", "Hades"),
-        ("Hades: Definitive Edition", "Hades"),
         ("Hades: Gold Edition", "Hades"),
         ("Hades: Ultimate Edition", "Hades"),
-        ("Hades: Enhanced Edition", "Hades"),
-        ("Hades Remastered", "Hades"),
-        ("Hades Remaster", "Hades"),
+        ("Hades: Collector's Edition", "Hades"),
         ("Sid Meier's Civilization VI: Gathering Storm — Deluxe Edition", "Civilization VI: Gathering Storm"),
         ("The Witcher 3: Wild Hunt - Game of the Year Edition", "The Witcher 3: Wild Hunt"),
-        ("Game: GOTY Edition Remastered", "Game"),
+        # Often a separate IGDB game, so never stripped.
+        ("Dark Souls Remastered", None),
+        ("Hades Remaster", None),
+        ("Age of Empires II: Definitive Edition", None),
+        ("Baldur's Gate: Enhanced Edition", None),
+        ("Death Stranding Director's Cut", None),
+        ("The Elder Scrolls V: Skyrim Special Edition", None),
+        ("Hades: Complete Edition", None),
+        ("Forza Horizon 5 Premium Edition", None),
         ("Dishonored®: Death of the Outsider™", None),
     ],
 )
 def test_epic_normalized_title_for_lookup_strips_edition_suffixes_and_sid_meiers_prefix(title, expected):
     assert epic_normalized_title_for_lookup(title) == expected
+
+
+@respx.mock
+async def test_requests_from_one_client_are_spaced_out_even_when_sent_at_once(monkeypatch):
+    import asyncio
+    import time
+
+    monkeypatch.setattr(igdb_client_module, "MIN_REQUEST_INTERVAL_SECONDS", 0.05)
+    started: list[float] = []
+
+    def record(request):
+        started.append(time.monotonic())
+        return httpx.Response(200, json=[])
+
+    respx.post(f"{IGDB_API_BASE}/external_games").mock(side_effect=record)
+    client = make_client()
+
+    await asyncio.gather(*(client._request("POST", f"{IGDB_API_BASE}/external_games") for _ in range(4)))
+
+    gaps = [later - earlier for earlier, later in zip(started, started[1:], strict=False)]
+    assert len(started) == 4
+    assert all(gap >= 0.045 for gap in gaps)
+    await client.aclose()

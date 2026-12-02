@@ -9,6 +9,11 @@ from app.services.epic_client import EpicAuthError, EpicClient, EpicNotConnected
 from app.services.igdb_client import IGDBClient
 
 
+async def fake_edition_lookup(self, titles):
+    """No IGDB edition record matches unless a test says so."""
+    return {}
+
+
 def _connect(db_session, test_user, token="refresh-1"):
     test_user.epic_refresh_token = token
     db_session.commit()
@@ -62,6 +67,7 @@ def _fake_igdb(
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_edition_names", fake_edition_lookup)
 
 
 @pytest.fixture(autouse=True)
@@ -239,6 +245,7 @@ def test_a_failed_lookup_batch_does_not_abort_the_other_batches(db_session, test
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_edition_names", fake_edition_lookup)
 
     result = epic_jobs.run(lambda: db_session)
 
@@ -380,3 +387,49 @@ def test_games_table_leg_tries_the_normalized_title_when_the_raw_one_misses(db_s
         ["Sid Meier's Civilization VI: Definitive Edition"],
         ["Civilization VI"],
     ]
+
+
+def test_an_edition_record_beats_the_base_game_and_stripping_comes_last(db_session, test_user, monkeypatch):
+    from app.services.igdb_client import epic_title_key
+
+    base = _seed_game(db_session, igdb_id=141503, name="Forza Horizon 5").id
+    premium = _seed_game(db_session, igdb_id=171270, name="Forza Horizon 5: Premium Edition").id
+    hades = _seed_game(db_session, igdb_id=113112, name="Hades").id
+    _connect(db_session, test_user)
+    _fake_library(
+        monkeypatch,
+        [_owned("a", "Forza Horizon 5 Premium Edition"), _owned("b", "Hades: Game of the Year Edition")],
+    )
+    _fake_igdb(monkeypatch, {})
+    asked: list[tuple[str, list[str]]] = []
+
+    def answering(step, answers):
+        async def lookup(self, titles):
+            asked.append((step, list(titles)))
+            keys = {epic_title_key(title) for title in titles}
+            return {key: igdb_id for key, igdb_id in answers.items() if key in keys}
+
+        return lookup
+
+    # The games list would also offer the base game for the Premium title: the edition step
+    # runs first, so the edition wins.
+    monkeypatch.setattr(
+        IGDBClient,
+        "get_igdb_ids_for_edition_names",
+        answering("editions", {epic_title_key("Forza Horizon 5 Premium Edition"): 171270}),
+    )
+    monkeypatch.setattr(
+        IGDBClient,
+        "get_igdb_ids_for_game_names",
+        answering(
+            "games", {epic_title_key("Forza Horizon 5 Premium Edition"): 141503, epic_title_key("Hades"): 113112}
+        ),
+    )
+
+    epic_jobs.run(lambda: db_session)
+
+    entries = {entry.epic_catalog_item_id: entry.game_id for entry in db_session.query(EpicLibraryEntry).all()}
+    assert entries == {"a": premium, "b": hades}
+    assert base not in entries.values()
+    # Stripped titles are only asked for last, and only for what's still unmatched.
+    assert asked[-1] == ("games", ["Hades"])

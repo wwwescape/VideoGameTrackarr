@@ -33,6 +33,15 @@ job_definitions.register_builtin_jobs()
 
 
 @pytest.fixture(autouse=True)
+def _no_igdb_request_spacing(monkeypatch):
+    """IGDB requests are spaced 0.26s apart in the app; mocked in tests, the wait would only
+    slow the suite down. test_igdb_client.py turns it back on where it tests the spacing."""
+    from app.services import igdb_client
+
+    monkeypatch.setattr(igdb_client, "MIN_REQUEST_INTERVAL_SECONDS", 0)
+
+
+@pytest.fixture(autouse=True)
 def _reset_rate_limiter():
     # Without this, the 5/minute login limit (a deliberate, real rate limit — see
     # app/api/routes/auth.py) would leak across test functions, since slowapi's in-memory

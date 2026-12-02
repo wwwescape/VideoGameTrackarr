@@ -1,6 +1,10 @@
+import asyncio
 import json
 import logging
 import re
+import time
+import unicodedata
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
@@ -200,6 +204,11 @@ _retryable = retry(
 )
 
 
+# The least time between two IGDB requests from one client: IGDB allows about 4 a second.
+# Tests set it to 0 (tests/conftest.py).
+MIN_REQUEST_INTERVAL_SECONDS = 0.26
+
+
 class IGDBCredentialsError(Exception):
     """Raised when IGDB_CLIENT_ID / IGDB_CLIENT_SECRET aren't configured."""
 
@@ -227,22 +236,19 @@ def epic_title_for_lookup(title: str) -> str:
 # Edition suffixes a catalog title can carry while IGDB files the game under its base
 # title ("Hades: Game of the Year Edition" is IGDB's "Hades"), longest first so the
 # alternation below prefers the whole suffix over a shorter tail of it.
+#
+# Only edition words that never name a different game: Remastered, Definitive, Enhanced,
+# Director's Cut, Special, Anniversary and Complete editions are often their own IGDB game
+# (Dark Souls Remastered, Age of Empires II: Definitive Edition, Skyrim Special Edition...),
+# so stripping them would link the original instead. Editions IGDB does list match before
+# this ever runs (get_igdb_ids_for_edition_names).
 _EDITION_SUFFIXES = (
     "game of the year edition",
-    "remastered edition",
     "collector's edition",
-    "anniversary edition",
-    "definitive edition",
-    "complete edition",
-    "deluxe edition",
-    "enhanced edition",
-    "special edition",
     "ultimate edition",
+    "deluxe edition",
     "goty edition",
     "gold edition",
-    "director's cut",
-    "remastered",
-    "remaster",
 )
 _EDITION_SUFFIX_PATTERN = re.compile(
     r"[\s:–—-]+(" + "|".join(re.escape(suffix) for suffix in _EDITION_SUFFIXES) + r")$",
@@ -280,6 +286,25 @@ def _escape_apicalypse_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
+def igdb_slug(title: str) -> str:
+    """A title as IGDB slugs it: accents and apostrophes dropped, "&" as "and", ™/®/©
+    dropped, everything else that isn't a letter or digit a single dash. So punctuation never
+    stops a match: "Forza Horizon 5 Premium Edition" and IGDB's "Forza Horizon 5: Premium
+    Edition" share forza-horizon-5-premium-edition. IGDB gives later games with a taken slug
+    "--1", "--2"... (two games called Hades: hades, hades--1)."""
+    text = unicodedata.normalize("NFKD", _TRADEMARK_SIGNS.sub("", title))
+    text = "".join(char for char in text if not unicodedata.combining(char)).lower()
+    text = text.replace("&", " and ").replace("'", "").replace("’", "")
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+
+
+# IGDB game_type ids that are a game of their own, the kinds VGT's Add Game accepts: main game,
+# standalone expansion, remake, remaster, expanded game, port (null reads as a main game).
+# DLC, expansions, bundles, packs and the rest never auto-match.
+_STANDALONE_GAME_TYPES = {None, 0, 4, 8, 9, 10, 11}
+_SLUG_DUPLICATE_SUFFIX = re.compile(r"--\d+$")
+
+
 class IGDBClient:
     def __init__(
         self,
@@ -295,6 +320,10 @@ class IGDBClient:
         self._cache = cache or get_cache()
         self._access_token: str | None = None
         self._token_expires_at: datetime | None = None
+        # Request spacing (see _space_requests): created on first use, so it belongs to the
+        # event loop that uses this client.
+        self._spacing_lock: asyncio.Lock | None = None
+        self._last_request_at = 0.0
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -305,8 +334,24 @@ class IGDBClient:
     async def __aexit__(self, *exc_info: object) -> None:
         await self.aclose()
 
+    async def _space_requests(self) -> None:
+        """Waits until at least MIN_REQUEST_INTERVAL_SECONDS have passed since this client's
+        last request started. IGDB allows about 4 requests a second, and callers may run
+        several lookups at once (the Epic import matches its batches concurrently), so the
+        spacing lives here, where every request goes through."""
+        if MIN_REQUEST_INTERVAL_SECONDS <= 0:
+            return
+        if self._spacing_lock is None:
+            self._spacing_lock = asyncio.Lock()
+        async with self._spacing_lock:
+            wait = self._last_request_at + MIN_REQUEST_INTERVAL_SECONDS - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            self._last_request_at = time.monotonic()
+
     @_retryable
     async def _request(self, method: str, url: str, **kwargs: object) -> httpx.Response:
+        await self._space_requests()
         response = await self._http.request(method, url, **kwargs)
         # The Twitch token request carries the client secret in its query string.
         raise_for_status_redacted(response)
@@ -554,36 +599,52 @@ class IGDBClient:
                 games.setdefault(epic_title_key(str(row["name"])), set()).add(int(row["game"]))
         return {key: next(iter(ids)) for key, ids in games.items() if len(ids) == 1}
 
-    async def get_igdb_ids_for_game_names(self, names: list[str]) -> dict[str, int]:
-        """IGDB game ids by exact title from the main games table, for titles with no
-        source-26 external_games row — the second leg for Epic matching, after
-        get_igdb_ids_for_epic_names. Keyed by epic_title_key, so "DEATHLOOP" and
-        "Dishonored®: Death of the Outsider™" find theirs. A title IGDB maps to more
-        than one game is left out rather than guessed. Only base games (game_type 0
-        or null): DLC, expansions and packs are out of scope for auto-matching, so a
-        DLC-titled entry never links to a DLC record here. Callers keep each batch at
-        or under EPIC_NAME_BATCH_SIZE titles."""
-        if not names:
+    async def _games_by_slug(self, names: list[str]) -> dict[str, list[dict]]:
+        """IGDB games whose slug is each title's slug, or that slug with IGDB's "--n" suffix
+        for a later game of the same name: base slug -> every such game (id, game_type,
+        version_parent). One request for up to EPIC_NAME_BATCH_SIZE titles."""
+        slugs = list(dict.fromkeys(slug for slug in (igdb_slug(name) for name in names) if slug))
+        if not slugs:
             return {}
         headers = await self._auth_headers()
-        quoted = ", ".join(f'"{_escape_apicalypse_string(name)}"' for name in names)
-        body = (
-            "fields id, name, game_type;\n"
-            f"where name = ({quoted}) & (game_type = 0 | game_type = null);\n"
-            "limit 500;"
-        )
+        exact = ", ".join(f'"{_escape_apicalypse_string(slug)}"' for slug in slugs)
+        later = " | ".join(f'slug ~ "{_escape_apicalypse_string(slug)}--"*' for slug in slugs)
+        body = f"fields id, slug, game_type, version_parent;\nwhere slug = ({exact}) | {later};\nlimit 500;"
         response = await self._request("POST", f"{IGDB_API_BASE}/games", headers=headers, content=body)
-        games: dict[str, set[int]] = {}
+        games: dict[str, list[dict]] = {}
         for row in response.json():
-            # The where clause already excludes DLC/expansions/packs; the client-side
-            # check is belt-and-braces for a row IGDB returns without a game_type it
-            # filtered on (a missing game_type reads as a base game, like elsewhere).
-            game_type = row.get("game_type")
-            if game_type is not None and game_type != 0:
-                continue
-            if row.get("id") and row.get("name"):
-                games.setdefault(epic_title_key(str(row["name"])), set()).add(int(row["id"]))
-        return {key: next(iter(ids)) for key, ids in games.items() if len(ids) == 1}
+            if row.get("id") and row.get("slug"):
+                games.setdefault(_SLUG_DUPLICATE_SUFFIX.sub("", str(row["slug"])), []).append(row)
+        return games
+
+    async def _one_game_per_title(self, names: list[str], keep: Callable[[dict], bool]) -> dict[str, int]:
+        """For each title, the one IGDB game with its slug that `keep` accepts, keyed by
+        epic_title_key(title). A title with none, or more than one, is left out."""
+        games = await self._games_by_slug(names)
+        result: dict[str, int] = {}
+        for name in names:
+            candidates = [row for row in games.get(igdb_slug(name), []) if keep(row)]
+            if len(candidates) == 1:
+                result[epic_title_key(name)] = int(candidates[0]["id"])
+        return result
+
+    async def get_igdb_ids_for_edition_names(self, names: list[str]) -> dict[str, int]:
+        """IGDB edition records by title: games IGDB marks as a version of another game
+        (version_parent), whatever their game_type — Forza Horizon 5: Premium Edition is a
+        "bundle" in IGDB yet the edition VGT keeps as its own game. Matched by slug, so
+        punctuation doesn't matter; exactly one or nothing."""
+        return await self._one_game_per_title(names, lambda row: row.get("version_parent") is not None)
+
+    async def get_igdb_ids_for_game_names(self, names: list[str]) -> dict[str, int]:
+        """IGDB games of their own by title (main games, standalone expansions, remakes,
+        remasters, expanded games, ports; never DLC, packs or bundles, and never an edition
+        record — get_igdb_ids_for_edition_names covers those). Matched by slug, so punctuation
+        doesn't matter, and two games with one name (Hades, hades--1) are left out rather than
+        guessed. Keyed by epic_title_key of the title asked for."""
+        return await self._one_game_per_title(
+            names,
+            lambda row: row.get("version_parent") is None and row.get("game_type") in _STANDALONE_GAME_TYPES,
+        )
 
     async def get_upcoming_events(self) -> list[dict]:
         """Events whose end_time hasn't passed yet, soonest first — matches the app's

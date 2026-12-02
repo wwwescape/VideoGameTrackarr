@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.epic import EpicLibraryEntry
@@ -54,6 +54,12 @@ def set_platform_id(db: Session, entry: EpicLibraryEntry, platform_id: int | Non
     entry.platform_id = platform_id
     db.flush()
     return entry
+
+
+def count_entries_for_game(db: Session, game_id: int) -> int:
+    """How many Epic entries point at one game (more than one = separate per-platform
+    listings of it)."""
+    return db.scalar(select(func.count()).select_from(EpicLibraryEntry).where(EpicLibraryEntry.game_id == game_id)) or 0
 
 
 def list_all_entries(db: Session) -> list[EpicLibraryEntry]:

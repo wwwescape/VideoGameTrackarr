@@ -17,17 +17,10 @@ class IntegrationsStatusResponse(CamelModel):
     gog_username: str | None
     epic_connected: bool
     epic_display_name: str | None
-    epic_sync_platform_id: int | None
-    epic_android_sync_platform_id: int | None
-    epic_ios_sync_platform_id: int | None
 
 
 class UpdateSteamIdRequest(CamelModel):
     steam_id_64: str | None
-
-
-class UpdateSyncPlatformRequest(CamelModel):
-    platform_id: int | None
 
 
 class SteamEntryResponse(CamelModel):
