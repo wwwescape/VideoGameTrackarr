@@ -815,7 +815,9 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
     # backup.
     db.execute(update(GogLibraryEntry).values(game_id=None))
     db.execute(update(GogWishlistEntry).values(game_id=None))
-    db.execute(update(EpicLibraryEntry).values(game_id=None))
+    # And their landing platform: the restore renumbers platforms, so a stored id could now
+    # be another platform. The next Import works it out again from Epic's data.
+    db.execute(update(EpicLibraryEntry).values(game_id=None, platform_id=None))
     db.execute(delete(GogDownload))
     # Connectors aren't in a backup and stay, devices and all, but what they reported points at
     # game and copy ids that now mean other games: forgotten, so the next sync matches afresh

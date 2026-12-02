@@ -87,6 +87,7 @@ def _fake_igdb(monkeypatch, mapping):
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_edition_names", fake_game_table_lookup)
 
 
 @pytest.fixture(autouse=True)
@@ -184,31 +185,6 @@ def test_sync_lands_on_the_tag_decided_platform(db_session, test_user, tags, exp
     assert _synced_platform(db_session).slug == expected_slug
 
 
-def test_the_per_store_pick_still_governs_titles_the_tags_dont_move(db_session, test_user):
-    game = _game(db_session, "Picked", igdb_id=1)
-    mac = epic_service.resolve_tag_platform(db_session, ["Mac"])
-    test_user.epic_sync_platform_id = mac.id
-    db_session.commit()
-    _entry(db_session, "item-1", game)
-
-    epic_service.sync_entries(db_session, ["item-1"])
-
-    assert _synced_platform(db_session).slug == "mac"
-
-
-def test_the_tag_decision_beats_the_per_store_pick(db_session, test_user):
-    game = _game(db_session, "Tagged", igdb_id=1)
-    mac = epic_service.resolve_tag_platform(db_session, ["Mac"])
-    android = epic_service.resolve_tag_platform(db_session, ["Android"])
-    test_user.epic_sync_platform_id = mac.id
-    db_session.commit()
-    _entry(db_session, "item-1", game, android)
-
-    epic_service.sync_entries(db_session, ["item-1"])
-
-    assert _synced_platform(db_session).slug == "android"
-
-
 def test_an_already_synced_copy_is_never_repointed(db_session, test_user):
     game = _game(db_session, "Synced", igdb_id=1)
     pc = platform_repository.get_or_create_by_igdb(
@@ -229,15 +205,28 @@ def test_an_already_synced_copy_is_never_repointed(db_session, test_user):
 
     epic_service.sync_entries(db_session, ["item-1"])
 
-    # The PC copy keeps its platform — sync never repoints — and the Android
-    # entry creates its own Android copy instead of claiming the PC one.
-    items = db_session.query(LibraryItem).order_by(LibraryItem.id).all()
-    assert len(items) == 2
-    assert db_session.get(Platform, items[0].platform_id).slug == "win"
-    assert db_session.get(Platform, items[1].platform_id).slug == "android"
+    # One Epic entry for the game: any Epic copy counts, wherever it is, like Steam and GOG
+    # Sync. The PC copy keeps its platform (sync never repoints) and no Android copy is added.
+    [item] = db_session.query(LibraryItem).all()
+    assert db_session.get(Platform, item.platform_id).slug == "win"
+    assert _statuses(db_session) == {"item-1": epic_service.EpicEntryStatus.UP_TO_DATE}
 
 
-def test_a_deleted_stored_platform_falls_back_to_the_pick(db_session, test_user):
+def test_a_single_listing_copy_moved_to_another_platform_stays_up_to_date(db_session, test_user):
+    game = _game(db_session, "Hogwarts Legacy", igdb_id=1)
+    _entry(db_session, "item-1", game)
+    epic_service.sync_entries(db_session, ["item-1"])
+    [item] = db_session.query(LibraryItem).all()
+    item.platform_id = epic_service.resolve_tag_platform(db_session, ["Mac"]).id
+    db_session.commit()
+
+    epic_service.sync_entries(db_session, ["item-1"])
+
+    assert db_session.query(LibraryItem).count() == 1
+    assert _statuses(db_session) == {"item-1": epic_service.EpicEntryStatus.UP_TO_DATE}
+
+
+def test_a_deleted_stored_platform_falls_back_to_pc(db_session, test_user):
     game = _game(db_session, "Orphaned", igdb_id=1)
     android = epic_service.resolve_tag_platform(db_session, ["Android"])
     entry = _entry(db_session, "item-1", game, android)
@@ -553,3 +542,17 @@ def test_a_repointed_copy_is_left_alone_and_its_platform_copy_is_recreated(db_se
 
     epic_service.sync_entries(db_session, ["item-pc", "item-android"])
     assert db_session.query(LibraryItem).filter_by(game_id=game.id).count() == 3
+
+
+def test_a_backup_restore_forgets_each_entrys_landing_platform(auth_client, db_session):
+    from tests.test_backup_routes import _upload_backup, _wait_for_restore_completion
+
+    android = epic_service.resolve_tag_platform(db_session, ["Android"])
+    _entry(db_session, "item-1", None, android)
+
+    _upload_backup(auth_client, {"version": 1, "exported_at": "2026-01-01T00:00:00+00:00"})
+    assert _wait_for_restore_completion(auth_client)["status"] == "completed"
+
+    db_session.expire_all()
+    # A restore renumbers platforms; the next Import works the platform out again.
+    assert db_session.query(EpicLibraryEntry).one().platform_id is None

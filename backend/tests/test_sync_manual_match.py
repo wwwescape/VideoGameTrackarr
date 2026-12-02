@@ -16,6 +16,11 @@ from app.services.igdb_client import IGDBClient
 from app.services.sync_manual_match import find_unique_manual_game
 
 
+async def fake_edition_lookup(self, titles):
+    """No IGDB edition record matches unless a test says so."""
+    return {}
+
+
 def _manual_game(db_session, name: str, slug: str) -> Game:
     game = Game(igdb_id=None, name=name, slug=slug, category=GameCategory.MAIN_GAME)
     db_session.add(game)
@@ -144,6 +149,7 @@ def _epic_igdb(monkeypatch, mapping):
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_uids", fake_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_epic_names", fake_title_lookup)
     monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_game_names", fake_game_table_lookup)
+    monkeypatch.setattr(IGDBClient, "get_igdb_ids_for_edition_names", fake_edition_lookup)
 
 
 def _epic_owned(item_id: str, name: str) -> EpicOwnedGame:

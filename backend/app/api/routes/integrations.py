@@ -38,7 +38,6 @@ from app.schemas.integrations import (
     SyncResultResponse,
     SyncSteamEntriesRequest,
     UpdateSteamIdRequest,
-    UpdateSyncPlatformRequest,
 )
 from app.services import (
     epic_service,
@@ -71,51 +70,6 @@ def update_steam_id(
     current_user: User = Depends(get_current_user),
 ) -> IntegrationsStatusResponse:
     updated_user = integrations_service.set_steam_id(db, current_user, payload.steam_id_64)
-    return integrations_service.get_status(updated_user)
-
-
-@router.put("/api/integrations/epic/sync-platform", response_model=IntegrationsStatusResponse)
-def update_epic_sync_platform(
-    payload: UpdateSyncPlatformRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> IntegrationsStatusResponse:
-    try:
-        updated_user = integrations_service.set_sync_platform(db, current_user, "epic", payload.platform_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return integrations_service.get_status(updated_user)
-
-
-@router.put(
-    "/api/integrations/epic/sync-platform/android", response_model=IntegrationsStatusResponse
-)
-def update_epic_android_sync_platform(
-    payload: UpdateSyncPlatformRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> IntegrationsStatusResponse:
-    try:
-        updated_user = integrations_service.set_sync_platform(
-            db, current_user, "epic-android", payload.platform_id
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return integrations_service.get_status(updated_user)
-
-
-@router.put("/api/integrations/epic/sync-platform/ios", response_model=IntegrationsStatusResponse)
-def update_epic_ios_sync_platform(
-    payload: UpdateSyncPlatformRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> IntegrationsStatusResponse:
-    try:
-        updated_user = integrations_service.set_sync_platform(
-            db, current_user, "epic-ios", payload.platform_id
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return integrations_service.get_status(updated_user)
 
 

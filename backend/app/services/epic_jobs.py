@@ -165,13 +165,13 @@ async def _cache_and_match(
 
 
 async def _match_batch(igdb_client: IGDBClient, batch: list[EpicOwnedGame]) -> dict[str, int]:
-    """Catalog item id -> IGDB game id for the games IGDB knows. First by Epic's ids, in case
-    IGDB has one of them; then, since IGDB keys Epic games by store offer id (which the library
-    doesn't give), the rest by store title among IGDB's Epic Games Store entries; then, for
-    titles IGDB has no source-26 row for, by title against IGDB's main games table. Each title
-    is tried raw first, then with edition suffixes / the "Sid Meier's" prefix stripped — a
-    normalized match never beats an exact one, because the exact pass always runs first and
-    each later pass only covers games still unmatched."""
+    """Catalog item id -> IGDB game id for the games IGDB knows, in this order, each step only
+    for games still unmatched: Epic's ids (in case IGDB has one); the store title among IGDB's
+    Epic Games Store entries (IGDB keys those by offer id, which the library doesn't give);
+    the title among IGDB's edition records, so Forza Horizon 5 Premium Edition is that
+    edition, as VGT keeps it; the title among IGDB's games of their own; and last, the title
+    with a safe edition word or the "Sid Meier's" prefix stripped. A stripped match never
+    beats an exact one, and every title step takes exactly one game or none."""
     by_uid = await igdb_client.get_igdb_ids_for_epic_uids([uid for game in batch for uid in game.lookup_ids()])
     matched = {
         game.catalog_item_id: igdb_id
@@ -180,8 +180,9 @@ async def _match_batch(igdb_client: IGDBClient, batch: list[EpicOwnedGame]) -> d
     }
     for lookup, title_fn in (
         (igdb_client.get_igdb_ids_for_epic_names, epic_title_for_lookup),
-        (igdb_client.get_igdb_ids_for_epic_names, epic_normalized_title_for_lookup),
+        (igdb_client.get_igdb_ids_for_edition_names, epic_title_for_lookup),
         (igdb_client.get_igdb_ids_for_game_names, epic_title_for_lookup),
+        (igdb_client.get_igdb_ids_for_epic_names, epic_normalized_title_for_lookup),
         (igdb_client.get_igdb_ids_for_game_names, epic_normalized_title_for_lookup),
     ):
         await _match_by_titles(batch, matched, lookup, title_fn)
