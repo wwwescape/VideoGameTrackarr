@@ -11,8 +11,6 @@ import {
   syncEpicEntries,
   unignoreEpicEntry,
   unlinkEpicEntry,
-  updateEpicMobileSyncPlatform,
-  updateSyncPlatform,
   type EpicStatus,
   connectGog,
   deleteGogDownload,
@@ -434,22 +432,6 @@ export function useRelinkEpicEntry() {
     ({ epicCatalogItemId, gameId }: { epicCatalogItemId: string; gameId: number }) =>
       relinkEpicEntry(epicCatalogItemId, gameId)
   );
-}
-
-export function useUpdateSyncPlatform(store: "epic") {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (platformId: number | null) => updateSyncPlatform(store, platformId),
-    onSuccess: (status) => queryClient.setQueryData(["integrations-status"], status),
-  });
-}
-
-export function useUpdateEpicMobileSyncPlatform(kind: "android" | "ios") {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (platformId: number | null) => updateEpicMobileSyncPlatform(kind, platformId),
-    onSuccess: (status) => queryClient.setQueryData(["integrations-status"], status),
-  });
 }
 
 export function useUnlinkEpicEntry() {

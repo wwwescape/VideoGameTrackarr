@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import LoginIcon from "@mui/icons-material/Login";
@@ -16,16 +16,12 @@ import {
   useConnectEpic,
   useDisconnectEpic,
   useEpicStatus,
-  useIntegrationsStatus,
   useResetEpicImport,
-  useUpdateEpicMobileSyncPlatform,
-  useUpdateSyncPlatform,
 } from "../hooks/useIntegrations";
 import EpicIcon from "../icons/EpicIcon";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import ConfirmDialog from "./ConfirmDialog";
 import { SettingRow, SettingsGroup } from "./SettingsLayout";
-import SyncPlatformPicker from "./SyncPlatformPicker";
 
 const POPUP_FEATURES = "popup,width=520,height=760";
 
@@ -37,12 +33,8 @@ const hasCode = (value: string) => /"authorizationCode"\s*:\s*"[^"]+"/.test(valu
 const EpicConnectSection = () => {
   const { t } = useTranslation();
   const { data: status } = useEpicStatus();
-  const { data: integrationsStatus } = useIntegrationsStatus();
   const connect = useConnectEpic();
   const disconnect = useDisconnectEpic();
-  const updateSyncPlatform = useUpdateSyncPlatform("epic");
-  const updateAndroidSyncPlatform = useUpdateEpicMobileSyncPlatform("android");
-  const updateIosSyncPlatform = useUpdateEpicMobileSyncPlatform("ios");
   const resetEpic = useResetEpicImport();
   const popupRef = useRef<Window | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -50,71 +42,6 @@ const EpicConnectSection = () => {
   const [error, setError] = useState<string | null>(null);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [confirmResetImport, setConfirmResetImport] = useState(false);
-  const [syncPlatformId, setSyncPlatformId] = useState<number | null>(null);
-  const [syncPlatformTouched, setSyncPlatformTouched] = useState(false);
-  const [androidSyncPlatformId, setAndroidSyncPlatformId] = useState<number | null>(null);
-  const [androidSyncPlatformTouched, setAndroidSyncPlatformTouched] = useState(false);
-  const [iosSyncPlatformId, setIosSyncPlatformId] = useState<number | null>(null);
-  const [iosSyncPlatformTouched, setIosSyncPlatformTouched] = useState(false);
-
-  useEffect(() => {
-    // Same `touched` guard as the Steam ID field on IntegrationsPage: don't let
-    // a late query response clobber a pick the user just made.
-    if (!syncPlatformTouched) setSyncPlatformId(integrationsStatus?.epicSyncPlatformId ?? null);
-  }, [integrationsStatus?.epicSyncPlatformId, syncPlatformTouched]);
-
-  useEffect(() => {
-    if (!androidSyncPlatformTouched)
-      setAndroidSyncPlatformId(integrationsStatus?.epicAndroidSyncPlatformId ?? null);
-  }, [integrationsStatus?.epicAndroidSyncPlatformId, androidSyncPlatformTouched]);
-
-  useEffect(() => {
-    if (!iosSyncPlatformTouched)
-      setIosSyncPlatformId(integrationsStatus?.epicIosSyncPlatformId ?? null);
-  }, [integrationsStatus?.epicIosSyncPlatformId, iosSyncPlatformTouched]);
-
-  const handleSyncPlatformChange = async (platformId: number | null) => {
-    setSyncPlatformId(platformId);
-    setSyncPlatformTouched(true);
-    try {
-      await updateSyncPlatform.mutateAsync(platformId);
-      setSyncPlatformTouched(false);
-      toast.success(t("settings.integrations.syncPlatformSaved"), TOAST_OPTIONS);
-    } catch (err) {
-      console.error("Error saving sync platform:", err);
-      setSyncPlatformId(integrationsStatus?.epicSyncPlatformId ?? null);
-      toast.error(t("settings.integrations.syncPlatformSaveError"), TOAST_OPTIONS);
-    }
-  };
-
-  const handleAndroidSyncPlatformChange = async (platformId: number | null) => {
-    setAndroidSyncPlatformId(platformId);
-    setAndroidSyncPlatformTouched(true);
-    try {
-      await updateAndroidSyncPlatform.mutateAsync(platformId);
-      setAndroidSyncPlatformTouched(false);
-      toast.success(t("settings.integrations.syncPlatformSaved"), TOAST_OPTIONS);
-    } catch (err) {
-      console.error("Error saving Android sync platform:", err);
-      setAndroidSyncPlatformId(integrationsStatus?.epicAndroidSyncPlatformId ?? null);
-      toast.error(t("settings.integrations.syncPlatformSaveError"), TOAST_OPTIONS);
-    }
-  };
-
-  const handleIosSyncPlatformChange = async (platformId: number | null) => {
-    setIosSyncPlatformId(platformId);
-    setIosSyncPlatformTouched(true);
-    try {
-      await updateIosSyncPlatform.mutateAsync(platformId);
-      setIosSyncPlatformTouched(false);
-      toast.success(t("settings.integrations.syncPlatformSaved"), TOAST_OPTIONS);
-    } catch (err) {
-      console.error("Error saving iOS sync platform:", err);
-      setIosSyncPlatformId(integrationsStatus?.epicIosSyncPlatformId ?? null);
-      toast.error(t("settings.integrations.syncPlatformSaveError"), TOAST_OPTIONS);
-    }
-  };
-
   const handleResetImport = async () => {
     try {
       const result = await resetEpic.mutateAsync();
@@ -302,53 +229,6 @@ const EpicConnectSection = () => {
           </Stack>
         </SettingRow>
       )}
-
-      <SettingRow stacked>
-        <Box sx={{ maxWidth: 500 }}>
-          <SyncPlatformPicker
-            label={t("settings.integrations.syncPlatformLabel")}
-            defaultLabel={t("settings.integrations.syncPlatformDefault", {
-              name: "PC (Microsoft Windows)",
-            })}
-            value={syncPlatformId}
-            onChange={(platformId) => void handleSyncPlatformChange(platformId)}
-            disabled={updateSyncPlatform.isPending}
-          />
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-            {t("settings.integrations.syncPlatformHelper", { store: "Epic" })}
-          </Typography>
-        </Box>
-      </SettingRow>
-
-      <SettingRow stacked>
-        <Box sx={{ maxWidth: 500 }}>
-          <SyncPlatformPicker
-            label={t("settings.integrations.syncPlatformAndroidLabel")}
-            defaultLabel={t("settings.integrations.syncPlatformDefault", { name: "Android" })}
-            value={androidSyncPlatformId}
-            onChange={(platformId) => void handleAndroidSyncPlatformChange(platformId)}
-            disabled={updateAndroidSyncPlatform.isPending}
-          />
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-            {t("settings.integrations.syncPlatformHelper", { store: "Epic (Android)" })}
-          </Typography>
-        </Box>
-      </SettingRow>
-
-      <SettingRow stacked>
-        <Box sx={{ maxWidth: 500 }}>
-          <SyncPlatformPicker
-            label={t("settings.integrations.syncPlatformIosLabel")}
-            defaultLabel={t("settings.integrations.syncPlatformDefault", { name: "iOS" })}
-            value={iosSyncPlatformId}
-            onChange={(platformId) => void handleIosSyncPlatformChange(platformId)}
-            disabled={updateIosSyncPlatform.isPending}
-          />
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-            {t("settings.integrations.syncPlatformHelper", { store: "Epic (iOS)" })}
-          </Typography>
-        </Box>
-      </SettingRow>
 
       <SettingRow
         name={t("settings.integrations.resetEpicImportButton")}
