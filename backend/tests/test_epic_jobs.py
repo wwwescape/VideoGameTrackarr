@@ -317,9 +317,11 @@ def test_normalized_source_26_variant_matches_when_the_raw_title_does_not(db_ses
     epic_jobs.run(lambda: db_session)
 
     assert db_session.query(EpicLibraryEntry).one().game_id == game_id
-    # Raw first, then the normalized form — and the games-table leg never ran.
+    # Every exact step runs before any stripping: the games list is asked for the raw title
+    # (nothing), then the stripped title matches among IGDB's Epic entries, so the games list
+    # is never asked for it.
     assert title_calls == [["Sid Meier's Civilization VI"], ["Civilization VI"]]
-    assert game_table_calls == []
+    assert game_table_calls == [["Sid Meier's Civilization VI"]]
 
 
 def test_edition_suffix_variant_matches_when_the_raw_title_does_not(db_session, test_user, monkeypatch):
@@ -363,7 +365,8 @@ def test_a_normalized_match_never_beats_an_exact_one(db_session, test_user, monk
 def test_games_table_leg_tries_the_normalized_title_when_the_raw_one_misses(db_session, test_user, monkeypatch):
     game_id = _seed_game(db_session, igdb_id=500, name="Civilization VI").id
     _connect(db_session, test_user)
-    _fake_library(monkeypatch, [_owned("a", "Sid Meier's Civilization VI: Definitive Edition")])
+    # Gold Edition is a safe word to strip (Definitive Edition never is: often its own game).
+    _fake_library(monkeypatch, [_owned("a", "Sid Meier's Civilization VI: Gold Edition")])
     title_calls: list[list[str]] = []
     game_table_calls: list[list[str]] = []
     _fake_igdb(
@@ -380,11 +383,11 @@ def test_games_table_leg_tries_the_normalized_title_when_the_raw_one_misses(db_s
     assert db_session.query(EpicLibraryEntry).one().game_id == game_id
     # Both legs tried the raw title, then both tried the stripped form.
     assert title_calls == [
-        ["Sid Meier's Civilization VI: Definitive Edition"],
+        ["Sid Meier's Civilization VI: Gold Edition"],
         ["Civilization VI"],
     ]
     assert game_table_calls == [
-        ["Sid Meier's Civilization VI: Definitive Edition"],
+        ["Sid Meier's Civilization VI: Gold Edition"],
         ["Civilization VI"],
     ]
 
