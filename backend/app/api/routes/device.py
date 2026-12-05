@@ -32,8 +32,11 @@ router = APIRouter(tags=["devices"], dependencies=[Depends(get_current_user)])
 
 def _device_detail_response(db: Session, item: DeviceWithStatus) -> DeviceDetailResponse:
     tags = tag_service.list_tags_for_device(db, item.device.id)
-    accessory_ids = [link.accessory.id for link in item.device.linked_accessories]
-    linked = [linked_accessory_from_orm(a) for a in accessory_service.list_accessories_by_ids(db, accessory_ids)]
+    bundled = {link.accessory_id: link.bundled for link in item.device.linked_accessories}
+    linked = [
+        linked_accessory_from_orm(a, bundled=bundled[a.accessory.id])
+        for a in accessory_service.list_accessories_by_ids(db, list(bundled))
+    ]
     return device_detail_from_orm(item, tags, linked)
 
 

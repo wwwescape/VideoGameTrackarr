@@ -17,3 +17,5 @@ class LinkedHardwareResponse(CamelModel):
     is_custom: bool
     owned: bool
     wishlisted: bool
+    # Device <-> accessory links only: the accessory came bundled with that device.
+    bundled: bool = False

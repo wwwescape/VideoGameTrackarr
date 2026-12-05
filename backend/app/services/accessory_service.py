@@ -11,6 +11,7 @@ from app.repositories import (
     device_repository,
     hardware_platform_repository,
     manufacturer_repository,
+    tag_repository,
     user_accessory_repository,
 )
 from app.repositories.accessory_repository import AccessoryWithStatus
@@ -27,7 +28,9 @@ def _resolve_lookup_fields(db: Session, fields: dict[str, Any]) -> dict[str, Any
     resolved: dict[str, Any] = {}
     compatible_platform_names = fields.pop("compatible_platforms", None)
     device_ids = fields.pop("device_ids", None)
+    bundled_device_ids = fields.pop("bundled_device_ids", None)
     accessory_ids = fields.pop("accessory_ids", None)
+    tag_ids = fields.pop("tag_ids", None)
     for key, value in fields.items():
         if key not in _NAME_LOOKUP_RESOLVERS:
             resolved[key] = value
@@ -38,8 +41,12 @@ def _resolve_lookup_fields(db: Session, fields: dict[str, Any]) -> dict[str, Any
         resolved["compatible_platforms"] = compatible_platform_names
     if device_ids is not None:
         resolved["device_ids"] = device_ids
+    if bundled_device_ids is not None:
+        resolved["bundled_device_ids"] = bundled_device_ids
     if accessory_ids is not None:
         resolved["accessory_ids"] = accessory_ids
+    if tag_ids is not None:
+        resolved["tag_ids"] = tag_ids
     return resolved
 
 
@@ -47,6 +54,12 @@ def _require_device_ids_exist(db: Session, device_ids: list[int]) -> None:
     for device_id in device_ids:
         if device_repository.get_device(db, device_id) is None:
             raise NotFoundError(f"Device {device_id} not found")
+
+
+def _require_tag_ids_exist(db: Session, tag_ids: list[int]) -> None:
+    for tag_id in tag_ids:
+        if tag_repository.get_tag(db, tag_id) is None:
+            raise NotFoundError(f"Tag {tag_id} not found")
 
 
 def _require_accessory_ids_exist(db: Session, accessory_ids: list[int]) -> None:
@@ -97,9 +110,12 @@ def create_accessory(db: Session, ownership: dict[str, Any] | None = None, **fie
     resolved = _resolve_lookup_fields(db, fields)
     platform_names = resolved.pop("compatible_platforms", [])
     device_ids = resolved.pop("device_ids", [])
+    bundled_device_ids = set(resolved.pop("bundled_device_ids", None) or [])
     accessory_ids = resolved.pop("accessory_ids", [])
+    tag_ids = resolved.pop("tag_ids", [])
     _require_device_ids_exist(db, device_ids)
     _require_accessory_ids_exist(db, accessory_ids)
+    _require_tag_ids_exist(db, tag_ids)
     accessory = accessory_repository.create_accessory(db, **resolved)
     if platform_names:
         platform_ids = [
@@ -107,9 +123,11 @@ def create_accessory(db: Session, ownership: dict[str, Any] | None = None, **fie
         ]
         accessory_repository.set_compatible_platforms(db, accessory, platform_ids)
     if device_ids:
-        accessory_repository.set_linked_devices(db, accessory, device_ids)
+        accessory_repository.set_linked_devices(db, accessory, device_ids, bundled_device_ids)
     if accessory_ids:
         accessory_repository.set_linked_accessories(db, accessory, accessory_ids)
+    for tag_id in dict.fromkeys(tag_ids):
+        tag_repository.attach_tag_to_accessory(db, accessory.id, tag_id)
     if ownership:
         user_accessory_repository.create_user_accessory(db, accessory_id=accessory.id, **ownership)
     db.commit()
@@ -121,7 +139,11 @@ def update_accessory(db: Session, accessory_id: int, **fields: Any) -> Accessory
     resolved = _resolve_lookup_fields(db, fields)
     platform_names = resolved.pop("compatible_platforms", None)
     device_ids = resolved.pop("device_ids", None)
+    bundled_device_ids = resolved.pop("bundled_device_ids", None)
     accessory_ids = resolved.pop("accessory_ids", None)
+    if device_ids is None and bundled_device_ids is not None:
+        # Bundled marks alone: keep the links as they are, only re-mark them.
+        device_ids = [link.device_id for link in existing.accessory.linked_devices]
     if device_ids is not None:
         _require_device_ids_exist(db, device_ids)
     if accessory_ids is not None:
@@ -136,7 +158,10 @@ def update_accessory(db: Session, accessory_id: int, **fields: Any) -> Accessory
         ]
         accessory_repository.set_compatible_platforms(db, existing.accessory, platform_ids)
     if device_ids is not None:
-        accessory_repository.set_linked_devices(db, existing.accessory, device_ids)
+        if bundled_device_ids is None:
+            # Links rewritten without bundled marks (an older client): keep the marks they had.
+            bundled_device_ids = [link.device_id for link in existing.accessory.linked_devices if link.bundled]
+        accessory_repository.set_linked_devices(db, existing.accessory, device_ids, set(bundled_device_ids))
     if accessory_ids is not None:
         accessory_repository.set_linked_accessories(db, existing.accessory, accessory_ids)
     db.commit()

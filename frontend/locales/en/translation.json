@@ -118,6 +118,7 @@
   },
   "breadcrumbs": {
     "edit": "Edit",
+    "duplicate": "Duplicate",
     "compareGames": "Compare Games"
   },
   "appShell": {
@@ -2128,6 +2129,8 @@
       "summaryLabel": "Summary",
       "linkedDevicesLabel": "Linked devices",
       "linkedDevicesHelperText": "Which specific console(s) does this come with or belong to?",
+      "bundledWithLabel": "Came bundled with",
+      "bundledWithHelperText": "Tick the device(s) this came in the box with.",
       "linkedAccessoriesLabel": "Linked accessories",
       "linkedAccessoriesHelperText": "Other accessories this one is associated with — e.g. a case for a specific controller",
       "modelNumberLabel": "Model number",
@@ -2159,6 +2162,10 @@
       "updateSuccess": "Accessory updated.",
       "updateError": "Error updating accessory. Please try again."
     },
+    "duplicateAccessory": {
+      "addSuccess": "Accessory duplicated!",
+      "addError": "Error duplicating accessory. Please try again."
+    },
     "detailsShared": {
       "brandLabel": "Brand",
       "modelNumberLabel": "Model Number",
@@ -2181,6 +2188,7 @@
       "removeSuccess": "Accessory removed.",
       "removeError": "Error deleting accessory. Please try again.",
       "editButton": "Edit Accessory",
+      "duplicateButton": "Duplicate Accessory",
       "removeButton": "Remove Accessory",
       "linkedDevicesTitle": "Linked Devices",
       "noLinkedDevices": "No devices linked yet.",
@@ -2249,7 +2257,8 @@
     },
     "card": {
       "noImage": "No image",
-      "customLabel": "Custom"
+      "customLabel": "Custom",
+      "bundledLabel": "Bundled"
     },
     "coverCard": {
       "noImageAvailable": "No Image Available"

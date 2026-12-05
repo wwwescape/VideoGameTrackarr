@@ -1,5 +1,6 @@
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CheckIcon from "@mui/icons-material/Check";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditIcon from "@mui/icons-material/Edit";
 import FavoriteIcon from "@mui/icons-material/Favorite";
@@ -114,6 +115,13 @@ const AccessoryDetails = () => {
             label={t("hardware.accessoryDetails.editButton")}
             onClick={() =>
               navigate(`/hardware/accessory/${hardwareIdentifier(accessory.officialName, accessory.uuid)}/edit`, { state: editFromDetail })
+            }
+          />
+          <ToolbarButton
+            icon={<ContentCopyIcon />}
+            label={t("hardware.accessoryDetails.duplicateButton")}
+            onClick={() =>
+              navigate(`/hardware/accessory/${hardwareIdentifier(accessory.officialName, accessory.uuid)}/duplicate`, { state: editFromDetail })
             }
           />
           <Box sx={{ flexGrow: 1 }} />

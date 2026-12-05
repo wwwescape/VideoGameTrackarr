@@ -1262,6 +1262,8 @@ export interface LinkedHardware {
   isCustom: boolean;
   owned: boolean;
   wishlisted: boolean;
+  // Device <-> accessory links only: the accessory came bundled with that device.
+  bundled: boolean;
 }
 
 export type LinkedAccessory = LinkedHardware;
@@ -1331,6 +1333,8 @@ export interface AccessoryDetail extends AccessorySummary {
   compatiblePlatforms: CompatiblePlatform[];
   linkedDevices: LinkedDevice[];
   linkedAccessories: LinkedAccessory[];
+  // The catalog entry it was resolved from; null for a custom accessory.
+  hardwareReferenceEntryId: number | null;
   hardwareReference: HardwareReferenceSummary | null;
   tags: Tag[];
 }
@@ -1347,7 +1351,11 @@ export interface AccessoryInput {
   ratingBoard?: RatingBoard | null;
   summary?: string | null;
   deviceIds?: number[];
+  // Which of deviceIds it came bundled with.
+  bundledDeviceIds?: number[];
   accessoryIds?: number[];
+  // Create only: tags to attach in the same call (Duplicate Accessory).
+  tagIds?: number[];
   imageUrl?: string | null;
   compatiblePlatforms?: string[];
   // Set by AccessoryPredefinedFields.tsx once it resolves a matching HardwareReferenceEntry.

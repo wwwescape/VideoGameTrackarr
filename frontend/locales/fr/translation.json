@@ -118,6 +118,7 @@
   },
   "breadcrumbs": {
     "edit": "Modifier",
+    "duplicate": "Dupliquer",
     "compareGames": "Comparer les jeux"
   },
   "appShell": {
@@ -2128,6 +2129,8 @@
       "summaryLabel": "Résumé",
       "linkedDevicesLabel": "Appareils liés",
       "linkedDevicesHelperText": "Avec quelle(s) console(s) spécifique(s) est-il fourni ou associé ?",
+      "bundledWithLabel": "Fourni avec",
+      "bundledWithHelperText": "Cochez le ou les appareils avec lesquels il était fourni dans la boîte.",
       "linkedAccessoriesLabel": "Accessoires liés",
       "linkedAccessoriesHelperText": "Autres accessoires auxquels celui-ci est associé — ex. un étui pour une manette spécifique",
       "modelNumberLabel": "Numéro de modèle",
@@ -2159,6 +2162,10 @@
       "updateSuccess": "Accessoire mis à jour.",
       "updateError": "Erreur lors de la mise à jour de l'accessoire. Veuillez réessayer."
     },
+    "duplicateAccessory": {
+      "addSuccess": "Accessoire dupliqué !",
+      "addError": "Erreur lors de la duplication de l'accessoire. Veuillez réessayer."
+    },
     "detailsShared": {
       "brandLabel": "Marque",
       "modelNumberLabel": "Numéro de modèle",
@@ -2181,6 +2188,7 @@
       "removeSuccess": "Accessoire retiré.",
       "removeError": "Erreur lors de la suppression de l'accessoire. Veuillez réessayer.",
       "editButton": "Modifier l'accessoire",
+      "duplicateButton": "Dupliquer l'accessoire",
       "removeButton": "Retirer l'accessoire",
       "linkedDevicesTitle": "Appareils liés",
       "noLinkedDevices": "Aucun appareil lié pour l'instant.",
@@ -2249,7 +2257,8 @@
     },
     "card": {
       "noImage": "Aucune image",
-      "customLabel": "Personnalisé"
+      "customLabel": "Personnalisé",
+      "bundledLabel": "Inclus"
     },
     "coverCard": {
       "noImageAvailable": "Aucune image disponible"

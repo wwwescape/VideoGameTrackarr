@@ -613,6 +613,7 @@ def test_linked_hardware_comes_as_cards_on_both_sides(auth_client, db_session, s
         "isCustom": True,
         "owned": True,
         "wishlisted": False,
+        "bundled": False,
     }
 
     [accessory_card] = auth_client.get(f"/api/devices/{seed_device.uuid}").json()["linkedAccessories"]
@@ -638,3 +639,141 @@ def test_linked_accessories_are_sorted_by_name(auth_client, seed_device):
     cards = auth_client.get(f"/api/devices/{seed_device.uuid}").json()["linkedAccessories"]
 
     assert [card["officialName"] for card in cards] == ["Alpha Pad", "Mid Pad", "Zebra Pad"]
+
+
+def _other_device(db_session, seed_manufacturer, seed_device_type) -> Device:
+    device = Device(
+        manufacturer_id=seed_manufacturer.id, device_type_id=seed_device_type.id, official_name="Other Console"
+    )
+    db_session.add(device)
+    db_session.commit()
+    return device
+
+
+def test_create_accessory_marks_bundled_devices(
+    auth_client, db_session, seed_device, seed_manufacturer, seed_device_type
+):
+    other_device = _other_device(db_session, seed_manufacturer, seed_device_type)
+
+    response = auth_client.post(
+        "/api/accessories",
+        json={
+            "manufacturer": "Sony",
+            "accessoryType": "Controller",
+            "officialName": "DualSense",
+            "deviceIds": [seed_device.id, other_device.id],
+            # 999999 isn't linked, so it's ignored rather than an error.
+            "bundledDeviceIds": [seed_device.id, 999999],
+        },
+    )
+
+    assert response.status_code == 201
+    bundled = {card["id"]: card["bundled"] for card in response.json()["linkedDevices"]}
+    assert bundled == {seed_device.id: True, other_device.id: False}
+
+
+def test_device_detail_shows_bundled_accessories(auth_client, seed_device):
+    for name, bundled in (("DualSense", True), ("DualSense Edge", False)):
+        auth_client.post(
+            "/api/accessories",
+            json={
+                "manufacturer": "Sony",
+                "accessoryType": "Controller",
+                "officialName": name,
+                "deviceIds": [seed_device.id],
+                "bundledDeviceIds": [seed_device.id] if bundled else [],
+            },
+        )
+
+    cards = auth_client.get(f"/api/devices/{seed_device.uuid}").json()["linkedAccessories"]
+
+    assert {card["officialName"]: card["bundled"] for card in cards} == {"DualSense": True, "DualSense Edge": False}
+
+
+def test_update_accessory_rewrites_bundled_marks(auth_client, seed_device):
+    accessory_id = auth_client.post(
+        "/api/accessories",
+        json={
+            "manufacturer": "Sony",
+            "accessoryType": "Controller",
+            "officialName": "DualSense",
+            "deviceIds": [seed_device.id],
+            "bundledDeviceIds": [seed_device.id],
+        },
+    ).json()["id"]
+
+    response = auth_client.patch(
+        f"/api/accessories/{accessory_id}", json={"deviceIds": [seed_device.id], "bundledDeviceIds": []}
+    )
+
+    assert response.status_code == 200
+    [linked] = response.json()["linkedDevices"]
+    assert linked["bundled"] is False
+
+
+def test_update_accessory_bundled_marks_alone_keep_the_links(auth_client, seed_device):
+    accessory_id = auth_client.post(
+        "/api/accessories",
+        json={
+            "manufacturer": "Sony",
+            "accessoryType": "Controller",
+            "officialName": "DualSense",
+            "deviceIds": [seed_device.id],
+        },
+    ).json()["id"]
+
+    response = auth_client.patch(f"/api/accessories/{accessory_id}", json={"bundledDeviceIds": [seed_device.id]})
+
+    [linked] = response.json()["linkedDevices"]
+    assert linked["id"] == seed_device.id
+    assert linked["bundled"] is True
+
+
+def test_update_accessory_links_without_bundled_marks_keep_them(
+    auth_client, db_session, seed_device, seed_manufacturer, seed_device_type
+):
+    other_device = _other_device(db_session, seed_manufacturer, seed_device_type)
+    accessory_id = auth_client.post(
+        "/api/accessories",
+        json={
+            "manufacturer": "Sony",
+            "accessoryType": "Controller",
+            "officialName": "DualSense",
+            "deviceIds": [seed_device.id],
+            "bundledDeviceIds": [seed_device.id],
+        },
+    ).json()["id"]
+
+    response = auth_client.patch(
+        f"/api/accessories/{accessory_id}", json={"deviceIds": [seed_device.id, other_device.id]}
+    )
+
+    bundled = {card["id"]: card["bundled"] for card in response.json()["linkedDevices"]}
+    assert bundled == {seed_device.id: True, other_device.id: False}
+
+
+def test_create_accessory_attaches_tags(auth_client):
+    tag_id = auth_client.post("/api/tags", json={"name": "Couch Co-op", "color": None}).json()["id"]
+
+    response = auth_client.post(
+        "/api/accessories",
+        json={"manufacturer": "Sony", "accessoryType": "Controller", "officialName": "DualSense", "tagIds": [tag_id]},
+    )
+
+    assert response.status_code == 201
+    assert [tag["id"] for tag in response.json()["tags"]] == [tag_id]
+
+
+def test_create_accessory_404_for_unknown_tag_id(auth_client):
+    response = auth_client.post(
+        "/api/accessories",
+        json={"manufacturer": "Sony", "accessoryType": "Controller", "officialName": "DualSense", "tagIds": [999999]},
+    )
+
+    assert response.status_code == 404
+
+
+def test_accessory_detail_carries_hardware_reference_entry_id(auth_client, seed_accessory):
+    response = auth_client.get(f"/api/accessories/{seed_accessory.uuid}")
+
+    assert response.json()["hardwareReferenceEntryId"] is None

@@ -37,6 +37,7 @@ import { hardwareIdentifier } from "../utils/identifiers";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import AccessoryPredefinedFields, { type AccessoryPredefinedValues } from "./AccessoryPredefinedFields";
 import AutocompleteSelect from "./AutocompleteSelect";
+import BundledDevicesField from "./BundledDevicesField";
 import FreeSoloLookupField from "./FreeSoloLookupField";
 import ImageUploadHint from "./ImageUploadHint";
 
@@ -112,6 +113,7 @@ const AddAccessoryForm = () => {
   const [whereaboutsValue, setWhereaboutsValue] = useState<WhereaboutsValue>(EMPTY_WHEREABOUTS);
   const [notes, setNotes] = useState("");
   const [linkedDeviceIds, setLinkedDeviceIds] = useState<number[]>([]);
+  const [bundledDeviceIds, setBundledDeviceIds] = useState<number[]>([]);
   const [linkedAccessoryIds, setLinkedAccessoryIds] = useState<number[]>([]);
 
   const isPredefined = mode === "predefined";
@@ -174,6 +176,7 @@ const AddAccessoryForm = () => {
         imageUrl: isPredefined ? null : imageUrl || null,
         compatiblePlatforms: isPredefined ? predefined.compatiblePlatforms : [],
         deviceIds: linkedDeviceIds,
+        bundledDeviceIds: bundledDeviceIds.filter((id) => linkedDeviceIds.includes(id)),
         accessoryIds: linkedAccessoryIds,
         hardwareReferenceEntryId: isPredefined ? predefined.hardwareReferenceEntryId : null,
         ownership: {
@@ -347,7 +350,11 @@ const AddAccessoryForm = () => {
             getOptionLabel={(option) => option.officialName}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             value={(deviceList ?? []).filter((item) => linkedDeviceIds.includes(item.id))}
-            onChange={(_event, newValue) => setLinkedDeviceIds(newValue.map((item) => item.id))}
+            onChange={(_event, newValue) => {
+              const ids = newValue.map((item) => item.id);
+              setLinkedDeviceIds(ids);
+              setBundledDeviceIds((current) => current.filter((id) => ids.includes(id)));
+            }}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -355,6 +362,11 @@ const AddAccessoryForm = () => {
                 helperText={t("hardware.accessoryForm.linkedDevicesHelperText")}
               />
             )}
+          />
+          <BundledDevicesField
+            devices={(deviceList ?? []).filter((item) => linkedDeviceIds.includes(item.id))}
+            value={bundledDeviceIds}
+            onChange={setBundledDeviceIds}
           />
         </Grid>
         <Grid size={12}>

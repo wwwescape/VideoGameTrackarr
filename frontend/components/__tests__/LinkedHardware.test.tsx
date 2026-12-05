@@ -15,6 +15,7 @@ const item = (overrides: Partial<LinkedHardwareItem>): LinkedHardwareItem => ({
   isCustom: false,
   owned: true,
   wishlisted: false,
+  bundled: false,
   ...overrides,
 });
 

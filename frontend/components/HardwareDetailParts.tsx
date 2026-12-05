@@ -116,6 +116,7 @@ export const LinkedHardware = ({
           owned={item.owned}
           wishlisted={item.wishlisted}
           isCustom={item.isCustom}
+          bundled={item.bundled}
           onClick={() => navigate(`/hardware/${kind}/${hardwareIdentifier(item.officialName, item.uuid)}`)}
         />
       ))}

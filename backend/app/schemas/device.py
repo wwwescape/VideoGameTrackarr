@@ -87,8 +87,9 @@ def device_summary_from_orm(with_status: DeviceWithStatus) -> DeviceSummaryRespo
     return DeviceSummaryResponse(**_device_fields(with_status.device, with_status))
 
 
-def linked_device_from_orm(with_status: DeviceWithStatus) -> LinkedHardwareResponse:
-    """A device as a linked card on an accessory's page."""
+def linked_device_from_orm(with_status: DeviceWithStatus, bundled: bool = False) -> LinkedHardwareResponse:
+    """A device as a linked card on an accessory's page. `bundled` marks the accessory as having
+    come with it."""
     fields = _device_fields(with_status.device, with_status)
     return LinkedHardwareResponse(
         id=fields["id"],
@@ -100,6 +101,7 @@ def linked_device_from_orm(with_status: DeviceWithStatus) -> LinkedHardwareRespo
         is_custom=fields["is_custom"],
         owned=fields["owned"],
         wishlisted=fields["wishlisted"],
+        bundled=bundled,
     )
 
 

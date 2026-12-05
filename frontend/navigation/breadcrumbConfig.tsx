@@ -212,6 +212,15 @@ export const editAccessoryCrumbs: CrumbsFn = (params, t) => [
   { label: t("breadcrumbs.edit") },
 ];
 
+export const duplicateAccessoryCrumbs: CrumbsFn = (params, t) => [
+  { label: t("nav.hardware"), to: "/hardware" },
+  {
+    label: <AccessoryCrumbLabel identifier={params.identifier} />,
+    to: `/hardware/accessory/${params.identifier}`,
+  },
+  { label: t("breadcrumbs.duplicate") },
+];
+
 const ToysToLifeLineCrumbLabel = ({ slug }: { slug: string | undefined }) => {
   const { t } = useTranslation();
   const { data: lines, isError } = useToysToLifeLines();

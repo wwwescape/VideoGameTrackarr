@@ -188,8 +188,17 @@ def set_compatible_platforms(db: Session, accessory: Accessory, hardware_platfor
     db.flush()
 
 
-def set_linked_devices(db: Session, accessory: Accessory, device_ids: list[int]) -> None:
-    accessory.linked_devices = [AccessoryDeviceLink(device_id=device_id) for device_id in device_ids]
+def set_linked_devices(
+    db: Session, accessory: Accessory, device_ids: list[int], bundled_device_ids: set[int] | None = None
+) -> None:
+    bundled = bundled_device_ids or set()
+    # Flush the removals first: replacing a link for the same device in one go would otherwise
+    # INSERT the new row before DELETEing the old one and trip the composite primary key.
+    accessory.linked_devices = []
+    db.flush()
+    accessory.linked_devices = [
+        AccessoryDeviceLink(device_id=device_id, bundled=device_id in bundled) for device_id in device_ids
+    ]
     db.flush()
 
 

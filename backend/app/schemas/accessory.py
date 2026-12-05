@@ -49,6 +49,9 @@ class AccessoryDetailResponse(AccessorySummaryResponse):
     # As cards, sorted by name (see routes/accessories.py, which loads them with their status).
     linked_devices: list[LinkedHardwareResponse]
     linked_accessories: list[LinkedHardwareResponse]
+    # The catalog entry it was resolved from (null for a custom accessory) — lets Duplicate
+    # Accessory create a predefined copy without going through the reference cascade again.
+    hardware_reference_entry_id: int | None
     hardware_reference: HardwareReferenceSummary | None
     tags: list[TagResponse]
 
@@ -100,8 +103,9 @@ def linked_accessory_ids(accessory: Accessory) -> list[int]:
     return sorted(ids)
 
 
-def linked_accessory_from_orm(with_status: AccessoryWithStatus) -> LinkedHardwareResponse:
-    """An accessory as a linked card on a device's or another accessory's page."""
+def linked_accessory_from_orm(with_status: AccessoryWithStatus, bundled: bool = False) -> LinkedHardwareResponse:
+    """An accessory as a linked card on a device's or another accessory's page. `bundled` marks
+    it as having come with the device whose page it's on."""
     fields = _accessory_fields(with_status.accessory, with_status)
     return LinkedHardwareResponse(
         id=fields["id"],
@@ -113,6 +117,7 @@ def linked_accessory_from_orm(with_status: AccessoryWithStatus) -> LinkedHardwar
         is_custom=fields["is_custom"],
         owned=fields["owned"],
         wishlisted=fields["wishlisted"],
+        bundled=bundled,
     )
 
 
@@ -131,6 +136,7 @@ def accessory_detail_from_orm(
         ],
         linked_devices=linked_devices,
         linked_accessories=linked_accessories,
+        hardware_reference_entry_id=accessory.hardware_reference_entry_id,
         hardware_reference=(
             hardware_reference_summary_from_orm(accessory.hardware_reference_entry)
             if accessory.hardware_reference_entry
@@ -155,7 +161,11 @@ class AccessoryCreateRequest(CamelModel):
     image_url: str | None = None
     compatible_platforms: list[str] = []
     device_ids: list[int] = []
+    # Which of device_ids the accessory came bundled with; ids not in device_ids are ignored.
+    bundled_device_ids: list[int] = []
     accessory_ids: list[int] = []
+    # Tags to attach in the same transaction (Duplicate Accessory carries the original's over).
+    tag_ids: list[int] = []
     # Set by the predefined-cascade Add Accessory form once it resolves a matching
     # HardwareReferenceEntry — mirrors DeviceCreateRequest.hardware_reference_entry_id.
     # Stays None for custom-mode accessories, which have no reference row to match.
@@ -179,6 +189,8 @@ class AccessoryUpdateRequest(CamelModel):
     image_url: str | None = None
     compatible_platforms: list[str] | None = None
     device_ids: list[int] | None = None
+    # Which linked devices it came bundled with. Left out, the links keep the marks they had.
+    bundled_device_ids: list[int] | None = None
     accessory_ids: list[int] | None = None
     # Lets an existing catalog row be linked (or relinked) to a HardwareReferenceEntry after
     # creation — e.g. backfilling accessories added before the reference table existed.

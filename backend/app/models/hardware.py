@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -224,12 +224,14 @@ class AccessoryDeviceLink(Base):
     """Links an accessory to a specific Device catalog row (not just its broad platform —
     see AccessoryCompatibility for that). Edited from the Accessory side (create/update
     accessory); Device.linked_accessories is the read-only reverse view shown on the
-    Device detail page."""
+    Device detail page. `bundled` marks the device the accessory came with in the box (e.g.
+    a console's controller) — a label only, it doesn't change ownership or counts."""
 
     __tablename__ = "accessory_device_links"
 
     accessory_id: Mapped[int] = mapped_column(ForeignKey("accessories.id"), primary_key=True)
     device_id: Mapped[int] = mapped_column(ForeignKey("devices.id"), primary_key=True)
+    bundled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
 
     accessory: Mapped["Accessory"] = relationship(back_populates="linked_devices")
     device: Mapped["Device"] = relationship(back_populates="linked_accessories")

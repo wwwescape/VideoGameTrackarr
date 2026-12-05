@@ -17,6 +17,7 @@ import {
   deviceDetailCrumbs,
   duplicatesCrumbs,
   editAccessoryCrumbs,
+  duplicateAccessoryCrumbs,
   editDeviceCrumbs,
   editGameCrumbs,
   eventDetailCrumbs,
@@ -245,6 +246,11 @@ const router = createBrowserRouter([
             path: "/hardware/accessory/:identifier/edit",
             lazy: page(() => import("./components/EditAccessoryPage")),
             handle: { crumbs: editAccessoryCrumbs },
+          },
+          {
+            path: "/hardware/accessory/:identifier/duplicate",
+            lazy: page(() => import("./components/DuplicateAccessoryPage")),
+            handle: { crumbs: duplicateAccessoryCrumbs },
           },
           {
             path: "/insights",

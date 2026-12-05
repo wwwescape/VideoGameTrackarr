@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CloseIcon from "@mui/icons-material/Close";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
@@ -16,7 +16,7 @@ import TextField from "@mui/material/TextField";
 import { toast } from "react-toastify";
 import { resolveAssetUrl } from "../api/client";
 import type { AccessoryDetail, CopyCondition, LibraryStatus, RatingBoard, UserAccessory } from "../api/types";
-import { useAccessoryItem, useAccessoryList, useUpdateAccessory } from "../hooks/useAccessories";
+import { useAccessoryItem, useAccessoryList, useCreateAccessory, useUpdateAccessory } from "../hooks/useAccessories";
 import { useDeviceList } from "../hooks/useDevice";
 import { useColors, useManufacturers } from "../hooks/useHardwareLookups";
 import { useHardwareReferenceEntries } from "../hooks/useHardwareReference";
@@ -35,6 +35,7 @@ import WhereaboutsFields, {
 import { hardwareIdentifier } from "../utils/identifiers";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import AutocompleteSelect from "./AutocompleteSelect";
+import BundledDevicesField from "./BundledDevicesField";
 import FreeSoloLookupField from "./FreeSoloLookupField";
 import Page from "./Page";
 import { useEditReturn } from "../utils/navState";
@@ -64,16 +65,23 @@ function unique(values: (string | null)[]): string[] {
 interface EditAccessoryFormProps {
   accessory: AccessoryDetail;
   primaryOwnership: UserAccessory | null;
+  // "duplicate": the form starts from `accessory` but saving adds a new one (its links, bundled
+  // marks, ownership and tags carried over; serial number and whereabouts left blank), and the
+  // original stays as it was.
+  mode?: "edit" | "duplicate";
 }
 
 // Mirrors AddAccessoryForm.tsx's field set. Predefined accessories (linked to a
 // HardwareReferenceEntry) lock Brand/Console/Accessory read-only, same as
 // EditDevicePage.tsx locks Brand/Console/Variant. Custom accessories keep those identity
 // fields editable, since they were never resolved from the reference cascade to begin with.
-const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormProps) => {
+const EditAccessoryForm = ({ accessory, primaryOwnership, mode = "edit" }: EditAccessoryFormProps) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const returnToDetail = useEditReturn();
+  const isDuplicate = mode === "duplicate";
   const updateAccessory = useUpdateAccessory(accessory.id);
+  const createAccessory = useCreateAccessory();
   const addUserAccessory = useAddUserAccessory(accessory.id);
   const updateUserAccessory = useUpdateUserAccessory(accessory.id);
   const uploadAccessoryImage = useUploadAccessoryImage();
@@ -101,20 +109,29 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
   const [color, setColor] = useState(accessory.colorName ?? "");
   const [revision, setRevision] = useState(accessory.revision ?? "");
   const [ratingBoard, setRatingBoard] = useState<RatingBoard | null>(accessory.ratingBoard);
-  const [serialNumber, setSerialNumber] = useState(primaryOwnership?.serialNumber ?? "");
+  // A duplicate is another physical item: its serial number is its own.
+  const [serialNumber, setSerialNumber] = useState(isDuplicate ? "" : (primaryOwnership?.serialNumber ?? ""));
   const [price, setPrice] = useState(primaryOwnership?.purchasePrice != null ? String(primaryOwnership.purchasePrice) : "");
   const [status, setStatus] = useState<LibraryStatus>(primaryOwnership?.status ?? "owned");
   const [condition, setCondition] = useState<CopyCondition | null>(primaryOwnership?.condition ?? null);
   // Where the copy is (owned only): loaned, sold, traded or lost, and the details.
-  const [whereaboutsValue, setWhereaboutsValue] = useState<WhereaboutsValue>(primaryOwnership ? whereaboutsValueOf(primaryOwnership) : EMPTY_WHEREABOUTS);
+  const [whereaboutsValue, setWhereaboutsValue] = useState<WhereaboutsValue>(
+    primaryOwnership && !isDuplicate ? whereaboutsValueOf(primaryOwnership) : EMPTY_WHEREABOUTS
+  );
   const [notes, setNotes] = useState(primaryOwnership?.notes ?? "");
   const [linkedDeviceIds, setLinkedDeviceIds] = useState<number[]>(accessory.linkedDevices.map((item) => item.id));
+  const [bundledDeviceIds, setBundledDeviceIds] = useState<number[]>(
+    accessory.linkedDevices.filter((item) => item.bundled).map((item) => item.id)
+  );
   const [linkedAccessoryIds, setLinkedAccessoryIds] = useState<number[]>(
     accessory.linkedAccessories.map((item) => item.id)
   );
 
   const isSubmitting =
-    updateAccessory.isPending || addUserAccessory.isPending || updateUserAccessory.isPending;
+    updateAccessory.isPending ||
+    addUserAccessory.isPending ||
+    updateUserAccessory.isPending ||
+    createAccessory.isPending;
 
   const STATUS_OPTIONS: StatusOption[] = [
     { value: "owned", label: t("hardware.accessoryForm.statusOwned") },
@@ -144,6 +161,44 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
       toast.error(t("hardware.accessoryForm.requiredFieldsCustom"), TOAST_OPTIONS);
       return;
     }
+    const ownershipInput = {
+      status,
+      condition,
+      ...(status === "owned" ? whereaboutsInput(whereaboutsValue) : {}),
+      serialNumber: serialNumber.trim() || null,
+      purchasePrice: price.trim() ? Number(price) : null,
+      notes: notes.trim() || null,
+    };
+    if (isDuplicate) {
+      try {
+        const created = await createAccessory.mutateAsync({
+          manufacturer: (isPredefined ? accessory.manufacturerName : manufacturer).trim(),
+          accessoryType: (isPredefined ? accessory.accessoryTypeName : accessoryType).trim(),
+          officialName: officialName.trim(),
+          model: model.trim() || null,
+          edition: isPredefined ? null : edition.trim() || null,
+          releaseDate: isPredefined ? null : releaseYear.trim() ? Number(releaseYear) : null,
+          summary: isPredefined ? null : summary.trim() || null,
+          color: color.trim() || null,
+          revision: revision.trim() || null,
+          ratingBoard,
+          imageUrl: isPredefined ? null : imageUrl || null,
+          compatiblePlatforms: accessory.compatiblePlatforms.map((platform) => platform.name),
+          hardwareReferenceEntryId: accessory.hardwareReferenceEntryId,
+          deviceIds: linkedDeviceIds,
+          bundledDeviceIds: bundledDeviceIds.filter((id) => linkedDeviceIds.includes(id)),
+          accessoryIds: linkedAccessoryIds,
+          tagIds: accessory.tags.map((tag) => tag.id),
+          ownership: ownershipInput,
+        });
+        toast.success(t("hardware.duplicateAccessory.addSuccess"), TOAST_OPTIONS);
+        navigate(`/hardware/accessory/${hardwareIdentifier(created.officialName, created.uuid)}`, { replace: true });
+      } catch (error) {
+        console.error("Error duplicating accessory:", error);
+        toast.error(t("hardware.duplicateAccessory.addError"), TOAST_OPTIONS);
+      }
+      return;
+    }
     try {
       await updateAccessory.mutateAsync({
         ...(isPredefined ? {} : { manufacturer: manufacturer.trim(), accessoryType: accessoryType.trim() }),
@@ -157,16 +212,9 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
         ratingBoard,
         imageUrl: isPredefined ? null : imageUrl || null,
         deviceIds: linkedDeviceIds,
+        bundledDeviceIds: bundledDeviceIds.filter((id) => linkedDeviceIds.includes(id)),
         accessoryIds: linkedAccessoryIds,
       });
-      const ownershipInput = {
-        status,
-        condition,
-        ...(status === "owned" ? whereaboutsInput(whereaboutsValue) : {}),
-        serialNumber: serialNumber.trim() || null,
-        purchasePrice: price.trim() ? Number(price) : null,
-        notes: notes.trim() || null,
-      };
       if (primaryOwnership) {
         await updateUserAccessory.mutateAsync({ itemId: primaryOwnership.id, input: ownershipInput });
       } else {
@@ -346,7 +394,11 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
             getOptionLabel={(option) => option.officialName}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             value={(deviceList ?? []).filter((item) => linkedDeviceIds.includes(item.id))}
-            onChange={(_event, newValue) => setLinkedDeviceIds(newValue.map((item) => item.id))}
+            onChange={(_event, newValue) => {
+              const ids = newValue.map((item) => item.id);
+              setLinkedDeviceIds(ids);
+              setBundledDeviceIds((current) => current.filter((id) => ids.includes(id)));
+            }}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -355,11 +407,17 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
               />
             )}
           />
+          <BundledDevicesField
+            devices={(deviceList ?? []).filter((item) => linkedDeviceIds.includes(item.id))}
+            value={bundledDeviceIds}
+            onChange={setBundledDeviceIds}
+          />
         </Grid>
         <Grid size={12}>
           <Autocomplete
             multiple
-            options={(accessoryList ?? []).filter((item) => item.id !== accessory.id)}
+            // A duplicate may link to the accessory it was copied from; an edit never to itself.
+            options={(accessoryList ?? []).filter((item) => isDuplicate || item.id !== accessory.id)}
             getOptionLabel={(option) => option.officialName}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             value={(accessoryList ?? []).filter((item) => linkedAccessoryIds.includes(item.id))}
@@ -485,7 +543,7 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
         <Grid size={12}>
           <Stack direction="row" spacing={1.5}>
             <Button variant="contained" onClick={() => void handleSubmit()} disabled={isSubmitting}>
-              {t("hardware.editAccessory.saveButton")}
+              {isDuplicate ? t("hardware.addAccessory.submitButton") : t("hardware.editAccessory.saveButton")}
             </Button>
             <Button
               variant="text"
@@ -503,7 +561,7 @@ const EditAccessoryForm = ({ accessory, primaryOwnership }: EditAccessoryFormPro
   );
 };
 
-const EditAccessoryPage = () => {
+export const EditAccessoryPage = ({ mode = "edit" }: { mode?: "edit" | "duplicate" }) => {
   const { t } = useTranslation();
   const { identifier } = useParams<{ identifier: string }>();
 
@@ -522,7 +580,8 @@ const EditAccessoryPage = () => {
 
   return (
     <Page>
-      <EditAccessoryForm accessory={accessory} primaryOwnership={primaryOwnership} />
+      {/* Keyed by mode so going from Duplicate to Edit (or back) starts the form afresh. */}
+      <EditAccessoryForm key={mode} accessory={accessory} primaryOwnership={primaryOwnership} mode={mode} />
     </Page>
   );
 };
