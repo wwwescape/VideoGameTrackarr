@@ -73,13 +73,17 @@ export interface ShelfCaseEntry {
   name: string;
   platformId: number;
   // Drawn as a Steelbook: the platform's case in a steel case. A standard copy and a Steelbook
-  // of the same game on the same platform are two cases.
+  // of the same game on the same platform are two cases, as is one copy that came with both.
   steelbook: boolean;
+  // Every copy behind it is on loan: drawn dimmed.
+  onLoan?: boolean;
 }
 
 // One case on the Game Shelf: a game on one platform you own a physical copy on.
 export interface ShelfCase extends ShelfCaseEntry {
   uuid: string;
+  // Who has it, when known (the owner's shelf only; the share page never gets it).
+  loanedTo?: string | null;
   slug: string | null;
 }
 
@@ -289,7 +293,7 @@ export interface DocumentEntry {
   copyFormat?: MediaFormat | null;
   // Devices and accessories only.
   copySerialNumber?: string | null;
-  copyCondition?: HardwareCondition | null;
+  copyCondition?: CopyCondition | null;
 }
 
 export interface Guide extends DocumentEntry {
@@ -787,6 +791,30 @@ export interface WhatsNewInfo {
 export type LibraryStatus = "owned" | "wishlist";
 export type MediaFormat = "physical" | "digital" | "iso" | "rom" | "abandonware" | "other";
 // What's inside a physical copy's case; null on a copy means not set.
+// Which case a physical copy came in; standard_and_steelbook is a standard case plus a
+// separate Steelbook, shelved as two cases.
+export type CaseType = "standard" | "steelbook" | "standard_and_steelbook";
+// A physical copy's condition, best first.
+// Where an owned copy is: shared by game copies and owned consoles and accessories. A loaned
+// copy still counts as owned; sold, traded and lost ones are history. See utils/whereabouts.ts.
+export type Whereabouts = "in_collection" | "loaned" | "sold" | "traded" | "lost";
+
+export interface WhereaboutsFields {
+  whereabouts: Whereabouts;
+  whereaboutsTo: string | null;
+  whereaboutsDate: string | null;
+  soldPrice: number | null;
+}
+
+export interface WhereaboutsInput {
+  whereabouts?: Whereabouts;
+  whereaboutsTo?: string | null;
+  whereaboutsDate?: string | null;
+  soldPrice?: number | null;
+}
+
+// One scale for game copies and owned consoles and accessories; see utils/conditions.ts.
+export type CopyCondition = "sealed" | "mint" | "like_new" | "very_good" | "good" | "fair" | "poor" | "damaged";
 export type PhysicalContents =
   | "disc"
   | "cartridge"
@@ -815,7 +843,7 @@ export type GameSortOption =
   | "labels_desc";
 export type RatingBoard = "esrb" | "pegi" | "cero" | "usk" | "grac" | "classind" | "acb" | "iarc";
 
-export interface LibraryItem {
+export interface LibraryItem extends WhereaboutsFields {
   id: number;
   gameId: number;
   platformId: number | null;
@@ -833,7 +861,8 @@ export interface LibraryItem {
   trackForSales: boolean;
   acquiredAt: string | null;
   notes: string | null;
-  steelbook: boolean;
+  caseType: CaseType;
+  condition: CopyCondition | null;
   physicalContents: PhysicalContents | null;
   // How many discs, floppy disks or cassettes; only set for those contents.
   mediaCount: number | null;
@@ -941,7 +970,7 @@ export interface EmulationConfig {
   supportedPlatformSlugs: string[];
 }
 
-export interface LibraryItemInput {
+export interface LibraryItemInput extends WhereaboutsInput {
   status: LibraryStatus;
   platformId?: number | null;
   regionId?: number | null;
@@ -954,7 +983,8 @@ export interface LibraryItemInput {
   trackForSales?: boolean;
   acquiredAt?: string | null;
   notes?: string | null;
-  steelbook?: boolean;
+  caseType?: CaseType;
+  condition?: CopyCondition | null;
   physicalContents?: PhysicalContents | null;
   mediaCount?: number | null;
   formatOther?: string | null;
@@ -1154,7 +1184,6 @@ export interface LibraryHardwarePlatform extends NamedLookup {
   wishlistedCount: number;
 }
 
-export type HardwareCondition = "sealed" | "new" | "like_new" | "good" | "fair" | "poor";
 
 export type HardwareReferenceType = "Device" | "Accessory";
 
@@ -1329,37 +1358,37 @@ export interface AccessoryInput {
   ownership?: UserAccessoryInput;
 }
 
-export interface UserDevice {
+export interface UserDevice extends WhereaboutsFields {
   id: number;
   deviceId: number;
   status: LibraryStatus;
-  condition: HardwareCondition | null;
+  condition: CopyCondition | null;
   purchasePrice: number | null;
   serialNumber: string | null;
   notes: string | null;
 }
 
-export interface UserDeviceInput {
+export interface UserDeviceInput extends WhereaboutsInput {
   status: LibraryStatus;
-  condition?: HardwareCondition | null;
+  condition?: CopyCondition | null;
   purchasePrice?: number | null;
   serialNumber?: string | null;
   notes?: string | null;
 }
 
-export interface UserAccessory {
+export interface UserAccessory extends WhereaboutsFields {
   id: number;
   accessoryId: number;
   status: LibraryStatus;
-  condition: HardwareCondition | null;
+  condition: CopyCondition | null;
   purchasePrice: number | null;
   serialNumber: string | null;
   notes: string | null;
 }
 
-export interface UserAccessoryInput {
+export interface UserAccessoryInput extends WhereaboutsInput {
   status: LibraryStatus;
-  condition?: HardwareCondition | null;
+  condition?: CopyCondition | null;
   purchasePrice?: number | null;
   serialNumber?: string | null;
   notes?: string | null;

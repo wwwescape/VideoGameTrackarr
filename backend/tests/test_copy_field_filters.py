@@ -98,7 +98,7 @@ def test_copy_values_lists_owned_values_sorted_and_distinct(auth_client, db_sess
     response = auth_client.get("/api/copy-values")
 
     assert response.status_code == 200
-    assert response.json() == {"purchasedFrom": ["GOG", "Humble Bundle"], "locations": ["Box 3", "Shelf B"]}
+    assert response.json() == {"purchasedFrom": ["GOG", "Humble Bundle"], "locations": ["Box 3", "Shelf B"], "whereaboutsTo": []}
 
 
 def test_copy_values_requires_auth(client):

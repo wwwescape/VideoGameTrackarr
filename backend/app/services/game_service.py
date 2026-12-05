@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.identifiers import extract_uuid
 from app.core.search_keys import alternative_names_from_igdb
 from app.models.catalog import CompanyRole, Game, GameCategory, IgdbReleaseRegion
-from app.models.library import MediaFormat, PhysicalContents, PlayStatus
+from app.models.library import CopyCondition, MediaFormat, PhysicalContents, PlayStatus, Whereabouts
 from app.repositories import (
     collection_repository,
     company_repository,
@@ -88,6 +88,12 @@ def search_local_games(
     contents: list[PhysicalContents] | None = None,
     contents_exclude: bool = False,
     contents_match_all: bool = False,
+    conditions: list[CopyCondition] | None = None,
+    condition_exclude: bool = False,
+    condition_match_all: bool = False,
+    whereabouts: list[Whereabouts] | None = None,
+    whereabouts_exclude: bool = False,
+    whereabouts_match_all: bool = False,
     sources: list[game_repository.GameSource] | None = None,
     source_exclude: bool = False,
     screensaver: game_repository.ScreensaverFilter | None = None,
@@ -149,6 +155,12 @@ def search_local_games(
         contents=contents,
         contents_exclude=contents_exclude,
         contents_match_all=contents_match_all,
+        conditions=conditions,
+        condition_exclude=condition_exclude,
+        condition_match_all=condition_match_all,
+        whereabouts=whereabouts,
+        whereabouts_exclude=whereabouts_exclude,
+        whereabouts_match_all=whereabouts_match_all,
         sources=sources,
         source_exclude=source_exclude,
         screensaver=screensaver,

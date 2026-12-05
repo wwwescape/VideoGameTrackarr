@@ -1,11 +1,11 @@
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import case, delete, func, select
+from sqlalchemy import case, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Game, GamePlatform, Platform
-from app.models.library import LibraryItem, LibraryStatus, MediaFormat
+from app.models.library import LibraryItem, LibraryStatus, MediaFormat, in_collection
 from app.repositories import toys_to_life_repository
 from app.repositories.game_repository import (
     GameWithStatus,
@@ -42,7 +42,9 @@ def list_platforms(db: Session) -> list[Platform]:
 
 
 def _count(status: LibraryStatus) -> Any:
-    return func.count(func.distinct(case((LibraryItem.status == status, LibraryItem.game_id))))
+    # Owned means still in the collection (or on loan), as everywhere else.
+    counted = in_collection(LibraryItem) if status == LibraryStatus.OWNED else LibraryItem.status == status
+    return func.count(func.distinct(case((counted, LibraryItem.game_id))))
 
 
 def list_library_platforms_with_counts(db: Session) -> list[LibraryPlatformCount]:
@@ -58,6 +60,8 @@ def list_library_platforms_with_counts(db: Session) -> list[LibraryPlatformCount
         .join(LibraryItem, LibraryItem.platform_id == Platform.id)
         .join(Game, Game.id == LibraryItem.game_id)
         .where(Game.parent_game_id.is_(None), _is_browsable_game(Game.category))
+        # Sold, traded and lost copies don't make a platform card.
+        .where(or_(in_collection(LibraryItem), LibraryItem.status == LibraryStatus.WISHLIST))
     )
 
     whole = in_library.add_columns(_count(LibraryStatus.OWNED), _count(LibraryStatus.WISHLIST))

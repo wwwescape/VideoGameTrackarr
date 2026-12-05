@@ -2,7 +2,7 @@ from sqlalchemy import ColumnElement, case, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.catalog import Platform
-from app.models.library import LibraryItem, LibraryStatus
+from app.models.library import LibraryItem, LibraryStatus, in_collection
 from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeNote
 from app.services import toys_to_life_document_service
 
@@ -71,7 +71,7 @@ def owned_platform_igdb_ids(db: Session, game_id: int) -> set[int]:
         .join(LibraryItem, LibraryItem.platform_id == Platform.id)
         .where(
             LibraryItem.game_id == game_id,
-            LibraryItem.status == LibraryStatus.OWNED,
+            in_collection(LibraryItem),
             Platform.igdb_id.is_not(None),
         )
     )

@@ -27,7 +27,10 @@ import { useCurrency } from "../theme/CurrencyProvider";
 import { formatCurrency } from "../utils/currency";
 import { useUserAccessoryList } from "../hooks/useUserAccessories";
 import { copyOptions } from "../utils/guides";
-import { CONDITION_LABELS, RATING_BOARD_LABELS } from "../utils/hardwareLabels";
+import { RATING_BOARD_LABELS } from "../utils/hardwareLabels";
+import { conditionLabelKey } from "../utils/conditions";
+import { whereaboutsLabelKey } from "../utils/whereabouts";
+import { useWhereaboutsLine } from "../hooks/useWhereaboutsLine";
 import { hardwareIdentifier } from "../utils/identifiers";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import { useCanonicalAddress, useDetailBack, editFromDetail } from "../utils/navState";
@@ -43,6 +46,7 @@ const AccessoryDetails = () => {
   const { data: accessory, isLoading, isError } = useAccessoryItem(identifier);
   const accessoryId = accessory?.id ?? NaN;
   const { currency } = useCurrency();
+  const whereaboutsLine = useWhereaboutsLine();
   const deleteAccessory = useDeleteAccessory();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
@@ -137,7 +141,12 @@ const AccessoryDetails = () => {
                 </Pill>
               ) : null}
               {accessory.wishlisted ? <Pill tone="wishlist" icon={<FavoriteIcon />}>{t("hardware.detailsShared.statusWishlist")}</Pill> : null}
-              {primaryOwnership?.condition ? <Pill>{CONDITION_LABELS[primaryOwnership.condition]}</Pill> : null}
+              {primaryOwnership?.condition ? <Pill>{t(conditionLabelKey(primaryOwnership.condition))}</Pill> : null}
+              {primaryOwnership?.status === "owned" && primaryOwnership.whereabouts !== "in_collection" ? (
+                <Pill tone={primaryOwnership.whereabouts === "loaned" ? "accent" : undefined}>
+                  {t(whereaboutsLabelKey(primaryOwnership.whereabouts))}
+                </Pill>
+              ) : null}
               {accessory.ratingBoard ? <Pill>{RATING_BOARD_LABELS[accessory.ratingBoard]}</Pill> : null}
               {accessory.isCustom ? (
                 <Pill title={t("hardware.detailsShared.customTooltip")}>{t("hardware.card.customLabel")}</Pill>
@@ -185,7 +194,13 @@ const AccessoryDetails = () => {
               ],
               [
                 t("hardware.detailsShared.conditionLabel"),
-                primaryOwnership?.condition ? CONDITION_LABELS[primaryOwnership.condition] : null,
+                primaryOwnership?.condition ? t(conditionLabelKey(primaryOwnership.condition)) : null,
+              ],
+              [
+                t("dialogs.whereabouts.label"),
+                primaryOwnership?.status === "owned"
+                  ? (whereaboutsLine(primaryOwnership) ?? t(whereaboutsLabelKey("in_collection")))
+                  : null,
               ],
                 ]}
               />

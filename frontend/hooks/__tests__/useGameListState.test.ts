@@ -117,6 +117,50 @@ describe("useGameListState saved filters", () => {
     expect(result.current.apiFilters).not.toHaveProperty("purchasedFrom");
   });
 
+  it("keeps Condition in a preset, and offers none on Missing Add-ons", () => {
+    const { result } = renderHook(() => useGameListState("games"));
+
+    act(() => {
+      result.current.fields.onConditionsChange?.(["sealed", "mint"]);
+      result.current.fields.onConditionExcludeChange?.(true);
+    });
+    const saved = JSON.parse(JSON.stringify(result.current.snapshotFilters()));
+    expect(saved).toMatchObject({ conditions: ["sealed", "mint"], conditionExclude: true });
+    expect(result.current.apiFilters).toMatchObject({ conditions: ["sealed", "mint"], conditionExclude: true });
+
+    act(() => result.current.fields.onConditionsChange?.([]));
+    expect(result.current.matchesFilters(saved)).toBe(false);
+    act(() => result.current.applyFilters(saved));
+    expect(result.current.fields.conditions).toEqual(["sealed", "mint"]);
+
+    sessionStorage.setItem("vgt.view.missingAddons.conditions", JSON.stringify(["sealed"]));
+    const missing = renderHook(() => useGameListState("missingAddons", { steelbook: false })).result;
+    expect(missing.current.fields.onConditionsChange).toBeUndefined();
+    expect(missing.current.apiFilters).not.toHaveProperty("conditions");
+  });
+
+  it("keeps Whereabouts in a preset, and offers none on Missing Add-ons", () => {
+    const { result } = renderHook(() => useGameListState("games"));
+
+    act(() => {
+      result.current.fields.onWhereaboutsChange?.(["loaned", "sold"]);
+      result.current.fields.onWhereaboutsExcludeChange?.(true);
+    });
+    const saved = JSON.parse(JSON.stringify(result.current.snapshotFilters()));
+    expect(saved).toMatchObject({ whereabouts: ["loaned", "sold"], whereaboutsExclude: true });
+    expect(result.current.apiFilters).toMatchObject({ whereabouts: ["loaned", "sold"], whereaboutsExclude: true });
+
+    act(() => result.current.fields.onWhereaboutsChange?.([]));
+    expect(result.current.matchesFilters(saved)).toBe(false);
+    act(() => result.current.applyFilters(saved));
+    expect(result.current.fields.whereabouts).toEqual(["loaned", "sold"]);
+
+    sessionStorage.setItem("vgt.view.missingAddons.whereabouts", JSON.stringify(["loaned"]));
+    const missing = renderHook(() => useGameListState("missingAddons", { steelbook: false })).result;
+    expect(missing.current.fields.onWhereaboutsChange).toBeUndefined();
+    expect(missing.current.apiFilters).not.toHaveProperty("whereabouts");
+  });
+
   it("leaves the fields a page fixes alone: not saved, not compared, not put back", () => {
     // Like a Platform page: its own platform filter has no field or chip there.
     const { result } = renderHook(() => useGameListState("platform.ps5"));

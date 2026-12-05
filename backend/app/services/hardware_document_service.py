@@ -14,7 +14,8 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.models.documents import HardwareDocumentKind
-from app.models.hardware import Accessory, Device, HardwareCondition, HardwareDocument, UserAccessory, UserDevice
+from app.models.hardware import Accessory, Device, HardwareDocument, UserAccessory, UserDevice
+from app.models.library import CopyCondition
 from app.services import document_files
 from app.services.document_files import HARDWARE_STORE, DocumentValidationError
 from app.services.exceptions import NotFoundError
@@ -31,7 +32,7 @@ class CopyInfo:
 
     number: int
     serial_number: str | None
-    condition: HardwareCondition | None
+    condition: CopyCondition | None
 
 
 def _owner_model(owner_type: OwnerType) -> type[Device] | type[Accessory]:

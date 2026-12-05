@@ -1,7 +1,7 @@
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, ColumnElement, Date, ForeignKey, Integer, String, Text, UniqueConstraint, and_, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -35,6 +35,38 @@ class PhysicalContents(enum.Enum):
     CODE_IN_BOX = "code_in_box"
 
 
+class CopyCondition(enum.Enum):
+    """A copy's condition, best first: shared by game copies (physical only) and owned
+    consoles and accessories. NULL means not set. POOR is worn but working; DAMAGED is broken
+    or for parts."""
+
+    SEALED = "sealed"
+    MINT = "mint"
+    LIKE_NEW = "like_new"
+    VERY_GOOD = "very_good"
+    GOOD = "good"
+    FAIR = "fair"
+    POOR = "poor"
+    DAMAGED = "damaged"
+
+
+class CaseType(enum.Enum):
+    """Which case a physical copy came in. STANDARD_AND_STEELBOOK is a copy that came with
+    both, e.g. a standard case holding the disc plus a separate empty Steelbook."""
+
+    STANDARD = "standard"
+    STEELBOOK = "steelbook"
+    STANDARD_AND_STEELBOOK = "standard_and_steelbook"
+
+    @property
+    def has_steelbook(self) -> bool:
+        return self is not CaseType.STANDARD
+
+    @property
+    def has_standard_case(self) -> bool:
+        return self is not CaseType.STEELBOOK
+
+
 class RatingBoard(enum.Enum):
     ESRB = "esrb"
     PEGI = "pegi"
@@ -58,7 +90,72 @@ class PlayStatus(enum.Enum):
     ABANDONED = "abandoned"
 
 
-class LibraryItem(TimestampMixin, Base):
+class Whereabouts(enum.Enum):
+    """Where an owned copy is: shared by game copies and owned consoles and accessories. A
+    loaned copy is still yours; a sold, traded or lost one no longer counts as owned anywhere
+    (see in_collection), but stays listed as history."""
+
+    IN_COLLECTION = "in_collection"
+    LOANED = "loaned"
+    SOLD = "sold"
+    TRADED = "traded"
+    LOST = "lost"
+
+    @property
+    def in_collection(self) -> bool:
+        return self in IN_COLLECTION_WHEREABOUTS
+
+    @property
+    def has_recipient(self) -> bool:
+        """Loaned, sold or traded to someone: the To (person or store) box applies."""
+        return self in (Whereabouts.LOANED, Whereabouts.SOLD, Whereabouts.TRADED)
+
+
+IN_COLLECTION_WHEREABOUTS = (Whereabouts.IN_COLLECTION, Whereabouts.LOANED)
+
+
+class WhereaboutsMixin:
+    """Whereabouts and its details, on LibraryItem, UserDevice and UserAccessory. Details that
+    don't apply to the current value are cleared whenever the row is saved (below), so a copy
+    brought back into the collection never keeps a stale buyer, date or price."""
+
+    whereabouts: Mapped[Whereabouts] = mapped_column(
+        enum_column(Whereabouts),
+        nullable=False,
+        default=Whereabouts.IN_COLLECTION,
+        server_default=Whereabouts.IN_COLLECTION.value,
+        comment="Only meaningful when status=owned — in the collection, loaned, sold, traded or lost",
+    )
+    whereabouts_to: Mapped[str | None] = mapped_column(
+        String(255), comment="Who it was loaned, sold or traded to (person or store)"
+    )
+    whereabouts_date: Mapped[date | None] = mapped_column(Date, comment="When it was loaned, sold, traded or lost")
+    sold_price: Mapped[float | None] = mapped_column(comment="Only meaningful when whereabouts=sold")
+
+    def clear_unused_whereabouts(self) -> None:
+        whereabouts = self.whereabouts or Whereabouts.IN_COLLECTION
+        if not whereabouts.has_recipient:
+            self.whereabouts_to = None
+        if whereabouts is Whereabouts.IN_COLLECTION:
+            self.whereabouts_date = None
+        if whereabouts is not Whereabouts.SOLD:
+            self.sold_price = None
+
+
+def _clear_unused_whereabouts(_mapper: object, _connection: object, target: WhereaboutsMixin) -> None:
+    target.clear_unused_whereabouts()
+
+
+event.listen(WhereaboutsMixin, "before_insert", _clear_unused_whereabouts, propagate=True)
+event.listen(WhereaboutsMixin, "before_update", _clear_unused_whereabouts, propagate=True)
+
+
+def in_collection(model: type[WhereaboutsMixin]) -> ColumnElement[bool]:
+    """A copy that counts as owned: owned, and in the collection or on loan."""
+    return and_(model.status == LibraryStatus.OWNED, model.whereabouts.in_(IN_COLLECTION_WHEREABOUTS))  # type: ignore[attr-defined]
+
+
+class LibraryItem(WhereaboutsMixin, TimestampMixin, Base):
     """One row per copy the user owns or wants — mirrors the old `game_status` table but
     splits "which copy do I have" from "how far am I through this game" (see GameProgress).
     """
@@ -92,12 +189,16 @@ class LibraryItem(TimestampMixin, Base):
     )
     acquired_at: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
-    steelbook: Mapped[bool] = mapped_column(
-        Boolean,
+    case_type: Mapped[CaseType] = mapped_column(
+        enum_column(CaseType),
         nullable=False,
-        default=False,
-        server_default="false",
-        comment="Only meaningful when format=physical — a Steelbook/metal-case copy vs. a standard case",
+        default=CaseType.STANDARD,
+        server_default=CaseType.STANDARD.value,
+        comment="Only meaningful when format=physical — standard case, Steelbook, or both",
+    )
+    condition: Mapped[CopyCondition | None] = mapped_column(
+        enum_column(CopyCondition),
+        comment="Only meaningful when format=physical — NULL means not set",
     )
     physical_contents: Mapped[PhysicalContents | None] = mapped_column(
         enum_column(PhysicalContents),

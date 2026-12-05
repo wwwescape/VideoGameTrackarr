@@ -16,6 +16,7 @@ import Menu from "@mui/material/Menu";
 import { useTranslation } from "react-i18next";
 import { useGameFilterPreferences } from "../hooks/useGameFilterPreferences";
 import { useEnabledLabs } from "../hooks/useLabs";
+import { whereaboutsLabelKey } from "../utils/whereabouts";
 import type { GameListState, PresetField } from "../hooks/useGameListState";
 import {
   GAME_SORT_FIELDS,
@@ -27,6 +28,7 @@ import {
 } from "../utils/gameSortOptions";
 import GameFilterDialog, {
   countActiveFilters,
+  CONDITION_FILTER_OPTIONS,
   CONTENTS_OPTIONS,
   FORMAT_OPTIONS,
   GAME_TYPE_OPTIONS,
@@ -130,6 +132,8 @@ export function useGameListControls(
     sources: fields.sources,
     steelbookOnly: fields.steelbookOnly,
     contents: fields.contents,
+    conditions: fields.conditions,
+    whereabouts: fields.whereabouts,
     purchasedFrom: fields.purchasedFrom,
     locations: fields.locations,
     screensaverFilter: fields.screensaverFilter,
@@ -192,6 +196,12 @@ export function useGameListControls(
   if (!hideFormatsField) addChips("storefront", fields.storefronts, fields.storefrontExclude, (value) => value, fields.onStorefrontsChange, fields.onStorefrontExcludeChange);
   if (fields.contents && fields.onContentsChange) {
     addChips("contents", fields.contents, fields.contentsExclude, (value) => t(CONTENTS_OPTIONS.find((o) => o.value === value)?.labelKey ?? ""), fields.onContentsChange, fields.onContentsExcludeChange);
+  }
+  if (fields.conditions && fields.onConditionsChange) {
+    addChips("condition", fields.conditions, fields.conditionExclude, (value) => t(CONDITION_FILTER_OPTIONS.find((o) => o.value === value)?.labelKey ?? ""), fields.onConditionsChange, fields.onConditionExcludeChange);
+  }
+  if (fields.whereabouts && fields.onWhereaboutsChange) {
+    addChips("whereabouts", fields.whereabouts, fields.whereaboutsExclude, (value) => t(whereaboutsLabelKey(value)), fields.onWhereaboutsChange, fields.onWhereaboutsExcludeChange);
   }
   // Labelled, since a bare "Shelf B" or "GOG" chip wouldn't say which field it's from.
   if (fields.purchasedFrom && fields.onPurchasedFromChange) {

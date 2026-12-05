@@ -1,13 +1,19 @@
-from app.models.hardware import HardwareCondition, UserAccessory
-from app.models.library import LibraryStatus
+from app.models.hardware import UserAccessory
+from app.models.library import CopyCondition, LibraryStatus
 from app.schemas.base import CamelModel
+from app.schemas.whereabouts import (
+    WhereaboutsCreateFields,
+    WhereaboutsResponseFields,
+    WhereaboutsUpdateFields,
+    whereabouts_fields,
+)
 
 
-class UserAccessoryResponse(CamelModel):
+class UserAccessoryResponse(WhereaboutsResponseFields):
     id: int
     accessory_id: int
     status: LibraryStatus
-    condition: HardwareCondition | None
+    condition: CopyCondition | None
     purchase_price: float | None
     serial_number: str | None
     notes: str | None
@@ -15,6 +21,7 @@ class UserAccessoryResponse(CamelModel):
 
 def user_accessory_from_orm(item: UserAccessory) -> UserAccessoryResponse:
     return UserAccessoryResponse(
+        **whereabouts_fields(item),
         id=item.id,
         accessory_id=item.accessory_id,
         status=item.status,
@@ -25,17 +32,17 @@ def user_accessory_from_orm(item: UserAccessory) -> UserAccessoryResponse:
     )
 
 
-class UserAccessoryCreateRequest(CamelModel):
+class UserAccessoryCreateRequest(WhereaboutsCreateFields):
     status: LibraryStatus
-    condition: HardwareCondition | None = None
+    condition: CopyCondition | None = None
     purchase_price: float | None = None
     serial_number: str | None = None
     notes: str | None = None
 
 
-class UserAccessoryUpdateRequest(CamelModel):
+class UserAccessoryUpdateRequest(WhereaboutsUpdateFields):
     status: LibraryStatus | None = None
-    condition: HardwareCondition | None = None
+    condition: CopyCondition | None = None
     purchase_price: float | None = None
     serial_number: str | None = None
     notes: str | None = None

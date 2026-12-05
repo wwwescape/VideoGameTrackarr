@@ -1,7 +1,7 @@
 """Game Shelf: the share page's read-only shelf, GET /api/public/{token}/shelf."""
 
 from app.models.catalog import Game, GameCategory, Platform
-from app.models.library import LibraryItem, LibraryStatus, MediaFormat
+from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat
 
 
 def _token(auth_client) -> str:
@@ -18,7 +18,7 @@ def _seed(db_session):
         db_session.add(game)
         db_session.flush()
         db_session.add(
-            LibraryItem(game_id=game.id, platform_id=ps5.id, status=LibraryStatus.OWNED, format=fmt, steelbook=True)
+            LibraryItem(game_id=game.id, platform_id=ps5.id, status=LibraryStatus.OWNED, format=fmt, case_type=CaseType.STEELBOOK)
         )
         games[name] = game
     digital = Game(name="Digital", category=GameCategory.MAIN_GAME)
@@ -49,8 +49,8 @@ def test_public_shelf_shares_only_the_public_shape(auth_client, client, db_sessi
 
     # Steelbooks are drawn as Steelbooks on the share page too.
     assert body["cases"] == [
-        {"gameId": games["Alpha"].id, "name": "Alpha", "platformId": ps5.id, "steelbook": True},
-        {"gameId": games["Bravo"].id, "name": "Bravo", "platformId": ps5.id, "steelbook": True},
+        {"gameId": games["Alpha"].id, "name": "Alpha", "platformId": ps5.id, "steelbook": True, "onLoan": False},
+        {"gameId": games["Bravo"].id, "name": "Bravo", "platformId": ps5.id, "steelbook": True, "onLoan": False},
     ]
     assert [platform["name"] for platform in body["platforms"]] == ["PlayStation 5"]
     assert body["platforms"][0]["case"]["caseLabel"] == "Blu-ray case"

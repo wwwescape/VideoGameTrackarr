@@ -1,5 +1,27 @@
 {
   "common": {
+    "condition": {
+      "sealed": "Lacrado",
+      "mint": "Impecável",
+      "like_new": "Como novo",
+      "very_good": "Muito bom",
+      "good": "Bom",
+      "fair": "Razoável",
+      "poor": "Ruim",
+      "damaged": "Danificado"
+    },
+    "whereabouts": {
+      "in_collection": "Na coleção",
+      "loaned": "Emprestado",
+      "sold": "Vendido",
+      "traded": "Trocado",
+      "lost": "Perdido"
+    },
+    "whereaboutsTo": {
+      "loaned": "Emprestado a {{name}}",
+      "sold": "Vendido a {{name}}",
+      "traded": "Trocado com {{name}}"
+    },
     "save": "Guardar",
     "cancel": "Cancelar",
     "edit": "Editar",
@@ -132,7 +154,10 @@
       "formatAbandonware": "Abandonware",
       "formatOther": "Outro",
       "digitalStorefrontLabel": "Loja digital",
-      "steelbookLabel": "Steelbook",
+      "caseTypeLabel": "Caixa",
+      "caseTypeHelperText": "Em que caixa a cópia veio",
+      "conditionLabel": "Estado",
+      "conditionHelperText": "Como a cópia se conservou",
       "contentsLabel": "Conteúdo",
       "contentsHelperText": "O que realmente vem na caixa",
       "mediaCountLabel": {
@@ -234,6 +259,23 @@
       "submitButton_one": "Adicionar {{count}} jogo",
       "submitButton_other": "Adicionar {{count}} jogos",
       "startError": "Erro ao iniciar a adição em massa. Tente novamente."
+    },
+    "whereabouts": {
+      "label": "Paradeiro",
+      "helperText": "Onde a cópia está agora",
+      "toLabel": {
+        "loaned": "Emprestado a",
+        "sold": "Vendido a",
+        "traded": "Trocado com"
+      },
+      "toHelperText": "Uma pessoa ou loja",
+      "dateLabel": {
+        "loaned": "Emprestado em",
+        "sold": "Vendido em",
+        "traded": "Trocado em",
+        "lost": "Perdido em"
+      },
+      "soldPriceLabel": "Vendido por"
     }
   },
   "restore": {
@@ -970,6 +1012,8 @@
       "showMissingLabel": "Mostrar o que me falta?",
       "steelbookOnlyLabel": "Somente Steelbooks",
       "contentsLabel": "Conteúdo",
+      "conditionLabel": "Estado",
+      "whereaboutsLabel": "Paradeiro",
       "purchasedFromLabel": "Comprado em",
       "locationLabel": "Localização",
       "purchasedFromChip": "Comprado em: {{value}}",
@@ -1295,7 +1339,17 @@
       "formatRom": "ROM",
       "formatAbandonware": "Abandonware",
       "formatOther": "Outro",
-      "steelbookColumn": "Steelbook",
+      "caseType": {
+        "standard": "Caixa padrão",
+        "steelbook": "Steelbook",
+        "standard_and_steelbook": "Caixa padrão + Steelbook separado"
+      },
+      "caseTypeShort": {
+        "standard": "Caixa padrão",
+        "steelbook": "Steelbook",
+        "standard_and_steelbook": "+ Steelbook"
+      },
+      "goneGroup": "Fora da coleção",
       "contents": {
         "disc": "Disco",
         "cartridge": "Cartucho",
@@ -1454,7 +1508,9 @@
       "noMatches": "Nenhuma caixa corresponde.",
       "caseLabel": "{{name}} em {{platform}}",
       "caseLabelSteelbook": "{{name}} em {{platform}}, Steelbook",
-      "steelbook": "Steelbook"
+      "steelbook": "Steelbook",
+      "onLoan": "Emprestado",
+      "onLoanTo": "Emprestado a {{name}}"
     },
     "gogInstallers": {
       "openButton": "Instaladores offline",

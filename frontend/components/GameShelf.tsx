@@ -40,10 +40,20 @@ function CaseButton<C extends ShelfCaseEntry>({
 }) {
   const { t } = useTranslation();
   const steelbook = item.case.steelbook;
-  const label = t(steelbook ? "games.shelf.caseLabelSteelbook" : "games.shelf.caseLabel", {
+  // Every copy behind it is lent out: drawn faded with a small dot. Only the owner's shelf
+  // knows who has it (loanedTo); the share page only gets onLoan.
+  const onLoan = Boolean(item.case.onLoan);
+  const loanedTo = (item.case as { loanedTo?: string | null }).loanedTo;
+  const loanLine = onLoan
+    ? loanedTo
+      ? t("games.shelf.onLoanTo", { name: loanedTo })
+      : t("games.shelf.onLoan")
+    : null;
+  const caseLabel = t(steelbook ? "games.shelf.caseLabelSteelbook" : "games.shelf.caseLabel", {
     name: item.case.name,
     platform: item.platform.name,
   });
+  const label = loanLine ? `${caseLabel}, ${loanLine}` : caseLabel;
   return (
     <Tooltip
       title={
@@ -51,6 +61,7 @@ function CaseButton<C extends ShelfCaseEntry>({
           <Box sx={{ fontWeight: 600 }}>{item.case.name}</Box>
           <Box>{item.platform.name}</Box>
           {steelbook ? <Box>{t("games.shelf.steelbook")}</Box> : null}
+          {loanLine ? <Box>{loanLine}</Box> : null}
         </>
       }
       placement="top"
@@ -59,8 +70,11 @@ function CaseButton<C extends ShelfCaseEntry>({
       <ButtonBase
         aria-label={label}
         onClick={() => onOpen(item.case)}
+        data-on-loan={onLoan || undefined}
         sx={{
           flexShrink: 0,
+          position: "relative",
+          opacity: onLoan ? 0.45 : 1,
           borderRadius: steelbook ? "2px" : "2px 2px 0 0",
           transition: "transform 120ms ease",
           "&:hover, &.Mui-focusVisible": { transform: "translateY(-6px)" },
@@ -88,6 +102,23 @@ function CaseButton<C extends ShelfCaseEntry>({
             title={item.case.name}
           />
         )}
+        {onLoan ? (
+          <Box
+            aria-hidden
+            data-testid="on-loan-badge"
+            sx={{
+              position: "absolute",
+              top: 3,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              bgcolor: "warning.main",
+              boxShadow: "0 0 0 1px rgba(0,0,0,0.5)",
+            }}
+          />
+        ) : null}
       </ButtonBase>
     </Tooltip>
   );

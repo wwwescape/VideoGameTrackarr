@@ -10,10 +10,12 @@ import type {
   GameSummary,
   ManualGameInput,
   MediaFormat,
+  CopyCondition,
   PhysicalContents,
   PlayStatus,
   ScreensaverFilter,
   ReleaseStatus,
+  Whereabouts,
 } from "./types";
 
 // Filters with an "Any / All" choice in the Filters dialog. Each one is off ("Any": a game
@@ -28,6 +30,8 @@ export type MatchAllField =
   | "franchise"
   | "format"
   | "contents"
+  | "condition"
+  | "whereabouts"
   | "storefront"
   | "purchasedFrom"
   | "location"
@@ -65,6 +69,12 @@ export interface GameListFilters {
   // What's inside a physical copy's case. Only physical copies with contents set match.
   contents?: PhysicalContents[];
   contentsExclude?: boolean;
+  // A physical copy's condition. Only physical copies with a condition set match.
+  conditions?: CopyCondition[];
+  conditionExclude?: boolean;
+  // Where an owned copy is (in the collection, loaned, sold, traded, lost).
+  whereabouts?: Whereabouts[];
+  whereaboutsExclude?: boolean;
   // No "match all", same as categories: a game is either IGDB-backed or custom.
   sources?: GameSource[];
   sourceExclude?: boolean;
@@ -133,6 +143,10 @@ export function buildGameFilterParams(filters: GameListFilters) {
     steelbookOnly,
     contents,
     contentsExclude,
+    conditions,
+    conditionExclude,
+    whereabouts,
+    whereaboutsExclude,
     sources,
     sourceExclude,
     screensaver,
@@ -195,6 +209,12 @@ export function buildGameFilterParams(filters: GameListFilters) {
     contents: contents?.length ? contents : undefined,
     contentsExclude: contents?.length ? contentsExclude : undefined,
     contentsMatchAll: matchAllParam("contents", contents),
+    condition: conditions?.length ? conditions : undefined,
+    conditionExclude: conditions?.length ? conditionExclude : undefined,
+    conditionMatchAll: matchAllParam("condition", conditions),
+    whereabouts: whereabouts?.length ? whereabouts : undefined,
+    whereaboutsExclude: whereabouts?.length ? whereaboutsExclude : undefined,
+    whereaboutsMatchAll: matchAllParam("whereabouts", whereabouts),
     source: sources?.length ? sources : undefined,
     sourceExclude: sources?.length ? sourceExclude : undefined,
     screensaver: screensaver || undefined,

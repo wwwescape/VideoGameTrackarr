@@ -39,7 +39,6 @@ from app.models.hardware import (
     Color,
     Device,
     DeviceType,
-    HardwareCondition,
     HardwareDocument,
     HardwarePlatform,
     Manufacturer,
@@ -52,6 +51,8 @@ from app.models.itad import ItadPriceCache
 from app.models.labs import LabFeature
 from app.models.library import (
     BiosFile,
+    CaseType,
+    CopyCondition,
     GameDocument,
     GameProgress,
     GameTag,
@@ -67,6 +68,7 @@ from app.models.library import (
     RomFile,
     RomSaveState,
     Tag,
+    Whereabouts,
 )
 from app.models.platprices import PlatPricesCache
 from app.models.system import User
@@ -212,7 +214,12 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 acquired_at=li.acquired_at.isoformat() if li.acquired_at else None,
                 notes=li.notes,
                 target_price=li.target_price,
-                steelbook=li.steelbook,
+                case_type=li.case_type.value,
+                condition=li.condition.value if li.condition else None,
+                whereabouts=li.whereabouts.value,
+                whereabouts_to=li.whereabouts_to,
+                whereabouts_date=li.whereabouts_date.isoformat() if li.whereabouts_date else None,
+                sold_price=li.sold_price,
                 physical_contents=li.physical_contents.value if li.physical_contents else None,
                 media_count=li.media_count,
                 format_other=li.format_other,
@@ -339,6 +346,10 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 hardware_id=ud.device_id,
                 status=ud.status.value,
                 condition=ud.condition.value if ud.condition else None,
+                whereabouts=ud.whereabouts.value,
+                whereabouts_to=ud.whereabouts_to,
+                whereabouts_date=ud.whereabouts_date.isoformat() if ud.whereabouts_date else None,
+                sold_price=ud.sold_price,
                 purchase_price=ud.purchase_price,
                 serial_number=ud.serial_number,
                 notes=ud.notes,
@@ -351,6 +362,10 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 accessory_id=ua.accessory_id,
                 status=ua.status.value,
                 condition=ua.condition.value if ua.condition else None,
+                whereabouts=ua.whereabouts.value,
+                whereabouts_to=ua.whereabouts_to,
+                whereabouts_date=ua.whereabouts_date.isoformat() if ua.whereabouts_date else None,
+                sold_price=ua.sold_price,
                 purchase_price=ua.purchase_price,
                 serial_number=ua.serial_number,
                 notes=ua.notes,
@@ -627,6 +642,30 @@ def _uploaded_images(payload: BackupPayload) -> list[tuple[str, Path]]:
                 if name and Path(name).name == name and name not in (".", ".."):
                     images[f"{FULL_BACKUP_IMAGES_PREFIX}{folder}/{name}"] = directory / name
     return list(images.items())
+
+
+def _restored_case_type(row: BackupLibraryItem) -> CaseType:
+    """Version 15+ files carry the case type; older ones only the Steelbook flag."""
+    if row.case_type:
+        return CaseType(row.case_type)
+    return CaseType.STEELBOOK if row.steelbook else CaseType.STANDARD
+
+
+def _restored_condition(value: str | None) -> CopyCondition | None:
+    """Files before version 15 can carry hardware's old "new" condition, now Mint."""
+    if not value:
+        return None
+    return CopyCondition.MINT if value == "new" else CopyCondition(value)
+
+
+def _restored_whereabouts(row: BackupLibraryItem | BackupUserHardware | BackupUserAccessory) -> dict:
+    """Files before version 15 have none: the copy is in the collection."""
+    return {
+        "whereabouts": Whereabouts(row.whereabouts) if row.whereabouts else Whereabouts.IN_COLLECTION,
+        "whereabouts_to": row.whereabouts_to,
+        "whereabouts_date": date.fromisoformat(row.whereabouts_date) if row.whereabouts_date else None,
+        "sold_price": row.sold_price,
+    }
 
 
 def _plain_name(name: str | None) -> bool:
@@ -919,7 +958,9 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 acquired_at=date.fromisoformat(li.acquired_at) if li.acquired_at else None,
                 notes=li.notes,
                 target_price=li.target_price,
-                steelbook=li.steelbook,
+                case_type=_restored_case_type(li),
+                condition=_restored_condition(li.condition),
+                **_restored_whereabouts(li),
                 physical_contents=PhysicalContents(li.physical_contents) if li.physical_contents else None,
                 media_count=li.media_count,
                 format_other=li.format_other,
@@ -1046,7 +1087,8 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 id=uh.id,
                 device_id=uh.hardware_id,
                 status=LibraryStatus(uh.status),
-                condition=HardwareCondition(uh.condition) if uh.condition else None,
+                condition=_restored_condition(uh.condition),
+                **_restored_whereabouts(uh),
                 purchase_price=uh.purchase_price,
                 serial_number=uh.serial_number,
                 notes=uh.notes,
@@ -1058,7 +1100,8 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 id=ua.id,
                 accessory_id=ua.accessory_id,
                 status=LibraryStatus(ua.status),
-                condition=HardwareCondition(ua.condition) if ua.condition else None,
+                condition=_restored_condition(ua.condition),
+                **_restored_whereabouts(ua),
                 purchase_price=ua.purchase_price,
                 serial_number=ua.serial_number,
                 notes=ua.notes,

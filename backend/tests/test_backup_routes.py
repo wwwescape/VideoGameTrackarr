@@ -1,18 +1,23 @@
 import io
 import json
 import time
+from datetime import date
 from pathlib import Path
 
 from app.models.catalog import Game, GameCategory
 from app.models.hardware import Device, Manufacturer, UserDevice
 from app.models.library import (
+    CaseType,
+    CopyCondition,
     GameProgress,
     GameTag,
     LibraryItem,
     LibraryStatus,
+    MediaFormat,
     Note,
     PlayStatus,
     Tag,
+    Whereabouts,
 )
 
 
@@ -62,7 +67,7 @@ def test_export_backup_contains_every_section(auth_client, db_session, seed_game
     # The backup file's internal keys are snake_case by design, not camelCase -
     # see schemas/backup.py's note on why this file format skips the API convention.
     body = response.json()
-    assert body["version"] == 14
+    assert body["version"] == 15
     assert len(body["games"]) == 1
     assert body["games"][0]["user_rating"] == 8
     assert body["game_progress"][0]["rating"] is None
@@ -419,4 +424,135 @@ def test_restore_of_a_backup_from_before_copy_fields_leaves_them_empty(auth_clie
     item = db_session.query(LibraryItem).filter_by(id=200).one()
     assert item.edition == "Standard"
     assert (item.purchased_from, item.product_code, item.location) == (None, None, None)
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_backup_round_trips_a_copys_case_type_and_condition(auth_client, db_session, seed_game, seed_platform):
+    db_session.add(
+        LibraryItem(
+            game_id=seed_game.id,
+            platform_id=seed_platform.id,
+            status=LibraryStatus.OWNED,
+            format=MediaFormat.PHYSICAL,
+            case_type=CaseType.STANDARD_AND_STEELBOOK,
+            condition=CopyCondition.MINT,
+        )
+    )
+    db_session.commit()
+
+    body = auth_client.get("/api/export/backup").json()
+    assert body["library_items"][0]["case_type"] == "standard_and_steelbook"
+    assert body["library_items"][0]["condition"] == "mint"
+
+    db_session.query(LibraryItem).update({"case_type": CaseType.STANDARD, "condition": None})
+    db_session.commit()
+
+    assert _upload_backup(auth_client, body).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    db_session.expire_all()
+    item = db_session.query(LibraryItem).one()
+    assert (item.case_type, item.condition) == (CaseType.STANDARD_AND_STEELBOOK, CopyCondition.MINT)
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_restore_of_a_backup_with_the_old_steelbook_flag_keeps_its_steelbooks(auth_client, db_session):
+    payload = {
+        "version": 14,
+        "exported_at": "2026-12-01T00:00:00+00:00",
+        "games": [{"id": 100, "igdb_id": None, "name": "Old Backup Game", "category": "main_game"}],
+        "library_items": [
+            {"id": 200, "game_id": 100, "status": "owned", "format": "physical", "steelbook": True},
+            {"id": 201, "game_id": 100, "status": "owned", "format": "physical", "steelbook": False},
+        ],
+    }
+
+    assert _upload_backup(auth_client, payload).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    assert db_session.query(LibraryItem).filter_by(id=200).one().case_type == CaseType.STEELBOOK
+    assert db_session.query(LibraryItem).filter_by(id=201).one().case_type == CaseType.STANDARD
+    # Older files have no condition: left unset; and every copy is in the collection.
+    assert db_session.query(LibraryItem).filter_by(id=200).one().condition is None
+    assert db_session.query(LibraryItem).filter_by(id=200).one().whereabouts == Whereabouts.IN_COLLECTION
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_backup_round_trips_whereabouts_on_copies_and_hardware(
+    auth_client, db_session, seed_game, seed_platform, seed_device
+):
+    db_session.add(
+        LibraryItem(
+            game_id=seed_game.id,
+            platform_id=seed_platform.id,
+            status=LibraryStatus.OWNED,
+            format=MediaFormat.PHYSICAL,
+            whereabouts=Whereabouts.SOLD,
+            whereabouts_to="CEX",
+            whereabouts_date=date(2026, 12, 3),
+            sold_price=12.5,
+        )
+    )
+    db_session.add(
+        UserDevice(device_id=seed_device.id, status=LibraryStatus.OWNED, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam")
+    )
+    db_session.commit()
+
+    body = auth_client.get("/api/export/backup").json()
+    copy = body["library_items"][0]
+    assert (copy["whereabouts"], copy["whereabouts_to"], copy["whereabouts_date"], copy["sold_price"]) == (
+        "sold",
+        "CEX",
+        "2026-12-03",
+        12.5,
+    )
+    assert (body["user_hardware"][0]["whereabouts"], body["user_hardware"][0]["whereabouts_to"]) == ("loaned", "Sam")
+
+    db_session.query(LibraryItem).update({"whereabouts": Whereabouts.IN_COLLECTION})
+    db_session.commit()
+
+    assert _upload_backup(auth_client, body).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    db_session.expire_all()
+    item = db_session.query(LibraryItem).one()
+    assert (item.whereabouts, item.whereabouts_to, item.whereabouts_date, item.sold_price) == (
+        Whereabouts.SOLD,
+        "CEX",
+        date(2026, 12, 3),
+        12.5,
+    )
+    user_device = db_session.query(UserDevice).one()
+    assert (user_device.whereabouts, user_device.whereabouts_to) == (Whereabouts.LOANED, "Sam")
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_restore_of_old_hardware_condition_new_becomes_mint(auth_client, db_session):
+    payload = {
+        "version": 14,
+        "exported_at": "2026-12-01T00:00:00+00:00",
+        "manufacturers": [{"id": 10, "name": "Sony"}],
+        "hardware_types": [{"id": 30, "name": "Console"}],
+        "hardware": [
+            {
+                "id": 40,
+                "uuid": "11111111-1111-1111-1111-111111111111",
+                "manufacturer_id": 10,
+                "hardware_type_id": 30,
+                "official_name": "PS5",
+            }
+        ],
+        "user_hardware": [{"id": 60, "hardware_id": 40, "status": "owned", "condition": "new"}],
+    }
+
+    assert _upload_backup(auth_client, payload).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    user_device = db_session.query(UserDevice).filter_by(id=60).one()
+    assert user_device.condition == CopyCondition.MINT
+    assert user_device.whereabouts == Whereabouts.IN_COLLECTION
     Path(result["result"]["safetySnapshotPath"]).unlink()

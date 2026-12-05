@@ -176,6 +176,12 @@ hardware).
 | price | float | |
 | acquired_at | date | |
 | notes | text | |
+| case_type | enum `CaseType` | `standard` (default), `steelbook`, `standard_and_steelbook` (a standard case plus a separate Steelbook) — only meaningful when `format=physical` |
+| condition | enum `CopyCondition`, nullable | `sealed`, `mint`, `like_new`, `very_good`, `good`, `fair`, `poor`, `damaged`; NULL = not set — only meaningful when `format=physical`. The same scale as hardware |
+| whereabouts | enum `Whereabouts` | `in_collection` (default), `loaned`, `sold`, `traded`, `lost` — only meaningful when `status=owned`; sold, traded and lost copies no longer count as owned |
+| whereabouts_to | string(255), nullable | Who it was loaned, sold or traded to (person or store); cleared for the other values |
+| whereabouts_date | date, nullable | When it was loaned, sold, traded or lost; cleared for `in_collection` |
+| sold_price | float, nullable | What it sold for; cleared unless `whereabouts=sold` |
 | purchased_from | string(100), nullable | Where the copy was bought, e.g. Humble Bundle — separate from `digital_storefront` |
 | product_code | string(64), nullable | The copy's product or serial code, e.g. BLES-01234 |
 | location | string(255), nullable | Where the copy is kept, e.g. Shelf B |
@@ -392,7 +398,11 @@ is always a separate row (identified by its own `serial_number`).
 | id | int PK | |
 | device_id / accessory_id | FK | |
 | status | enum `LibraryStatus` | `owned`, `wishlist` |
-| condition | enum `HardwareCondition`, nullable | `sealed`, `new`, `like_new`, `good`, `fair`, `poor` |
+| condition | enum `CopyCondition`, nullable | `sealed`, `mint`, `like_new`, `very_good`, `good`, `fair`, `poor`, `damaged` — the same scale as game copies (the old `new` became `mint`) |
+| whereabouts | enum `Whereabouts` | `in_collection` (default), `loaned`, `sold`, `traded`, `lost` — only meaningful when `status=owned`; sold, traded and lost ones no longer count as owned |
+| whereabouts_to | string(255), nullable | Who it was loaned, sold or traded to (person or store); cleared for the other values |
+| whereabouts_date | date, nullable | When it was loaned, sold, traded or lost; cleared for `in_collection` |
+| sold_price | float, nullable | What it sold for; cleared unless `whereabouts=sold` |
 | purchase_price | float, nullable | |
 | serial_number | string(255), nullable | |
 | notes | text, nullable | |

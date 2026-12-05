@@ -6,17 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.documents import SOURCE_CHECK, DocumentColumnsMixin, HardwareDocumentKind
-from app.models.library import LibraryStatus, RatingBoard, Tag
+from app.models.library import CopyCondition, LibraryStatus, RatingBoard, Tag, WhereaboutsMixin
 from app.models.mixins import TimestampMixin, enum_column
-
-
-class HardwareCondition(enum.Enum):
-    SEALED = "sealed"
-    NEW = "new"
-    LIKE_NEW = "like_new"
-    GOOD = "good"
-    FAIR = "fair"
-    POOR = "poor"
 
 
 class Manufacturer(TimestampMixin, Base):
@@ -283,7 +274,7 @@ class AccessoryNote(TimestampMixin, Base):
     accessory: Mapped["Accessory"] = relationship()
 
 
-class UserDevice(TimestampMixin, Base):
+class UserDevice(WhereaboutsMixin, TimestampMixin, Base):
     """One row per owned/wishlisted device copy — mirrors LibraryItem's role for games.
     A second copy is always a separate row, identified by its own `serial_number`."""
 
@@ -293,7 +284,7 @@ class UserDevice(TimestampMixin, Base):
     device_id: Mapped[int] = mapped_column(ForeignKey("devices.id"), nullable=False, index=True)
 
     status: Mapped[LibraryStatus] = mapped_column(enum_column(LibraryStatus), nullable=False, index=True)
-    condition: Mapped[HardwareCondition | None] = mapped_column(enum_column(HardwareCondition))
+    condition: Mapped[CopyCondition | None] = mapped_column(enum_column(CopyCondition))
 
     purchase_price: Mapped[float | None] = mapped_column()
     serial_number: Mapped[str | None] = mapped_column(String(255))
@@ -302,14 +293,14 @@ class UserDevice(TimestampMixin, Base):
     device: Mapped["Device"] = relationship()
 
 
-class UserAccessory(TimestampMixin, Base):
+class UserAccessory(WhereaboutsMixin, TimestampMixin, Base):
     __tablename__ = "user_accessories"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     accessory_id: Mapped[int] = mapped_column(ForeignKey("accessories.id"), nullable=False, index=True)
 
     status: Mapped[LibraryStatus] = mapped_column(enum_column(LibraryStatus), nullable=False, index=True)
-    condition: Mapped[HardwareCondition | None] = mapped_column(enum_column(HardwareCondition))
+    condition: Mapped[CopyCondition | None] = mapped_column(enum_column(CopyCondition))
 
     purchase_price: Mapped[float | None] = mapped_column()
     serial_number: Mapped[str | None] = mapped_column(String(255))

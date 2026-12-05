@@ -29,8 +29,9 @@
 ## Features
 
 - **Library tracking** — owned games and a wishlist, per platform, region, and format
-  (physical, digital, ISO, ROM, or Abandonware), with edition, storefront, steelbook, notes,
-  and purchase or target price.
+  (physical, digital, ISO, ROM, or Abandonware), with edition, storefront, case (standard, Steelbook, or both), condition, notes,
+  and purchase or target price. Mark a copy, console or accessory as loaned, sold, traded, or
+  lost: gone copies stay as history, and loaned cases show faded on the Game Shelf.
 - **IGDB-powered catalog** — search IGDB, preview a game before adding it, or bulk-add several
   at once. Genres, companies, platforms, media, release dates, store links, collections, series,
   and addons (DLC, expansions, and packs) all come along.

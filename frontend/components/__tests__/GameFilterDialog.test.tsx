@@ -415,3 +415,114 @@ describe("GameFilterDialog Purchased from and Location", () => {
     expect(buildGameFilterParams({ purchasedFromExclude: true }).purchasedFromExclude).toBeUndefined();
   });
 });
+
+describe("GameFilterDialog Condition", () => {
+  const wired = () => ({
+    conditions: [] as ("sealed" | "mint")[],
+    onConditionsChange: vi.fn(),
+    conditionExclude: false,
+    onConditionExcludeChange: vi.fn(),
+  });
+
+  it("isn't there unless the page wires it up", async () => {
+    renderToolbar();
+    const { dialog } = await openFilters();
+
+    expect(within(dialog).queryByLabelText("Condition")).not.toBeInTheDocument();
+  });
+
+  it("offers the conditions best first, and is cleared with the other filters", async () => {
+    // One already picked, so Clear filters is enabled.
+    const props = renderToolbar({ ...wired(), conditions: ["mint"] });
+    const { user, dialog } = await openFilters();
+
+    await user.click(within(dialog).getByLabelText("Condition"));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual([
+      "Sealed",
+      "Mint",
+      "Like New",
+      "Very Good",
+      "Good",
+      "Fair",
+      "Poor",
+      "Damaged",
+    ]);
+    await user.click(screen.getByRole("option", { name: "Sealed" }));
+    expect(props.onConditionsChange).toHaveBeenCalledWith(expect.arrayContaining(["mint", "sealed"]));
+
+    await user.keyboard("{Escape}");
+    await user.click(within(dialog).getByRole("button", { name: "Clear filters" }));
+    expect(props.onConditionsChange).toHaveBeenCalledWith([]);
+    expect(props.onConditionExcludeChange).toHaveBeenCalledWith(false);
+  });
+
+  it("can be switched off in Settings", async () => {
+    renderToolbar({ ...wired(), hiddenFields: new Set(["condition"]) });
+    const { dialog } = await openFilters();
+
+    expect(within(dialog).queryByLabelText("Condition")).not.toBeInTheDocument();
+  });
+
+  it("is sent as condition, with Exclude and All only when they apply", () => {
+    expect(
+      buildGameFilterParams({
+        conditions: ["sealed", "mint"],
+        conditionExclude: true,
+        matchAll: { condition: true },
+      })
+    ).toMatchObject({ condition: ["sealed", "mint"], conditionExclude: true, conditionMatchAll: true });
+    expect(buildGameFilterParams({ conditionExclude: true }).conditionExclude).toBeUndefined();
+  });
+});
+
+describe("GameFilterDialog Whereabouts", () => {
+  const wired = () => ({
+    whereabouts: [] as ("loaned" | "sold")[],
+    onWhereaboutsChange: vi.fn(),
+    whereaboutsExclude: false,
+    onWhereaboutsExcludeChange: vi.fn(),
+  });
+
+  it("isn't there unless the page wires it up", async () => {
+    renderToolbar();
+    const { dialog } = await openFilters();
+
+    expect(within(dialog).queryByLabelText("Whereabouts")).not.toBeInTheDocument();
+  });
+
+  it("offers every whereabouts, and is cleared with the other filters", async () => {
+    // One already picked, so Clear filters is enabled.
+    const props = renderToolbar({ ...wired(), whereabouts: ["sold"] });
+    const { user, dialog } = await openFilters();
+
+    await user.click(within(dialog).getByLabelText("Whereabouts"));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["In collection", "Loaned", "Sold", "Traded", "Lost"]);
+    await user.click(screen.getByRole("option", { name: "Loaned" }));
+    expect(props.onWhereaboutsChange).toHaveBeenCalledWith(expect.arrayContaining(["sold", "loaned"]));
+
+    await user.keyboard("{Escape}");
+    await user.click(within(dialog).getByRole("button", { name: "Clear filters" }));
+    expect(props.onWhereaboutsChange).toHaveBeenCalledWith([]);
+    expect(props.onWhereaboutsExcludeChange).toHaveBeenCalledWith(false);
+  });
+
+  it("can be switched off in Settings", async () => {
+    renderToolbar({ ...wired(), hiddenFields: new Set(["whereabouts"]) });
+    const { dialog } = await openFilters();
+
+    expect(within(dialog).queryByLabelText("Whereabouts")).not.toBeInTheDocument();
+  });
+
+  it("is sent as whereabouts, with Exclude and All only when they apply", () => {
+    expect(
+      buildGameFilterParams({
+        whereabouts: ["loaned", "sold"],
+        whereaboutsExclude: true,
+        matchAll: { whereabouts: true },
+      })
+    ).toMatchObject({ whereabouts: ["loaned", "sold"], whereaboutsExclude: true, whereaboutsMatchAll: true });
+    expect(buildGameFilterParams({ whereaboutsExclude: true }).whereaboutsExclude).toBeUndefined();
+  });
+});

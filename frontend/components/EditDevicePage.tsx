@@ -8,13 +8,20 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
-import type { DeviceDetail, HardwareCondition, LibraryStatus, RatingBoard, UserDevice } from "../api/types";
+import type { DeviceDetail, CopyCondition, LibraryStatus, RatingBoard, UserDevice } from "../api/types";
 import { useDeviceItem, useUpdateDevice } from "../hooks/useDevice";
 import { useColors, useStorageVariants } from "../hooks/useHardwareLookups";
 import { useAddUserDevice, useUpdateUserDevice, useUserDeviceList } from "../hooks/useUserDevice";
 import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
-import { CONDITION_LABELS, RATING_BOARD_LABELS } from "../utils/hardwareLabels";
+import { RATING_BOARD_LABELS } from "../utils/hardwareLabels";
+import { CONDITIONS, conditionLabelKey } from "../utils/conditions";
+import WhereaboutsFields, {
+  EMPTY_WHEREABOUTS,
+  whereaboutsInput,
+  whereaboutsValueOf,
+  type WhereaboutsValue,
+} from "./WhereaboutsFields";
 import { hardwareIdentifier } from "../utils/identifiers";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import AutocompleteSelect from "./AutocompleteSelect";
@@ -28,14 +35,11 @@ interface StatusOption {
 }
 
 interface ConditionOption {
-  value: HardwareCondition;
-  label: string;
+  value: CopyCondition;
+  labelKey: string;
 }
 
-const CONDITION_OPTIONS: ConditionOption[] = Object.entries(CONDITION_LABELS).map(([value, label]) => ({
-  value: value as HardwareCondition,
-  label,
-}));
+const CONDITION_OPTIONS: ConditionOption[] = CONDITIONS.map((value) => ({ value, labelKey: conditionLabelKey(value) }));
 
 interface RatingBoardOption {
   value: RatingBoard | null;
@@ -69,7 +73,9 @@ const EditDeviceForm = ({ device, primaryOwnership }: EditDeviceFormProps) => {
   const [serialNumber, setSerialNumber] = useState(primaryOwnership?.serialNumber ?? "");
   const [price, setPrice] = useState(primaryOwnership?.purchasePrice != null ? String(primaryOwnership.purchasePrice) : "");
   const [status, setStatus] = useState<LibraryStatus>(primaryOwnership?.status ?? "owned");
-  const [condition, setCondition] = useState<HardwareCondition | null>(primaryOwnership?.condition ?? null);
+  const [condition, setCondition] = useState<CopyCondition | null>(primaryOwnership?.condition ?? null);
+  // Where the copy is (owned only): loaned, sold, traded or lost, and the details.
+  const [whereaboutsValue, setWhereaboutsValue] = useState<WhereaboutsValue>(primaryOwnership ? whereaboutsValueOf(primaryOwnership) : EMPTY_WHEREABOUTS);
   const [notes, setNotes] = useState(primaryOwnership?.notes ?? "");
 
   const isSubmitting = updateDevice.isPending || addUserDevice.isPending || updateUserDevice.isPending;
@@ -101,6 +107,7 @@ const EditDeviceForm = ({ device, primaryOwnership }: EditDeviceFormProps) => {
       const ownershipInput = {
         status,
         condition,
+        ...(status === "owned" ? whereaboutsInput(whereaboutsValue) : {}),
         serialNumber: serialNumber.trim() || null,
         purchasePrice: price.trim() ? Number(price) : null,
         notes: notes.trim() || null,
@@ -252,7 +259,7 @@ const EditDeviceForm = ({ device, primaryOwnership }: EditDeviceFormProps) => {
               fullWidth
               options={CONDITION_OPTIONS}
               value={CONDITION_OPTIONS.find((option) => option.value === condition) ?? null}
-              getOptionLabel={(option) => option.label}
+              getOptionLabel={(option) => t(option.labelKey)}
               isOptionEqualToValue={(option, val) => option.value === val.value}
               onChange={(newValue) => setCondition(newValue?.value ?? null)}
             />
@@ -260,6 +267,14 @@ const EditDeviceForm = ({ device, primaryOwnership }: EditDeviceFormProps) => {
         ) : (
           <Grid size={{ xs: 12, sm: 6 }} />
         )}
+        {status === "owned" ? (
+          <Grid size={12}>
+            <WhereaboutsFields
+              value={whereaboutsValue}
+              onChange={(patch) => setWhereaboutsValue((current) => ({ ...current, ...patch }))}
+            />
+          </Grid>
+        ) : null}
         <Grid size={12}>
           <TextField
             label={t("hardware.deviceForm.notesLabel")}

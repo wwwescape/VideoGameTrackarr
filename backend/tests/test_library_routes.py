@@ -137,34 +137,48 @@ def test_update_library_item_toggles_track_for_sales_off(auth_client, seed_game)
     assert response.json()["trackForSales"] is False
 
 
-def test_add_library_item_defaults_steelbook_to_false(auth_client, seed_game):
+def test_add_library_item_defaults_case_type_to_standard(auth_client, seed_game):
     response = auth_client.post(f"/api/games/{seed_game.id}/library", json={"status": "owned"})
 
     assert response.status_code == 201
-    assert response.json()["steelbook"] is False
+    assert response.json()["caseType"] == "standard"
 
 
-def test_add_library_item_with_steelbook(auth_client, seed_game):
+def test_add_library_item_with_a_standard_case_and_a_separate_steelbook(auth_client, seed_game):
     response = auth_client.post(
         f"/api/games/{seed_game.id}/library",
-        json={"status": "owned", "format": "physical", "steelbook": True},
+        json={"status": "owned", "format": "physical", "caseType": "standard_and_steelbook"},
     )
 
     assert response.status_code == 201
-    assert response.json()["steelbook"] is True
+    assert response.json()["caseType"] == "standard_and_steelbook"
 
 
-def test_update_library_item_toggles_steelbook_off(auth_client, seed_game):
+def test_update_library_item_changes_case_type_and_ignores_null(auth_client, seed_game):
     created = auth_client.post(
         f"/api/games/{seed_game.id}/library",
-        json={"status": "owned", "format": "physical", "steelbook": True},
+        json={"status": "owned", "format": "physical", "caseType": "steelbook"},
     ).json()
-    assert created["steelbook"] is True
+    assert created["caseType"] == "steelbook"
 
-    response = auth_client.put(f"/api/library/{created['id']}", json={"steelbook": False})
+    # The case type can't be unset: an explicit null leaves it as it is.
+    response = auth_client.put(f"/api/library/{created['id']}", json={"caseType": None})
+    assert response.status_code == 200
+    assert response.json()["caseType"] == "steelbook"
+
+    response = auth_client.put(f"/api/library/{created['id']}", json={"caseType": "standard"})
 
     assert response.status_code == 200
-    assert response.json()["steelbook"] is False
+    assert response.json()["caseType"] == "standard"
+
+
+def test_add_library_item_rejects_an_unknown_case_type(auth_client, seed_game):
+    response = auth_client.post(
+        f"/api/games/{seed_game.id}/library",
+        json={"status": "owned", "format": "physical", "caseType": "tin"},
+    )
+
+    assert response.status_code == 422
 
 
 def test_list_library_items_reflects_a_current_discount_for_an_eligible_digital_pc_row(

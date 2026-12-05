@@ -48,6 +48,9 @@ import ConfirmDialog from "./ConfirmDialog";
 import { ADDON_DISPLAY_CATEGORIES } from "./GameDetailParts";
 import GogInstallersDialog from "./GogInstallersDialog";
 import LibraryItemDialog, { type LibraryItemFormValues, type RomChanges } from "./LibraryItemDialog";
+import { conditionLabelKey } from "../utils/conditions";
+import { isInCollection, whereaboutsLabelKey } from "../utils/whereabouts";
+import { useWhereaboutsLine } from "../hooks/useWhereaboutsLine";
 import { showUndoToast } from "./UndoToast";
 import { EmptyLine, ListRow, Panel, Pill, PlatformBadge, RowAction, Section, SectionAction } from "./Detail";
 
@@ -239,10 +242,14 @@ const GameLibrarySection = ({
       },
     });
 
-  // Owned copies first, then the wishlist, as the two tables used to be.
+  // Owned copies first, then the wishlist, as the two tables used to be; sold, traded and lost
+  // copies after both, in their own muted "No longer in collection" group.
   const visibleItems = (libraryItems ?? [])
     .filter((item) => !isItemPending(item.id))
     .sort((a, b) => (a.status === b.status ? 0 : a.status === "owned" ? -1 : 1));
+  const isGone = (item: LibraryItem) => item.status === "owned" && !isInCollection(item.whereabouts);
+  const whereaboutsLine = useWhereaboutsLine();
+  const copyGroups = [visibleItems.filter((item) => !isGone(item)), visibleItems.filter(isGone)];
 
   const handleAddClick = (status: LibraryStatus) => {
     setDialogStatus(status);
@@ -329,10 +336,11 @@ const GameLibrarySection = ({
 
   const handleDialogSubmit = async (formValues: LibraryItemFormValues, romChanges: RomChanges) => {
     // null, not undefined: an update leaves out undefined fields, so clearing Contents, the
-    // count or the Other text would otherwise never reach the server.
+    // count, the condition or the Other text would otherwise never reach the server.
     const values = {
       ...formValues,
       physicalContents: formValues.physicalContents ?? null,
+      condition: formValues.condition ?? null,
       mediaCount: formValues.mediaCount ?? null,
       formatOther: formValues.formatOther ?? null,
       purchasedFrom: formValues.purchasedFrom ?? null,
@@ -438,72 +446,99 @@ const GameLibrarySection = ({
             <EmptyLine>{t("games.library.empty")}</EmptyLine>
           )
         ) : (
-          <Panel>
-            {visibleItems.map((item) => {
-              const owned = item.status === "owned";
-              // Format, then a physical copy's contents ("Cartridge", "3 discs") and Steelbook.
-              const physical = item.format === "physical";
-              const formatLine = [
-                formatStorefrontLabel(item),
-                physical && item.physicalContents
-                  ? item.mediaCount && item.mediaCount > 1
-                    ? t(`games.library.mediaCount.${item.physicalContents}`, { count: item.mediaCount })
-                    : t(`games.library.contents.${item.physicalContents}`)
-                  : null,
-                physical && item.steelbook ? t("games.library.steelbookColumn") : null,
-              ]
-                .filter(Boolean)
-                .join(" · ");
-              return (
-                <ListRow
-                  key={item.id}
-                  label={item.platformName ?? t("games.about.unknownPlatform")}
-                  onClick={() => handleEditClick(item.id)}
-                  leading={<PlatformBadge>{platformBadge(item)}</PlatformBadge>}
-                  title={item.platformName ?? t("games.about.unknownPlatform")}
-                  subtitle={
-                    <>
-                      {formatLine || item.roms.length ? (
-                        <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                          {formatLine}
-                          {renderRomIcon(item)}
-                        </Box>
-                      ) : null}
-                      {item.edition ? <Box component="span" sx={{ display: "block" }}>{item.edition}</Box> : null}
-                      {renderCopyDetails(item)}
-                      {renderSaleLine(item)}
-                    </>
-                  }
-                  trailing={
-                    <Pill small tone={owned ? "owned" : "wishlist"} icon={owned ? <CheckIcon /> : <FavoriteIcon />}>
-                      {owned ? t("games.library.ownedChip") : t("games.library.wishlistChip")}
-                    </Pill>
-                  }
-                  actions={
-                    <>
-                      {integrations?.gogConnected && isGogCopy(item) && (
-                        <RowAction
-                          title={t("games.gogInstallers.openButton")}
-                          icon={<CloudDownloadIcon fontSize="small" />}
-                          onClick={() => setInstallersOpen(true)}
+          copyGroups.map((items, groupIndex) =>
+            items.length === 0 ? null : (
+              <Fragment key={groupIndex}>
+                {groupIndex === 1 ? (
+                  <Typography variant="overline" color="text.secondary" component="div" sx={{ mt: copyGroups[0].length ? 2 : 0 }}>
+                    {t("games.library.goneGroup")}
+                  </Typography>
+                ) : null}
+                <Box sx={groupIndex === 1 ? { opacity: 0.7 } : undefined} data-testid={groupIndex === 1 ? "gone-copies" : undefined}>
+                  <Panel>
+                    {items.map((item) => {
+                      const owned = item.status === "owned";
+                      const whereabouts = owned ? whereaboutsLine(item) : null;
+                      // Format, then a physical copy's contents ("Cartridge", "3 discs"), case
+                      // ("Steelbook", "+ Steelbook") and condition ("Like New").
+                      const physical = item.format === "physical";
+                      const formatLine = [
+                        formatStorefrontLabel(item),
+                        physical && item.physicalContents
+                          ? item.mediaCount && item.mediaCount > 1
+                            ? t(`games.library.mediaCount.${item.physicalContents}`, { count: item.mediaCount })
+                            : t(`games.library.contents.${item.physicalContents}`)
+                          : null,
+                        physical && item.caseType !== "standard" ? t(`games.library.caseTypeShort.${item.caseType}`) : null,
+                        physical && item.condition ? t(conditionLabelKey(item.condition)) : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ");
+                      return (
+                        <ListRow
+                          key={item.id}
+                          label={item.platformName ?? t("games.about.unknownPlatform")}
+                          onClick={() => handleEditClick(item.id)}
+                          leading={<PlatformBadge>{platformBadge(item)}</PlatformBadge>}
+                          title={item.platformName ?? t("games.about.unknownPlatform")}
+                          subtitle={
+                            <>
+                              {formatLine || item.roms.length ? (
+                                <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                                  {formatLine}
+                                  {renderRomIcon(item)}
+                                </Box>
+                              ) : null}
+                              {item.edition ? <Box component="span" sx={{ display: "block" }}>{item.edition}</Box> : null}
+                              {renderCopyDetails(item)}
+                              {whereabouts ? (
+                                <Box component="span" sx={{ display: "block" }} data-testid="copy-whereabouts">
+                                  {whereabouts}
+                                </Box>
+                              ) : null}
+                              {renderSaleLine(item)}
+                            </>
+                          }
+                          trailing={
+                            owned && item.whereabouts !== "in_collection" ? (
+                              <Pill small tone={item.whereabouts === "loaned" ? "accent" : undefined}>
+                                {t(whereaboutsLabelKey(item.whereabouts))}
+                              </Pill>
+                            ) : (
+                              <Pill small tone={owned ? "owned" : "wishlist"} icon={owned ? <CheckIcon /> : <FavoriteIcon />}>
+                                {owned ? t("games.library.ownedChip") : t("games.library.wishlistChip")}
+                              </Pill>
+                            )
+                          }
+                          actions={
+                            <>
+                              {integrations?.gogConnected && isGogCopy(item) && (
+                                <RowAction
+                                  title={t("games.gogInstallers.openButton")}
+                                  icon={<CloudDownloadIcon fontSize="small" />}
+                                  onClick={() => setInstallersOpen(true)}
+                                />
+                              )}
+                              <RowAction
+                                title={owned ? t("table.moveToWishlist") : t("table.moveToCollection")}
+                                icon={owned ? <FavoriteBorderIcon fontSize="small" /> : <CheckIcon fontSize="small" />}
+                                onClick={() => void handleMoveClick(item.id, item.status)}
+                              />
+                              <RowAction
+                                title={t("common.remove")}
+                                icon={<DeleteOutlineOutlinedIcon fontSize="small" />}
+                                onClick={() => handleRemove(item)}
+                              />
+                            </>
+                          }
                         />
-                      )}
-                      <RowAction
-                        title={owned ? t("table.moveToWishlist") : t("table.moveToCollection")}
-                        icon={owned ? <FavoriteBorderIcon fontSize="small" /> : <CheckIcon fontSize="small" />}
-                        onClick={() => void handleMoveClick(item.id, item.status)}
-                      />
-                      <RowAction
-                        title={t("common.remove")}
-                        icon={<DeleteOutlineOutlinedIcon fontSize="small" />}
-                        onClick={() => handleRemove(item)}
-                      />
-                    </>
-                  }
-                />
-              );
-            })}
-          </Panel>
+                      );
+                    })}
+                  </Panel>
+                </Box>
+              </Fragment>
+            )
+          )
         )}
       </Section>
       {installersOpen && (
@@ -533,8 +568,13 @@ const GameLibrarySection = ({
                   price: dialogItem.price ?? undefined,
                   targetPrice: dialogItem.targetPrice ?? undefined,
                   trackForSales: dialogItem.trackForSales,
-                  steelbook: dialogItem.steelbook,
+                  caseType: dialogItem.caseType,
                   physicalContents: dialogItem.physicalContents ?? undefined,
+                  condition: dialogItem.condition ?? undefined,
+                  whereabouts: dialogItem.whereabouts,
+                  whereaboutsTo: dialogItem.whereaboutsTo,
+                  whereaboutsDate: dialogItem.whereaboutsDate,
+                  soldPrice: dialogItem.soldPrice,
                   mediaCount: dialogItem.mediaCount ?? undefined,
                   formatOther: dialogItem.formatOther ?? "",
                   purchasedFrom: dialogItem.purchasedFrom ?? "",

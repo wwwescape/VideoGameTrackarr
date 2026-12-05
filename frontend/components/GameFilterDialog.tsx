@@ -16,10 +16,14 @@ import Typography from "@mui/material/Typography";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { MatchAllField, MatchAllFilters } from "../api/games";
+import { CONDITIONS, conditionLabelKey } from "../utils/conditions";
+import { WHEREABOUTS, whereaboutsLabelKey } from "../utils/whereabouts";
 import type { GameFilterFieldKey } from "../hooks/useGameFilterPreferences";
 import TextField from "@mui/material/TextField";
 import type {
   CatalogRefSummary,
+  CopyCondition,
+  Whereabouts,
   GameCategory,
   GameSource,
   GenreSummary,
@@ -133,6 +137,27 @@ export const CONTENTS_OPTIONS: ContentsOption[] = [
   { value: "game_key_card", labelKey: "games.library.contents.game_key_card" },
   { value: "code_in_box", labelKey: "games.library.contents.code_in_box" },
 ];
+
+interface ConditionOption {
+  value: CopyCondition;
+  labelKey: string;
+}
+
+// The condition scale shared with hardware (utils/conditions.ts), best first.
+export const CONDITION_FILTER_OPTIONS: ConditionOption[] = CONDITIONS.map((value) => ({
+  value,
+  labelKey: conditionLabelKey(value),
+}));
+
+interface WhereaboutsOption {
+  value: Whereabouts;
+  labelKey: string;
+}
+
+export const WHEREABOUTS_FILTER_OPTIONS: WhereaboutsOption[] = WHEREABOUTS.map((value) => ({
+  value,
+  labelKey: whereaboutsLabelKey(value),
+}));
 
 interface ReleaseStatusOption {
   value: ReleaseStatus;
@@ -322,6 +347,18 @@ export interface GameFilterFieldsProps {
   onContentsChange?: (value: PhysicalContents[]) => void;
   contentsExclude?: boolean;
   onContentsExcludeChange?: (value: boolean) => void;
+  // Optional, passed by the same pages as contents: a physical copy's condition. Copies with
+  // no condition set never match.
+  conditions?: CopyCondition[];
+  onConditionsChange?: (value: CopyCondition[]) => void;
+  conditionExclude?: boolean;
+  onConditionExcludeChange?: (value: boolean) => void;
+  // Optional, passed by the same pages as contents: where an owned copy is. "Loaned" lists
+  // what's lent out; "Sold" the games you used to own.
+  whereabouts?: Whereabouts[];
+  onWhereaboutsChange?: (value: Whereabouts[]) => void;
+  whereaboutsExclude?: boolean;
+  onWhereaboutsExcludeChange?: (value: boolean) => void;
   // Optional, passed by the same pages as contents: where an owned copy was bought and where
   // it's kept. Free text, so the options are the values in use (GET /api/copy-values).
   purchasedFromOptions?: string[];
@@ -404,6 +441,8 @@ export function countActiveFilters(fields: {
   sources?: unknown[];
   steelbookOnly?: boolean;
   contents?: unknown[];
+  conditions?: unknown[];
+  whereabouts?: unknown[];
   purchasedFrom?: unknown[];
   locations?: unknown[];
   screensaverFilter?: ScreensaverFilter | null;
@@ -432,6 +471,8 @@ export function countActiveFilters(fields: {
     (fields.sources?.length ?? 0) +
     (fields.steelbookOnly ? 1 : 0) +
     (fields.contents?.length ?? 0) +
+    (fields.conditions?.length ?? 0) +
+    (fields.whereabouts?.length ?? 0) +
     (fields.purchasedFrom?.length ?? 0) +
     (fields.locations?.length ?? 0) +
     (fields.screensaverFilter ? 1 : 0) +
@@ -500,6 +541,14 @@ const GameFilterDialog = ({
   onContentsChange,
   contentsExclude = false,
   onContentsExcludeChange,
+  conditions = [],
+  onConditionsChange,
+  conditionExclude = false,
+  onConditionExcludeChange,
+  whereabouts = [],
+  onWhereaboutsChange,
+  whereaboutsExclude = false,
+  onWhereaboutsExcludeChange,
   purchasedFromOptions = [],
   purchasedFrom = [],
   onPurchasedFromChange,
@@ -570,6 +619,8 @@ const GameFilterDialog = ({
   const selectedGameTypes = GAME_TYPE_OPTIONS.filter((option) => gameTypes.includes(option.value));
   const selectedFormats = FORMAT_OPTIONS.filter((option) => formats.includes(option.value));
   const selectedContents = CONTENTS_OPTIONS.filter((option) => contents.includes(option.value));
+  const selectedConditions = CONDITION_FILTER_OPTIONS.filter((option) => conditions.includes(option.value));
+  const selectedWhereabouts = WHEREABOUTS_FILTER_OPTIONS.filter((option) => whereabouts.includes(option.value));
   const selectedOwnershipStatuses = OWNERSHIP_OPTIONS.filter((option) =>
     ownershipStatuses.includes(option.value)
   );
@@ -596,6 +647,8 @@ const GameFilterDialog = ({
       sources,
       steelbookOnly,
       contents,
+      conditions,
+      whereabouts,
       purchasedFrom,
       locations,
       screensaverFilter,
@@ -651,6 +704,10 @@ const GameFilterDialog = ({
     onSteelbookOnlyChange?.(false);
     onContentsChange?.([]);
     onContentsExcludeChange?.(false);
+    onConditionsChange?.([]);
+    onConditionExcludeChange?.(false);
+    onWhereaboutsChange?.([]);
+    onWhereaboutsExcludeChange?.(false);
     onPurchasedFromChange?.([]);
     onPurchasedFromExcludeChange?.(false);
     onLocationsChange?.([]);
@@ -863,6 +920,50 @@ const GameFilterDialog = ({
                   exclude={contentsExclude}
                   onExcludeChange={onContentsExcludeChange}
                   {...matchAllProps("contents")}
+                />
+              </Stack>
+            </Grid>
+          ) : null}
+          {onConditionsChange && onConditionExcludeChange && shown("condition") ? (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Stack spacing={0.5}>
+                <AutocompleteMultiSelect<ConditionOption>
+                  label={t("games.listToolbar.conditionLabel")}
+                  options={CONDITION_FILTER_OPTIONS}
+                  value={selectedConditions}
+                  onChange={(newValue) => onConditionsChange(newValue.map((option) => option.value))}
+                  getOptionLabel={(option) => t(option.labelKey)}
+                  isOptionEqualToValue={(option, val) => option.value === val.value}
+                  placeholder={allPlaceholder}
+                  fullWidth
+                />
+                <FilterFieldOptions
+                  selectedCount={conditions.length}
+                  exclude={conditionExclude}
+                  onExcludeChange={onConditionExcludeChange}
+                  {...matchAllProps("condition")}
+                />
+              </Stack>
+            </Grid>
+          ) : null}
+          {onWhereaboutsChange && onWhereaboutsExcludeChange && shown("whereabouts") ? (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Stack spacing={0.5}>
+                <AutocompleteMultiSelect<WhereaboutsOption>
+                  label={t("games.listToolbar.whereaboutsLabel")}
+                  options={WHEREABOUTS_FILTER_OPTIONS}
+                  value={selectedWhereabouts}
+                  onChange={(newValue) => onWhereaboutsChange(newValue.map((option) => option.value))}
+                  getOptionLabel={(option) => t(option.labelKey)}
+                  isOptionEqualToValue={(option, val) => option.value === val.value}
+                  placeholder={allPlaceholder}
+                  fullWidth
+                />
+                <FilterFieldOptions
+                  selectedCount={whereabouts.length}
+                  exclude={whereaboutsExclude}
+                  onExcludeChange={onWhereaboutsExcludeChange}
+                  {...matchAllProps("whereabouts")}
                 />
               </Stack>
             </Grid>

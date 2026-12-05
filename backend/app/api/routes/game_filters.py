@@ -5,7 +5,7 @@ from fastapi import Query
 from pydantic import StringConstraints
 
 from app.models.catalog import GameCategory
-from app.models.library import MediaFormat, PhysicalContents, PlayStatus
+from app.models.library import CopyCondition, MediaFormat, PhysicalContents, PlayStatus, Whereabouts
 from app.repositories.game_repository import GameSortOption, GameSource, ReleaseStatus, ScreensaverFilter
 
 # "<platform id>" or "<platform id>:<format>:<storefront>" — checked per value, so a malformed
@@ -62,6 +62,14 @@ class GameFilterParams:
     contents: list[PhysicalContents] | None = Query(default=None, alias="contents")
     contents_exclude: bool = Query(default=False, alias="contentsExclude")
     contents_match_all: bool = Query(default=False, alias="contentsMatchAll")
+    # A physical copy's condition. Copies with no condition set never match.
+    conditions: list[CopyCondition] | None = Query(default=None, alias="condition")
+    condition_exclude: bool = Query(default=False, alias="conditionExclude")
+    condition_match_all: bool = Query(default=False, alias="conditionMatchAll")
+    # Where an owned copy is: in the collection, loaned, sold, traded or lost.
+    whereabouts: list[Whereabouts] | None = Query(default=None, alias="whereabouts")
+    whereabouts_exclude: bool = Query(default=False, alias="whereaboutsExclude")
+    whereabouts_match_all: bool = Query(default=False, alias="whereaboutsMatchAll")
     sources: list[GameSource] | None = Query(default=None, alias="source")
     source_exclude: bool = Query(default=False, alias="sourceExclude")
     # Screensaver lab: games shown in it or hidden from it (the per-game opt-out). Only the

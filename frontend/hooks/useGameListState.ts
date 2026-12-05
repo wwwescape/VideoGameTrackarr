@@ -6,10 +6,12 @@ import type {
   GameSortOption,
   GameSource,
   MediaFormat,
+  CopyCondition,
   PhysicalContents,
   PlayStatus,
   ReleaseStatus,
   ScreensaverFilter,
+  Whereabouts,
 } from "../api/types";
 import { TIME_TO_BEAT_OPTIONS, type OwnershipStatus, type PlatformFilterOption, type TimeToBeatRange } from "../components/GameFilterDialog";
 import { platformDisplayName, platformScopeKey } from "../utils/platformScope";
@@ -31,7 +33,7 @@ export interface GameListStateOptions {
   // Not on Missing Add-ons: everything there is an add-on.
   gameTypes?: boolean;
   // Games and the Series/Collection/Platform pages, not Missing Add-ons. Also gates the
-  // Contents, Purchased from and Location filters: all describe a copy you own, which an
+  // Contents, Condition, Whereabouts, Purchased from and Location filters: all describe a copy you own, which an
   // add-on there isn't.
   steelbook?: boolean;
   // Games only: IGDB vs custom.
@@ -69,6 +71,10 @@ const CLEARED_FILTERS = {
   steelbookOnly: false,
   contents: [] as PhysicalContents[],
   contentsExclude: false,
+  conditions: [] as CopyCondition[],
+  conditionExclude: false,
+  whereabouts: [] as Whereabouts[],
+  whereaboutsExclude: false,
   purchasedFrom: [] as string[],
   purchasedFromExclude: false,
   locations: [] as string[],
@@ -151,6 +157,10 @@ export function useGameListState(
   const [steelbookValue, setSteelbookOnly] = useSessionState(key("steelbookOnly"), false);
   const [contentsValues, setContents] = useSessionState<PhysicalContents[]>(key("contents"), []);
   const [contentsExcludeValue, setContentsExclude] = useSessionState(key("contentsExclude"), false);
+  const [conditionValues, setConditions] = useSessionState<CopyCondition[]>(key("conditions"), []);
+  const [conditionExcludeValue, setConditionExclude] = useSessionState(key("conditionExclude"), false);
+  const [whereaboutsValues, setWhereabouts] = useSessionState<Whereabouts[]>(key("whereabouts"), []);
+  const [whereaboutsExcludeValue, setWhereaboutsExclude] = useSessionState(key("whereaboutsExclude"), false);
   const [purchasedFromValues, setPurchasedFrom] = useSessionState<string[]>(key("purchasedFrom"), []);
   const [purchasedFromExcludeValue, setPurchasedFromExclude] = useSessionState(key("purchasedFromExclude"), false);
   const [locationValues, setLocations] = useSessionState<string[]>(key("locations"), []);
@@ -182,6 +192,10 @@ export function useGameListState(
   const steelbookOnly = steelbook ? steelbookValue : false;
   const contents = useMemo(() => (steelbook ? contentsValues : []), [steelbook, contentsValues]);
   const contentsExclude = steelbook ? contentsExcludeValue : false;
+  const conditions = useMemo(() => (steelbook ? conditionValues : []), [steelbook, conditionValues]);
+  const conditionExclude = steelbook ? conditionExcludeValue : false;
+  const whereabouts = useMemo(() => (steelbook ? whereaboutsValues : []), [steelbook, whereaboutsValues]);
+  const whereaboutsExclude = steelbook ? whereaboutsExcludeValue : false;
   const purchasedFrom = useMemo(() => (steelbook ? purchasedFromValues : []), [steelbook, purchasedFromValues]);
   const purchasedFromExclude = steelbook ? purchasedFromExcludeValue : false;
   const locations = useMemo(() => (steelbook ? locationValues : []), [steelbook, locationValues]);
@@ -296,6 +310,10 @@ export function useGameListState(
             steelbookOnly,
             contents: contents.length > 0 ? contents : undefined,
             contentsExclude,
+            conditions: conditions.length > 0 ? conditions : undefined,
+            conditionExclude,
+            whereabouts: whereabouts.length > 0 ? whereabouts : undefined,
+            whereaboutsExclude,
             purchasedFrom: purchasedFrom.length > 0 ? purchasedFrom : undefined,
             purchasedFromExclude,
             locations: locations.length > 0 ? locations : undefined,
@@ -344,6 +362,10 @@ export function useGameListState(
       steelbookOnly,
       contents,
       contentsExclude,
+      conditions,
+      conditionExclude,
+      whereabouts,
+      whereaboutsExclude,
       purchasedFrom,
       purchasedFromExclude,
       locations,
@@ -416,6 +438,14 @@ export function useGameListState(
           onContentsChange: setContents,
           contentsExclude,
           onContentsExcludeChange: setContentsExclude,
+          conditions,
+          onConditionsChange: setConditions,
+          conditionExclude,
+          onConditionExcludeChange: setConditionExclude,
+          whereabouts,
+          onWhereaboutsChange: setWhereabouts,
+          whereaboutsExclude,
+          onWhereaboutsExcludeChange: setWhereaboutsExclude,
           purchasedFromOptions,
           purchasedFrom,
           onPurchasedFromChange: setPurchasedFrom,
@@ -486,6 +516,10 @@ export function useGameListState(
     steelbookOnly: steelbookValue,
     contents: contentsValues,
     contentsExclude: contentsExcludeValue,
+    conditions: conditionValues,
+    conditionExclude: conditionExcludeValue,
+    whereabouts: whereaboutsValues,
+    whereaboutsExclude: whereaboutsExcludeValue,
     purchasedFrom: purchasedFromValues,
     purchasedFromExclude: purchasedFromExcludeValue,
     locations: locationValues,
@@ -550,6 +584,10 @@ export function useGameListState(
     apply("steelbookOnly", setSteelbookOnly);
     apply("contents", setContents);
     apply("contentsExclude", setContentsExclude);
+    apply("conditions", setConditions);
+    apply("conditionExclude", setConditionExclude);
+    apply("whereabouts", setWhereabouts);
+    apply("whereaboutsExclude", setWhereaboutsExclude);
     apply("purchasedFrom", setPurchasedFrom);
     apply("purchasedFromExclude", setPurchasedFromExclude);
     apply("locations", setLocations);

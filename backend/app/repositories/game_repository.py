@@ -30,6 +30,8 @@ from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.igdb_import import IgdbImportEntry
 from app.models.labs import LAB_LINKED_ADDONS, LAB_LOCAL_PLAYER_COUNTS, LabFeature
 from app.models.library import (
+    CaseType,
+    CopyCondition,
     GameDocument,
     GameProgress,
     GameTag,
@@ -42,6 +44,8 @@ from app.models.library import (
     PlayStatus,
     RomFile,
     RomSaveState,
+    Whereabouts,
+    in_collection,
 )
 from app.models.steam import SteamLibraryEntry, SteamWishlistEntry
 from app.repositories import toys_to_life_repository
@@ -100,7 +104,9 @@ def platform_copy_exists(
 
 
 def _owned_exists(game_id_column: ColumnElement[int]) -> ColumnElement[bool]:
-    return exists().where(LibraryItem.game_id == game_id_column, LibraryItem.status == LibraryStatus.OWNED)
+    # A game is owned while a copy is in the collection or on loan: sold, traded and lost copies
+    # are history.
+    return exists().where(LibraryItem.game_id == game_id_column, in_collection(LibraryItem))
 
 
 def _wishlisted_exists(game_id_column: ColumnElement[int]) -> ColumnElement[bool]:
@@ -192,7 +198,7 @@ def _addon_game_ids() -> Select[tuple[int]]:
     return select(Game.id).where(Game.category.in_(_ADDON_CATEGORIES))
 
 
-def _inherited_closure(name: str, status: LibraryStatus, *, packs_only: bool) -> Any:
+def _inherited_closure(name: str, holder_copy: ColumnElement[bool], *, packs_only: bool) -> Any:
     """The add-ons that take a status from something holding them (Linked Add-ons lab on): each
     add-on Included in something with that status, then everything Included in those, at any
     depth (FH5 Premium owned -> its Expansions Bundle -> the Hot Wheels expansion inside it).
@@ -203,7 +209,7 @@ def _inherited_closure(name: str, status: LibraryStatus, *, packs_only: bool) ->
     closure = (
         select(GameAddonLink.addon_game_id.label("game_id"))
         .join(LibraryItem, LibraryItem.game_id == GameAddonLink.game_id)
-        .where(LibraryItem.status == status, GameAddonLink.included.is_(True), holder_ok, _linked_addons_lab_on())
+        .where(holder_copy, GameAddonLink.included.is_(True), holder_ok, _linked_addons_lab_on())
         .cte(name, recursive=True)
     )
     return closure.union(
@@ -214,9 +220,12 @@ def _inherited_closure(name: str, status: LibraryStatus, *, packs_only: bool) ->
 
 
 # One shared CTE object each: two separate ones with the same name in a statement would clash.
-_INHERITED_OWNED = _inherited_closure("inherited_owned", LibraryStatus.OWNED, packs_only=False)
+# A sold, traded or lost holder passes nothing on.
+_INHERITED_OWNED = _inherited_closure("inherited_owned", in_collection(LibraryItem), packs_only=False)
 # A wishlisted pack wishlists what's inside it; a wishlisted game doesn't.
-_INHERITED_WISHLISTED = _inherited_closure("inherited_wishlisted", LibraryStatus.WISHLIST, packs_only=True)
+_INHERITED_WISHLISTED = _inherited_closure(
+    "inherited_wishlisted", LibraryItem.status == LibraryStatus.WISHLIST, packs_only=True
+)
 
 
 def effective_owned(game_id_column: ColumnElement[int]) -> ColumnElement[bool]:
@@ -606,15 +615,34 @@ def _contents_clause(contents: list[PhysicalContents], game: Any = Game) -> Colu
     )
 
 
+def _condition_clause(conditions: list[CopyCondition], game: Any = Game) -> ColumnElement[bool]:
+    """Any *physical* copy in one of these conditions, like the contents filter. Copies with no
+    condition set never match."""
+    return exists().where(
+        LibraryItem.game_id == game.id,
+        LibraryItem.format == MediaFormat.PHYSICAL,
+        LibraryItem.condition.in_(conditions),
+    )
+
+
+def _whereabouts_clause(values: list[Whereabouts], game: Any = Game) -> ColumnElement[bool]:
+    """Any *owned* copy with one of these whereabouts. Wishlist copies never match."""
+    return exists().where(
+        LibraryItem.game_id == game.id,
+        LibraryItem.status == LibraryStatus.OWNED,
+        LibraryItem.whereabouts.in_(values),
+    )
+
+
 def _copy_text_clause(column: Any) -> Callable[[list[str], Any], ColumnElement[bool]]:
-    """Purchased from / Location (issue #71): any *owned* copy with one of these values. The
-    fields are owned-only in the copy form, so a value left on a copy moved to the wishlist
-    doesn't count."""
+    """Purchased from / Location (issue #71): any copy still in the collection with one of these
+    values. The fields are owned-only in the copy form, so a value left on a copy moved to the
+    wishlist doesn't count, and nor does a sold, traded or lost copy."""
 
     def clause(values: list[str], game: Any = Game) -> ColumnElement[bool]:
         return exists().where(
             LibraryItem.game_id == game.id,
-            LibraryItem.status == LibraryStatus.OWNED,
+            in_collection(LibraryItem),
             column.in_(values),
         )
 
@@ -713,6 +741,12 @@ def _game_filters(
     contents: list[PhysicalContents] | None = None,
     contents_exclude: bool = False,
     contents_match_all: bool = False,
+    conditions: list[CopyCondition] | None = None,
+    condition_exclude: bool = False,
+    condition_match_all: bool = False,
+    whereabouts: list[Whereabouts] | None = None,
+    whereabouts_exclude: bool = False,
+    whereabouts_match_all: bool = False,
     sources: list[GameSource] | None = None,
     source_exclude: bool = False,
     screensaver: ScreensaverFilter | None = None,
@@ -798,10 +832,21 @@ def _game_filters(
         filters.values(_play_status_clause, play_statuses, play_status_match_all, play_status_exclude)
     if steelbook_only:
         # A plain presence check, unlike the list-based filters above — no Exclude toggle,
-        # since "not a Steelbook" isn't a meaningful thing to filter for on its own.
-        filters.positive([lambda game: exists().where(LibraryItem.game_id == game.id, LibraryItem.steelbook.is_(True))])
+        # since "not a Steelbook" isn't a meaningful thing to filter for on its own. A copy
+        # that came with a standard case and a separate Steelbook counts.
+        filters.positive(
+            [
+                lambda game: exists().where(
+                    LibraryItem.game_id == game.id, LibraryItem.case_type != CaseType.STANDARD
+                )
+            ]
+        )
     if contents:
         filters.values(_contents_clause, contents, contents_match_all, contents_exclude)
+    if conditions:
+        filters.values(_condition_clause, conditions, condition_match_all, condition_exclude)
+    if whereabouts:
+        filters.values(_whereabouts_clause, whereabouts, whereabouts_match_all, whereabouts_exclude)
     if sources:
         # No "match all", same as categories: a game is either IGDB-backed or custom, never both.
         def source_clause(chosen: list[GameSource], game: Any) -> ColumnElement[bool]:
@@ -907,6 +952,12 @@ def list_top_level_games(
     contents: list[PhysicalContents] | None = None,
     contents_exclude: bool = False,
     contents_match_all: bool = False,
+    conditions: list[CopyCondition] | None = None,
+    condition_exclude: bool = False,
+    condition_match_all: bool = False,
+    whereabouts: list[Whereabouts] | None = None,
+    whereabouts_exclude: bool = False,
+    whereabouts_match_all: bool = False,
     sources: list[GameSource] | None = None,
     source_exclude: bool = False,
     screensaver: ScreensaverFilter | None = None,
@@ -967,6 +1018,12 @@ def list_top_level_games(
         "contents": contents,
         "contents_exclude": contents_exclude,
         "contents_match_all": contents_match_all,
+        "conditions": conditions,
+        "condition_exclude": condition_exclude,
+        "condition_match_all": condition_match_all,
+        "whereabouts": whereabouts,
+        "whereabouts_exclude": whereabouts_exclude,
+        "whereabouts_match_all": whereabouts_match_all,
         "sources": sources,
         "source_exclude": source_exclude,
         "screensaver": screensaver,
@@ -1034,8 +1091,11 @@ class ShelfCopy:
     platform_id: int
     format: MediaFormat | None
     digital_storefront: str | None
-    steelbook: bool
+    case_type: CaseType
     physical_contents: PhysicalContents | None = None
+    condition: CopyCondition | None = None
+    whereabouts: Whereabouts = Whereabouts.IN_COLLECTION
+    whereabouts_to: str | None = None
 
 
 def list_shelf_games(db: Session, **filters: Any) -> list[ShelfGame]:
@@ -1052,7 +1112,8 @@ def list_shelf_games(db: Session, **filters: Any) -> list[ShelfGame]:
 
 
 def list_owned_copies(db: Session, game_ids: list[int]) -> list[ShelfCopy]:
-    """Every owned, platform-assigned copy of these games, in id order (oldest copy first)."""
+    """Every platform-assigned copy of these games still in the collection (or on loan), in id
+    order (oldest copy first)."""
     if not game_ids:
         return []
     stmt = (
@@ -1061,12 +1122,15 @@ def list_owned_copies(db: Session, game_ids: list[int]) -> list[ShelfCopy]:
             LibraryItem.platform_id,
             LibraryItem.format,
             LibraryItem.digital_storefront,
-            LibraryItem.steelbook,
+            LibraryItem.case_type,
             LibraryItem.physical_contents,
+            LibraryItem.condition,
+            LibraryItem.whereabouts,
+            LibraryItem.whereabouts_to,
         )
         .where(
             LibraryItem.game_id.in_(game_ids),
-            LibraryItem.status == LibraryStatus.OWNED,
+            in_collection(LibraryItem),
             LibraryItem.platform_id.is_not(None),
         )
         .order_by(LibraryItem.id)

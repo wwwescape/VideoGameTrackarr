@@ -1,5 +1,27 @@
 {
   "common": {
+    "condition": {
+      "sealed": "Sealed",
+      "mint": "Mint",
+      "like_new": "Like New",
+      "very_good": "Very Good",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "damaged": "Damaged"
+    },
+    "whereabouts": {
+      "in_collection": "In collection",
+      "loaned": "Loaned",
+      "sold": "Sold",
+      "traded": "Traded",
+      "lost": "Lost"
+    },
+    "whereaboutsTo": {
+      "loaned": "Loaned to {{name}}",
+      "sold": "Sold to {{name}}",
+      "traded": "Traded to {{name}}"
+    },
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit",
@@ -132,7 +154,10 @@
       "formatAbandonware": "Abandonware",
       "formatOther": "Other",
       "digitalStorefrontLabel": "Digital Storefront",
-      "steelbookLabel": "Steelbook",
+      "caseTypeLabel": "Case",
+      "caseTypeHelperText": "Which case the copy came in",
+      "conditionLabel": "Condition",
+      "conditionHelperText": "How the copy has held up",
       "contentsLabel": "Contents",
       "contentsHelperText": "What's actually in the case",
       "mediaCountLabel": {
@@ -234,6 +259,23 @@
       "submitButton_one": "Add {{count}} game",
       "submitButton_other": "Add {{count}} games",
       "startError": "Error starting the bulk import. Please try again."
+    },
+    "whereabouts": {
+      "label": "Whereabouts",
+      "helperText": "Where the copy is now",
+      "toLabel": {
+        "loaned": "Loaned to",
+        "sold": "Sold to",
+        "traded": "Traded to"
+      },
+      "toHelperText": "A person or store",
+      "dateLabel": {
+        "loaned": "Loaned on",
+        "sold": "Sold on",
+        "traded": "Traded on",
+        "lost": "Lost on"
+      },
+      "soldPriceLabel": "Sold for"
     }
   },
   "restore": {
@@ -970,6 +1012,8 @@
       "showMissingLabel": "Show what I am missing?",
       "steelbookOnlyLabel": "Steelbooks only",
       "contentsLabel": "Contents",
+      "conditionLabel": "Condition",
+      "whereaboutsLabel": "Whereabouts",
       "purchasedFromLabel": "Purchased from",
       "locationLabel": "Location",
       "purchasedFromChip": "Purchased from: {{value}}",
@@ -1295,7 +1339,17 @@
       "formatRom": "ROM",
       "formatAbandonware": "Abandonware",
       "formatOther": "Other",
-      "steelbookColumn": "Steelbook",
+      "caseType": {
+        "standard": "Standard case",
+        "steelbook": "Steelbook",
+        "standard_and_steelbook": "Standard case + separate Steelbook"
+      },
+      "caseTypeShort": {
+        "standard": "Standard case",
+        "steelbook": "Steelbook",
+        "standard_and_steelbook": "+ Steelbook"
+      },
+      "goneGroup": "No longer in collection",
       "contents": {
         "disc": "Disc",
         "cartridge": "Cartridge",
@@ -1454,7 +1508,9 @@
       "noMatches": "No cases match.",
       "caseLabel": "{{name}} on {{platform}}",
       "caseLabelSteelbook": "{{name}} on {{platform}}, Steelbook",
-      "steelbook": "Steelbook"
+      "steelbook": "Steelbook",
+      "onLoan": "On loan",
+      "onLoanTo": "On loan to {{name}}"
     },
     "gogInstallers": {
       "openButton": "Offline installers",

@@ -1,13 +1,4 @@
-import type { HardwareCondition, RatingBoard } from "../api/types";
-
-export const CONDITION_LABELS: Record<HardwareCondition, string> = {
-  sealed: "Sealed",
-  new: "New",
-  like_new: "Like new",
-  good: "Good",
-  fair: "Fair",
-  poor: "Poor",
-};
+import type { RatingBoard } from "../api/types";
 
 export const RATING_BOARD_LABELS: Record<RatingBoard, string> = {
   esrb: "ESRB",

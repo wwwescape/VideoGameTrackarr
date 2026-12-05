@@ -14,6 +14,7 @@ from app.models.catalog import (
 )
 from app.models.itad import ItadPriceCache
 from app.models.library import (
+    CaseType,
     GameProgress,
     GameTag,
     LibraryItem,
@@ -404,7 +405,7 @@ def test_list_games_filters_by_steelbook_only(auth_client, db_session, seed_game
             platform_id=seed_platform.id,
             status=LibraryStatus.OWNED,
             format=MediaFormat.PHYSICAL,
-            steelbook=True,
+            case_type=CaseType.STEELBOOK,
         )
     )
     db_session.add(
@@ -413,7 +414,6 @@ def test_list_games_filters_by_steelbook_only(auth_client, db_session, seed_game
             platform_id=seed_platform.id,
             status=LibraryStatus.OWNED,
             format=MediaFormat.PHYSICAL,
-            steelbook=False,
         )
     )
     db_session.commit()

@@ -13,7 +13,7 @@ from app.models.hardware import (
     UserAccessory,
     UserDevice,
 )
-from app.models.library import LibraryStatus
+from app.models.library import LibraryStatus, in_collection
 from app.repositories.accessory_repository import _STATUS_COLUMNS as _ACCESSORY_STATUS_COLUMNS
 from app.repositories.accessory_repository import AccessoryWithStatus
 from app.repositories.accessory_repository import _list_options as _accessory_list_options
@@ -98,9 +98,10 @@ def list_recently_added(db: Session) -> list[RecentlyAddedHardwareItem]:
 
 
 def get_stats(db: Session) -> HardwareStatsData:
-    owned_consoles = db.scalar(select(func.count(UserDevice.id)).where(UserDevice.status == LibraryStatus.OWNED))
+    # Owned means still in the collection (or on loan): sold, traded and lost don't count.
+    owned_consoles = db.scalar(select(func.count(UserDevice.id)).where(in_collection(UserDevice)))
     owned_accessories = db.scalar(
-        select(func.count(UserAccessory.id)).where(UserAccessory.status == LibraryStatus.OWNED)
+        select(func.count(UserAccessory.id)).where(in_collection(UserAccessory))
     )
     wishlist_hardware = db.scalar(
         select(func.count(UserDevice.id)).where(UserDevice.status == LibraryStatus.WISHLIST)
@@ -146,14 +147,10 @@ def get_stats(db: Session) -> HardwareStatsData:
     ]
 
     device_value = db.scalar(
-        select(func.coalesce(func.sum(UserDevice.purchase_price), 0)).where(
-            UserDevice.status == LibraryStatus.OWNED
-        )
+        select(func.coalesce(func.sum(UserDevice.purchase_price), 0)).where(in_collection(UserDevice))
     )
     accessory_value = db.scalar(
-        select(func.coalesce(func.sum(UserAccessory.purchase_price), 0)).where(
-            UserAccessory.status == LibraryStatus.OWNED
-        )
+        select(func.coalesce(func.sum(UserAccessory.purchase_price), 0)).where(in_collection(UserAccessory))
     )
 
     return HardwareStatsData(

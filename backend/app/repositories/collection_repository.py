@@ -2,7 +2,7 @@ from sqlalchemy import case, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Collection, Game, GameCategory, GameCollection
-from app.models.library import MediaFormat, PhysicalContents, PlayStatus
+from app.models.library import CopyCondition, MediaFormat, PhysicalContents, PlayStatus, Whereabouts
 from app.repositories import toys_to_life_repository
 from app.repositories.game_repository import (
     GameSortOption,
@@ -132,6 +132,12 @@ def list_addons_for_collection(
     contents: list[PhysicalContents] | None = None,
     contents_exclude: bool = False,
     contents_match_all: bool = False,
+    conditions: list[CopyCondition] | None = None,
+    condition_exclude: bool = False,
+    condition_match_all: bool = False,
+    whereabouts: list[Whereabouts] | None = None,
+    whereabouts_exclude: bool = False,
+    whereabouts_match_all: bool = False,
     sources: list[GameSource] | None = None,
     source_exclude: bool = False,
     screensaver: ScreensaverFilter | None = None,
@@ -217,6 +223,12 @@ def list_addons_for_collection(
         contents=contents,
         contents_exclude=contents_exclude,
         contents_match_all=contents_match_all,
+        conditions=conditions,
+        condition_exclude=condition_exclude,
+        condition_match_all=condition_match_all,
+        whereabouts=whereabouts,
+        whereabouts_exclude=whereabouts_exclude,
+        whereabouts_match_all=whereabouts_match_all,
         sources=sources,
         source_exclude=source_exclude,
         screensaver=screensaver,

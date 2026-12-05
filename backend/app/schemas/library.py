@@ -5,9 +5,15 @@ from pydantic import BeforeValidator, Field, StringConstraints
 from sqlalchemy.orm import object_session
 
 from app.models.itad import ItadPriceCache
-from app.models.library import LibraryItem, LibraryStatus, MediaFormat, PhysicalContents, RatingBoard, RomFile
+from app.models.library import CaseType, CopyCondition, LibraryItem, LibraryStatus, MediaFormat, PhysicalContents, RatingBoard, RomFile
 from app.models.platprices import PlatPricesCache
 from app.schemas.base import CamelModel
+from app.schemas.whereabouts import (
+    WhereaboutsCreateFields,
+    WhereaboutsResponseFields,
+    WhereaboutsUpdateFields,
+    whereabouts_fields,
+)
 from app.services import bios_service, emulation_cores, storefront_matching
 from app.services.itad_service import is_library_item_itad_eligible
 from app.services.platprices_service import is_library_item_platprices_eligible
@@ -75,13 +81,15 @@ CopyLocation = Annotated[Annotated[str, StringConstraints(max_length=255)] | Non
 
 
 class CopyValuesResponse(CamelModel):
-    """The Purchased from and Location values in use on owned copies."""
+    """The Purchased from and Location values in use on owned copies, and the names copies,
+    devices and accessories were loaned, sold or traded to."""
 
     purchased_from: list[str]
     locations: list[str]
+    whereabouts_to: list[str] = []
 
 
-class LibraryItemResponse(CamelModel):
+class LibraryItemResponse(WhereaboutsResponseFields):
     id: int
     game_id: int
     platform_id: int | None
@@ -99,7 +107,8 @@ class LibraryItemResponse(CamelModel):
     track_for_sales: bool
     acquired_at: date | None
     notes: str | None
-    steelbook: bool
+    case_type: CaseType
+    condition: CopyCondition | None
     physical_contents: PhysicalContents | None
     media_count: int | None
     format_other: str | None
@@ -160,6 +169,7 @@ def library_item_from_orm(
         sale_cut = platprices_cache.current_cut
 
     return LibraryItemResponse(
+        **whereabouts_fields(item),
         id=item.id,
         game_id=item.game_id,
         platform_id=item.platform_id,
@@ -177,7 +187,8 @@ def library_item_from_orm(
         track_for_sales=item.track_for_sales,
         acquired_at=item.acquired_at,
         notes=item.notes,
-        steelbook=item.steelbook,
+        case_type=item.case_type,
+        condition=item.condition,
         physical_contents=item.physical_contents,
         media_count=item.media_count,
         format_other=item.format_other,
@@ -193,7 +204,7 @@ def library_item_from_orm(
     )
 
 
-class LibraryItemCreateRequest(CamelModel):
+class LibraryItemCreateRequest(WhereaboutsCreateFields):
     status: LibraryStatus
     platform_id: int | None = None
     region_id: int | None = None
@@ -206,7 +217,8 @@ class LibraryItemCreateRequest(CamelModel):
     track_for_sales: bool = False
     acquired_at: date | None = None
     notes: str | None = None
-    steelbook: bool = False
+    case_type: CaseType = CaseType.STANDARD
+    condition: CopyCondition | None = None
     physical_contents: PhysicalContents | None = None
     media_count: int | None = Field(default=None, ge=1, le=99)
     format_other: str | None = Field(default=None, max_length=100)
@@ -215,7 +227,7 @@ class LibraryItemCreateRequest(CamelModel):
     location: CopyLocation = None
 
 
-class LibraryItemUpdateRequest(CamelModel):
+class LibraryItemUpdateRequest(WhereaboutsUpdateFields):
     status: LibraryStatus | None = None
     platform_id: int | None = None
     region_id: int | None = None
@@ -228,7 +240,8 @@ class LibraryItemUpdateRequest(CamelModel):
     track_for_sales: bool | None = None
     acquired_at: date | None = None
     notes: str | None = None
-    steelbook: bool | None = None
+    case_type: CaseType | None = None
+    condition: CopyCondition | None = None
     physical_contents: PhysicalContents | None = None
     media_count: int | None = Field(default=None, ge=1, le=99)
     format_other: str | None = Field(default=None, max_length=100)

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.models.catalog import Game, Platform
 from app.models.game_cases import GameCase
-from app.models.library import LibraryItem, LibraryStatus, MediaFormat
+from app.models.library import LibraryItem, MediaFormat, in_collection
 from app.repositories.game_repository import _is_browsable_game
 from app.services.exceptions import NotFoundError
 from app.services.game_case_catalog import bare_slug
@@ -33,7 +33,7 @@ def _physical_game_ids_by_slug(db: Session) -> dict[str, set[int]]:
         .join(Platform, Platform.id == LibraryItem.platform_id)
         .join(Game, Game.id == LibraryItem.game_id)
         .where(
-            LibraryItem.status == LibraryStatus.OWNED,
+            in_collection(LibraryItem),
             LibraryItem.format == MediaFormat.PHYSICAL,
             Game.parent_game_id.is_(None),
             _is_browsable_game(Game.category),

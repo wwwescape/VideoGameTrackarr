@@ -15,6 +15,8 @@ import type {
 export interface CopyValues {
   purchasedFrom: string[];
   locations: string[];
+  // Who copies, devices and accessories were loaned, sold or traded to: the To box's suggestions.
+  whereaboutsTo: string[];
 }
 
 export async function listCopyValues(): Promise<CopyValues> {

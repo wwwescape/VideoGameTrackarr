@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, aliased, joinedload
 
 from app.models.catalog import Game, GameCategory
 from app.models.hardware import Accessory, AccessoryDeviceLink, UserAccessory, UserDevice
-from app.models.library import LibraryItem, LibraryStatus, MediaFormat, PhysicalContents, PlayStatus
+from app.models.library import CopyCondition, LibraryItem, LibraryStatus, MediaFormat, PhysicalContents, PlayStatus, Whereabouts, in_collection
 from app.repositories import toys_to_life_repository
 from app.repositories.game_repository import (
     GameSortOption,
@@ -80,6 +80,12 @@ def find_missing_addons(
     contents: list[PhysicalContents] | None = None,
     contents_exclude: bool = False,
     contents_match_all: bool = False,
+    conditions: list[CopyCondition] | None = None,
+    condition_exclude: bool = False,
+    condition_match_all: bool = False,
+    whereabouts: list[Whereabouts] | None = None,
+    whereabouts_exclude: bool = False,
+    whereabouts_match_all: bool = False,
     sources: list[GameSource] | None = None,
     source_exclude: bool = False,
     screensaver: ScreensaverFilter | None = None,
@@ -116,7 +122,7 @@ def find_missing_addons(
     # Owned includes an add-on Included in a game you own (Linked Add-ons lab).
     addon_owned = effective_owned(Addon.id)
     addon_wishlisted = exists().where(LibraryItem.game_id == Addon.id, LibraryItem.status == LibraryStatus.WISHLIST)
-    game_owned = exists().where(LibraryItem.game_id == Game.id, LibraryItem.status == LibraryStatus.OWNED)
+    game_owned = exists().where(LibraryItem.game_id == Game.id, in_collection(LibraryItem))
 
     stmt = (
         select(Game, Addon, addon_wishlisted)
@@ -166,6 +172,12 @@ def find_missing_addons(
         contents=contents,
         contents_exclude=contents_exclude,
         contents_match_all=contents_match_all,
+        conditions=conditions,
+        condition_exclude=condition_exclude,
+        condition_match_all=condition_match_all,
+        whereabouts=whereabouts,
+        whereabouts_exclude=whereabouts_exclude,
+        whereabouts_match_all=whereabouts_match_all,
         sources=sources,
         source_exclude=source_exclude,
         screensaver=screensaver,
@@ -212,13 +224,11 @@ def find_accessories_without_owned_hardware(db: Session) -> list[OrphanedAccesso
     nested exists(): the outer query's FROM is Accessory alone, and neither
     AccessoryDeviceLink nor UserDevice (referenced inside has_owned_linked_device) appear in
     it, so SQLAlchemy's auto-correlation already does the right thing."""
-    owned_exists = exists().where(
-        UserAccessory.accessory_id == Accessory.id, UserAccessory.status == LibraryStatus.OWNED
-    )
+    owned_exists = exists().where(UserAccessory.accessory_id == Accessory.id, in_collection(UserAccessory))
     has_owned_linked_device = exists().where(
         AccessoryDeviceLink.accessory_id == Accessory.id,
         AccessoryDeviceLink.device_id == UserDevice.device_id,
-        UserDevice.status == LibraryStatus.OWNED,
+        in_collection(UserDevice),
     )
 
     # Every row is owned (the page's premise); the wishlist flag is the rest of the ownership a

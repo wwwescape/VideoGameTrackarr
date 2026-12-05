@@ -607,3 +607,17 @@ def test_adoption_note_keeps_a_copys_purchased_from_product_code_and_location():
         "Moved from the add-on “LEGO Dimensions: Portal 2”: PlayStation 3 · Purchased from eBay"
         " · Product code BLES-02200 · Location Shelf B\nBoxed"
     )
+
+
+def test_adoption_note_keeps_a_copys_case_and_condition():
+    from app.models.library import CaseType, CopyCondition
+    from app.services.toys_to_life_adoption import copy_notes
+
+    copy = LibraryItem(
+        status=LibraryStatus.OWNED, case_type=CaseType.STANDARD_AND_STEELBOOK, condition=CopyCondition.LIKE_NEW
+    )
+
+    assert copy_notes("LEGO Dimensions: Portal 2", copy, "PlayStation 3", None) == (
+        "Moved from the add-on “LEGO Dimensions: Portal 2”: PlayStation 3 · Standard case + Steelbook"
+        " · Condition Like New"
+    )

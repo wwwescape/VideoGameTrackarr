@@ -8,7 +8,7 @@ import type {
   MediaFormat,
   PlatformResponse,
 } from "../api/types";
-import { CONDITION_LABELS } from "./hardwareLabels";
+import { conditionLabelKey } from "./conditions";
 import { fileExtension } from "./fileSize";
 
 // Client-side helpers for documents (Guides & Cheats, Manuals & Documents). The file checks only
@@ -133,7 +133,7 @@ export function copyLabel(
   }
 ): string {
   if (copy.serialNumber) return t("documents.copySerial", { serial: copy.serialNumber });
-  if (copy.condition) return CONDITION_LABELS[copy.condition];
+  if (copy.condition) return t(conditionLabelKey(copy.condition));
   const formatKey = copy.format ? FORMAT_KEYS[copy.format] : undefined;
   const parts = [copy.platformName, formatKey ? t(formatKey) : null].filter(Boolean);
   if (parts.length) return parts.join(" · ");

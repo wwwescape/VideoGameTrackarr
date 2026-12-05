@@ -12,9 +12,12 @@ from app.schemas.base import CamelModel
 # contents (e.g. code in the box, number of discs) and custom Other format text; 10 added manual
 # add-on links; 11 added a link's Included mark; 12 its pre-order bonus mark; 13 Manuals &
 # Documents on devices, accessories and Toys-to-Life packs, and the copy a game document is for;
-# 14 a copy's Purchased from, Product code and Location.
+# 14 a copy's Purchased from, Product code and Location; 15 a copy's case type (standard,
+# Steelbook, or both), replacing the Steelbook flag, which older files still restore from,
+# its condition (one scale with hardware, whose old "new" restores as Mint), and the
+# Whereabouts of game copies, devices and accessories.
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 14
+BACKUP_FORMAT_VERSION = 15
 
 
 class _BackupRow(BaseModel):
@@ -99,7 +102,7 @@ class BackupLibraryItem(_BackupRow):
     notes: str | None = None
     # The Sale - Tracked target price (version 3+).
     target_price: float | None = None
-    # Version 9+.
+    # Version 9-14 only: replaced by case_type, kept so those files still restore.
     steelbook: bool = False
     physical_contents: str | None = None
     media_count: int | None = None
@@ -108,6 +111,16 @@ class BackupLibraryItem(_BackupRow):
     purchased_from: str | None = None
     product_code: str | None = None
     location: str | None = None
+    # Version 15+: standard, steelbook or standard_and_steelbook. Missing means an older file,
+    # which falls back to the steelbook flag above.
+    case_type: str | None = None
+    # Version 15+: sealed, mint, like_new, very_good, good, fair or damaged; None is not set.
+    condition: str | None = None
+    # Version 15+: where an owned copy is, and its details. Missing means in the collection.
+    whereabouts: str | None = None
+    whereabouts_to: str | None = None
+    whereabouts_date: str | None = None
+    sold_price: float | None = None
 
 
 class BackupGameProgress(_BackupRow):
@@ -302,6 +315,11 @@ class BackupUserHardware(_BackupRow):
     purchase_price: float | None = None
     serial_number: str | None = None
     notes: str | None = None
+    # Version 15+: where an owned copy is, and its details. Missing means in the collection.
+    whereabouts: str | None = None
+    whereabouts_to: str | None = None
+    whereabouts_date: str | None = None
+    sold_price: float | None = None
 
 
 class BackupUserAccessory(_BackupRow):
@@ -312,6 +330,11 @@ class BackupUserAccessory(_BackupRow):
     purchase_price: float | None = None
     serial_number: str | None = None
     notes: str | None = None
+    # Version 15+: where an owned copy is, and its details. Missing means in the collection.
+    whereabouts: str | None = None
+    whereabouts_to: str | None = None
+    whereabouts_date: str | None = None
+    sold_price: float | None = None
 
 
 class BackupRomFile(_BackupRow):

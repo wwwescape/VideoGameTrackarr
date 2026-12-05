@@ -65,7 +65,12 @@ const item = (overrides: Partial<LibraryItem>): LibraryItem =>
     format: "physical",
     digitalStorefront: null,
     edition: null,
-    steelbook: false,
+    caseType: "standard",
+    condition: null,
+    whereabouts: "in_collection",
+    whereaboutsTo: null,
+    whereaboutsDate: null,
+    soldPrice: null,
     physicalContents: null,
     mediaCount: null,
     formatOther: null,
@@ -80,7 +85,7 @@ const item = (overrides: Partial<LibraryItem>): LibraryItem =>
 const PLATFORMS = [{ id: 1, name: "PlayStation 5", abbreviation: "PS5" }, { id: 2, name: "PC (Microsoft Windows)", abbreviation: "PC" }] as PlatformResponse[];
 const ITEMS = [
   item({ id: 2, status: "wishlist", platformId: 2, platformName: "PC (Microsoft Windows)", format: "digital", digitalStorefront: "Steam" }),
-  item({ id: 1, edition: "Deluxe", steelbook: true }),
+  item({ id: 1, edition: "Deluxe", caseType: "steelbook" }),
 ];
 
 function renderSection(items = ITEMS) {
@@ -117,12 +122,18 @@ describe("GameLibrarySection", () => {
   });
 
   it("shows Steelbook only for a physical copy, and an edition line only when there is one", () => {
-    renderSection([item({ id: 3, format: "digital", digitalStorefront: "PlayStation Store", steelbook: true })]);
+    renderSection([item({ id: 3, format: "digital", digitalStorefront: "PlayStation Store", caseType: "steelbook" })]);
 
     const copy = row("PlayStation 5");
     expect(within(copy).getByText("Digital: PlayStation Store")).toBeInTheDocument();
     expect(copy).not.toHaveTextContent("Steelbook");
     expect(copy.textContent).not.toContain("Deluxe");
+  });
+
+  it("shows a standard case with a separate Steelbook as + Steelbook", () => {
+    renderSection([item({ id: 4, caseType: "standard_and_steelbook" })]);
+
+    expect(within(row("PlayStation 5")).getByText("Physical · + Steelbook")).toBeInTheDocument();
   });
 
   it("shows a copy's purchased from, product code and location on one line, only what's set", () => {
@@ -135,6 +146,49 @@ describe("GameLibrarySection", () => {
     expect(full).toHaveTextContent("Humble Bundle · BLES-01234 · Shelf B");
     expect(within(full).getByLabelText("Product code: BLES-01234")).toBeInTheDocument();
     expect(within(row("PC (Microsoft Windows)")).getByTestId("copy-details")).toHaveTextContent(/^Box 3$/);
+  });
+
+  it("shows a physical copy's condition on its format line, and never a digital one's", () => {
+    renderSection([
+      item({ id: 9, caseType: "steelbook", condition: "like_new" }),
+      item({ id: 10, platformId: 2, platformName: "PC (Microsoft Windows)", format: "digital", condition: "sealed" }),
+    ]);
+
+    expect(within(row("PlayStation 5")).getByText("Physical · Steelbook · Like New")).toBeInTheDocument();
+    expect(row("PC (Microsoft Windows)")).not.toHaveTextContent("Sealed");
+  });
+
+  it("sends a cleared condition as null so the update clears it", async () => {
+    const user = renderSection([item({ id: 11, condition: "good" })]);
+    dialogValues = { platformId: 1, format: "physical" };
+
+    await user.click(row("PlayStation 5"));
+    await user.click(screen.getByRole("button", { name: "Submit dialog" }));
+
+    expect(updateItem).toHaveBeenCalledWith({ itemId: 11, input: expect.objectContaining({ condition: null }) });
+  });
+
+  it("puts sold, traded and lost copies under No longer in collection, with their whereabouts", () => {
+    renderSection([
+      item({ id: 12, whereabouts: "sold", whereaboutsTo: "CEX", whereaboutsDate: "2026-12-03", soldPrice: 12 }),
+      item({ id: 13, platformId: 2, platformName: "PC (Microsoft Windows)" }),
+    ]);
+
+    const gone = screen.getByTestId("gone-copies");
+    expect(screen.getByText("No longer in collection")).toBeInTheDocument();
+    const sold = within(gone).getByRole("button", { name: "PlayStation 5" });
+    expect(within(sold).getByTestId("copy-whereabouts")).toHaveTextContent(/^Sold to CEX · .*2026 · .*12/);
+    expect(within(sold).getByText("Sold")).toBeInTheDocument();
+    expect(within(gone).queryByRole("button", { name: "PC (Microsoft Windows)" })).not.toBeInTheDocument();
+    expect(within(row("PC (Microsoft Windows)")).getByText("Owned")).toBeInTheDocument();
+  });
+
+  it("keeps a loaned copy with the rest and says who has it", () => {
+    renderSection([item({ id: 14, whereabouts: "loaned", whereaboutsTo: "Sam" })]);
+
+    expect(screen.queryByTestId("gone-copies")).not.toBeInTheDocument();
+    expect(within(row("PlayStation 5")).getByTestId("copy-whereabouts")).toHaveTextContent(/^Loaned to Sam$/);
+    expect(within(row("PlayStation 5")).getByText("Loaned")).toBeInTheDocument();
   });
 
   it("shows no details line for a copy without any", () => {

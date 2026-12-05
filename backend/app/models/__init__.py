@@ -39,7 +39,6 @@ from app.models.hardware import (  # noqa: F401
     Color,
     Device,
     DeviceType,
-    HardwareCondition,
     HardwareDocument,
     HardwarePlatform,
     Manufacturer,

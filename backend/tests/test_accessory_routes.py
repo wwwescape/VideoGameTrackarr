@@ -165,7 +165,7 @@ def test_create_accessory_with_ownership_creates_both_rows_in_one_call(auth_clie
             "manufacturer": "Sony",
             "accessoryType": "Controller",
             "officialName": "DualSense",
-            "ownership": {"status": "wishlist", "condition": "new", "serialNumber": "SN-2"},
+            "ownership": {"status": "wishlist", "condition": "mint", "serialNumber": "SN-2"},
         },
     )
 
@@ -175,7 +175,7 @@ def test_create_accessory_with_ownership_creates_both_rows_in_one_call(auth_clie
 
     [user_accessory] = db_session.query(UserAccessory).filter_by(accessory_id=body["id"]).all()
     assert user_accessory.status.value == "wishlist"
-    assert user_accessory.condition.value == "new"
+    assert user_accessory.condition.value == "mint"
     assert user_accessory.serial_number == "SN-2"
 
 

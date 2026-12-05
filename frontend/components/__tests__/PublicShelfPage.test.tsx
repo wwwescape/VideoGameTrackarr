@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material/styles";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -93,6 +93,15 @@ describe("Public Game Shelf", () => {
     expect(screen.getAllByTestId("steelbook-spine")).toHaveLength(1);
     expect(screen.queryByRole("separator")).not.toBeInTheDocument();
     expect(usePublicShelfMock).toHaveBeenCalledWith("tok", undefined, "name_asc");
+  });
+
+  it("draws a case on loan faded, without saying who has it", () => {
+    shelf.cases = [{ gameId: 7, name: "Astro Bot", platformId: 1, steelbook: false, onLoan: true }];
+    renderPage();
+
+    const lent = screen.getByRole("button", { name: "Astro Bot on PlayStation 5, On loan" });
+    expect(lent).toHaveAttribute("data-on-loan", "true");
+    expect(within(lent).getByTestId("on-loan-badge")).toBeInTheDocument();
   });
 
   it("opens the shared game page from a case", async () => {

@@ -26,6 +26,9 @@ class ShelfCaseResponse(CamelModel):
     name: str
     platform_id: int
     steelbook: bool
+    # Every copy behind it is on loan (drawn dimmed), and to whom when known.
+    on_loan: bool = False
+    loaned_to: str | None = None
 
 
 class GameShelfResponse(CamelModel):
@@ -34,13 +37,15 @@ class GameShelfResponse(CamelModel):
     platforms: list[ShelfPlatformResponse]
 
 
-# The share page's shelf: which platform each game is on and whether it's a Steelbook, so the
-# case is drawn as it stands on your shelf; nothing else about your copies.
+# The share page's shelf: which platform each game is on, whether it's a Steelbook and whether
+# it's out on loan, so the case is drawn as it stands on your shelf; nothing else about your
+# copies (never who has it).
 class PublicShelfCaseResponse(CamelModel):
     game_id: int
     name: str
     platform_id: int
     steelbook: bool
+    on_loan: bool = False
 
 
 class PublicGameShelfResponse(CamelModel):
@@ -73,7 +78,11 @@ def public_game_shelf_response(shelf: Shelf) -> PublicGameShelfResponse:
     return PublicGameShelfResponse(
         cases=[
             PublicShelfCaseResponse(
-                game_id=case.game_id, name=case.name, platform_id=case.platform_id, steelbook=case.steelbook
+                game_id=case.game_id,
+                name=case.name,
+                platform_id=case.platform_id,
+                steelbook=case.steelbook,
+                on_loan=case.on_loan,
             )
             for case in shelf.cases
         ],

@@ -29,7 +29,7 @@ vi.mock("../GogInstallersDialog", () => ({
 
 vi.mock("../../hooks/useLibrary", () => ({
   useEmulationConfig: () => ({ data: emulationConfig }),
-  useCopyValues: () => ({ data: { purchasedFrom: ["GOG", "Humble Bundle"], locations: ["Shelf B"] } }),
+  useCopyValues: () => ({ data: { purchasedFrom: ["GOG", "Humble Bundle"], locations: ["Shelf B"], whereaboutsTo: ["Sam", "CEX"] } }),
 }));
 
 const nesRom: RomFileSummary = {
@@ -125,7 +125,7 @@ describe("LibraryItemDialog", () => {
     expect(await screen.findByLabelText("Digital Storefront")).toBeInTheDocument();
   });
 
-  it("shows Steelbook only while Format is Physical", async () => {
+  it("shows Case only while Format is Physical, defaulting to Standard case", async () => {
     const user = userEvent.setup();
     render(
       <LibraryItemDialog
@@ -140,14 +140,51 @@ describe("LibraryItemDialog", () => {
       />
     );
 
-    // Physical is the default format, so Steelbook starts visible with no interaction needed.
-    expect(screen.getByLabelText("Steelbook")).toBeInTheDocument();
+    // Physical is the default format, so Case starts visible with no interaction needed.
+    expect(screen.getByRole("combobox", { name: "Case" })).toHaveTextContent("Standard case");
+
+    await user.click(screen.getByRole("combobox", { name: "Case" }));
+    expect(screen.getByRole("option", { name: "Steelbook" })).toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "Standard case + separate Steelbook" }));
+    expect(screen.getByRole("combobox", { name: "Case" })).toHaveTextContent("Standard case + separate Steelbook");
 
     await user.click(screen.getByRole("radio", { name: "Digital" }));
-    expect(screen.queryByLabelText("Steelbook")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Case" })).not.toBeInTheDocument();
+
+    // Switching back starts from Standard case again: the hidden value was cleared.
+    await user.click(screen.getByRole("radio", { name: "Physical" }));
+    expect(screen.getByRole("combobox", { name: "Case" })).toHaveTextContent("Standard case");
+  });
+
+  it("shows Condition only while Format is Physical, empty by default, and clears it on leaving", async () => {
+    const user = userEvent.setup();
+    render(
+      <LibraryItemDialog
+        open
+        title="Add game to your collection"
+        status="owned"
+        platforms={platforms}
+        regions={regions}
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+        submitLabel="Add"
+      />
+    );
+
+    const condition = () => screen.getByRole("combobox", { name: "Condition" });
+    expect(condition()).toHaveTextContent("None");
+
+    await user.click(condition());
+    const options = screen.getAllByRole("option").map((option) => option.textContent);
+    expect(options).toEqual(["None", "Sealed", "Mint", "Like New", "Very Good", "Good", "Fair", "Poor", "Damaged"]);
+    await user.click(screen.getByRole("option", { name: "Very Good" }));
+    expect(condition()).toHaveTextContent("Very Good");
+
+    await user.click(screen.getByRole("radio", { name: "Digital" }));
+    expect(screen.queryByRole("combobox", { name: "Condition" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("radio", { name: "Physical" }));
-    expect(screen.getByLabelText("Steelbook")).toBeInTheDocument();
+    expect(condition()).toHaveTextContent("None");
   });
 
   it("always shows Edition and Notes fields", () => {
@@ -573,6 +610,99 @@ describe("LibraryItemDialog", () => {
         expect.objectContaining({ purchasedFrom: "GAME", location: "Box 3" }),
         noChanges
       );
+    });
+  });
+
+  describe("Whereabouts", () => {
+    const baseProps = {
+      open: true,
+      title: "Update game in your collection",
+      platforms,
+      regions,
+      onClose: vi.fn(),
+      submitLabel: "Save",
+    };
+    const whereabouts = () => screen.getByRole("combobox", { name: "Whereabouts" });
+
+    it("defaults an owned copy to In collection with no extras, and hides it for a wishlist copy", () => {
+      const { unmount } = render(<LibraryItemDialog {...baseProps} status="owned" onSubmit={vi.fn()} />);
+
+      expect(whereabouts()).toHaveTextContent("In collection");
+      expect(screen.queryByLabelText(/to$/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Sold for")).not.toBeInTheDocument();
+      unmount();
+
+      render(<LibraryItemDialog {...baseProps} status="wishlist" onSubmit={vi.fn()} />);
+      expect(screen.queryByRole("combobox", { name: "Whereabouts" })).not.toBeInTheDocument();
+    });
+
+    it("shows To, a date and Sold for on Sold, and submits them", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(
+        <LibraryItemDialog {...baseProps} status="owned" defaultValues={{ platformId: 2, format: "physical" }} onSubmit={onSubmit} />
+      );
+
+      await user.click(whereabouts());
+      const options = screen.getAllByRole("option").map((option) => option.textContent);
+      expect(options).toEqual(["In collection", "Loaned", "Sold", "Traded", "Lost"]);
+      await user.click(screen.getByRole("option", { name: "Sold" }));
+
+      await user.type(screen.getByRole("combobox", { name: "Sold to" }), "CE");
+      await user.click(await screen.findByRole("option", { name: "CEX" }));
+      await user.type(screen.getByLabelText("Sold on"), "2026-12-03");
+      await user.type(screen.getByLabelText("Sold for"), "12.5");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ whereabouts: "sold", whereaboutsTo: "CEX", whereaboutsDate: "2026-12-03", soldPrice: 12.5 }),
+        noChanges
+      );
+    });
+
+    it("shows only a date for Lost, and sends the extras that don't apply as null", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(
+        <LibraryItemDialog
+          {...baseProps}
+          status="owned"
+          defaultValues={{
+            platformId: 2,
+            format: "physical",
+            whereabouts: "sold",
+            whereaboutsTo: "CEX",
+            whereaboutsDate: "2026-12-03",
+            soldPrice: 12,
+          }}
+          onSubmit={onSubmit}
+        />
+      );
+
+      await user.click(whereabouts());
+      await user.click(screen.getByRole("option", { name: "Lost" }));
+
+      expect(screen.queryByRole("combobox", { name: /to$/ })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Sold for")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Lost on")).toHaveValue("2026-12-03");
+
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ whereabouts: "lost", whereaboutsTo: null, whereaboutsDate: "2026-12-03", soldPrice: null }),
+        noChanges
+      );
+    });
+
+    it("asks who has it on Loaned, without a price", async () => {
+      const user = userEvent.setup();
+      render(<LibraryItemDialog {...baseProps} status="owned" onSubmit={vi.fn()} />);
+
+      await user.click(whereabouts());
+      await user.click(screen.getByRole("option", { name: "Loaned" }));
+
+      expect(screen.getByRole("combobox", { name: "Loaned to" })).toHaveAttribute("maxlength", "255");
+      expect(screen.getByLabelText("Loaned on")).toBeInTheDocument();
+      expect(screen.queryByLabelText("Sold for")).not.toBeInTheDocument();
     });
   });
 });

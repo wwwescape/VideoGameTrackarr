@@ -33,8 +33,12 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import { isAxiosError } from "axios";
 import { toast } from "react-toastify";
 import { resolveAssetUrl } from "../api/client";
+import { CONDITIONS, conditionLabelKey } from "../utils/conditions";
+import WhereaboutsFields, { whereaboutsInput, whereaboutsValueOf } from "./WhereaboutsFields";
 import { createRomDownloadLink } from "../api/library";
 import type {
+  CaseType,
+  CopyCondition,
   GameCategory,
   LibraryStatus,
   MediaFormat,
@@ -68,7 +72,8 @@ const formSchema = z.object({
   price: z.number().optional(),
   targetPrice: z.number().optional(),
   trackForSales: z.boolean().optional(),
-  steelbook: z.boolean().optional(),
+  caseType: z.enum(["standard", "steelbook", "standard_and_steelbook"]).optional(),
+  condition: z.enum(["sealed", "mint", "like_new", "very_good", "good", "fair", "poor", "damaged"]).optional(),
   physicalContents: z
     .enum(["disc", "cartridge", "floppy_disk", "cassette", "game_key_card", "code_in_box"])
     .optional(),
@@ -78,6 +83,11 @@ const formSchema = z.object({
   purchasedFrom: z.string().max(100).optional(),
   productCode: z.string().max(64).optional(),
   location: z.string().max(255).optional(),
+  // Owned copies only in the form: where the copy is (WhereaboutsFields).
+  whereabouts: z.enum(["in_collection", "loaned", "sold", "traded", "lost"]).optional(),
+  whereaboutsTo: z.string().max(255).nullable().optional(),
+  whereaboutsDate: z.string().nullable().optional(),
+  soldPrice: z.number().min(0).nullable().optional(),
   notes: z.string().optional(),
 });
 
@@ -143,6 +153,17 @@ const PHYSICAL_CONTENTS_OPTIONS: { value: PhysicalContents; labelKey: string }[]
   { value: "game_key_card", labelKey: "games.library.contents.game_key_card" },
   { value: "code_in_box", labelKey: "games.library.contents.code_in_box" },
 ];
+
+// Which case a physical copy came in; Standard case is the default, so there's no None.
+const CASE_TYPE_OPTIONS: { value: CaseType; labelKey: string }[] = [
+  { value: "standard", labelKey: "games.library.caseType.standard" },
+  { value: "steelbook", labelKey: "games.library.caseType.steelbook" },
+  { value: "standard_and_steelbook", labelKey: "games.library.caseType.standard_and_steelbook" },
+];
+
+// A physical copy's condition, best first (the scale shared with hardware); optional, with a
+// None entry first like Contents.
+const CONDITION_OPTIONS = CONDITIONS.map((value) => ({ value, labelKey: conditionLabelKey(value) }));
 
 // The contents that come in a countable number of pieces (the copy's mediaCount).
 const COUNTABLE_CONTENTS: PhysicalContents[] = ["disc", "floppy_disk", "cassette"];
@@ -338,13 +359,14 @@ const LibraryItemDialog = ({
     }
   }, [showTrackForSales, setValue]);
 
-  // Steelbook only means anything for a physical copy — cleared the same way trackForSales
+  // The case type only means anything for a physical copy — cleared the same way trackForSales
   // is cleared above when its own gating condition stops holding, rather than leaving a
   // stale true value sitting unseen behind a hidden checkbox.
   // Contents and the custom Other text are cleared the same way when their format goes.
   useEffect(() => {
     if (watchedFormat !== "physical") {
-      setValue("steelbook", false);
+      setValue("caseType", "standard");
+      setValue("condition", undefined);
       setValue("physicalContents", undefined);
     }
     if (watchedFormat !== "other") {
@@ -408,6 +430,16 @@ const LibraryItemDialog = ({
     const replacing = draft.replacement != null && platformSupported;
     return (!romAllowed || draft.remove || replacing) && (rom.saveStateCount > 0 || rom.hasInGameSave);
   });
+  const [watchedWhereabouts, watchedWhereaboutsTo, watchedWhereaboutsDate, watchedSoldPrice] = useWatch({
+    control,
+    name: ["whereabouts", "whereaboutsTo", "whereaboutsDate", "soldPrice"],
+  });
+  const whereaboutsValue = whereaboutsValueOf({
+    whereabouts: watchedWhereabouts,
+    whereaboutsTo: watchedWhereaboutsTo,
+    whereaboutsDate: watchedWhereaboutsDate,
+    soldPrice: watchedSoldPrice,
+  });
   const lostSaveStates = romsLosingSaves.reduce((total, rom) => total + rom.saveStateCount, 0);
   const losesInGameSave = romsLosingSaves.some((rom) => rom.hasInGameSave);
 
@@ -439,6 +471,8 @@ const LibraryItemDialog = ({
         purchasedFrom: values.purchasedFrom?.trim() || undefined,
         productCode: values.productCode?.trim() || undefined,
         location: values.location?.trim() || undefined,
+        // Extras that don't apply to the Whereabouts go as null, so an update clears them.
+        ...whereaboutsInput(whereaboutsValue),
       },
       changes
     );
@@ -617,15 +651,54 @@ const LibraryItemDialog = ({
         {watchedFormat === "physical" ? (
           <FormControl fullWidth sx={{ margin: "0 0 20px 0" }}>
             <Controller
-              name="steelbook"
+              name="caseType"
               control={control}
               render={({ field }) => (
-                <FormControlLabel
-                  control={
-                    <Checkbox checked={field.value ?? false} onChange={(event) => field.onChange(event.target.checked)} />
+                <TextField
+                  select
+                  fullWidth
+                  label={t("dialogs.libraryItem.caseTypeLabel")}
+                  helperText={t("dialogs.libraryItem.caseTypeHelperText")}
+                  value={field.value ?? "standard"}
+                  onChange={(event) => field.onChange(event.target.value as CaseType)}
+                >
+                  {CASE_TYPE_OPTIONS.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          </FormControl>
+        ) : null}
+        {watchedFormat === "physical" ? (
+          <FormControl fullWidth sx={{ margin: "0 0 20px 0" }}>
+            <Controller
+              name="condition"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  select
+                  fullWidth
+                  label={t("dialogs.libraryItem.conditionLabel")}
+                  helperText={t("dialogs.libraryItem.conditionHelperText")}
+                  value={field.value ?? ""}
+                  onChange={(event) =>
+                    field.onChange(event.target.value === "" ? undefined : (event.target.value as CopyCondition))
                   }
-                  label={t("dialogs.libraryItem.steelbookLabel")}
-                />
+                  // Show "None" when unset, rather than an empty box under the label.
+                  slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                >
+                  <MenuItem value="">
+                    <em>{t("common.none")}</em>
+                  </MenuItem>
+                  {CONDITION_OPTIONS.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </MenuItem>
+                  ))}
+                </TextField>
               )}
             />
           </FormControl>
@@ -978,6 +1051,18 @@ const LibraryItemDialog = ({
               </FormControl>
             ))
           : null}
+        {status === "owned" ? (
+          <WhereaboutsFields
+            value={whereaboutsValue}
+            onChange={(patch) => {
+              if (patch.whereabouts !== undefined) setValue("whereabouts", patch.whereabouts, { shouldDirty: true });
+              if (patch.whereaboutsTo !== undefined) setValue("whereaboutsTo", patch.whereaboutsTo, { shouldDirty: true });
+              if (patch.whereaboutsDate !== undefined)
+                setValue("whereaboutsDate", patch.whereaboutsDate, { shouldDirty: true });
+              if ("soldPrice" in patch) setValue("soldPrice", patch.soldPrice, { shouldDirty: true });
+            }}
+          />
+        ) : null}
         {status === "wishlist" && showTrackForSales ? (
           <FormControl fullWidth sx={{ margin: "10px 0 0 0" }}>
             <Controller

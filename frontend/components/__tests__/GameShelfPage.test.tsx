@@ -187,6 +187,24 @@ describe("Game Shelf page", () => {
     expect(within(art).getByTestId("title-band")).toHaveTextContent("Astro Bot");
   });
 
+  it("draws a case on loan faded, with a dot, and says who has it", () => {
+    shelf.cases = [
+      { ...shelfCase(1, "Astro Bot", 1), onLoan: true, loanedTo: "Sam" },
+      { ...shelfCase(3, "Celeste", 1), onLoan: true, loanedTo: null },
+      shelfCase(2, "Bayonetta 3", 2),
+    ];
+    renderShelf();
+
+    const lent = screen.getByRole("button", { name: "Astro Bot on PlayStation 5, On loan to Sam" });
+    expect(lent).toHaveAttribute("data-on-loan", "true");
+    expect(lent).toHaveStyle({ opacity: "0.45" });
+    expect(within(lent).getByTestId("on-loan-badge")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Celeste on PlayStation 5, On loan" })).toBeInTheDocument();
+    const home = screen.getByRole("button", { name: "Bayonetta 3 on Nintendo Switch" });
+    expect(home).not.toHaveAttribute("data-on-loan");
+    expect(within(home).queryByTestId("on-loan-badge")).not.toBeInTheDocument();
+  });
+
   it("offers only the scale in Options, Platforms in Sort, and no Ownership or Format filters", async () => {
     const { user } = renderShelf();
     const toolbar = screen.getByRole("toolbar");

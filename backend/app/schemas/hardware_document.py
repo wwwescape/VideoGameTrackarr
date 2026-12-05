@@ -6,7 +6,8 @@ from typing import Literal
 from pydantic import Field
 
 from app.models.documents import DocumentFormat, DocumentSource, HardwareDocumentKind
-from app.models.hardware import HardwareCondition, HardwareDocument
+from app.models.hardware import HardwareDocument
+from app.models.library import CopyCondition
 from app.models.toys_to_life import ToysToLifeDocument
 from app.schemas.base import CamelModel
 from app.services import document_files, hardware_document_service
@@ -39,7 +40,7 @@ class HardwareDocumentResponse(_DocumentFields):
     owner_type: Literal["device", "accessory"]
     owner_id: int
     copy_serial_number: str | None
-    copy_condition: HardwareCondition | None
+    copy_condition: CopyCondition | None
 
 
 class ToysToLifeDocumentResponse(_DocumentFields):

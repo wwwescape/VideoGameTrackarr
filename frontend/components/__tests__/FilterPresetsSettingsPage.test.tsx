@@ -55,7 +55,7 @@ describe("FilterPresetsSettingsPage", () => {
     renderPage();
 
     expect(screen.getByText(/Which fields the game lists' Filter dialog shows/)).toBeInTheDocument();
-    expect(screen.getByText(/21 of 22 fields shown/)).toBeInTheDocument();
+    expect(screen.getByText(/23 of 24 fields shown/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Customize" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit Couch co-op" })).toBeInTheDocument();
   });

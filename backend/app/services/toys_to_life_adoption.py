@@ -24,7 +24,7 @@ from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.catalog import Game, Platform, Region
-from app.models.library import GameTag, LibraryItem, LibraryStatus, Note, RomFile
+from app.models.library import CaseType, CopyCondition, GameTag, LibraryItem, LibraryStatus, Note, RomFile, Whereabouts
 from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeNote, ToysToLifeTag
 from app.services.toys_to_life_lines import LINES
 
@@ -36,6 +36,36 @@ _FORMAT_LABELS = {
     "abandonware": "Abandonware",
     "other": "Other",
 }
+
+_CASE_LABELS = {
+    CaseType.STEELBOOK: "Steelbook",
+    CaseType.STANDARD_AND_STEELBOOK: "Standard case + Steelbook",
+}
+
+_CONDITION_LABELS = {
+    CopyCondition.SEALED: "Sealed",
+    CopyCondition.MINT: "Mint",
+    CopyCondition.LIKE_NEW: "Like New",
+    CopyCondition.VERY_GOOD: "Very Good",
+    CopyCondition.GOOD: "Good",
+    CopyCondition.FAIR: "Fair",
+    CopyCondition.POOR: "Poor",
+    CopyCondition.DAMAGED: "Damaged",
+}
+
+
+def _whereabouts_note(copy: LibraryItem) -> str | None:
+    """ "Loaned to Sam on 2026-12-03", "Sold to CEX for 12.0", "Lost"; None in the collection."""
+    if copy.whereabouts in (None, Whereabouts.IN_COLLECTION):
+        return None
+    note = copy.whereabouts.value.capitalize()
+    if copy.whereabouts_to and copy.whereabouts.has_recipient:
+        note += f" to {copy.whereabouts_to}"
+    if copy.whereabouts_date:
+        note += f" on {copy.whereabouts_date.isoformat()}"
+    if copy.sold_price is not None and copy.whereabouts == Whereabouts.SOLD:
+        note += f" for {copy.sold_price}"
+    return note
 
 
 @dataclass
@@ -55,7 +85,9 @@ def copy_notes(game_name: str, copy: LibraryItem, platform_name: str | None, reg
         f"Region {region_name}" if region_name else None,
         copy.edition,
         f"Acquired {copy.acquired_at.isoformat()}" if copy.acquired_at else None,
-        "Steelbook" if copy.steelbook else None,
+        _CASE_LABELS.get(copy.case_type),
+        f"Condition {_CONDITION_LABELS[copy.condition]}" if copy.condition else None,
+        _whereabouts_note(copy),
         f"Purchased from {copy.purchased_from}" if copy.purchased_from else None,
         f"Product code {copy.product_code}" if copy.product_code else None,
         f"Location {copy.location}" if copy.location else None,

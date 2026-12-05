@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.hardware import UserDevice
 from app.models.library import LibraryStatus
 from app.repositories import device_repository, user_device_repository
+from app.schemas.whereabouts import drop_null_whereabouts
 from app.services.exceptions import NotFoundError
 
 
@@ -23,7 +24,7 @@ def add_user_device(db: Session, device_id: int, **fields: Any) -> UserDevice:
 
 def update_user_device(db: Session, item_id: int, **fields: Any) -> UserDevice:
     item = _require_user_device(db, item_id)
-    item = user_device_repository.update_user_device(db, item, **fields)
+    item = user_device_repository.update_user_device(db, item, **drop_null_whereabouts(fields))
     db.commit()
     db.refresh(item)
     return item

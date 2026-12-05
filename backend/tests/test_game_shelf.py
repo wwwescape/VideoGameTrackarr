@@ -6,7 +6,7 @@ import pytest
 
 from app.models.catalog import Game, GameCategory, Platform
 from app.models.game_cases import GameCase
-from app.models.library import GameTag, LibraryItem, LibraryStatus, MediaFormat, Tag
+from app.models.library import CaseType, CopyCondition, GameTag, LibraryItem, LibraryStatus, MediaFormat, Tag
 
 
 @pytest.fixture()
@@ -71,6 +71,8 @@ def test_one_case_per_platform_you_own_a_physical_copy_on(auth_client, db_sessio
             "name": "Elden Ring",
             "platformId": pid,
             "steelbook": False,
+            "onLoan": False,
+            "loanedTo": None,
         }
         for pid in (platforms["ps4"].id, platforms["ps5"].id)
     ]
@@ -78,10 +80,10 @@ def test_one_case_per_platform_you_own_a_physical_copy_on(auth_client, db_sessio
 
 def test_a_steelbook_and_a_standard_copy_are_two_cases(auth_client, db_session, platforms):
     game = _game(db_session, "Elden Ring")
-    _copy(db_session, game, platforms["ps5"], steelbook=True)
+    _copy(db_session, game, platforms["ps5"], case_type=CaseType.STEELBOOK)
     _copy(db_session, game, platforms["ps5"])
     # A second Steelbook on PS5 is still one Steelbook case.
-    _copy(db_session, game, platforms["ps5"], steelbook=True)
+    _copy(db_session, game, platforms["ps5"], case_type=CaseType.STEELBOOK)
     _copy(db_session, game, platforms["ps4"])
 
     body = auth_client.get("/api/games/shelf").json()
@@ -95,6 +97,24 @@ def test_a_steelbook_and_a_standard_copy_are_two_cases(auth_client, db_session, 
     # The Steelbook filter keeps only the Steelbook case.
     only = auth_client.get("/api/games/shelf", params={"steelbookOnly": "true"}).json()["cases"]
     assert [(case["platformId"], case["steelbook"]) for case in only] == [(platforms["ps5"].id, True)]
+
+
+def test_a_standard_case_with_a_separate_steelbook_is_two_cases(auth_client, db_session, platforms):
+    game = _game(db_session, "PES 2016")
+    _copy(db_session, game, platforms["ps4"], case_type=CaseType.STANDARD_AND_STEELBOOK)
+    # Another standard PS4 copy adds no third case.
+    _copy(db_session, game, platforms["ps4"])
+
+    body = auth_client.get("/api/games/shelf").json()
+
+    # Standard case first, then its Steelbook beside it.
+    assert [(case["platformId"], case["steelbook"]) for case in body["cases"]] == [
+        (platforms["ps4"].id, False),
+        (platforms["ps4"].id, True),
+    ]
+    # The Steelbook filter keeps only its Steelbook.
+    only = auth_client.get("/api/games/shelf", params={"steelbookOnly": "true"}).json()["cases"]
+    assert [(case["platformId"], case["steelbook"]) for case in only] == [(platforms["ps4"].id, True)]
 
 
 def test_only_physical_owned_copies_on_case_platforms(auth_client, db_session, platforms):
@@ -209,7 +229,7 @@ def test_platform_card_filter_narrows_cases_like_a_platform_id(auth_client, db_s
 
 def test_steelbook_filter_narrows_cases_and_format_filters_dont_apply(auth_client, db_session, platforms):
     game = _game(db_session, "Steel")
-    _copy(db_session, game, platforms["ps4"], steelbook=True)
+    _copy(db_session, game, platforms["ps4"], case_type=CaseType.STEELBOOK)
     _copy(db_session, game, platforms["ps5"])
 
     assert _cases(auth_client, steelbookOnly="true") == [("Steel", "PlayStation 4")]
@@ -278,4 +298,18 @@ def test_the_platforms_sort_groups_cases_by_platform(auth_client, db_session, pl
         ("Bravo", "PlayStation 4"),
         ("Delta", "PlayStation 4"),
         ("Echo", "PlayStation 4"),
+    ]
+
+
+def test_condition_filter_picks_which_copies_become_cases(auth_client, db_session, platforms):
+    game = _game(db_session, "Kept")
+    _copy(db_session, game, platforms["ps4"], condition=CopyCondition.SEALED)
+    _copy(db_session, game, platforms["ps5"], condition=CopyCondition.DAMAGED)
+    _copy(db_session, _game(db_session, "Unset"), platforms["ps5"])
+
+    assert _cases(auth_client, condition="sealed") == [("Kept", "PlayStation 4")]
+    # "Not Damaged" drops only the damaged case, and keeps copies with no condition set.
+    assert _cases(auth_client, condition="damaged", conditionExclude="true") == [
+        ("Kept", "PlayStation 4"),
+        ("Unset", "PlayStation 5"),
     ]

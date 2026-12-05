@@ -7,12 +7,18 @@ import Grid from "@mui/material/Grid";
 import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
-import type { HardwareCondition, LibraryStatus, RatingBoard } from "../api/types";
+import type { CopyCondition, LibraryStatus, RatingBoard } from "../api/types";
 import { useCreateDevice } from "../hooks/useDevice";
 import { useColors, useStorageVariants } from "../hooks/useHardwareLookups";
 import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
-import { CONDITION_LABELS, RATING_BOARD_LABELS } from "../utils/hardwareLabels";
+import { RATING_BOARD_LABELS } from "../utils/hardwareLabels";
+import { CONDITIONS, conditionLabelKey } from "../utils/conditions";
+import WhereaboutsFields, {
+  EMPTY_WHEREABOUTS,
+  whereaboutsInput,
+  type WhereaboutsValue,
+} from "./WhereaboutsFields";
 import { hardwareIdentifier } from "../utils/identifiers";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import AutocompleteSelect from "./AutocompleteSelect";
@@ -33,14 +39,11 @@ interface StatusOption {
 }
 
 interface ConditionOption {
-  value: HardwareCondition;
-  label: string;
+  value: CopyCondition;
+  labelKey: string;
 }
 
-const CONDITION_OPTIONS: ConditionOption[] = Object.entries(CONDITION_LABELS).map(([value, label]) => ({
-  value: value as HardwareCondition,
-  label,
-}));
+const CONDITION_OPTIONS: ConditionOption[] = CONDITIONS.map((value) => ({ value, labelKey: conditionLabelKey(value) }));
 
 interface RatingBoardOption {
   value: RatingBoard | null;
@@ -66,7 +69,9 @@ const AddDeviceForm = () => {
   const [serialNumber, setSerialNumber] = useState("");
   const [price, setPrice] = useState("");
   const [status, setStatus] = useState<LibraryStatus>("owned");
-  const [condition, setCondition] = useState<HardwareCondition | null>(null);
+  const [condition, setCondition] = useState<CopyCondition | null>(null);
+  // Where the copy is (owned only): loaned, sold, traded or lost, and the details.
+  const [whereaboutsValue, setWhereaboutsValue] = useState<WhereaboutsValue>(EMPTY_WHEREABOUTS);
   const [notes, setNotes] = useState("");
 
   const STATUS_OPTIONS: StatusOption[] = [
@@ -111,6 +116,7 @@ const AddDeviceForm = () => {
         ownership: {
           status,
           condition,
+          ...(status === "owned" ? whereaboutsInput(whereaboutsValue) : {}),
           serialNumber: serialNumber.trim() || null,
           purchasePrice: price.trim() ? Number(price) : null,
           notes: notes.trim() || null,
@@ -247,7 +253,7 @@ const AddDeviceForm = () => {
               fullWidth
               options={CONDITION_OPTIONS}
               value={CONDITION_OPTIONS.find((option) => option.value === condition) ?? null}
-              getOptionLabel={(option) => option.label}
+              getOptionLabel={(option) => t(option.labelKey)}
               isOptionEqualToValue={(option, val) => option.value === val.value}
               onChange={(newValue) => setCondition(newValue?.value ?? null)}
             />
@@ -255,6 +261,14 @@ const AddDeviceForm = () => {
         ) : (
           <Grid size={{ xs: 12, sm: 6 }} />
         )}
+        {status === "owned" ? (
+          <Grid size={12}>
+            <WhereaboutsFields
+              value={whereaboutsValue}
+              onChange={(patch) => setWhereaboutsValue((current) => ({ ...current, ...patch }))}
+            />
+          </Grid>
+        ) : null}
         <Grid size={12}>
           <TextField
             label={t("hardware.deviceForm.notesLabel")}
