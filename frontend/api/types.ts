@@ -1490,6 +1490,10 @@ export interface ToysToLifeItemSummary {
   franchise: string | null;
   // amiibo's series (Super Smash Bros., Animal Crossing, ...).
   series: string | null;
+  // Skylanders' element (Fire, Water, ..., Kaos) and variant (Legendary, Series 2, ...; null
+  // for the standard figure); null for the other lines.
+  element: string | null;
+  variant: string | null;
   minifigures: string | null;
   // Only starter kits are tied to a platform.
   platformName: string | null;

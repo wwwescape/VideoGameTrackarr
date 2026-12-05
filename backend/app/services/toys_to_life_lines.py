@@ -82,6 +82,23 @@ LINES: tuple[ToysToLifeLine, ...] = (
         csv_filename="Amiibo.csv",
         games_csv_filename="Amiibo_Games.csv",
     ),
+    ToysToLifeLine(
+        slug="skylanders",
+        name="Skylanders",
+        games=(
+            # The second ids are IGDB's entries for the 3DS versions, which take the same toys.
+            ToysToLifeGame("Skylanders: Spyro's Adventure", (1585, 256678)),
+            ToysToLifeGame("Skylanders: Giants", (1586, 256679)),
+            ToysToLifeGame("Skylanders: Swap Force", (5159, 256681)),
+            ToysToLifeGame("Skylanders: Trap Team", (8509, 256683)),
+            # 317015 is the Wii U version; 85572 is SuperChargers Racing (Wii, 3DS), whose
+            # starter packs are SuperChargers ones.
+            ToysToLifeGame("Skylanders: SuperChargers", (11058, 317015, 85572)),
+            # 317016 is the Wii U/Switch entry.
+            ToysToLifeGame("Skylanders: Imaginators", (19576, 317016)),
+        ),
+        csv_filename="Skylanders.csv",
+    ),
 )
 
 _BY_SLUG = {line.slug: line for line in LINES}

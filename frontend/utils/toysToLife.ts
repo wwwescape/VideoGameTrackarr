@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import amiiboLogo from "../assets/toys-to-life/amiibo.svg";
 import disneyInfinityLogo from "../assets/toys-to-life/disney-infinity.png";
 import legoDimensionsLogo from "../assets/toys-to-life/lego-dimensions.png";
+import skylandersLogo from "../assets/toys-to-life/skylanders.png";
 import type {
   ToysToLifeItemSummary,
   ToysToLifeParentGame,
@@ -14,6 +15,7 @@ export const LINE_LOGOS: Record<string, string> = {
   "lego-dimensions": legoDimensionsLogo,
   "disney-infinity": disneyInfinityLogo,
   amiibo: amiiboLogo,
+  skylanders: skylandersLogo,
 };
 
 // The well behind a line's logo on its card, in light and dark mode alike: dark unless the logo
@@ -30,15 +32,23 @@ export function contentsLabel(line: string, t: TFunction): string {
   return line === "lego-dimensions" ? t("toysToLife.pack.minifiguresLabel") : t("toysToLife.pack.contentsLabel");
 }
 
-// What the model number is called: an amiibo's is its amiibo ID.
+// What the model number is called: an amiibo's is its amiibo ID, a Skylander's its toy ID
+// (what it tells the Portal of Power).
 export function modelNumberLabel(line: string, t: TFunction): string {
-  return line === "amiibo" ? t("toysToLife.pack.amiiboIdLabel") : t("toysToLife.pack.modelNumberLabel");
+  if (line === "amiibo") return t("toysToLife.pack.amiiboIdLabel");
+  if (line === "skylanders") return t("toysToLife.pack.toyIdLabel");
+  return t("toysToLife.pack.modelNumberLabel");
 }
+
+// Skylanders' elements in the games' own order, then Kaos (the villains'); anything else the
+// CSV brings goes after them.
+export const ELEMENT_ORDER = ["Air", "Earth", "Fire", "Water", "Life", "Undead", "Magic", "Tech", "Light", "Dark", "Kaos"];
 
 // A line's own notice on its page (the trademark holder), if it has one.
 export const LINE_NOTICE_KEYS: Record<string, string> = {
   "disney-infinity": "toysToLife.notices.disneyInfinity",
   amiibo: "toysToLife.notices.amiibo",
+  skylanders: "toysToLife.notices.skylanders",
 };
 
 // A pack's address: its set number, then its name for a readable link ("71203-portal-2-level-pack").
@@ -72,7 +82,8 @@ export function worksWithGamePath(game: ToysToLifeWorksWithGame): string | null 
 }
 
 // Pack types are the CSV's English names; the known ones are translated. LEGO Dimensions' first,
-// then Disney Infinity's (Starter Pack is shared), then amiibo's (Figure is shared).
+// then Disney Infinity's (Starter Pack is shared), then amiibo's (Figure is shared), then
+// Skylanders'.
 const PACK_TYPE_KEYS: Record<string, string> = {
   "Starter Pack": "toysToLife.packTypes.starterPack",
   "Level Pack": "toysToLife.packTypes.levelPack",
@@ -96,6 +107,21 @@ const PACK_TYPE_KEYS: Record<string, string> = {
   Yarn: "toysToLife.packTypes.yarn",
   Band: "toysToLife.packTypes.band",
   Block: "toysToLife.packTypes.block",
+  "Adventure Pack": "toysToLife.packTypes.adventurePack",
+  "Battle Pack": "toysToLife.packTypes.battlePack",
+  Skylander: "toysToLife.packTypes.skylander",
+  Giant: "toysToLife.packTypes.giant",
+  Swapper: "toysToLife.packTypes.swapper",
+  LightCore: "toysToLife.packTypes.lightCore",
+  "Trap Master": "toysToLife.packTypes.trapMaster",
+  Trap: "toysToLife.packTypes.trap",
+  SuperCharger: "toysToLife.packTypes.superCharger",
+  Vehicle: "toysToLife.packTypes.vehicle",
+  Sensei: "toysToLife.packTypes.sensei",
+  "Creation Crystal": "toysToLife.packTypes.creationCrystal",
+  "Magic Item": "toysToLife.packTypes.magicItem",
+  Mini: "toysToLife.packTypes.mini",
+  Trophy: "toysToLife.packTypes.trophy",
 };
 
 // The order pack types are offered in, biggest boxes first.

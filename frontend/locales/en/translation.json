@@ -79,6 +79,7 @@
     "legoDimensions": "LEGO Dimensions",
     "disneyInfinity": "Disney Infinity",
     "amiibo": "amiibo",
+    "skylanders": "Skylanders",
     "hardware": "Hardware",
     "addDevice": "Add Device",
     "addAccessory": "Add Accessory",
@@ -1998,6 +1999,7 @@
     "columnPackType": "Pack type",
     "columnFranchise": "Franchise",
     "columnSeries": "Series",
+    "columnElement": "Element",
     "columnStatus": "Status",
     "statusOwned": "Owned",
     "statusWishlist": "Wishlisted",
@@ -2005,6 +2007,9 @@
     "filterPackType": "Pack type",
     "filterGame": "Game",
     "filterSeries": "Series",
+    "filterElement": "Element",
+    "filterVariant": "Variant",
+    "variantStandard": "Standard (no variant)",
     "allPacks": "All packs",
     "allOfLine": "All {{line}}",
     "showAll": "Show all {{count}}",
@@ -2031,7 +2036,22 @@
       "card": "Card",
       "yarn": "Yarn",
       "band": "Band",
-      "block": "Block"
+      "block": "Block",
+      "adventurePack": "Adventure Pack",
+      "battlePack": "Battle Pack",
+      "skylander": "Skylander",
+      "giant": "Giant",
+      "swapper": "Swapper",
+      "lightCore": "LightCore",
+      "trapMaster": "Trap Master",
+      "trap": "Trap",
+      "superCharger": "SuperCharger",
+      "vehicle": "Vehicle",
+      "sensei": "Sensei",
+      "creationCrystal": "Creation Crystal",
+      "magicItem": "Magic Item",
+      "mini": "Mini",
+      "trophy": "Trophy"
     },
     "linesPage": {
       "emptyMessage": "No Toys to Life lines yet.",
@@ -2051,12 +2071,15 @@
       "noReleaseDates": "No release date known.",
       "setNumberLabel": "Set number",
       "seriesLabel": "Series",
+      "elementLabel": "Element",
+      "variantLabel": "Variant",
       "packTypeLabel": "Pack type",
       "franchiseLabel": "Franchise",
       "minifiguresLabel": "Minifigures",
       "contentsLabel": "Contents",
       "modelNumberLabel": "Model number",
       "amiiboIdLabel": "amiibo ID",
+      "toyIdLabel": "Toy ID",
       "platformLabel": "Platform",
       "worksWithTitle": "Works with",
       "worksWithEmpty": "No games known for this amiibo."
@@ -2083,7 +2106,8 @@
     },
     "notices": {
       "disneyInfinity": "Disney Infinity and its characters are trademarks of Disney. This app is not affiliated with or endorsed by Disney.",
-      "amiibo": "amiibo and the characters shown are trademarks of Nintendo and their respective owners. This app is not affiliated with or endorsed by Nintendo."
+      "amiibo": "amiibo and the characters shown are trademarks of Nintendo and their respective owners. This app is not affiliated with or endorsed by Nintendo.",
+      "skylanders": "Skylanders and its characters are trademarks of Activision Publishing, Inc. This app is not affiliated with or endorsed by Activision."
     }
   },
   "hardware": {

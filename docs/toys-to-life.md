@@ -1,12 +1,25 @@
-# Toys-to-Life reference catalog — amiibo, Skylanders, Disney Infinity, LEGO Dimensions
+# Toys-to-Life catalog — amiibo, Skylanders, Disney Infinity, LEGO Dimensions
 
-Every Toys-to-Life item VideoGameTrackarr tracks or plans to track. **LEGO Dimensions** is tracked: its packs are seeded from `docs/data/toys_to_life/LEGO_Dimensions_Packs.csv` into the `toys_to_life_items` table. The other lines are still a reference listing the app doesn't read yet.
+Every Toys-to-Life item VideoGameTrackarr tracks. There are four lines, each seeded from its own CSV in `docs/data/toys_to_life/` into the `toys_to_life_items` table:
 
-**On the game page**, a line's base game (LEGO Dimensions, IGDB 11077) shows a **Toys to Life** section with its packs instead of Addons; starter kits are per platform, so only those for the platforms you own the game on appear there (the line's own page lists all of them). IGDB also lists most packs as add-ons of the base game: a game row whose IGDB ID matches a pack's is hidden from every add-on list (a game's Addons, Missing Addons, and the add-ons on Collection, Series and Platform pages) but not deleted, and importing or resyncing the game skips those add-ons.
+| Line | CSV | Seed migration |
+|---|---|---|
+| LEGO Dimensions | `LEGO_Dimensions_Packs.csv` | `c8e2a4f6b0d1` (`d4f6a8c0e2b3` moved add-on state) |
+| Disney Infinity | `Disney_Infinity.csv` | `5f5d71c8bc27` |
+| amiibo | `Amiibo.csv`, plus `Amiibo_Games.csv` (the games each amiibo works with) | `a7c3e9f1b5d2` |
+| Skylanders | `Skylanders.csv` | `c9e1a3b5d7f0` |
 
-**Upgrading from add-on tracking:** migration `d4f6a8c0e2b3` (and restoring a backup older than format 5) moves what you tracked on those add-on rows onto the packs: each add-on copy becomes a copy of the pack (owned or wishlisted as it was, with its price), its platform, format, date and notes becoming the copy's notes, and the add-on copy is removed (one with ROM files stays); the add-on's rating (if the pack has none), notes and tags move too. Owning or wishlisting LEGO Dimensions itself on a platform gives that platform's starter kit a copy the same way, unless the kit already has copies.
+After editing a CSV, reload it with `python -m scripts.import_toys_to_life` (add `--line <slug>` for one line). Rows are upserted by line and set number, and only the catalog columns are written, so your copies, ratings, notes and tags stay. The lines themselves (their games and each game's IGDB IDs) are listed in `backend/app/services/toys_to_life_lines.py`.
 
-**Images** are resolved at read time from `backend/static/toys-to-life/<line>/<image filename>`, the same idea as `docs/hardware-reference.md`: drop a correctly named file in and commit, no code or database change needed. **LEGO Dimensions naming rule:** `<set number>-<pack name>.png`, where the pack name is lowercased, every run of non-alphanumeric characters is replaced with a single hyphen, and leading/trailing hyphens are trimmed (e.g. `71203-portal-2-level-pack.png`). The other lines' filenames below are still the planned `.png` names and will be revisited when each line is built. **Image present** reflects the files in that folder when this doc was generated.
+**Set numbers.** LEGO Dimensions uses LEGO's own set numbers. The other lines use `<prefix><game or kind><type letter><number>` with no dashes: `DI2F001` (Disney Infinity 2.0, Figure), `AMF0001` (amiibo Figure), `SL1S001` (Skylanders: Spyro's Adventure, Skylander). A pack's address is its set number, then its name, so the set number must never contain a dash, and it never changes once set.
+
+**On a game's page.** A game of LEGO Dimensions, Disney Infinity or Skylanders shows its own toys in a Toys to Life section instead of IGDB's add-ons for them. That includes any of IGDB's other entries for the game, such as a 3DS version or SuperChargers Racing. Starter packs are per platform, so only those for the platforms you own the game on appear there; the line's own page lists them all. amiibo work with many games instead, so a game lists the amiibo that work with it, and each amiibo lists its games and what it does in each. IGDB lists many packs as add-ons. A game row whose IGDB ID matches a pack's is hidden from every add-on list (a game's Addons and Missing Addons, and the add-ons on Collection, Series and Platform pages) but not deleted, and importing or resyncing a game skips those add-ons.
+
+**Moving from add-on tracking.** Each line's seed migration, and restoring a backup older than format 5, moves what you tracked on IGDB's add-on rows for its packs onto the packs. Each add-on copy becomes a copy of the pack, owned or wishlisted as it was and with its price. The copy's other details (platform, format, date, case, condition, whereabouts, ...) and notes become the new copy's notes. The add-on copy is then removed; one with ROM files stays. The add-on's rating (if the pack has none), notes and tags move too. Owning or wishlisting a line's game on a platform gives that platform's starter pack a copy the same way, unless the pack already has copies. Where a platform has a starter pack and a Portal Owners Pack, only the starter pack gets one.
+
+**Images** are resolved when a page is read, from `backend/static/toys-to-life/<line>/<set number>-<name>.png`. The name is lowercased, every run of non-alphanumeric characters becomes one hyphen, and leading and trailing hyphens are trimmed (e.g. `71203-portal-2-level-pack.png`). To add one, drop a correctly named file in and commit; no code or database change is needed. **Image present** below reflects that folder when this doc was generated. Skylanders has no images yet: every item shows "No image" until a permitted source turns up.
+
+**Trademarks.** LEGO and LEGO Dimensions are trademarks of the LEGO Group, Disney Infinity and its characters are trademarks of Disney, amiibo is a trademark of Nintendo, and Skylanders and its characters are trademarks of Activision Publishing, Inc. VideoGameTrackarr is not affiliated with or endorsed by any of them.
 
 ## Contents
 
@@ -21,7 +34,6 @@ Every Toys-to-Life item VideoGameTrackarr tracks or plans to track. **LEGO Dimen
   - [Fire Emblem (4)](#fire-emblem-4)
   - [Kirby (4)](#kirby-4)
   - [Kirby Air Riders (2)](#kirby-air-riders-2)
-  - [Legend Of Zelda (26)](#legend-of-zelda-26)
   - [Mario Sports Superstars (90)](#mario-sports-superstars-90)
   - [Mega Man (1)](#mega-man-1)
   - [Metroid (7)](#metroid-7)
@@ -30,7 +42,7 @@ Every Toys-to-Life item VideoGameTrackarr tracks or plans to track. **LEGO Dimen
   - [My Mario Wooden Blocks (4)](#my-mario-wooden-blocks-4)
   - [Others (2)](#others-2)
   - [Pikmin (1)](#pikmin-1)
-  - [Pokemon (2)](#pokemon-2)
+  - [Pokémon (2)](#pokémon-2)
   - [Power Pros (6)](#power-pros-6)
   - [Shovel Knight (5)](#shovel-knight-5)
   - [Skylanders (2)](#skylanders-2)
@@ -39,2123 +51,2266 @@ Every Toys-to-Life item VideoGameTrackarr tracks or plans to track. **LEGO Dimen
   - [Super Mario Bros. (22)](#super-mario-bros-22)
   - [Super Nintendo World (9)](#super-nintendo-world-9)
   - [Super Smash Bros. (96)](#super-smash-bros-96)
+  - [The Legend of Zelda (26)](#the-legend-of-zelda-26)
   - [Xenoblade Chronicles 3 (2)](#xenoblade-chronicles-3-2)
   - [Yoshi's Woolly World (5)](#yoshis-woolly-world-5)
   - [Yu-Gi-Oh! (7)](#yu-gi-oh-7)
-- **[Skylanders (565)](#skylanders-565)**
-  - [Spyro's Adventure (54)](#spyros-adventure-54)
-  - [Giants (91)](#giants-91)
-  - [Swap Force (99)](#swap-force-99)
-  - [Trap Team (153)](#trap-team-153)
-  - [SuperChargers (90)](#superchargers-90)
-  - [Imaginators (78)](#imaginators-78)
-- **[Disney Infinity (322)](#disney-infinity-322)**
-  - [Disney Infinity 1.0 (105)](#disney-infinity-10-105)
-  - [Disney Infinity 2.0 (127)](#disney-infinity-20-127)
-  - [Disney Infinity 3.0 (90)](#disney-infinity-30-90)
+- **[Skylanders (663)](#skylanders-663)**
+  - [Skylanders: Spyro's Adventure (84)](#skylanders-spyros-adventure-84)
+  - [Skylanders: Giants (104)](#skylanders-giants-104)
+  - [Skylanders: Swap Force (111)](#skylanders-swap-force-111)
+  - [Skylanders: Trap Team (166)](#skylanders-trap-team-166)
+  - [Skylanders: SuperChargers (95)](#skylanders-superchargers-95)
+  - [Skylanders: Imaginators (103)](#skylanders-imaginators-103)
+- **[Disney Infinity (368)](#disney-infinity-368)**
+  - [Disney Infinity (119)](#disney-infinity-119)
+  - [Disney Infinity: 2.0 (140)](#disney-infinity-20-140)
+  - [Disney Infinity 3.0 (109)](#disney-infinity-30-109)
 - **[LEGO Dimensions (67)](#lego-dimensions-67)**
 
 ## Summary
 
-| Franchise | Rows | Breakdown | Images present |
+| Line | Items | By type | Images present |
 |---|---|---|---|
-| amiibo | 932 | Card: 674, Figure: 240, Band: 9, Yarn: 5, Block: 4 | 0 |
-| Skylanders | 565 | Core: 202, Trap: 59, SuperCharger: 47, Sensei: 44, Vehicle: 39, Creation Crystal: 34, Swap Force: 30, Trap Master: 29, Mini: 27, Magic Item: 22, Giant: 15, Adventure Pack: 13, Racing Trophy: 4 | 0 |
-| Disney Infinity | 322 | Power Disc (hexagonal): 123, Figure: 122, Power Disc (round): 58, Play Set / Toy Box Game: 19 | 0 |
+| amiibo | 932 | Card: 674, Figure: 240, Band: 9, Yarn: 5, Block: 4 | 932 |
+| Skylanders | 663 | Skylander: 208, Trap: 60, Starter Pack: 54, Sensei: 50, Magic Item: 42, SuperCharger: 38, Vehicle: 36, Swapper: 30, Creation Crystal: 29, Trap Master: 28, Mini: 27, LightCore: 21, Adventure Pack: 16, Giant: 15, Battle Pack: 5, Trophy: 4 | 0 |
+| Disney Infinity | 368 | Power Disc (Hexagonal): 123, Figure: 106, Power Disc (Round): 55, Starter Pack: 24, Play Set: 12, Play Set Pack: 10, Crystal Figure: 8, Power Disc Pack: 7, Toy Box Game: 7, Light FX Figure: 7, Toy Box Pack: 5, Figure Pack: 3, Exclusive / Promo: 1 | 319 |
 | LEGO Dimensions | 67 | Fun Pack: 38, Level Pack: 10, Team Pack: 9, Starter Pack: 5, Story Pack: 3, Polybag / Promo: 2 | 67 |
 
-Generated 2026-09-28. Review names and details before they become the tracked datasets.
+Generated 2026-12-05 from the CSVs.
 
 ## amiibo (932)
 
 ### 8-bit Mario (2)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| 8-Bit Mario Classic Color | Mario | Super Mario | Figure | `00000000-02380602` | `amiibo/8-bit-mario-classic-color-8-bit-mario.png` | — |
-| 8-Bit Mario Modern Color | Mario | Super Mario | Figure | `00000000-02390602` | `amiibo/8-bit-mario-modern-color-8-bit-mario.png` | — |
+| AMF0056 | 8-Bit Mario Classic Color | Figure | Super Mario | `00000000-02380602` | `AMF0056-8-bit-mario-classic-color.png` | ✓ |
+| AMF0057 | 8-Bit Mario Modern Color | Figure | Super Mario | `00000000-02390602` | `AMF0057-8-bit-mario-modern-color.png` | ✓ |
 
 ### Animal Crossing (525)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Ace | Ace | Animal Crossing | Card | `0a1b0001-03d20502` | `amiibo/ace-animal-crossing.png` | — |
-| Admiral | Admiral | Animal Crossing | Card | `02330001-03060502` | `amiibo/admiral-animal-crossing.png` | — |
-| Agent S | Agent S | Animal Crossing | Card | `04e20001-01090502` | `amiibo/agent-s-animal-crossing.png` | — |
-| Agnes | Agnes | Animal Crossing | Card | `04890001-00ef0502` | `amiibo/agnes-animal-crossing.png` | — |
-| Al | Al | Animal Crossing | Card | `03710001-005c0502` | `amiibo/al-animal-crossing.png` | — |
-| Alfonso | Alfonso | Animal Crossing | Card | `02c30001-00dc0502` | `amiibo/alfonso-animal-crossing.png` | — |
-| Alice | Alice | Animal Crossing | Card | `03bd0001-00f90502` | `amiibo/alice-animal-crossing.png` | — |
-| Alli | Alli | Animal Crossing | Card | `02c40001-00670502` | `amiibo/alli-animal-crossing.png` | — |
-| Amelia | Amelia | Animal Crossing | Card | `044c0001-008e0502` | `amiibo/amelia-animal-crossing.png` | — |
-| Anabelle | Anabelle | Animal Crossing | Card | `02030001-019a0502` | `amiibo/anabelle-animal-crossing.png` | — |
-| Anchovy | Anchovy | Animal Crossing | Card | `022f0001-011e0502` | `amiibo/anchovy-animal-crossing.png` | — |
-| Angus | Angus | Animal Crossing | Card | `024a0001-01d10502` | `amiibo/angus-animal-crossing.png` | — |
-| Anicotti | Anicotti | Animal Crossing | Card | `04160001-00fb0502` | `amiibo/anicotti-animal-crossing.png` | — |
-| Ankha | Ankha | Animal Crossing | Card | `02700001-00ff0502` | `amiibo/ankha-animal-crossing.png` | — |
-| Annalisa | Annalisa | Animal Crossing | Card | `02080001-00960502` | `amiibo/annalisa-animal-crossing.png` | — |
-| Annalise | Annalise | Animal Crossing | Card | `03ad0001-01b20502` | `amiibo/annalise-animal-crossing.png` | — |
-| Antonio | Antonio | Animal Crossing | Card | `02010001-016a0502` | `amiibo/antonio-animal-crossing.png` | — |
-| Apollo | Apollo | Animal Crossing | Card | `044b0001-016c0502` | `amiibo/apollo-animal-crossing.png` | — |
-| Apple | Apple | Animal Crossing | Card | `037f0001-01aa0502` | `amiibo/apple-animal-crossing.png` | — |
-| Astrid | Astrid | Animal Crossing | Card | `03d60001-01570502` | `amiibo/astrid-animal-crossing.png` | — |
-| Audie | Audie | Animal Crossing | Card | `0a0c0001-03c30502` | `amiibo/audie-animal-crossing.png` | — |
-| Aurora | Aurora | Animal Crossing | Card | `045f0001-01a80502` | `amiibo/aurora-animal-crossing.png` | — |
-| Ava | Ava | Animal Crossing | Card | `029e0001-013d0502` | `amiibo/ava-animal-crossing.png` | — |
-| Avery | Avery | Animal Crossing | Card | `04500001-00cf0502` | `amiibo/avery-animal-crossing.png` | — |
-| Axel | Axel | Animal Crossing | Card | `03290001-009d0502` | `amiibo/axel-animal-crossing.png` | — |
-| Azalea | Azalea | Animal Crossing | Card | `0a1e0001-03d50502` | `amiibo/azalea-animal-crossing.png` | — |
-| Baabara | Baabara | Animal Crossing | Card | `04c60001-01670502` | `amiibo/baabara-animal-crossing.png` | — |
-| Bam | Bam | Animal Crossing | Card | `02d70001-01300502` | `amiibo/bam-animal-crossing.png` | — |
-| Bangle | Bangle | Animal Crossing | Card | `04fd0001-007b0502` | `amiibo/bangle-animal-crossing.png` | — |
-| Barold | Barold | Animal Crossing | Card | `028d0001-01bd0502` | `amiibo/barold-animal-crossing.png` | — |
-| Bea | Bea | Animal Crossing | Card | `02f40001-03050502` | `amiibo/bea-animal-crossing.png` | — |
-| Beardo | Beardo | Animal Crossing | Card | `02210001-013c0502` | `amiibo/beardo-animal-crossing.png` | — |
-| Beau | Beau | Animal Crossing | Card | `02dd0001-00ea0502` | `amiibo/beau-animal-crossing.png` | — |
-| Becky | Becky | Animal Crossing | Card | `02a20001-01ba0502` | `amiibo/becky-animal-crossing.png` | — |
-| Bella | Bella | Animal Crossing | Card | `040e0001-00880502` | `amiibo/bella-animal-crossing.png` | — |
-| Benedict | Benedict | Animal Crossing | Card | `029a0001-00ee0502` | `amiibo/benedict-animal-crossing.png` | — |
-| Benjamin | Benjamin | Animal Crossing | Card | `02fa0001-00970502` | `amiibo/benjamin-animal-crossing.png` | — |
-| Bertha | Bertha | Animal Crossing | Card | `03930001-00a00502` | `amiibo/bertha-animal-crossing.png` | — |
-| Bettina | Bettina | Animal Crossing | Card | `041b0001-00f10502` | `amiibo/bettina-animal-crossing.png` | — |
-| Bianca | Bianca | Animal Crossing | Card | `05000001-00e70502` | `amiibo/bianca-animal-crossing.png` | — |
-| Biff | Biff | Animal Crossing | Card | `03940001-00890502` | `amiibo/biff-animal-crossing.png` | — |
-| Big Top | Big Top | Animal Crossing | Card | `03250001-010a0502` | `amiibo/big-top-animal-crossing.png` | — |
-| Bill | Bill | Animal Crossing | Card | `03070001-00640502` | `amiibo/bill-animal-crossing.png` | — |
-| Billy | Billy | Animal Crossing | Card | `03580001-02fa0502` | `amiibo/billy-animal-crossing.png` | — |
-| Biskit | Biskit | Animal Crossing | Card | `02ed0001-015a0502` | `amiibo/biskit-animal-crossing.png` | — |
-| Bitty | Bitty | Animal Crossing | Card | `03950001-02fc0502` | `amiibo/bitty-animal-crossing.png` | — |
-| Blaire | Blaire | Animal Crossing | Card | `04de0001-00ce0502` | `amiibo/blaire-animal-crossing.png` | — |
-| Blanca | Blanca | Animal Crossing | Card | `01b30001-00b50502` | `amiibo/blanca-animal-crossing.png` | — |
-| Blanche | Blanche | Animal Crossing | Card | `043e0001-01490502` | `amiibo/blanche-animal-crossing.png` | — |
-| Blathers | Blathers | Animal Crossing | Figure | `01920000-02470502` | `amiibo/blathers-animal-crossing-figure.png` | — |
-| Blathers | Blathers | Animal Crossing | Card | `01920001-010d0502` | `amiibo/blathers-animal-crossing-card-1.png` | — |
-| Blathers | Blathers | Animal Crossing | Card | `01920001-03ad0502` | `amiibo/blathers-animal-crossing-card-2.png` | — |
-| Bluebear | Bluebear | Animal Crossing | Card | `027d0001-00630502` | `amiibo/bluebear-animal-crossing.png` | — |
-| Bob | Bob | Animal Crossing | Card | `025d0001-00550502` | `amiibo/bob-animal-crossing.png` | — |
-| Bonbon | Bonbon | Animal Crossing | Card | `04a50001-00740502` | `amiibo/bonbon-animal-crossing.png` | — |
-| Bones | Bones | Animal Crossing | Card | `02ee0001-01990502` | `amiibo/bones-animal-crossing.png` | — |
-| Booker | Booker | Animal Crossing | Card | `019e0001-00ad0502` | `amiibo/booker-animal-crossing.png` | — |
-| Boomer | Boomer | Animal Crossing | Card | `04690001-01640502` | `amiibo/boomer-animal-crossing.png` | — |
-| Boone | Boone | Animal Crossing | Card | `036b0001-018b0502` | `amiibo/boone-animal-crossing.png` | — |
-| Boots | Boots | Animal Crossing | Card | `02c50001-03080502` | `amiibo/boots-animal-crossing.png` | — |
-| Boris | Boris | Animal Crossing | Card | `04810001-02f10502` | `amiibo/boris-animal-crossing.png` | — |
-| Boyd | Boyd | Animal Crossing | Card | `036e0001-02fb0502` | `amiibo/boyd-animal-crossing.png` | — |
-| Bree | Bree | Animal Crossing | Card | `040f0001-01500502` | `amiibo/bree-animal-crossing.png` | — |
-| Brewster | Brewster | Animal Crossing | Card | `01900001-01710502` | `amiibo/brewster-animal-crossing.png` | — |
-| Broccolo | Broccolo | Animal Crossing | Card | `04180001-00d80502` | `amiibo/broccolo-animal-crossing.png` | — |
-| Broffina | Broffina | Animal Crossing | Card | `02a50001-018c0502` | `amiibo/broffina-animal-crossing.png` | — |
-| Bruce | Bruce | Animal Crossing | Card | `02d90001-01c80502` | `amiibo/bruce-animal-crossing.png` | — |
-| Bubbles | Bubbles | Animal Crossing | Card | `03920001-01270502` | `amiibo/bubbles-animal-crossing.png` | — |
-| Buck | Buck | Animal Crossing | Card | `03a40001-014f0502` | `amiibo/buck-animal-crossing.png` | — |
-| Bud | Bud | Animal Crossing | Card | `03e60001-00ec0502` | `amiibo/bud-animal-crossing.png` | — |
-| Bunnie | Bunnie | Animal Crossing | Card | `04940001-009a0502` | `amiibo/bunnie-animal-crossing.png` | — |
-| Butch | Butch | Animal Crossing | Card | `02eb0001-00de0502` | `amiibo/butch-animal-crossing.png` | — |
-| Buzz | Buzz | Animal Crossing | Card | `044e0001-03150502` | `amiibo/buzz-animal-crossing.png` | — |
-| C.J. | C.J. | Animal Crossing | Card | `0a020001-03b30502` | `amiibo/c-j-animal-crossing.png` | — |
-| Cally | Cally | Animal Crossing | Card | `04e80001-01ce0502` | `amiibo/cally-animal-crossing.png` | — |
-| Camofrog | Camofrog | Animal Crossing | Card | `033b0001-00fa0502` | `amiibo/camofrog-animal-crossing.png` | — |
-| Canberra | Canberra | Animal Crossing | Card | `03c40001-012b0502` | `amiibo/canberra-animal-crossing.png` | — |
-| Candi | Candi | Animal Crossing | Card | `04140001-030a0502` | `amiibo/candi-animal-crossing.png` | — |
-| Carmen | Carmen | Animal Crossing | Card | `04a40001-00d40502` | `amiibo/carmen-animal-crossing.png` | — |
-| Caroline | Caroline | Animal Crossing | Card | `04e30001-01650502` | `amiibo/caroline-animal-crossing.png` | — |
-| Carrie | Carrie | Animal Crossing | Card | `03d30001-02f30502` | `amiibo/carrie-animal-crossing.png` | — |
-| Cashmere | Cashmere | Animal Crossing | Card | `04c90001-030d0502` | `amiibo/cashmere-animal-crossing.png` | — |
-| Celeste | Celeste | Animal Crossing | Figure | `01930000-02480502` | `amiibo/celeste-animal-crossing-figure.png` | — |
-| Celeste | Celeste | Animal Crossing | Card | `01930001-01740502` | `amiibo/celeste-animal-crossing-card-2.png` | — |
-| Celeste | Celeste | Animal Crossing | Card | `01930001-03ae0502` | `amiibo/celeste-animal-crossing-card-1.png` | — |
-| Celia | Celia | Animal Crossing | Card | `04540001-01ae0502` | `amiibo/celia-animal-crossing.png` | — |
-| Cephalobot | Cephalobot | Animal Crossing | Card | `0a170001-03ce0502` | `amiibo/cephalobot-animal-crossing.png` | — |
-| Cesar | Cesar | Animal Crossing | Card | `03690001-00d30502` | `amiibo/cesar-animal-crossing.png` | — |
-| Chabwick | Chabwick | Animal Crossing | Card | `0a190001-03d00502` | `amiibo/chabwick-animal-crossing.png` | — |
-| Chadder | Chadder | Animal Crossing | Card | `041e0001-015f0502` | `amiibo/chadder-animal-crossing.png` | — |
-| Chai | Chai | Animal Crossing | Card | `032e0101-031c0502` | `amiibo/chai-animal-crossing.png` | — |
-| Charlise | Charlise | Animal Crossing | Card | `02200001-00fd0502` | `amiibo/charlise-animal-crossing.png` | — |
-| Chelsea | Chelsea | Animal Crossing | Card | `02e00101-031d0502` | `amiibo/chelsea-animal-crossing.png` | — |
-| Cheri | Cheri | Animal Crossing | Card | `02870001-005a0502` | `amiibo/cheri-animal-crossing.png` | — |
-| Cherry | Cherry | Animal Crossing | Card | `02fb0001-00900502` | `amiibo/cherry-animal-crossing.png` | — |
-| Chester | Chester | Animal Crossing | Card | `028c0001-013e0502` | `amiibo/chester-animal-crossing.png` | — |
-| Chevre | Chevre | Animal Crossing | Card | `03560001-01350502` | `amiibo/chevre-animal-crossing.png` | — |
-| Chief | Chief | Animal Crossing | Card | `050b0001-00990502` | `amiibo/chief-animal-crossing.png` | — |
-| Chip | Chip | Animal Crossing | Card | `019a0001-00b70502` | `amiibo/chip-animal-crossing.png` | — |
-| Chops | Chops | Animal Crossing | Card | `04860001-00fc0502` | `amiibo/chops-animal-crossing.png` | — |
-| Chow | Chow | Animal Crossing | Card | `02170001-01b30502` | `amiibo/chow-animal-crossing.png` | — |
-| Chrissy | Chrissy | Animal Crossing | Card | `04a10001-016f0502` | `amiibo/chrissy-animal-crossing.png` | — |
-| Claude | Claude | Animal Crossing | Card | `049f0001-03010502` | `amiibo/claude-animal-crossing.png` | — |
-| Claudia | Claudia | Animal Crossing | Card | `04ff0001-01620502` | `amiibo/claudia-animal-crossing.png` | — |
-| Clay | Clay | Animal Crossing | Card | `03830001-009b0502` | `amiibo/clay-animal-crossing.png` | — |
-| Cleo | Cleo | Animal Crossing | Card | `03ab0001-03160502` | `amiibo/cleo-animal-crossing.png` | — |
-| Clyde | Clyde | Animal Crossing | Card | `03ae0001-00870502` | `amiibo/clyde-animal-crossing.png` | — |
-| Coach | Coach | Animal Crossing | Card | `02510001-00c10502` | `amiibo/coach-animal-crossing.png` | — |
-| Cobb | Cobb | Animal Crossing | Card | `04800001-008d0502` | `amiibo/cobb-animal-crossing.png` | — |
-| Coco | Coco | Animal Crossing | Card | `04960001-00d90502` | `amiibo/coco-animal-crossing.png` | — |
-| Cole | Cole | Animal Crossing | Card | `04a60001-00a30502` | `amiibo/cole-animal-crossing.png` | — |
-| Colton | Colton | Animal Crossing | Card | `03af0001-012c0502` | `amiibo/colton-animal-crossing.png` | — |
-| Cookie | Cookie | Animal Crossing | Card | `02f20001-00cc0502` | `amiibo/cookie-animal-crossing.png` | — |
-| Copper | Copper | Animal Crossing | Card | `019d0001-00ac0502` | `amiibo/copper-animal-crossing.png` | — |
-| Cousteau | Cousteau | Animal Crossing | Card | `03420001-01280502` | `amiibo/cousteau-animal-crossing.png` | — |
-| Cranston | Cranston | Animal Crossing | Card | `043c0001-01cb0502` | `amiibo/cranston-animal-crossing.png` | — |
-| Croque | Croque | Animal Crossing | Card | `03490001-018d0502` | `amiibo/croque-animal-crossing.png` | — |
-| Cube | Cube | Animal Crossing | Card | `04610001-01610502` | `amiibo/cube-animal-crossing.png` | — |
-| Curlos | Curlos | Animal Crossing | Card | `04cd0001-01520502` | `amiibo/curlos-animal-crossing.png` | — |
-| Curly | Curly | Animal Crossing | Card | `04780001-01630502` | `amiibo/curly-animal-crossing.png` | — |
-| Curt | Curt | Animal Crossing | Card | `02160001-00570502` | `amiibo/curt-animal-crossing.png` | — |
-| Cyd | Cyd | Animal Crossing | Card | `0a0d0001-03c40502` | `amiibo/cyd-animal-crossing.png` | — |
-| Cyrano | Cyrano | Animal Crossing | Card | `02000001-00a10502` | `amiibo/cyrano-animal-crossing.png` | — |
-| Cyrus | Cyrus | Animal Crossing | Figure | `018b0000-02460502` | `amiibo/cyrus-animal-crossing-figure.png` | — |
-| Cyrus | Cyrus | Animal Crossing | Card | `018b0001-01150502` | `amiibo/cyrus-animal-crossing-card.png` | — |
-| Daisy | Daisy | Animal Crossing | Card | `02f10001-01450502` | `amiibo/daisy-animal-crossing.png` | — |
-| Daisy Mae | Daisy Mae | Animal Crossing | Card | `0a040001-03b50502` | `amiibo/daisy-mae-animal-crossing.png` | — |
-| Deena | Deena | Animal Crossing | Card | `030b0001-00790502` | `amiibo/deena-animal-crossing.png` | — |
-| Deirdre | Deirdre | Animal Crossing | Card | `02da0001-01330502` | `amiibo/deirdre-animal-crossing.png` | — |
-| Del | Del | Animal Crossing | Card | `02c70001-01220502` | `amiibo/del-animal-crossing.png` | — |
-| Deli | Deli | Animal Crossing | Card | `04010001-00660502` | `amiibo/deli-animal-crossing.png` | — |
-| Derwin | Derwin | Animal Crossing | Card | `030f0001-016d0502` | `amiibo/derwin-animal-crossing.png` | — |
-| Diana | Diana | Animal Crossing | Card | `02de0001-009c0502` | `amiibo/diana-animal-crossing.png` | — |
-| Digby | Digby | Animal Crossing | Figure | `018c0000-02430502` | `amiibo/digby-animal-crossing-figure.png` | — |
-| Digby | Digby | Animal Crossing | Card | `018c0001-004c0502` | `amiibo/digby-animal-crossing-card.png` | — |
-| Digby - Raincoat | Digby | Animal Crossing | Card | `018c0101-01180502` | `amiibo/digby-raincoat-animal-crossing.png` | — |
-| Diva | Diva | Animal Crossing | Card | `034a0001-01430502` | `amiibo/diva-animal-crossing.png` | — |
-| Dizzy | Dizzy | Animal Crossing | Card | `03240001-01890502` | `amiibo/dizzy-animal-crossing.png` | — |
-| DJ KK | K.K. Slider | Animal Crossing | Card | `01820101-00460502` | `amiibo/dj-kk-animal-crossing.png` | — |
-| Dobie | Dobie | Animal Crossing | Card | `050f0001-03140502` | `amiibo/dobie-animal-crossing.png` | — |
-| Doc | Doc | Animal Crossing | Card | `049e0001-01b70502` | `amiibo/doc-animal-crossing.png` | — |
-| Dom | Dom | Animal Crossing | Card | `0a0b0001-03c20502` | `amiibo/dom-animal-crossing.png` | — |
-| Don Resetti | Don Resetti | Animal Crossing | Card | `018f0001-00b30502` | `amiibo/don-resetti-animal-crossing.png` | — |
-| Don Resetti - Without Hat | Don Resetti | Animal Crossing | Card | `018f0101-01190502` | `amiibo/don-resetti-without-hat-animal-crossing.png` | — |
-| Dora | Dora | Animal Crossing | Card | `040c0001-01590502` | `amiibo/dora-animal-crossing.png` | — |
-| Dotty | Dotty | Animal Crossing | Card | `04950001-01920502` | `amiibo/dotty-animal-crossing.png` | — |
-| Drago | Drago | Animal Crossing | Card | `02cb0001-01360502` | `amiibo/drago-animal-crossing.png` | — |
-| Drake | Drake | Animal Crossing | Card | `03100001-00f80502` | `amiibo/drake-animal-crossing.png` | — |
-| Drift | Drift | Animal Crossing | Card | `033c0001-01000502` | `amiibo/drift-animal-crossing.png` | — |
-| Ed | Ed | Animal Crossing | Card | `03aa0001-00e60502` | `amiibo/ed-animal-crossing.png` | — |
-| Egbert | Egbert | Animal Crossing | Card | `029b0001-00cb0502` | `amiibo/egbert-animal-crossing.png` | — |
-| Elise | Elise | Animal Crossing | Card | `03fe0001-01a40502` | `amiibo/elise-animal-crossing.png` | — |
-| Ellie | Ellie | Animal Crossing | Card | `032a0001-03070502` | `amiibo/ellie-animal-crossing.png` | — |
-| Elmer | Elmer | Animal Crossing | Card | `03a70001-01a10502` | `amiibo/elmer-animal-crossing.png` | — |
-| Eloise | Eloise | Animal Crossing | Card | `03260001-01390502` | `amiibo/eloise-animal-crossing.png` | — |
-| Elvis | Elvis | Animal Crossing | Card | `03e70001-012a0502` | `amiibo/elvis-animal-crossing.png` | — |
-| Erik | Erik | Animal Crossing | Card | `02df0001-01910502` | `amiibo/erik-animal-crossing.png` | — |
-| Eugene | Eugene | Animal Crossing | Card | `03c60001-00930502` | `amiibo/eugene-animal-crossing.png` | — |
-| Eunice | Eunice | Animal Crossing | Card | `04c70001-00940502` | `amiibo/eunice-animal-crossing.png` | — |
-| Faith | Faith | Animal Crossing | Card | `0a200001-03d70502` | `amiibo/faith-animal-crossing.png` | — |
-| Fang | Fang | Animal Crossing | Card | `05110001-01950502` | `amiibo/fang-animal-crossing.png` | — |
-| Fauna | Fauna | Animal Crossing | Card | `02d60001-00560502` | `amiibo/fauna-animal-crossing.png` | — |
-| Felicity | Felicity | Animal Crossing | Card | `026e0001-00ba0502` | `amiibo/felicity-animal-crossing.png` | — |
-| Filbert | Filbert | Animal Crossing | Card | `04df0001-00e80502` | `amiibo/filbert-animal-crossing.png` | — |
-| Flick | Flick | Animal Crossing | Card | `0a030001-03b40502` | `amiibo/flick-animal-crossing.png` | — |
-| Flip | Flip | Animal Crossing | Card | `03ff0001-00f40502` | `amiibo/flip-animal-crossing.png` | — |
-| Flo | Flo | Animal Crossing | Card | `046c0001-008c0502` | `amiibo/flo-animal-crossing.png` | — |
-| Flora | Flora | Animal Crossing | Card | `043f0001-01550502` | `amiibo/flora-animal-crossing.png` | — |
-| Flurry | Flurry | Animal Crossing | Card | `03840001-00860502` | `amiibo/flurry-animal-crossing.png` | — |
-| Francine | Francine | Animal Crossing | Card | `04a00001-016e0502` | `amiibo/francine-animal-crossing.png` | — |
-| Frank | Frank | Animal Crossing | Card | `04510001-015e0502` | `amiibo/frank-animal-crossing.png` | — |
-| Franklin | Franklin | Animal Crossing | Card | `01ae0001-011b0502` | `amiibo/franklin-animal-crossing.png` | — |
-| Freckles | Freckles | Animal Crossing | Card | `030e0001-012f0502` | `amiibo/freckles-animal-crossing.png` | — |
-| Frett | Frett | Animal Crossing | Card | `0a1d0001-03d40502` | `amiibo/frett-animal-crossing.png` | — |
-| Freya | Freya | Animal Crossing | Card | `05100001-01070502` | `amiibo/freya-animal-crossing.png` | — |
-| Friga | Friga | Animal Crossing | Card | `04630001-01310502` | `amiibo/friga-animal-crossing.png` | — |
-| Frita | Frita | Animal Crossing | Card | `04d00001-01960502` | `amiibo/frita-animal-crossing.png` | — |
-| Frobert | Frobert | Animal Crossing | Card | `033a0001-01cc0502` | `amiibo/frobert-animal-crossing.png` | — |
-| Fuchsia | Fuchsia | Animal Crossing | Card | `02dc0001-00be0502` | `amiibo/fuchsia-animal-crossing.png` | — |
-| Gabi | Gabi | Animal Crossing | Card | `04990001-00df0502` | `amiibo/gabi-animal-crossing.png` | — |
-| Gala | Gala | Animal Crossing | Card | `04850001-014c0502` | `amiibo/gala-animal-crossing.png` | — |
-| Gaston | Gaston | Animal Crossing | Card | `04980001-014a0502` | `amiibo/gaston-animal-crossing.png` | — |
-| Gayle | Gayle | Animal Crossing | Card | `02ca0001-01ca0502` | `amiibo/gayle-animal-crossing.png` | — |
-| Genji | Genji | Animal Crossing | Card | `049c0001-01400502` | `amiibo/genji-animal-crossing.png` | — |
-| Gigi | Gigi | Animal Crossing | Card | `03480001-006b0502` | `amiibo/gigi-animal-crossing.png` | — |
-| Gladys | Gladys | Animal Crossing | Card | `04370001-01050502` | `amiibo/gladys-animal-crossing.png` | — |
-| Gloria | Gloria | Animal Crossing | Card | `03160001-01c00502` | `amiibo/gloria-animal-crossing.png` | — |
-| Goldie | Goldie | Animal Crossing | Card | `02ea0001-01800502` | `amiibo/goldie-animal-crossing.png` | — |
-| Goldie - Amiibo Festival | Goldie | Animal Crossing | Card | `02ea0001-01d50502` | `amiibo/goldie-amiibo-festival-animal-crossing.png` | — |
-| Gonzo | Gonzo | Animal Crossing | Card | `03c00001-03100502` | `amiibo/gonzo-animal-crossing.png` | — |
-| Goose | Goose | Animal Crossing | Card | `02990001-00950502` | `amiibo/goose-animal-crossing.png` | — |
-| Gracie | Gracie | Animal Crossing | Card | `01a90001-01760502` | `amiibo/gracie-animal-crossing.png` | — |
-| Graham | Graham | Animal Crossing | Card | `03800001-01870502` | `amiibo/graham-animal-crossing.png` | — |
-| Grams | Grams | Animal Crossing | Card | `01990001-01160502` | `amiibo/grams-animal-crossing.png` | — |
-| Greta | Greta | Animal Crossing | Card | `041c0001-01410502` | `amiibo/greta-animal-crossing.png` | — |
-| Grizzly | Grizzly | Animal Crossing | Card | `021d0001-01cd0502` | `amiibo/grizzly-animal-crossing.png` | — |
-| Groucho | Groucho | Animal Crossing | Card | `021a0001-00da0502` | `amiibo/groucho-animal-crossing.png` | — |
-| Gruff | Gruff | Animal Crossing | Card | `035a0001-00850502` | `amiibo/gruff-animal-crossing.png` | — |
-| Gulliver | Gulliver | Animal Crossing | Card | `01a20001-017d0502` | `amiibo/gulliver-animal-crossing-card-2.png` | — |
-| Gulliver | Gulliver | Animal Crossing | Card | `01a20001-03b90502` | `amiibo/gulliver-animal-crossing-card-1.png` | — |
-| Gwen | Gwen | Animal Crossing | Card | `04640001-00c00502` | `amiibo/gwen-animal-crossing.png` | — |
-| Hamlet | Hamlet | Animal Crossing | Card | `037e0001-01560502` | `amiibo/hamlet-animal-crossing.png` | — |
-| Hamphrey | Hamphrey | Animal Crossing | Card | `03850001-01060502` | `amiibo/hamphrey-animal-crossing.png` | — |
-| Hans | Hans | Animal Crossing | Card | `03730001-01340502` | `amiibo/hans-animal-crossing.png` | — |
-| Harriet | Harriet | Animal Crossing | Card | `01910001-004e0502` | `amiibo/harriet-animal-crossing.png` | — |
-| Harry | Harry | Animal Crossing | Card | `03980001-00bf0502` | `amiibo/harry-animal-crossing.png` | — |
-| Harvey | Harvey | Animal Crossing | Card | `0a050001-03b80502` | `amiibo/harvey-animal-crossing.png` | — |
-| Hazel | Hazel | Animal Crossing | Card | `04ef0001-013b0502` | `amiibo/hazel-animal-crossing.png` | — |
-| Henry | Henry | Animal Crossing | Card | `034b0001-009f0502` | `amiibo/henry-animal-crossing.png` | — |
-| Hippeux | Hippeux | Animal Crossing | Card | `03990001-01c20502` | `amiibo/hippeux-animal-crossing.png` | — |
-| Hopkins | Hopkins | Animal Crossing | Card | `04a20001-02e80502` | `amiibo/hopkins-animal-crossing.png` | — |
-| Hopper | Hopper | Animal Crossing | Card | `04620001-00f60502` | `amiibo/hopper-animal-crossing.png` | — |
-| Hornsby | Hornsby | Animal Crossing | Card | `04b60001-02ec0502` | `amiibo/hornsby-animal-crossing.png` | — |
-| Huck | Huck | Animal Crossing | Card | `03430001-02ef0502` | `amiibo/huck-animal-crossing.png` | — |
-| Hugh | Hugh | Animal Crossing | Card | `047b0001-00f50502` | `amiibo/hugh-animal-crossing.png` | — |
-| Iggly | Iggly | Animal Crossing | Card | `046a0001-01d00502` | `amiibo/iggly-animal-crossing.png` | — |
-| Ike | Ike | Animal Crossing | Card | `021f0001-03170502` | `amiibo/ike-animal-crossing.png` | — |
-| Ione | Ione | Animal Crossing | Card | `0a120001-03c90502` | `amiibo/ione-animal-crossing.png` | — |
-| Isabelle | Isabelle | Animal Crossing | Card | `01810001-00440502` | `amiibo/isabelle-animal-crossing-card-1.png` | — |
-| Isabelle | Isabelle | Animal Crossing | Card | `01810401-03aa0502` | `amiibo/isabelle-animal-crossing-card-2.png` | — |
-| Isabelle - Character Parfait | Isabelle | Animal Crossing | Card | `01810001-01d40502` | `amiibo/isabelle-character-parfait-animal-crossing.png` | — |
-| Isabelle - Dress | Isabelle | Animal Crossing | Card | `01810301-01700502` | `amiibo/isabelle-dress-animal-crossing.png` | — |
-| Isabelle - Kimono | Isabelle | Animal Crossing | Card | `01810201-011a0502` | `amiibo/isabelle-kimono-animal-crossing.png` | — |
-| Isabelle - Summer Outfit | Isabelle | Animal Crossing | Figure | `01810000-024b0502` | `amiibo/isabelle-summer-outfit-animal-crossing.png` | — |
-| Isabelle - Sweater | Isabelle | Animal Crossing | Card | `01810501-03bf0502` | `amiibo/isabelle-sweater-animal-crossing.png` | — |
-| Isabelle - Winter | Isabelle | Animal Crossing | Card | `01810101-00b40502` | `amiibo/isabelle-winter-animal-crossing.png` | — |
-| Isabelle - Winter Outfit | Isabelle | Animal Crossing | Figure | `01810100-023f0502` | `amiibo/isabelle-winter-outfit-animal-crossing.png` | — |
-| Jack | Jack | Animal Crossing | Card | `01ad0001-00b80502` | `amiibo/jack-animal-crossing.png` | — |
-| Jacob | Jacob | Animal Crossing | Card | `02380001-02f80502` | `amiibo/jacob-animal-crossing.png` | — |
-| Jacques | Jacques | Animal Crossing | Card | `023d0001-01b50502` | `amiibo/jacques-animal-crossing.png` | — |
-| Jambette | Jambette | Animal Crossing | Card | `03450001-005f0502` | `amiibo/jambette-animal-crossing.png` | — |
-| Jay | Jay | Animal Crossing | Card | `022d0001-00f20502` | `amiibo/jay-animal-crossing.png` | — |
-| Jeremiah | Jeremiah | Animal Crossing | Card | `033f0001-008f0502` | `amiibo/jeremiah-animal-crossing.png` | — |
-| Jingle | Jingle | Animal Crossing | Card | `01af0001-011c0502` | `amiibo/jingle-animal-crossing.png` | — |
-| Jitters | Jitters | Animal Crossing | Card | `02310001-006a0502` | `amiibo/jitters-animal-crossing.png` | — |
-| Joan | Joan | Animal Crossing | Card | `01a30001-004a0502` | `amiibo/joan-animal-crossing.png` | — |
-| Joey | Joey | Animal Crossing | Card | `03080001-014d0502` | `amiibo/joey-animal-crossing.png` | — |
-| Judy | Judy | Animal Crossing | Card | `0a0e0001-03c50502` | `amiibo/judy-animal-crossing.png` | — |
-| Julia | Julia | Animal Crossing | Card | `043b0001-03030502` | `amiibo/julia-animal-crossing.png` | — |
-| Julian | Julian | Animal Crossing | Card | `03b10001-00f00502` | `amiibo/julian-animal-crossing.png` | — |
-| June | June | Animal Crossing | Card | `028a0001-02e90502` | `amiibo/june-animal-crossing.png` | — |
-| K. K. Slider | K.K. Slider | Animal Crossing | Figure | `01820000-02400502` | `amiibo/k-k-slider-animal-crossing-figure.png` | — |
-| K. K. Slider - Pikopuri | K.K. Slider | Animal Crossing | Card | `01820001-01d80502` | `amiibo/k-k-slider-pikopuri-animal-crossing.png` | — |
-| K.K. Slider | K.K. Slider | Animal Crossing | Card | `01820001-00a80502` | `amiibo/k-k-slider-animal-crossing-card-1.png` | — |
-| K.K. Slider | K.K. Slider | Animal Crossing | Card | `01820001-03b20502` | `amiibo/k-k-slider-animal-crossing-card-2.png` | — |
-| Kabuki | Kabuki | Animal Crossing | Card | `02660001-00680502` | `amiibo/kabuki-animal-crossing.png` | — |
-| Kapp'n | Kapp'n | Animal Crossing | Figure | `01960000-024e0502` | `amiibo/kappn-animal-crossing-figure.png` | — |
-| Kapp'n | Kapp'n | Animal Crossing | Card | `01960001-00480502` | `amiibo/kappn-animal-crossing-card.png` | — |
-| Katie | Katie | Animal Crossing | Card | `01b60001-00ae0502` | `amiibo/katie-animal-crossing.png` | — |
-| Katrina | Katrina | Animal Crossing | Card | `01a50001-01720502` | `amiibo/katrina-animal-crossing.png` | — |
-| Katt | Katt | Animal Crossing | Card | `02720001-01860502` | `amiibo/katt-animal-crossing.png` | — |
-| Keaton | Keaton | Animal Crossing | Card | `04530001-01040502` | `amiibo/keaton-animal-crossing.png` | — |
-| Ken | Ken | Animal Crossing | Card | `02a60001-01240502` | `amiibo/ken-animal-crossing.png` | — |
-| Ketchup | Ketchup | Animal Crossing | Card | `03140001-02f40502` | `amiibo/ketchup-animal-crossing.png` | — |
-| Kevin | Kevin | Animal Crossing | Card | `04870001-01bf0502` | `amiibo/kevin-animal-crossing.png` | — |
-| Kicks | Kicks | Animal Crossing | Figure | `01940000-024a0502` | `amiibo/kicks-animal-crossing-figure.png` | — |
-| Kicks | Kicks | Animal Crossing | Card | `01940001-00aa0502` | `amiibo/kicks-animal-crossing-card-1.png` | — |
-| Kicks | Kicks | Animal Crossing | Card | `01940001-03b60502` | `amiibo/kicks-animal-crossing-card-2.png` | — |
-| Kid Cat | Kid Cat | Animal Crossing | Card | `02670001-01080502` | `amiibo/kid-cat-animal-crossing.png` | — |
-| Kidd | Kidd | Animal Crossing | Card | `035d0001-00c90502` | `amiibo/kidd-animal-crossing.png` | — |
-| Kiki | Kiki | Animal Crossing | Card | `02610001-00650502` | `amiibo/kiki-animal-crossing.png` | — |
-| Kitt | Kitt | Animal Crossing | Card | `03d10001-00c20502` | `amiibo/kitt-animal-crossing.png` | — |
-| Kitty | Kitty | Animal Crossing | Card | `026b0001-00e90502` | `amiibo/kitty-animal-crossing.png` | — |
-| Klaus | Klaus | Animal Crossing | Card | `02220001-01440502` | `amiibo/klaus-animal-crossing.png` | — |
-| Knox | Knox | Animal Crossing | Card | `02a40001-00720502` | `amiibo/knox-animal-crossing.png` | — |
-| Kody | Kody | Animal Crossing | Card | `02810001-01200502` | `amiibo/kody-animal-crossing.png` | — |
-| Kyle | Kyle | Animal Crossing | Card | `05150001-005b0502` | `amiibo/kyle-animal-crossing.png` | — |
-| Label | Label | Animal Crossing | Card | `01890101-03b10502` | `amiibo/label-animal-crossing.png` | — |
-| Labelle | Label | Animal Crossing | Card | `01890001-00ab0502` | `amiibo/labelle-animal-crossing.png` | — |
-| Leif | Leif | Animal Crossing | Card | `01b40001-01130502` | `amiibo/leif-animal-crossing.png` | — |
-| Leila | Leila | Animal Crossing | Card | `01980001-00b10502` | `amiibo/leila-animal-crossing.png` | — |
-| Leilani | Leilani | Animal Crossing | Card | `01970001-01770502` | `amiibo/leilani-animal-crossing.png` | — |
-| Leonardo | Leonardo | Animal Crossing | Card | `04fe0001-00590502` | `amiibo/leonardo-animal-crossing.png` | — |
-| Leopold | Leopold | Animal Crossing | Card | `03ea0001-030b0502` | `amiibo/leopold-animal-crossing.png` | — |
-| Lily | Lily | Animal Crossing | Card | `03380001-011d0502` | `amiibo/lily-animal-crossing.png` | — |
-| Limberg | Limberg | Animal Crossing | Card | `040d0001-00780502` | `amiibo/limberg-animal-crossing.png` | — |
-| Lionel | Lionel | Animal Crossing | Card | `03ee0001-008b0502` | `amiibo/lionel-animal-crossing.png` | — |
-| Lobo | Lobo | Animal Crossing | Card | `050c0001-01c10502` | `amiibo/lobo-animal-crossing.png` | — |
-| Lolly | Lolly | Animal Crossing | Card | `026f0001-01900502` | `amiibo/lolly-animal-crossing.png` | — |
-| Lopez | Lopez | Animal Crossing | Card | `02db0001-005e0502` | `amiibo/lopez-animal-crossing.png` | — |
-| Lottie | Lottie | Animal Crossing | Figure | `01c10000-02440502` | `amiibo/lottie-animal-crossing-figure.png` | — |
-| Lottie | Lottie | Animal Crossing | Card | `01c10001-00540502` | `amiibo/lottie-animal-crossing-card.png` | — |
-| Lottie - Black Skirt And Bow | Lottie | Animal Crossing | Card | `01c10101-017a0502` | `amiibo/lottie-black-skirt-and-bow-animal-crossing.png` | — |
-| Lottie - Island | Lottie | Animal Crossing | Card | `01c10201-03bb0502` | `amiibo/lottie-island-animal-crossing.png` | — |
-| Louie | Louie | Animal Crossing | Card | `036d0001-03040502` | `amiibo/louie-animal-crossing.png` | — |
-| Lucha | Lucha | Animal Crossing | Card | `023c0001-00bd0502` | `amiibo/lucha-animal-crossing.png` | — |
-| Lucky | Lucky | Animal Crossing | Card | `02ec0001-01c40502` | `amiibo/lucky-animal-crossing.png` | — |
-| Lucy | Lucy | Animal Crossing | Card | `047c0001-01a00502` | `amiibo/lucy-animal-crossing.png` | — |
-| Luna | Luna | Animal Crossing | Card | `01b50001-00510502` | `amiibo/luna-animal-crossing.png` | — |
-| Lyle | Lyle | Animal Crossing | Card | `01aa0001-00530502` | `amiibo/lyle-animal-crossing.png` | — |
-| Lyman | Lyman | Animal Crossing | Card | `03c50001-015c0502` | `amiibo/lyman-animal-crossing.png` | — |
-| Mabel | Mabel | Animal Crossing | Figure | `01880000-02410502` | `amiibo/mabel-animal-crossing-figure.png` | — |
-| Mabel | Mabel | Animal Crossing | Card | `01880001-01120502` | `amiibo/mabel-animal-crossing-card-1.png` | — |
-| Mabel | Mabel | Animal Crossing | Card | `01880001-03af0502` | `amiibo/mabel-animal-crossing-card-2.png` | — |
-| Mac | Mac | Animal Crossing | Card | `02f80001-01380502` | `amiibo/mac-animal-crossing.png` | — |
-| Maddie | Maddie | Animal Crossing | Card | `02f30001-02f90502` | `amiibo/maddie-animal-crossing.png` | — |
-| Maelle | Maelle | Animal Crossing | Card | `030a0001-01c70502` | `amiibo/maelle-animal-crossing.png` | — |
-| Maggie | Maggie | Animal Crossing | Card | `04820001-02fd0502` | `amiibo/maggie-animal-crossing.png` | — |
-| Mallary | Mallary | Animal Crossing | Card | `030d0001-01840502` | `amiibo/mallary-animal-crossing.png` | — |
-| Maple | Maple | Animal Crossing | Card | `027e0001-01690502` | `amiibo/maple-animal-crossing.png` | — |
-| Marcel | Marcel | Animal Crossing | Card | `02f90001-01020502` | `amiibo/marcel-animal-crossing.png` | — |
-| Marcie | Marcie | Animal Crossing | Card | `03db0001-006d0502` | `amiibo/marcie-animal-crossing.png` | — |
-| Margie | Margie | Animal Crossing | Card | `03270001-01c30502` | `amiibo/margie-animal-crossing.png` | — |
-| Marina | Marina | Animal Crossing | Card | `042a0001-012d0502` | `amiibo/marina-animal-crossing.png` | — |
-| Marlo | Marlo | Animal Crossing | Card | `0a150001-03cc0502` | `amiibo/marlo-animal-crossing.png` | — |
-| Marshal | Marshal | Animal Crossing | Card | `04ee0001-014b0502` | `amiibo/marshal-animal-crossing.png` | — |
-| Marty | Marty | Animal Crossing | Card | `028f0101-031a0502` | `amiibo/marty-animal-crossing.png` | — |
-| Mathilda | Mathilda | Animal Crossing | Card | `03d20001-00e50502` | `amiibo/mathilda-animal-crossing.png` | — |
-| Megan | Megan | Animal Crossing | Card | `0a0a0001-03c10502` | `amiibo/megan-animal-crossing.png` | — |
-| Melba | Melba | Animal Crossing | Card | `03be0001-01980502` | `amiibo/melba-animal-crossing.png` | — |
-| Merengue | Merengue | Animal Crossing | Card | `04b90001-01600502` | `amiibo/merengue-animal-crossing.png` | — |
-| Merry | Merry | Animal Crossing | Card | `026d0001-013f0502` | `amiibo/merry-animal-crossing.png` | — |
-| Midge | Midge | Animal Crossing | Card | `02350001-00840502` | `amiibo/midge-animal-crossing.png` | — |
-| Mint | Mint | Animal Crossing | Card | `04e60001-00820502` | `amiibo/mint-animal-crossing.png` | — |
-| Mira | Mira | Animal Crossing | Card | `04a70001-01a60502` | `amiibo/mira-animal-crossing.png` | — |
-| Miranda | Miranda | Animal Crossing | Card | `03130001-01210502` | `amiibo/miranda-animal-crossing.png` | — |
-| Mitzi | Mitzi | Animal Crossing | Card | `025e0001-01250502` | `amiibo/mitzi-animal-crossing.png` | — |
-| Moe | Moe | Animal Crossing | Card | `02650001-01540502` | `amiibo/moe-animal-crossing.png` | — |
-| Molly | Molly | Animal Crossing | Card | `03170001-00a60502` | `amiibo/molly-animal-crossing.png` | — |
-| Monique | Monique | Animal Crossing | Card | `02680001-007d0502` | `amiibo/monique-animal-crossing.png` | — |
-| Monty | Monty | Animal Crossing | Card | `03fd0001-01580502` | `amiibo/monty-animal-crossing.png` | — |
-| Moose | Moose | Animal Crossing | Card | `041a0001-00e00502` | `amiibo/moose-animal-crossing.png` | — |
-| Mott | Mott | Animal Crossing | Card | `03ec0001-01830502` | `amiibo/mott-animal-crossing.png` | — |
-| Muffy | Muffy | Animal Crossing | Card | `04d10001-009e0502` | `amiibo/muffy-animal-crossing.png` | — |
-| Murphy | Murphy | Animal Crossing | Card | `02840001-02fe0502` | `amiibo/murphy-animal-crossing.png` | — |
-| Nan | Nan | Animal Crossing | Card | `03570001-00eb0502` | `amiibo/nan-animal-crossing.png` | — |
-| Nana | Nana | Animal Crossing | Card | `03fa0001-00d00502` | `amiibo/nana-animal-crossing.png` | — |
-| Naomi | Naomi | Animal Crossing | Card | `02b80001-019c0502` | `amiibo/naomi-animal-crossing.png` | — |
-| Nat | Nat | Animal Crossing | Card | `019b0001-00b60502` | `amiibo/nat-animal-crossing.png` | — |
-| Nate | Nate | Animal Crossing | Card | `02190001-007e0502` | `amiibo/nate-animal-crossing.png` | — |
-| Nibbles | Nibbles | Animal Crossing | Card | `04e10001-01be0502` | `amiibo/nibbles-animal-crossing.png` | — |
-| Niko | Niko | Animal Crossing | Card | `0a070001-03bc0502` | `amiibo/niko-animal-crossing.png` | — |
-| Norma | Norma | Animal Crossing | Card | `02b70001-030f0502` | `amiibo/norma-animal-crossing.png` | — |
-| Octavian | Octavian | Animal Crossing | Card | `04290001-00700502` | `amiibo/octavian-animal-crossing.png` | — |
-| OHare | OHare | Animal Crossing | Card | `04a30001-01c90502` | `amiibo/ohare-animal-crossing.png` | — |
-| Olaf | Olaf | Animal Crossing | Card | `02090001-019f0502` | `amiibo/olaf-animal-crossing.png` | — |
-| Olive | Olive | Animal Crossing | Card | `02860001-03130502` | `amiibo/olive-animal-crossing.png` | — |
-| Olivia | Olivia | Animal Crossing | Card | `02600001-00d20502` | `amiibo/olivia-animal-crossing.png` | — |
-| Opal | Opal | Animal Crossing | Card | `03230001-00760502` | `amiibo/opal-animal-crossing.png` | — |
-| Orville | Orville | Animal Crossing | Card | `0a000001-03ab0502` | `amiibo/orville-animal-crossing.png` | — |
-| Ozzie | Ozzie | Animal Crossing | Card | `03c10001-00bb0502` | `amiibo/ozzie-animal-crossing.png` | — |
-| Pancetti | Pancetti | Animal Crossing | Card | `04880001-00980502` | `amiibo/pancetti-animal-crossing.png` | — |
-| Pango | Pango | Animal Crossing | Card | `02020001-01030502` | `amiibo/pango-animal-crossing.png` | — |
-| Paolo | Paolo | Animal Crossing | Card | `03280001-02eb0502` | `amiibo/paolo-animal-crossing.png` | — |
-| Papi | Papi | Animal Crossing | Card | `03b00001-01a90502` | `amiibo/papi-animal-crossing.png` | — |
-| Pascal | Pascal | Animal Crossing | Card | `01a40001-004d0502` | `amiibo/pascal-animal-crossing.png` | — |
-| Pashmina | Pashmina | Animal Crossing | Card | `035e0001-018e0502` | `amiibo/pashmina-animal-crossing.png` | — |
-| Pate | Pate | Animal Crossing | Card | `03090001-00c60502` | `amiibo/pate-animal-crossing.png` | — |
-| Patty | Patty | Animal Crossing | Card | `02b10001-00690502` | `amiibo/patty-animal-crossing.png` | — |
-| Paula | Paula | Animal Crossing | Card | `021e0001-01230502` | `amiibo/paula-animal-crossing.png` | — |
-| Pave | Pave | Animal Crossing | Card | `01ab0001-017c0502` | `amiibo/pave-animal-crossing.png` | — |
-| Peaches | Peaches | Animal Crossing | Card | `03ac0001-01880502` | `amiibo/peaches-animal-crossing.png` | — |
-| Peanut | Peanut | Animal Crossing | Card | `04dd0001-00a20502` | `amiibo/peanut-animal-crossing.png` | — |
-| Pecan | Pecan | Animal Crossing | Card | `04e00001-00f70502` | `amiibo/pecan-animal-crossing.png` | — |
-| Peck | Peck | Animal Crossing | Card | `023e0001-00d10502` | `amiibo/peck-animal-crossing.png` | — |
-| Peewee | Peewee | Animal Crossing | Card | `036a0001-019d0502` | `amiibo/peewee-animal-crossing.png` | — |
-| Peggy | Peggy | Animal Crossing | Card | `04830001-01b00502` | `amiibo/peggy-animal-crossing.png` | — |
-| Pekoe | Pekoe | Animal Crossing | Card | `028b0001-00e30502` | `amiibo/pekoe-animal-crossing.png` | — |
-| Pelly | Pelly | Animal Crossing | Card | `01a00001-010f0502` | `amiibo/pelly-animal-crossing.png` | — |
-| Penelope | Penelope | Animal Crossing | Card | `041d0001-018a0502` | `amiibo/penelope-animal-crossing.png` | — |
-| Pete | Pete | Animal Crossing | Card | `019f0001-01110502` | `amiibo/pete-animal-crossing.png` | — |
-| Petri | Petri | Animal Crossing | Card | `0a160001-03cd0502` | `amiibo/petri-animal-crossing.png` | — |
-| Phil | Phil | Animal Crossing | Card | `043d0001-007c0502` | `amiibo/phil-animal-crossing.png` | — |
-| Phineas | Phineas | Animal Crossing | Card | `019c0001-01730502` | `amiibo/phineas-animal-crossing.png` | — |
-| Phoebe | Phoebe | Animal Crossing | Card | `04400001-00ca0502` | `amiibo/phoebe-animal-crossing.png` | — |
-| Phyllis | Phyllis | Animal Crossing | Card | `01a10001-01100502` | `amiibo/phyllis-animal-crossing.png` | — |
-| Pierce | Pierce | Animal Crossing | Card | `044d0001-01930502` | `amiibo/pierce-animal-crossing.png` | — |
-| Pietro | Pietro | Animal Crossing | Card | `04d20001-01a70502` | `amiibo/pietro-animal-crossing.png` | — |
-| Pinky | Pinky | Animal Crossing | Card | `02150001-01820502` | `amiibo/pinky-animal-crossing.png` | — |
-| Piper | Piper | Animal Crossing | Card | `02320001-02ea0502` | `amiibo/piper-animal-crossing.png` | — |
-| Pippy | Pippy | Animal Crossing | Card | `049a0001-014e0502` | `amiibo/pippy-animal-crossing.png` | — |
-| Plucky | Plucky | Animal Crossing | Card | `02a30001-02ff0502` | `amiibo/plucky-animal-crossing.png` | — |
-| Pompom | Pompom | Animal Crossing | Card | `030c0001-01b80502` | `amiibo/pompom-animal-crossing.png` | — |
-| Poncho | Poncho | Animal Crossing | Card | `027f0001-00b90502` | `amiibo/poncho-animal-crossing.png` | — |
-| Poppy | Poppy | Animal Crossing | Card | `04ec0001-00770502` | `amiibo/poppy-animal-crossing.png` | — |
-| Porter | Porter | Animal Crossing | Card | `01950001-00b00502` | `amiibo/porter-animal-crossing.png` | — |
-| Portia | Portia | Animal Crossing | Card | `02ef0001-00580502` | `amiibo/portia-animal-crossing.png` | — |
-| Prince | Prince | Animal Crossing | Card | `03440001-00c50502` | `amiibo/prince-animal-crossing.png` | — |
-| Puck | Puck | Animal Crossing | Card | `04650001-006e0502` | `amiibo/puck-animal-crossing.png` | — |
-| Puddles | Puddles | Animal Crossing | Card | `033e0001-01a20502` | `amiibo/puddles-animal-crossing.png` | — |
-| Pudge | Pudge | Animal Crossing | Card | `02800001-00830502` | `amiibo/pudge-animal-crossing.png` | — |
-| Punchy | Punchy | Animal Crossing | Card | `02630001-00750502` | `amiibo/punchy-animal-crossing.png` | — |
-| Purrl | Purrl | Animal Crossing | Card | `02640001-01ac0502` | `amiibo/purrl-animal-crossing.png` | — |
-| Queenie | Queenie | Animal Crossing | Card | `04360001-01940502` | `amiibo/queenie-animal-crossing.png` | — |
-| Quillson | Quillson | Animal Crossing | Card | `03180001-006c0502` | `amiibo/quillson-animal-crossing.png` | — |
-| Quinn | Quinn | Animal Crossing | Card | `0a180001-03cf0502` | `amiibo/quinn-animal-crossing.png` | — |
-| Raddle | Raddle | Animal Crossing | Card | `03470001-03020502` | `amiibo/raddle-animal-crossing.png` | — |
-| Rasher | Rasher | Animal Crossing | Card | `047a0001-00600502` | `amiibo/rasher-animal-crossing.png` | — |
-| Raymond | Raymond | Animal Crossing | Card | `0a0f0001-03c60502` | `amiibo/raymond-animal-crossing.png` | — |
-| Redd | Redd | Animal Crossing | Card | `01a80001-004f0502` | `amiibo/redd-animal-crossing.png` | — |
-| Redd - Shirt | Redd | Animal Crossing | Card | `01a80101-017e0502` | `amiibo/redd-shirt-animal-crossing.png` | — |
-| Reese | Reese | Animal Crossing | Figure | `018a0000-02450502` | `amiibo/reese-animal-crossing-figure.png` | — |
-| Reese | Reese | Animal Crossing | Card | `018a0001-00a90502` | `amiibo/reese-animal-crossing-card.png` | — |
-| Reneigh | Reneigh | Animal Crossing | Card | `0a100001-03c70502` | `amiibo/reneigh-animal-crossing.png` | — |
-| Renée | Renée | Animal Crossing | Card | `04ba0001-005d0502` | `amiibo/ren-e-animal-crossing.png` | — |
-| Resetti | Resetti | Animal Crossing | Figure | `018e0000-02490502` | `amiibo/resetti-animal-crossing-figure.png` | — |
-| Resetti | Resetti | Animal Crossing | Card | `018e0001-00490502` | `amiibo/resetti-animal-crossing-card.png` | — |
-| Resetti - Without Hat | Resetti | Animal Crossing | Card | `018e0101-01780502` | `amiibo/resetti-without-hat-animal-crossing.png` | — |
-| Rex | Rex | Animal Crossing | Card | `03e80001-02f50502` | `amiibo/rex-animal-crossing.png` | — |
-| Rhonda | Rhonda | Animal Crossing | Card | `04b30001-00dd0502` | `amiibo/rhonda-animal-crossing.png` | — |
-| Ribbot | Ribbot | Animal Crossing | Card | `03390001-01b10502` | `amiibo/ribbot-animal-crossing.png` | — |
-| Ricky | Ricky | Animal Crossing | Card | `04e70001-01320502` | `amiibo/ricky-animal-crossing.png` | — |
-| Rilla | Rilla | Animal Crossing | Card | `03740101-03190502` | `amiibo/rilla-animal-crossing.png` | — |
-| Rio | Rio | Animal Crossing | Card | `0a1c0001-03d30502` | `amiibo/rio-animal-crossing.png` | — |
-| Rizzo | Rizzo | Animal Crossing | Card | `04150001-01bb0502` | `amiibo/rizzo-animal-crossing.png` | — |
-| Roald | Roald | Animal Crossing | Card | `04600001-00a50502` | `amiibo/roald-animal-crossing.png` | — |
-| Robin | Robin | Animal Crossing | Card | `022e0001-01d30502` | `amiibo/robin-animal-crossing.png` | — |
-| Rocco | Rocco | Animal Crossing | Card | `03900001-01850502` | `amiibo/rocco-animal-crossing.png` | — |
-| Rocket | Rocket | Animal Crossing | Card | `03720001-010b0502` | `amiibo/rocket-animal-crossing.png` | — |
-| Rod | Rod | Animal Crossing | Card | `04110001-01ab0502` | `amiibo/rod-animal-crossing.png` | — |
-| Rodeo | Rodeo | Animal Crossing | Card | `024b0001-01260502` | `amiibo/rodeo-animal-crossing.png` | — |
-| Rodney | Rodney | Animal Crossing | Card | `03810001-00d50502` | `amiibo/rodney-animal-crossing.png` | — |
-| Rolf | Rolf | Animal Crossing | Card | `04fa0001-01680502` | `amiibo/rolf-animal-crossing.png` | — |
-| Rooney | Rooney | Animal Crossing | Card | `03da0001-01510502` | `amiibo/rooney-animal-crossing.png` | — |
-| Rory | Rory | Animal Crossing | Card | `03ed0001-01a30502` | `amiibo/rory-animal-crossing.png` | — |
-| Roscoe | Roscoe | Animal Crossing | Card | `03a80001-00910502` | `amiibo/roscoe-animal-crossing.png` | — |
-| Rosie | Rosie | Animal Crossing | Card | `025f0001-01c50502` | `amiibo/rosie-animal-crossing.png` | — |
-| Rosie - Amiibo Festival | Rosie | Animal Crossing | Card | `025f0001-01d70502` | `amiibo/rosie-amiibo-festival-animal-crossing.png` | — |
-| Roswell | Roswell | Animal Crossing | Card | `0a1f0001-03d60502` | `amiibo/roswell-animal-crossing.png` | — |
-| Rover | Rover | Animal Crossing | Figure | `018d0000-024c0502` | `amiibo/rover-animal-crossing-figure.png` | — |
-| Rover | Rover | Animal Crossing | Card | `018d0001-010c0502` | `amiibo/rover-animal-crossing-card.png` | — |
-| Rowan | Rowan | Animal Crossing | Card | `04fb0001-01c60502` | `amiibo/rowan-animal-crossing.png` | — |
-| Ruby | Ruby | Animal Crossing | Card | `049d0001-00ed0502` | `amiibo/ruby-animal-crossing.png` | — |
-| Rudy | Rudy | Animal Crossing | Card | `02710001-019b0502` | `amiibo/rudy-animal-crossing.png` | — |
-| Sable | Sable | Animal Crossing | Card | `01870001-00470502` | `amiibo/sable-animal-crossing-card-1.png` | — |
-| Sable | Sable | Animal Crossing | Card | `01870001-03b00502` | `amiibo/sable-animal-crossing-card-2.png` | — |
-| Saharah | Saharah | Animal Crossing | Card | `01a60001-00500502` | `amiibo/saharah-animal-crossing-card-2.png` | — |
-| Saharah | Saharah | Animal Crossing | Card | `01a60001-03b70502` | `amiibo/saharah-animal-crossing-card-1.png` | — |
-| Sally | Sally | Animal Crossing | Card | `04e40001-01b60502` | `amiibo/sally-animal-crossing.png` | — |
-| Samson | Samson | Animal Crossing | Card | `04100001-007f0502` | `amiibo/samson-animal-crossing.png` | — |
-| Sandy | Sandy | Animal Crossing | Card | `04380001-03000502` | `amiibo/sandy-animal-crossing.png` | — |
-| Sasha | Sasha | Animal Crossing | Card | `0a110001-03c80502` | `amiibo/sasha-animal-crossing.png` | — |
-| Savannah | Savannah | Animal Crossing | Card | `03a60001-00c80502` | `amiibo/savannah-animal-crossing.png` | — |
-| Scoot | Scoot | Animal Crossing | Card | `03110001-00d60502` | `amiibo/scoot-animal-crossing.png` | — |
-| Shari | Shari | Animal Crossing | Card | `04000001-006f0502` | `amiibo/shari-animal-crossing.png` | — |
-| Sheldon | Sheldon | Animal Crossing | Card | `04ed0001-00620502` | `amiibo/sheldon-animal-crossing.png` | — |
-| Shep | Shep | Animal Crossing | Card | `02fc0001-018f0502` | `amiibo/shep-animal-crossing.png` | — |
-| Sherb | Sherb | Animal Crossing | Card | `0a090001-03c00502` | `amiibo/sherb-animal-crossing.png` | — |
-| Shino | Shino | Animal Crossing | Card | `0a140001-03cb0502` | `amiibo/shino-animal-crossing.png` | — |
-| Shrunk | Shrunk | Animal Crossing | Card | `01b10001-00b20502` | `amiibo/shrunk-animal-crossing.png` | — |
-| Shrunk - Loud Jacket | Shrunk | Animal Crossing | Card | `01b10101-017b0502` | `amiibo/shrunk-loud-jacket-animal-crossing.png` | — |
-| Simon | Simon | Animal Crossing | Card | `03fb0001-01cf0502` | `amiibo/simon-animal-crossing.png` | — |
-| Skye | Skye | Animal Crossing | Card | `05140001-01530502` | `amiibo/skye-animal-crossing.png` | — |
-| Sly | Sly | Animal Crossing | Card | `02c90001-00cd0502` | `amiibo/sly-animal-crossing.png` | — |
-| Snake | Snake | Animal Crossing | Card | `04970001-007a0502` | `amiibo/snake-animal-crossing.png` | — |
-| Snooty | Snooty | Animal Crossing | Card | `02060001-03120502` | `amiibo/snooty-animal-crossing.png` | — |
-| Soleil | Soleil | Animal Crossing | Card | `03820001-016b0502` | `amiibo/soleil-animal-crossing.png` | — |
-| Sparro | Sparro | Animal Crossing | Card | `023f0001-01660502` | `amiibo/sparro-animal-crossing.png` | — |
-| Spike | Spike | Animal Crossing | Card | `04b40001-030c0502` | `amiibo/spike-animal-crossing.png` | — |
-| Spork/Crackle | Spork/Crackle | Animal Crossing | Card | `047d0001-012e0502` | `amiibo/spork-crackle-animal-crossing.png` | — |
-| Sprinkle | Sprinkle | Animal Crossing | Card | `046d0001-00f30502` | `amiibo/sprinkle-animal-crossing.png` | — |
-| Sprocket | Sprocket | Animal Crossing | Card | `04390001-03110502` | `amiibo/sprocket-animal-crossing.png` | — |
-| Static | Static | Animal Crossing | Card | `04e50001-01ad0502` | `amiibo/static-animal-crossing.png` | — |
-| Stella | Stella | Animal Crossing | Card | `04c80001-02ed0502` | `amiibo/stella-animal-crossing.png` | — |
-| Sterling | Sterling | Animal Crossing | Card | `04520001-00730502` | `amiibo/sterling-animal-crossing.png` | — |
-| Stinky | Stinky | Animal Crossing | Card | `026a0001-01460502` | `amiibo/stinky-animal-crossing.png` | — |
-| Stitches | Stitches | Animal Crossing | Card | `02820001-01810502` | `amiibo/stitches-animal-crossing.png` | — |
-| Stitches - Amiibo Festival | Stitches | Animal Crossing | Card | `02820001-01d60502` | `amiibo/stitches-amiibo-festival-animal-crossing.png` | — |
-| Stu | Stu | Animal Crossing | Card | `024d0001-02f60502` | `amiibo/stu-animal-crossing.png` | — |
-| Sydney | Sydney | Animal Crossing | Card | `03bf0001-01bc0502` | `amiibo/sydney-animal-crossing.png` | — |
-| Sylvana | Sylvana | Animal Crossing | Card | `04eb0001-02f00502` | `amiibo/sylvana-animal-crossing.png` | — |
-| Sylvia | Sylvia | Animal Crossing | Card | `03d70001-01b40502` | `amiibo/sylvia-animal-crossing.png` | — |
-| T-Bone | T-Bone | Animal Crossing | Card | `024f0001-00810502` | `amiibo/t-bone-animal-crossing.png` | — |
-| Tabby | Tabby | Animal Crossing | Card | `02690001-011f0502` | `amiibo/tabby-animal-crossing.png` | — |
-| Tad | Tad | Animal Crossing | Card | `03410001-030e0502` | `amiibo/tad-animal-crossing.png` | — |
-| Tammi | Tammi | Animal Crossing | Card | `03fc0001-01470502` | `amiibo/tammi-animal-crossing.png` | — |
-| Tammy | Tammy | Animal Crossing | Card | `028e0001-019e0502` | `amiibo/tammy-animal-crossing.png` | — |
-| Tangy | Tangy | Animal Crossing | Card | `02620001-01370502` | `amiibo/tangy-animal-crossing.png` | — |
-| Tank | Tank | Animal Crossing | Card | `04b20001-01b90502` | `amiibo/tank-animal-crossing.png` | — |
-| Tasha | Tasha | Animal Crossing | Card | `04ea0001-03180502` | `amiibo/tasha-animal-crossing.png` | — |
-| Teddy | Teddy | Animal Crossing | Card | `02140001-00e40502` | `amiibo/teddy-animal-crossing.png` | — |
-| Tex | Tex | Animal Crossing | Card | `046b0001-01970502` | `amiibo/tex-animal-crossing.png` | — |
-| Tia | Tia | Animal Crossing | Card | `032d0001-00bc0502` | `amiibo/tia-animal-crossing.png` | — |
-| Tiansheng | Tiansheng | Animal Crossing | Card | `0a130001-03ca0502` | `amiibo/tiansheng-animal-crossing.png` | — |
-| Tiffany | Tiffany | Animal Crossing | Card | `049b0001-00610502` | `amiibo/tiffany-animal-crossing.png` | — |
-| Timbra | Timbra | Animal Crossing | Card | `04cf0001-00e10502` | `amiibo/timbra-animal-crossing.png` | — |
-| Timmy | Timmy | Animal Crossing | Card | `01850001-004b0502` | `amiibo/timmy-animal-crossing.png` | — |
-| Timmy & Tommy | Timmy & Tommy | Animal Crossing | Figure | `01840000-024d0502` | `amiibo/timmy-and-tommy-animal-crossing-figure.png` | — |
-| Timmy & Tommy | Timmy & Tommy | Animal Crossing | Card | `01840501-03a90502` | `amiibo/timmy-and-tommy-animal-crossing-card.png` | — |
-| Timmy - Full Apron | Timmy | Animal Crossing | Card | `01850201-01170502` | `amiibo/timmy-full-apron-animal-crossing.png` | — |
-| Timmy - Suit | Timmy | Animal Crossing | Card | `01850401-01790502` | `amiibo/timmy-suit-animal-crossing.png` | — |
-| Tipper | Tipper | Animal Crossing | Card | `02b20001-00c40502` | `amiibo/tipper-animal-crossing.png` | — |
-| Toby | Toby | Animal Crossing | Card | `04a80101-031e0502` | `amiibo/toby-animal-crossing.png` | — |
-| Tom | Tom | Animal Crossing | Card | `026c0001-00c30502` | `amiibo/tom-animal-crossing.png` | — |
-| Tom Nook | Tom Nook | Animal Crossing | Figure | `01830000-02420502` | `amiibo/tom-nook-animal-crossing-figure.png` | — |
-| Tom Nook | Tom Nook | Animal Crossing | Card | `01830001-00450502` | `amiibo/tom-nook-animal-crossing-card-2.png` | — |
-| Tom Nook | Tom Nook | Animal Crossing | Card | `01830201-03a80502` | `amiibo/tom-nook-animal-crossing-card-1.png` | — |
-| Tom Nook - Coat | Tom Nook | Animal Crossing | Card | `01830301-03be0502` | `amiibo/tom-nook-coat-animal-crossing.png` | — |
-| Tom Nook - Jacket | Tom Nook | Animal Crossing | Card | `01830101-010e0502` | `amiibo/tom-nook-jacket-animal-crossing.png` | — |
-| Tommy - Suit | Tommy | Animal Crossing | Card | `01860301-01750502` | `amiibo/tommy-suit-animal-crossing.png` | — |
-| Tommy - Uniform | Tommy | Animal Crossing | Card | `01860101-00af0502` | `amiibo/tommy-uniform-animal-crossing.png` | — |
-| Tortimer | Tortimer | Animal Crossing | Card | `01b00001-00520502` | `amiibo/tortimer-animal-crossing.png` | — |
-| Truffles | Truffles | Animal Crossing | Card | `04790001-00920502` | `amiibo/truffles-animal-crossing.png` | — |
-| Tucker | Tucker | Animal Crossing | Card | `032c0001-01480502` | `amiibo/tucker-animal-crossing.png` | — |
-| Tutu | Tutu | Animal Crossing | Card | `021b0001-00800502` | `amiibo/tutu-animal-crossing.png` | — |
-| Twiggy | Twiggy | Animal Crossing | Card | `02300001-01d20502` | `amiibo/twiggy-animal-crossing.png` | — |
-| Tybalt | Tybalt | Animal Crossing | Card | `04fc0001-02ee0502` | `amiibo/tybalt-animal-crossing.png` | — |
-| Ursala | Ursala | Animal Crossing | Card | `021c0001-02f70502` | `amiibo/ursala-animal-crossing.png` | — |
-| Velma | Velma | Animal Crossing | Card | `035c0001-01290502` | `amiibo/velma-animal-crossing.png` | — |
-| Vesta | Vesta | Animal Crossing | Card | `04c50001-01010502` | `amiibo/vesta-animal-crossing.png` | — |
-| Vic | Vic | Animal Crossing | Card | `02520001-00fe0502` | `amiibo/vic-animal-crossing.png` | — |
-| Victoria | Victoria | Animal Crossing | Card | `03a50001-015b0502` | `amiibo/victoria-animal-crossing.png` | — |
-| Violet | Violet | Animal Crossing | Card | `03700001-015d0502` | `amiibo/violet-animal-crossing.png` | — |
-| Vivian | Vivian | Animal Crossing | Card | `05130001-02e70502` | `amiibo/vivian-animal-crossing.png` | — |
-| Vladimir | Vladimir | Animal Crossing | Card | `02830001-00c70502` | `amiibo/vladimir-animal-crossing.png` | — |
-| Wade | Wade | Animal Crossing | Card | `04680001-02f20502` | `amiibo/wade-animal-crossing.png` | — |
-| Walker | Walker | Animal Crossing | Card | `02f00001-00a70502` | `amiibo/walker-animal-crossing.png` | — |
-| Walt | Walt | Animal Crossing | Card | `03d90001-01a50502` | `amiibo/walt-animal-crossing.png` | — |
-| Wardell | Wardell | Animal Crossing | Card | `0a080001-03bd0502` | `amiibo/wardell-animal-crossing.png` | — |
-| Wart Jr. | Wart Jr. | Animal Crossing | Card | `033d0001-013a0502` | `amiibo/wart-jr-animal-crossing.png` | — |
-| Weber | Weber | Animal Crossing | Card | `03120001-03090502` | `amiibo/weber-animal-crossing.png` | — |
-| Wendell | Wendell | Animal Crossing | Card | `01a70001-01140502` | `amiibo/wendell-animal-crossing.png` | — |
-| Wendy | Wendy | Animal Crossing | Card | `04ce0001-00db0502` | `amiibo/wendy-animal-crossing.png` | — |
-| Whitney | Whitney | Animal Crossing | Card | `050e0001-00d70502` | `amiibo/whitney-animal-crossing.png` | — |
-| Wilbur | Wilbur | Animal Crossing | Card | `0a010001-03ac0502` | `amiibo/wilbur-animal-crossing.png` | — |
-| Willow | Willow | Animal Crossing | Card | `04cc0001-00a40502` | `amiibo/willow-animal-crossing.png` | — |
-| Winnie | Winnie | Animal Crossing | Card | `03a90001-00710502` | `amiibo/winnie-animal-crossing.png` | — |
-| Wisp | Wisp | Animal Crossing | Card | `0a060001-03ba0502` | `amiibo/wisp-animal-crossing.png` | — |
-| Wolfgang | Wolfgang | Animal Crossing | Card | `050d0001-01420502` | `amiibo/wolfgang-animal-crossing.png` | — |
-| Yuka | Yuka | Animal Crossing | Card | `03bc0001-008a0502` | `amiibo/yuka-animal-crossing.png` | — |
-| Zell | Zell | Animal Crossing | Card | `02d80001-00e20502` | `amiibo/zell-animal-crossing.png` | — |
-| Zipper | Zipper | Animal Crossing | Card | `01ac0001-017f0502` | `amiibo/zipper-animal-crossing.png` | — |
-| Zoe | Zoe | Animal Crossing | Card | `0a1a0001-03d10502` | `amiibo/zoe-animal-crossing.png` | — |
-| Zucker | Zucker | Animal Crossing | Card | `042b0001-01af0502` | `amiibo/zucker-animal-crossing.png` | — |
-| Étoile | Étoile | Animal Crossing | Card | `04d30101-031b0502` | `amiibo/toile-animal-crossing.png` | — |
+| AMC0001 | Isabelle | Card | Animal Crossing | `01810001-00440502` | `AMC0001-isabelle.png` | ✓ |
+| AMC0002 | DJ KK | Card | Animal Crossing | `01820101-00460502` | `AMC0002-dj-kk.png` | ✓ |
+| AMC0003 | Tom Nook | Card | Animal Crossing | `01830001-00450502` | `AMC0003-tom-nook.png` | ✓ |
+| AMC0004 | Timmy | Card | Animal Crossing | `01850001-004B0502` | `AMC0004-timmy.png` | ✓ |
+| AMC0005 | Sable | Card | Animal Crossing | `01870001-00470502` | `AMC0005-sable.png` | ✓ |
+| AMC0006 | Digby | Card | Animal Crossing | `018C0001-004C0502` | `AMC0006-digby.png` | ✓ |
+| AMC0007 | Resetti | Card | Animal Crossing | `018E0001-00490502` | `AMC0007-resetti.png` | ✓ |
+| AMC0008 | Harriet | Card | Animal Crossing | `01910001-004E0502` | `AMC0008-harriet.png` | ✓ |
+| AMC0009 | Kapp'n | Card | Animal Crossing | `01960001-00480502` | `AMC0009-kapp-n.png` | ✓ |
+| AMC0010 | Joan | Card | Animal Crossing | `01A30001-004A0502` | `AMC0010-joan.png` | ✓ |
+| AMC0011 | Pascal | Card | Animal Crossing | `01A40001-004D0502` | `AMC0011-pascal.png` | ✓ |
+| AMC0012 | Saharah | Card | Animal Crossing | `01A60001-00500502` | `AMC0012-saharah.png` | ✓ |
+| AMC0013 | Redd | Card | Animal Crossing | `01A80001-004F0502` | `AMC0013-redd.png` | ✓ |
+| AMC0014 | Lyle | Card | Animal Crossing | `01AA0001-00530502` | `AMC0014-lyle.png` | ✓ |
+| AMC0015 | Tortimer | Card | Animal Crossing | `01B00001-00520502` | `AMC0015-tortimer.png` | ✓ |
+| AMC0016 | Luna | Card | Animal Crossing | `01B50001-00510502` | `AMC0016-luna.png` | ✓ |
+| AMC0017 | Lottie | Card | Animal Crossing | `01C10001-00540502` | `AMC0017-lottie.png` | ✓ |
+| AMC0018 | Cyrano | Card | Animal Crossing | `02000001-00A10502` | `AMC0018-cyrano.png` | ✓ |
+| AMC0019 | Annalisa | Card | Animal Crossing | `02080001-00960502` | `AMC0019-annalisa.png` | ✓ |
+| AMC0020 | Curt | Card | Animal Crossing | `02160001-00570502` | `AMC0020-curt.png` | ✓ |
+| AMC0021 | Nate | Card | Animal Crossing | `02190001-007E0502` | `AMC0021-nate.png` | ✓ |
+| AMC0022 | Tutu | Card | Animal Crossing | `021B0001-00800502` | `AMC0022-tutu.png` | ✓ |
+| AMC0023 | Jitters | Card | Animal Crossing | `02310001-006A0502` | `AMC0023-jitters.png` | ✓ |
+| AMC0024 | Midge | Card | Animal Crossing | `02350001-00840502` | `AMC0024-midge.png` | ✓ |
+| AMC0025 | T-Bone | Card | Animal Crossing | `024F0001-00810502` | `AMC0025-t-bone.png` | ✓ |
+| AMC0026 | Bob | Card | Animal Crossing | `025D0001-00550502` | `AMC0026-bob.png` | ✓ |
+| AMC0027 | Kiki | Card | Animal Crossing | `02610001-00650502` | `AMC0027-kiki.png` | ✓ |
+| AMC0028 | Punchy | Card | Animal Crossing | `02630001-00750502` | `AMC0028-punchy.png` | ✓ |
+| AMC0029 | Kabuki | Card | Animal Crossing | `02660001-00680502` | `AMC0029-kabuki.png` | ✓ |
+| AMC0030 | Monique | Card | Animal Crossing | `02680001-007D0502` | `AMC0030-monique.png` | ✓ |
+| AMC0031 | Bluebear | Card | Animal Crossing | `027D0001-00630502` | `AMC0031-bluebear.png` | ✓ |
+| AMC0032 | Pudge | Card | Animal Crossing | `02800001-00830502` | `AMC0032-pudge.png` | ✓ |
+| AMC0033 | Cheri | Card | Animal Crossing | `02870001-005A0502` | `AMC0033-cheri.png` | ✓ |
+| AMC0034 | Goose | Card | Animal Crossing | `02990001-00950502` | `AMC0034-goose.png` | ✓ |
+| AMC0035 | Knox | Card | Animal Crossing | `02A40001-00720502` | `AMC0035-knox.png` | ✓ |
+| AMC0036 | Patty | Card | Animal Crossing | `02B10001-00690502` | `AMC0036-patty.png` | ✓ |
+| AMC0037 | Alli | Card | Animal Crossing | `02C40001-00670502` | `AMC0037-alli.png` | ✓ |
+| AMC0038 | Fauna | Card | Animal Crossing | `02D60001-00560502` | `AMC0038-fauna.png` | ✓ |
+| AMC0039 | Lopez | Card | Animal Crossing | `02DB0001-005E0502` | `AMC0039-lopez.png` | ✓ |
+| AMC0040 | Diana | Card | Animal Crossing | `02DE0001-009C0502` | `AMC0040-diana.png` | ✓ |
+| AMC0041 | Portia | Card | Animal Crossing | `02EF0001-00580502` | `AMC0041-portia.png` | ✓ |
+| AMC0042 | Walker | Card | Animal Crossing | `02F00001-00A70502` | `AMC0042-walker.png` | ✓ |
+| AMC0043 | Benjamin | Card | Animal Crossing | `02FA0001-00970502` | `AMC0043-benjamin.png` | ✓ |
+| AMC0044 | Cherry | Card | Animal Crossing | `02FB0001-00900502` | `AMC0044-cherry.png` | ✓ |
+| AMC0045 | Bill | Card | Animal Crossing | `03070001-00640502` | `AMC0045-bill.png` | ✓ |
+| AMC0046 | Deena | Card | Animal Crossing | `030B0001-00790502` | `AMC0046-deena.png` | ✓ |
+| AMC0047 | Molly | Card | Animal Crossing | `03170001-00A60502` | `AMC0047-molly.png` | ✓ |
+| AMC0048 | Quillson | Card | Animal Crossing | `03180001-006C0502` | `AMC0048-quillson.png` | ✓ |
+| AMC0049 | Opal | Card | Animal Crossing | `03230001-00760502` | `AMC0049-opal.png` | ✓ |
+| AMC0050 | Axel | Card | Animal Crossing | `03290001-009D0502` | `AMC0050-axel.png` | ✓ |
+| AMC0051 | Jeremiah | Card | Animal Crossing | `033F0001-008F0502` | `AMC0051-jeremiah.png` | ✓ |
+| AMC0052 | Jambette | Card | Animal Crossing | `03450001-005F0502` | `AMC0052-jambette.png` | ✓ |
+| AMC0053 | Gigi | Card | Animal Crossing | `03480001-006B0502` | `AMC0053-gigi.png` | ✓ |
+| AMC0054 | Henry | Card | Animal Crossing | `034B0001-009F0502` | `AMC0054-henry.png` | ✓ |
+| AMC0055 | Gruff | Card | Animal Crossing | `035A0001-00850502` | `AMC0055-gruff.png` | ✓ |
+| AMC0056 | Al | Card | Animal Crossing | `03710001-005C0502` | `AMC0056-al.png` | ✓ |
+| AMC0057 | Clay | Card | Animal Crossing | `03830001-009B0502` | `AMC0057-clay.png` | ✓ |
+| AMC0058 | Flurry | Card | Animal Crossing | `03840001-00860502` | `AMC0058-flurry.png` | ✓ |
+| AMC0059 | Bertha | Card | Animal Crossing | `03930001-00A00502` | `AMC0059-bertha.png` | ✓ |
+| AMC0060 | Biff | Card | Animal Crossing | `03940001-00890502` | `AMC0060-biff.png` | ✓ |
+| AMC0061 | Roscoe | Card | Animal Crossing | `03A80001-00910502` | `AMC0061-roscoe.png` | ✓ |
+| AMC0062 | Winnie | Card | Animal Crossing | `03A90001-00710502` | `AMC0062-winnie.png` | ✓ |
+| AMC0063 | Clyde | Card | Animal Crossing | `03AE0001-00870502` | `AMC0063-clyde.png` | ✓ |
+| AMC0064 | Yuka | Card | Animal Crossing | `03BC0001-008A0502` | `AMC0064-yuka.png` | ✓ |
+| AMC0065 | Eugene | Card | Animal Crossing | `03C60001-00930502` | `AMC0065-eugene.png` | ✓ |
+| AMC0066 | Marcie | Card | Animal Crossing | `03DB0001-006D0502` | `AMC0066-marcie.png` | ✓ |
+| AMC0067 | Lionel | Card | Animal Crossing | `03EE0001-008B0502` | `AMC0067-lionel.png` | ✓ |
+| AMC0068 | Shari | Card | Animal Crossing | `04000001-006F0502` | `AMC0068-shari.png` | ✓ |
+| AMC0069 | Deli | Card | Animal Crossing | `04010001-00660502` | `AMC0069-deli.png` | ✓ |
+| AMC0070 | Limberg | Card | Animal Crossing | `040D0001-00780502` | `AMC0070-limberg.png` | ✓ |
+| AMC0071 | Bella | Card | Animal Crossing | `040E0001-00880502` | `AMC0071-bella.png` | ✓ |
+| AMC0072 | Samson | Card | Animal Crossing | `04100001-007F0502` | `AMC0072-samson.png` | ✓ |
+| AMC0073 | Octavian | Card | Animal Crossing | `04290001-00700502` | `AMC0073-octavian.png` | ✓ |
+| AMC0074 | Phil | Card | Animal Crossing | `043D0001-007C0502` | `AMC0074-phil.png` | ✓ |
+| AMC0075 | Amelia | Card | Animal Crossing | `044C0001-008E0502` | `AMC0075-amelia.png` | ✓ |
+| AMC0076 | Sterling | Card | Animal Crossing | `04520001-00730502` | `AMC0076-sterling.png` | ✓ |
+| AMC0077 | Roald | Card | Animal Crossing | `04600001-00A50502` | `AMC0077-roald.png` | ✓ |
+| AMC0078 | Puck | Card | Animal Crossing | `04650001-006E0502` | `AMC0078-puck.png` | ✓ |
+| AMC0079 | Flo | Card | Animal Crossing | `046C0001-008C0502` | `AMC0079-flo.png` | ✓ |
+| AMC0080 | Truffles | Card | Animal Crossing | `04790001-00920502` | `AMC0080-truffles.png` | ✓ |
+| AMC0081 | Rasher | Card | Animal Crossing | `047A0001-00600502` | `AMC0081-rasher.png` | ✓ |
+| AMC0082 | Cobb | Card | Animal Crossing | `04800001-008D0502` | `AMC0082-cobb.png` | ✓ |
+| AMC0083 | Pancetti | Card | Animal Crossing | `04880001-00980502` | `AMC0083-pancetti.png` | ✓ |
+| AMC0084 | Bunnie | Card | Animal Crossing | `04940001-009A0502` | `AMC0084-bunnie.png` | ✓ |
+| AMC0085 | Snake | Card | Animal Crossing | `04970001-007A0502` | `AMC0085-snake.png` | ✓ |
+| AMC0086 | Tiffany | Card | Animal Crossing | `049B0001-00610502` | `AMC0086-tiffany.png` | ✓ |
+| AMC0087 | Bonbon | Card | Animal Crossing | `04A50001-00740502` | `AMC0087-bonbon.png` | ✓ |
+| AMC0088 | Cole | Card | Animal Crossing | `04A60001-00A30502` | `AMC0088-cole.png` | ✓ |
+| AMC0089 | Renée | Card | Animal Crossing | `04BA0001-005D0502` | `AMC0089-ren-e.png` | ✓ |
+| AMC0090 | Eunice | Card | Animal Crossing | `04C70001-00940502` | `AMC0090-eunice.png` | ✓ |
+| AMC0091 | Willow | Card | Animal Crossing | `04CC0001-00A40502` | `AMC0091-willow.png` | ✓ |
+| AMC0092 | Muffy | Card | Animal Crossing | `04D10001-009E0502` | `AMC0092-muffy.png` | ✓ |
+| AMC0093 | Peanut | Card | Animal Crossing | `04DD0001-00A20502` | `AMC0093-peanut.png` | ✓ |
+| AMC0094 | Mint | Card | Animal Crossing | `04E60001-00820502` | `AMC0094-mint.png` | ✓ |
+| AMC0095 | Poppy | Card | Animal Crossing | `04EC0001-00770502` | `AMC0095-poppy.png` | ✓ |
+| AMC0096 | Sheldon | Card | Animal Crossing | `04ED0001-00620502` | `AMC0096-sheldon.png` | ✓ |
+| AMC0097 | Bangle | Card | Animal Crossing | `04FD0001-007B0502` | `AMC0097-bangle.png` | ✓ |
+| AMC0098 | Leonardo | Card | Animal Crossing | `04FE0001-00590502` | `AMC0098-leonardo.png` | ✓ |
+| AMC0099 | Chief | Card | Animal Crossing | `050B0001-00990502` | `AMC0099-chief.png` | ✓ |
+| AMC0100 | Kyle | Card | Animal Crossing | `05150001-005B0502` | `AMC0100-kyle.png` | ✓ |
+| AMC0101 | Isabelle - Character Parfait | Card | Animal Crossing | `01810001-01D40502` | `AMC0101-isabelle-character-parfait.png` | ✓ |
+| AMC0102 | Isabelle - Winter | Card | Animal Crossing | `01810101-00B40502` | `AMC0102-isabelle-winter.png` | ✓ |
+| AMC0103 | K.K. Slider | Card | Animal Crossing | `01820001-00A80502` | `AMC0103-k-k-slider.png` | ✓ |
+| AMC0104 | Tommy - Uniform | Card | Animal Crossing | `01860101-00AF0502` | `AMC0104-tommy-uniform.png` | ✓ |
+| AMC0105 | Labelle | Card | Animal Crossing | `01890001-00AB0502` | `AMC0105-labelle.png` | ✓ |
+| AMC0106 | Reese | Card | Animal Crossing | `018A0001-00A90502` | `AMC0106-reese.png` | ✓ |
+| AMC0107 | Don Resetti | Card | Animal Crossing | `018F0001-00B30502` | `AMC0107-don-resetti.png` | ✓ |
+| AMC0108 | Kicks | Card | Animal Crossing | `01940001-00AA0502` | `AMC0108-kicks.png` | ✓ |
+| AMC0109 | Porter | Card | Animal Crossing | `01950001-00B00502` | `AMC0109-porter.png` | ✓ |
+| AMC0110 | Leila | Card | Animal Crossing | `01980001-00B10502` | `AMC0110-leila.png` | ✓ |
+| AMC0111 | Chip | Card | Animal Crossing | `019A0001-00B70502` | `AMC0111-chip.png` | ✓ |
+| AMC0112 | Nat | Card | Animal Crossing | `019B0001-00B60502` | `AMC0112-nat.png` | ✓ |
+| AMC0113 | Copper | Card | Animal Crossing | `019D0001-00AC0502` | `AMC0113-copper.png` | ✓ |
+| AMC0114 | Booker | Card | Animal Crossing | `019E0001-00AD0502` | `AMC0114-booker.png` | ✓ |
+| AMC0115 | Jack | Card | Animal Crossing | `01AD0001-00B80502` | `AMC0115-jack.png` | ✓ |
+| AMC0116 | Shrunk | Card | Animal Crossing | `01B10001-00B20502` | `AMC0116-shrunk.png` | ✓ |
+| AMC0117 | Blanca | Card | Animal Crossing | `01B30001-00B50502` | `AMC0117-blanca.png` | ✓ |
+| AMC0118 | Katie | Card | Animal Crossing | `01B60001-00AE0502` | `AMC0118-katie.png` | ✓ |
+| AMC0119 | Pango | Card | Animal Crossing | `02020001-01030502` | `AMC0119-pango.png` | ✓ |
+| AMC0120 | Teddy | Card | Animal Crossing | `02140001-00E40502` | `AMC0120-teddy.png` | ✓ |
+| AMC0121 | Groucho | Card | Animal Crossing | `021A0001-00DA0502` | `AMC0121-groucho.png` | ✓ |
+| AMC0122 | Charlise | Card | Animal Crossing | `02200001-00FD0502` | `AMC0122-charlise.png` | ✓ |
+| AMC0123 | Jay | Card | Animal Crossing | `022D0001-00F20502` | `AMC0123-jay.png` | ✓ |
+| AMC0124 | Lucha | Card | Animal Crossing | `023C0001-00BD0502` | `AMC0124-lucha.png` | ✓ |
+| AMC0125 | Peck | Card | Animal Crossing | `023E0001-00D10502` | `AMC0125-peck.png` | ✓ |
+| AMC0126 | Coach | Card | Animal Crossing | `02510001-00C10502` | `AMC0126-coach.png` | ✓ |
+| AMC0127 | Vic | Card | Animal Crossing | `02520001-00FE0502` | `AMC0127-vic.png` | ✓ |
+| AMC0128 | Olivia | Card | Animal Crossing | `02600001-00D20502` | `AMC0128-olivia.png` | ✓ |
+| AMC0129 | Kid Cat | Card | Animal Crossing | `02670001-01080502` | `AMC0129-kid-cat.png` | ✓ |
+| AMC0130 | Kitty | Card | Animal Crossing | `026B0001-00E90502` | `AMC0130-kitty.png` | ✓ |
+| AMC0131 | Tom | Card | Animal Crossing | `026C0001-00C30502` | `AMC0131-tom.png` | ✓ |
+| AMC0132 | Felicity | Card | Animal Crossing | `026E0001-00BA0502` | `AMC0132-felicity.png` | ✓ |
+| AMC0133 | Ankha | Card | Animal Crossing | `02700001-00FF0502` | `AMC0133-ankha.png` | ✓ |
+| AMC0134 | Poncho | Card | Animal Crossing | `027F0001-00B90502` | `AMC0134-poncho.png` | ✓ |
+| AMC0135 | Vladimir | Card | Animal Crossing | `02830001-00C70502` | `AMC0135-vladimir.png` | ✓ |
+| AMC0136 | Pekoe | Card | Animal Crossing | `028B0001-00E30502` | `AMC0136-pekoe.png` | ✓ |
+| AMC0137 | Benedict | Card | Animal Crossing | `029A0001-00EE0502` | `AMC0137-benedict.png` | ✓ |
+| AMC0138 | Egbert | Card | Animal Crossing | `029B0001-00CB0502` | `AMC0138-egbert.png` | ✓ |
+| AMC0139 | Tipper | Card | Animal Crossing | `02B20001-00C40502` | `AMC0139-tipper.png` | ✓ |
+| AMC0140 | Alfonso | Card | Animal Crossing | `02C30001-00DC0502` | `AMC0140-alfonso.png` | ✓ |
+| AMC0141 | Sly | Card | Animal Crossing | `02C90001-00CD0502` | `AMC0141-sly.png` | ✓ |
+| AMC0142 | Zell | Card | Animal Crossing | `02D80001-00E20502` | `AMC0142-zell.png` | ✓ |
+| AMC0143 | Fuchsia | Card | Animal Crossing | `02DC0001-00BE0502` | `AMC0143-fuchsia.png` | ✓ |
+| AMC0144 | Beau | Card | Animal Crossing | `02DD0001-00EA0502` | `AMC0144-beau.png` | ✓ |
+| AMC0145 | Butch | Card | Animal Crossing | `02EB0001-00DE0502` | `AMC0145-butch.png` | ✓ |
+| AMC0146 | Cookie | Card | Animal Crossing | `02F20001-00CC0502` | `AMC0146-cookie.png` | ✓ |
+| AMC0147 | Marcel | Card | Animal Crossing | `02F90001-01020502` | `AMC0147-marcel.png` | ✓ |
+| AMC0148 | Pate | Card | Animal Crossing | `03090001-00C60502` | `AMC0148-pate.png` | ✓ |
+| AMC0149 | Drake | Card | Animal Crossing | `03100001-00F80502` | `AMC0149-drake.png` | ✓ |
+| AMC0150 | Scoot | Card | Animal Crossing | `03110001-00D60502` | `AMC0150-scoot.png` | ✓ |
+| AMC0151 | Big Top | Card | Animal Crossing | `03250001-010A0502` | `AMC0151-big-top.png` | ✓ |
+| AMC0152 | Tia | Card | Animal Crossing | `032D0001-00BC0502` | `AMC0152-tia.png` | ✓ |
+| AMC0153 | Camofrog | Card | Animal Crossing | `033B0001-00FA0502` | `AMC0153-camofrog.png` | ✓ |
+| AMC0154 | Drift | Card | Animal Crossing | `033C0001-01000502` | `AMC0154-drift.png` | ✓ |
+| AMC0155 | Prince | Card | Animal Crossing | `03440001-00C50502` | `AMC0155-prince.png` | ✓ |
+| AMC0156 | Nan | Card | Animal Crossing | `03570001-00EB0502` | `AMC0156-nan.png` | ✓ |
+| AMC0157 | Kidd | Card | Animal Crossing | `035D0001-00C90502` | `AMC0157-kidd.png` | ✓ |
+| AMC0158 | Cesar | Card | Animal Crossing | `03690001-00D30502` | `AMC0158-cesar.png` | ✓ |
+| AMC0159 | Rocket | Card | Animal Crossing | `03720001-010B0502` | `AMC0159-rocket.png` | ✓ |
+| AMC0160 | Rodney | Card | Animal Crossing | `03810001-00D50502` | `AMC0160-rodney.png` | ✓ |
+| AMC0161 | Hamphrey | Card | Animal Crossing | `03850001-01060502` | `AMC0161-hamphrey.png` | ✓ |
+| AMC0162 | Harry | Card | Animal Crossing | `03980001-00BF0502` | `AMC0162-harry.png` | ✓ |
+| AMC0163 | Savannah | Card | Animal Crossing | `03A60001-00C80502` | `AMC0163-savannah.png` | ✓ |
+| AMC0164 | Ed | Card | Animal Crossing | `03AA0001-00E60502` | `AMC0164-ed.png` | ✓ |
+| AMC0165 | Julian | Card | Animal Crossing | `03B10001-00F00502` | `AMC0165-julian.png` | ✓ |
+| AMC0166 | Alice | Card | Animal Crossing | `03BD0001-00F90502` | `AMC0166-alice.png` | ✓ |
+| AMC0167 | Ozzie | Card | Animal Crossing | `03C10001-00BB0502` | `AMC0167-ozzie.png` | ✓ |
+| AMC0168 | Kitt | Card | Animal Crossing | `03D10001-00C20502` | `AMC0168-kitt.png` | ✓ |
+| AMC0169 | Mathilda | Card | Animal Crossing | `03D20001-00E50502` | `AMC0169-mathilda.png` | ✓ |
+| AMC0170 | Bud | Card | Animal Crossing | `03E60001-00EC0502` | `AMC0170-bud.png` | ✓ |
+| AMC0171 | Nana | Card | Animal Crossing | `03FA0001-00D00502` | `AMC0171-nana.png` | ✓ |
+| AMC0172 | Flip | Card | Animal Crossing | `03FF0001-00F40502` | `AMC0172-flip.png` | ✓ |
+| AMC0173 | Anicotti | Card | Animal Crossing | `04160001-00FB0502` | `AMC0173-anicotti.png` | ✓ |
+| AMC0174 | Broccolo | Card | Animal Crossing | `04180001-00D80502` | `AMC0174-broccolo.png` | ✓ |
+| AMC0175 | Moose | Card | Animal Crossing | `041A0001-00E00502` | `AMC0175-moose.png` | ✓ |
+| AMC0176 | Bettina | Card | Animal Crossing | `041B0001-00F10502` | `AMC0176-bettina.png` | ✓ |
+| AMC0177 | Gladys | Card | Animal Crossing | `04370001-01050502` | `AMC0177-gladys.png` | ✓ |
+| AMC0178 | Phoebe | Card | Animal Crossing | `04400001-00CA0502` | `AMC0178-phoebe.png` | ✓ |
+| AMC0179 | Avery | Card | Animal Crossing | `04500001-00CF0502` | `AMC0179-avery.png` | ✓ |
+| AMC0180 | Keaton | Card | Animal Crossing | `04530001-01040502` | `AMC0180-keaton.png` | ✓ |
+| AMC0181 | Hopper | Card | Animal Crossing | `04620001-00F60502` | `AMC0181-hopper.png` | ✓ |
+| AMC0182 | Gwen | Card | Animal Crossing | `04640001-00C00502` | `AMC0182-gwen.png` | ✓ |
+| AMC0183 | Sprinkle | Card | Animal Crossing | `046D0001-00F30502` | `AMC0183-sprinkle.png` | ✓ |
+| AMC0184 | Hugh | Card | Animal Crossing | `047B0001-00F50502` | `AMC0184-hugh.png` | ✓ |
+| AMC0185 | Chops | Card | Animal Crossing | `04860001-00FC0502` | `AMC0185-chops.png` | ✓ |
+| AMC0186 | Agnes | Card | Animal Crossing | `04890001-00EF0502` | `AMC0186-agnes.png` | ✓ |
+| AMC0187 | Coco | Card | Animal Crossing | `04960001-00D90502` | `AMC0187-coco.png` | ✓ |
+| AMC0188 | Gabi | Card | Animal Crossing | `04990001-00DF0502` | `AMC0188-gabi.png` | ✓ |
+| AMC0189 | Ruby | Card | Animal Crossing | `049D0001-00ED0502` | `AMC0189-ruby.png` | ✓ |
+| AMC0190 | Carmen | Card | Animal Crossing | `04A40001-00D40502` | `AMC0190-carmen.png` | ✓ |
+| AMC0191 | Rhonda | Card | Animal Crossing | `04B30001-00DD0502` | `AMC0191-rhonda.png` | ✓ |
+| AMC0192 | Vesta | Card | Animal Crossing | `04C50001-01010502` | `AMC0192-vesta.png` | ✓ |
+| AMC0193 | Wendy | Card | Animal Crossing | `04CE0001-00DB0502` | `AMC0193-wendy.png` | ✓ |
+| AMC0194 | Timbra | Card | Animal Crossing | `04CF0001-00E10502` | `AMC0194-timbra.png` | ✓ |
+| AMC0195 | Blaire | Card | Animal Crossing | `04DE0001-00CE0502` | `AMC0195-blaire.png` | ✓ |
+| AMC0196 | Filbert | Card | Animal Crossing | `04DF0001-00E80502` | `AMC0196-filbert.png` | ✓ |
+| AMC0197 | Pecan | Card | Animal Crossing | `04E00001-00F70502` | `AMC0197-pecan.png` | ✓ |
+| AMC0198 | Agent S | Card | Animal Crossing | `04E20001-01090502` | `AMC0198-agent-s.png` | ✓ |
+| AMC0199 | Bianca | Card | Animal Crossing | `05000001-00E70502` | `AMC0199-bianca.png` | ✓ |
+| AMC0200 | Whitney | Card | Animal Crossing | `050E0001-00D70502` | `AMC0200-whitney.png` | ✓ |
+| AMC0201 | Freya | Card | Animal Crossing | `05100001-01070502` | `AMC0201-freya.png` | ✓ |
+| AMC0202 | Rosie - Amiibo Festival | Card | Animal Crossing | `025F0001-01D70502` | `AMC0202-rosie-amiibo-festival.png` | ✓ |
+| AMC0203 | Stitches - Amiibo Festival | Card | Animal Crossing | `02820001-01D60502` | `AMC0203-stitches-amiibo-festival.png` | ✓ |
+| AMC0204 | Goldie - Amiibo Festival | Card | Animal Crossing | `02EA0001-01D50502` | `AMC0204-goldie-amiibo-festival.png` | ✓ |
+| AMC0205 | Isabelle - Kimono | Card | Animal Crossing | `01810201-011A0502` | `AMC0205-isabelle-kimono.png` | ✓ |
+| AMC0206 | Tom Nook - Jacket | Card | Animal Crossing | `01830101-010E0502` | `AMC0206-tom-nook-jacket.png` | ✓ |
+| AMC0207 | Timmy - Full Apron | Card | Animal Crossing | `01850201-01170502` | `AMC0207-timmy-full-apron.png` | ✓ |
+| AMC0208 | Mabel | Card | Animal Crossing | `01880001-01120502` | `AMC0208-mabel.png` | ✓ |
+| AMC0209 | Cyrus | Card | Animal Crossing | `018B0001-01150502` | `AMC0209-cyrus.png` | ✓ |
+| AMC0210 | Digby - Raincoat | Card | Animal Crossing | `018C0101-01180502` | `AMC0210-digby-raincoat.png` | ✓ |
+| AMC0211 | Rover | Card | Animal Crossing | `018D0001-010C0502` | `AMC0211-rover.png` | ✓ |
+| AMC0212 | Don Resetti - Without Hat | Card | Animal Crossing | `018F0101-01190502` | `AMC0212-don-resetti-without-hat.png` | ✓ |
+| AMC0213 | Blathers | Card | Animal Crossing | `01920001-010D0502` | `AMC0213-blathers.png` | ✓ |
+| AMC0214 | Grams | Card | Animal Crossing | `01990001-01160502` | `AMC0214-grams.png` | ✓ |
+| AMC0215 | Pete | Card | Animal Crossing | `019F0001-01110502` | `AMC0215-pete.png` | ✓ |
+| AMC0216 | Pelly | Card | Animal Crossing | `01A00001-010F0502` | `AMC0216-pelly.png` | ✓ |
+| AMC0217 | Phyllis | Card | Animal Crossing | `01A10001-01100502` | `AMC0217-phyllis.png` | ✓ |
+| AMC0218 | Wendell | Card | Animal Crossing | `01A70001-01140502` | `AMC0218-wendell.png` | ✓ |
+| AMC0219 | Franklin | Card | Animal Crossing | `01AE0001-011B0502` | `AMC0219-franklin.png` | ✓ |
+| AMC0220 | Jingle | Card | Animal Crossing | `01AF0001-011C0502` | `AMC0220-jingle.png` | ✓ |
+| AMC0221 | Leif | Card | Animal Crossing | `01B40001-01130502` | `AMC0221-leif.png` | ✓ |
+| AMC0222 | Antonio | Card | Animal Crossing | `02010001-016A0502` | `AMC0222-antonio.png` | ✓ |
+| AMC0223 | Paula | Card | Animal Crossing | `021E0001-01230502` | `AMC0223-paula.png` | ✓ |
+| AMC0224 | Beardo | Card | Animal Crossing | `02210001-013C0502` | `AMC0224-beardo.png` | ✓ |
+| AMC0225 | Klaus | Card | Animal Crossing | `02220001-01440502` | `AMC0225-klaus.png` | ✓ |
+| AMC0226 | Anchovy | Card | Animal Crossing | `022F0001-011E0502` | `AMC0226-anchovy.png` | ✓ |
+| AMC0227 | Sparro | Card | Animal Crossing | `023F0001-01660502` | `AMC0227-sparro.png` | ✓ |
+| AMC0228 | Rodeo | Card | Animal Crossing | `024B0001-01260502` | `AMC0228-rodeo.png` | ✓ |
+| AMC0229 | Mitzi | Card | Animal Crossing | `025E0001-01250502` | `AMC0229-mitzi.png` | ✓ |
+| AMC0230 | Tangy | Card | Animal Crossing | `02620001-01370502` | `AMC0230-tangy.png` | ✓ |
+| AMC0231 | Moe | Card | Animal Crossing | `02650001-01540502` | `AMC0231-moe.png` | ✓ |
+| AMC0232 | Tabby | Card | Animal Crossing | `02690001-011F0502` | `AMC0232-tabby.png` | ✓ |
+| AMC0233 | Stinky | Card | Animal Crossing | `026A0001-01460502` | `AMC0233-stinky.png` | ✓ |
+| AMC0234 | Merry | Card | Animal Crossing | `026D0001-013F0502` | `AMC0234-merry.png` | ✓ |
+| AMC0235 | Maple | Card | Animal Crossing | `027E0001-01690502` | `AMC0235-maple.png` | ✓ |
+| AMC0236 | Kody | Card | Animal Crossing | `02810001-01200502` | `AMC0236-kody.png` | ✓ |
+| AMC0237 | Chester | Card | Animal Crossing | `028C0001-013E0502` | `AMC0237-chester.png` | ✓ |
+| AMC0238 | Ava | Card | Animal Crossing | `029E0001-013D0502` | `AMC0238-ava.png` | ✓ |
+| AMC0239 | Ken | Card | Animal Crossing | `02A60001-01240502` | `AMC0239-ken.png` | ✓ |
+| AMC0240 | Del | Card | Animal Crossing | `02C70001-01220502` | `AMC0240-del.png` | ✓ |
+| AMC0241 | Drago | Card | Animal Crossing | `02CB0001-01360502` | `AMC0241-drago.png` | ✓ |
+| AMC0242 | Bam | Card | Animal Crossing | `02D70001-01300502` | `AMC0242-bam.png` | ✓ |
+| AMC0243 | Deirdre | Card | Animal Crossing | `02DA0001-01330502` | `AMC0243-deirdre.png` | ✓ |
+| AMC0244 | Biskit | Card | Animal Crossing | `02ED0001-015A0502` | `AMC0244-biskit.png` | ✓ |
+| AMC0245 | Daisy | Card | Animal Crossing | `02F10001-01450502` | `AMC0245-daisy.png` | ✓ |
+| AMC0246 | Mac | Card | Animal Crossing | `02F80001-01380502` | `AMC0246-mac.png` | ✓ |
+| AMC0247 | Joey | Card | Animal Crossing | `03080001-014D0502` | `AMC0247-joey.png` | ✓ |
+| AMC0248 | Freckles | Card | Animal Crossing | `030E0001-012F0502` | `AMC0248-freckles.png` | ✓ |
+| AMC0249 | Derwin | Card | Animal Crossing | `030F0001-016D0502` | `AMC0249-derwin.png` | ✓ |
+| AMC0250 | Miranda | Card | Animal Crossing | `03130001-01210502` | `AMC0250-miranda.png` | ✓ |
+| AMC0251 | Eloise | Card | Animal Crossing | `03260001-01390502` | `AMC0251-eloise.png` | ✓ |
+| AMC0252 | Tucker | Card | Animal Crossing | `032C0001-01480502` | `AMC0252-tucker.png` | ✓ |
+| AMC0253 | Lily | Card | Animal Crossing | `03380001-011D0502` | `AMC0253-lily.png` | ✓ |
+| AMC0254 | Wart Jr. | Card | Animal Crossing | `033D0001-013A0502` | `AMC0254-wart-jr.png` | ✓ |
+| AMC0255 | Cousteau | Card | Animal Crossing | `03420001-01280502` | `AMC0255-cousteau.png` | ✓ |
+| AMC0256 | Diva | Card | Animal Crossing | `034A0001-01430502` | `AMC0256-diva.png` | ✓ |
+| AMC0257 | Chevre | Card | Animal Crossing | `03560001-01350502` | `AMC0257-chevre.png` | ✓ |
+| AMC0258 | Velma | Card | Animal Crossing | `035C0001-01290502` | `AMC0258-velma.png` | ✓ |
+| AMC0259 | Violet | Card | Animal Crossing | `03700001-015D0502` | `AMC0259-violet.png` | ✓ |
+| AMC0260 | Hans | Card | Animal Crossing | `03730001-01340502` | `AMC0260-hans.png` | ✓ |
+| AMC0261 | Hamlet | Card | Animal Crossing | `037E0001-01560502` | `AMC0261-hamlet.png` | ✓ |
+| AMC0262 | Soleil | Card | Animal Crossing | `03820001-016B0502` | `AMC0262-soleil.png` | ✓ |
+| AMC0263 | Bubbles | Card | Animal Crossing | `03920001-01270502` | `AMC0263-bubbles.png` | ✓ |
+| AMC0264 | Buck | Card | Animal Crossing | `03A40001-014F0502` | `AMC0264-buck.png` | ✓ |
+| AMC0265 | Victoria | Card | Animal Crossing | `03A50001-015B0502` | `AMC0265-victoria.png` | ✓ |
+| AMC0266 | Colton | Card | Animal Crossing | `03AF0001-012C0502` | `AMC0266-colton.png` | ✓ |
+| AMC0267 | Canberra | Card | Animal Crossing | `03C40001-012B0502` | `AMC0267-canberra.png` | ✓ |
+| AMC0268 | Lyman | Card | Animal Crossing | `03C50001-015C0502` | `AMC0268-lyman.png` | ✓ |
+| AMC0269 | Astrid | Card | Animal Crossing | `03D60001-01570502` | `AMC0269-astrid.png` | ✓ |
+| AMC0270 | Rooney | Card | Animal Crossing | `03DA0001-01510502` | `AMC0270-rooney.png` | ✓ |
+| AMC0271 | Elvis | Card | Animal Crossing | `03E70001-012A0502` | `AMC0271-elvis.png` | ✓ |
+| AMC0272 | Tammi | Card | Animal Crossing | `03FC0001-01470502` | `AMC0272-tammi.png` | ✓ |
+| AMC0273 | Monty | Card | Animal Crossing | `03FD0001-01580502` | `AMC0273-monty.png` | ✓ |
+| AMC0274 | Dora | Card | Animal Crossing | `040C0001-01590502` | `AMC0274-dora.png` | ✓ |
+| AMC0275 | Bree | Card | Animal Crossing | `040F0001-01500502` | `AMC0275-bree.png` | ✓ |
+| AMC0276 | Greta | Card | Animal Crossing | `041C0001-01410502` | `AMC0276-greta.png` | ✓ |
+| AMC0277 | Chadder | Card | Animal Crossing | `041E0001-015F0502` | `AMC0277-chadder.png` | ✓ |
+| AMC0278 | Marina | Card | Animal Crossing | `042A0001-012D0502` | `AMC0278-marina.png` | ✓ |
+| AMC0279 | Blanche | Card | Animal Crossing | `043E0001-01490502` | `AMC0279-blanche.png` | ✓ |
+| AMC0280 | Flora | Card | Animal Crossing | `043F0001-01550502` | `AMC0280-flora.png` | ✓ |
+| AMC0281 | Apollo | Card | Animal Crossing | `044B0001-016C0502` | `AMC0281-apollo.png` | ✓ |
+| AMC0282 | Frank | Card | Animal Crossing | `04510001-015E0502` | `AMC0282-frank.png` | ✓ |
+| AMC0283 | Cube | Card | Animal Crossing | `04610001-01610502` | `AMC0283-cube.png` | ✓ |
+| AMC0284 | Friga | Card | Animal Crossing | `04630001-01310502` | `AMC0284-friga.png` | ✓ |
+| AMC0285 | Boomer | Card | Animal Crossing | `04690001-01640502` | `AMC0285-boomer.png` | ✓ |
+| AMC0286 | Curly | Card | Animal Crossing | `04780001-01630502` | `AMC0286-curly.png` | ✓ |
+| AMC0287 | Spork/Crackle | Card | Animal Crossing | `047D0001-012E0502` | `AMC0287-spork-crackle.png` | ✓ |
+| AMC0288 | Gala | Card | Animal Crossing | `04850001-014C0502` | `AMC0288-gala.png` | ✓ |
+| AMC0289 | Gaston | Card | Animal Crossing | `04980001-014A0502` | `AMC0289-gaston.png` | ✓ |
+| AMC0290 | Pippy | Card | Animal Crossing | `049A0001-014E0502` | `AMC0290-pippy.png` | ✓ |
+| AMC0291 | Genji | Card | Animal Crossing | `049C0001-01400502` | `AMC0291-genji.png` | ✓ |
+| AMC0292 | Francine | Card | Animal Crossing | `04A00001-016E0502` | `AMC0292-francine.png` | ✓ |
+| AMC0293 | Chrissy | Card | Animal Crossing | `04A10001-016F0502` | `AMC0293-chrissy.png` | ✓ |
+| AMC0294 | Merengue | Card | Animal Crossing | `04B90001-01600502` | `AMC0294-merengue.png` | ✓ |
+| AMC0295 | Baabara | Card | Animal Crossing | `04C60001-01670502` | `AMC0295-baabara.png` | ✓ |
+| AMC0296 | Curlos | Card | Animal Crossing | `04CD0001-01520502` | `AMC0296-curlos.png` | ✓ |
+| AMC0297 | Caroline | Card | Animal Crossing | `04E30001-01650502` | `AMC0297-caroline.png` | ✓ |
+| AMC0298 | Ricky | Card | Animal Crossing | `04E70001-01320502` | `AMC0298-ricky.png` | ✓ |
+| AMC0299 | Marshal | Card | Animal Crossing | `04EE0001-014B0502` | `AMC0299-marshal.png` | ✓ |
+| AMC0300 | Hazel | Card | Animal Crossing | `04EF0001-013B0502` | `AMC0300-hazel.png` | ✓ |
+| AMC0301 | Rolf | Card | Animal Crossing | `04FA0001-01680502` | `AMC0301-rolf.png` | ✓ |
+| AMC0302 | Claudia | Card | Animal Crossing | `04FF0001-01620502` | `AMC0302-claudia.png` | ✓ |
+| AMC0303 | Wolfgang | Card | Animal Crossing | `050D0001-01420502` | `AMC0303-wolfgang.png` | ✓ |
+| AMC0304 | Skye | Card | Animal Crossing | `05140001-01530502` | `AMC0304-skye.png` | ✓ |
+| AMC0305 | K. K. Slider - Pikopuri | Card | Animal Crossing | `01820001-01D80502` | `AMC0305-k-k-slider-pikopuri.png` | ✓ |
+| AMC0307 | Isabelle - Dress | Card | Animal Crossing | `01810301-01700502` | `AMC0307-isabelle-dress.png` | ✓ |
+| AMC0308 | Timmy - Suit | Card | Animal Crossing | `01850401-01790502` | `AMC0308-timmy-suit.png` | ✓ |
+| AMC0309 | Tommy - Suit | Card | Animal Crossing | `01860301-01750502` | `AMC0309-tommy-suit.png` | ✓ |
+| AMC0310 | Resetti - Without Hat | Card | Animal Crossing | `018E0101-01780502` | `AMC0310-resetti-without-hat.png` | ✓ |
+| AMC0311 | Brewster | Card | Animal Crossing | `01900001-01710502` | `AMC0311-brewster.png` | ✓ |
+| AMC0312 | Celeste | Card | Animal Crossing | `01930001-01740502` | `AMC0312-celeste.png` | ✓ |
+| AMC0313 | Leilani | Card | Animal Crossing | `01970001-01770502` | `AMC0313-leilani.png` | ✓ |
+| AMC0314 | Phineas | Card | Animal Crossing | `019C0001-01730502` | `AMC0314-phineas.png` | ✓ |
+| AMC0315 | Gulliver | Card | Animal Crossing | `01A20001-017D0502` | `AMC0315-gulliver.png` | ✓ |
+| AMC0316 | Katrina | Card | Animal Crossing | `01A50001-01720502` | `AMC0316-katrina.png` | ✓ |
+| AMC0317 | Redd - Shirt | Card | Animal Crossing | `01A80101-017E0502` | `AMC0317-redd-shirt.png` | ✓ |
+| AMC0318 | Gracie | Card | Animal Crossing | `01A90001-01760502` | `AMC0318-gracie.png` | ✓ |
+| AMC0319 | Pave | Card | Animal Crossing | `01AB0001-017C0502` | `AMC0319-pave.png` | ✓ |
+| AMC0320 | Zipper | Card | Animal Crossing | `01AC0001-017F0502` | `AMC0320-zipper.png` | ✓ |
+| AMC0321 | Shrunk - Loud Jacket | Card | Animal Crossing | `01B10101-017B0502` | `AMC0321-shrunk-loud-jacket.png` | ✓ |
+| AMC0322 | Lottie - Black Skirt And Bow | Card | Animal Crossing | `01C10101-017A0502` | `AMC0322-lottie-black-skirt-and-bow.png` | ✓ |
+| AMC0323 | Anabelle | Card | Animal Crossing | `02030001-019A0502` | `AMC0323-anabelle.png` | ✓ |
+| AMC0324 | Olaf | Card | Animal Crossing | `02090001-019F0502` | `AMC0324-olaf.png` | ✓ |
+| AMC0325 | Pinky | Card | Animal Crossing | `02150001-01820502` | `AMC0325-pinky.png` | ✓ |
+| AMC0326 | Chow | Card | Animal Crossing | `02170001-01B30502` | `AMC0326-chow.png` | ✓ |
+| AMC0327 | Grizzly | Card | Animal Crossing | `021D0001-01CD0502` | `AMC0327-grizzly.png` | ✓ |
+| AMC0328 | Robin | Card | Animal Crossing | `022E0001-01D30502` | `AMC0328-robin.png` | ✓ |
+| AMC0329 | Twiggy | Card | Animal Crossing | `02300001-01D20502` | `AMC0329-twiggy.png` | ✓ |
+| AMC0330 | Jacques | Card | Animal Crossing | `023D0001-01B50502` | `AMC0330-jacques.png` | ✓ |
+| AMC0331 | Angus | Card | Animal Crossing | `024A0001-01D10502` | `AMC0331-angus.png` | ✓ |
+| AMC0332 | Rosie | Card | Animal Crossing | `025F0001-01C50502` | `AMC0332-rosie.png` | ✓ |
+| AMC0333 | Purrl | Card | Animal Crossing | `02640001-01AC0502` | `AMC0333-purrl.png` | ✓ |
+| AMC0334 | Lolly | Card | Animal Crossing | `026F0001-01900502` | `AMC0334-lolly.png` | ✓ |
+| AMC0335 | Rudy | Card | Animal Crossing | `02710001-019B0502` | `AMC0335-rudy.png` | ✓ |
+| AMC0336 | Katt | Card | Animal Crossing | `02720001-01860502` | `AMC0336-katt.png` | ✓ |
+| AMC0337 | Stitches | Card | Animal Crossing | `02820001-01810502` | `AMC0337-stitches.png` | ✓ |
+| AMC0338 | Barold | Card | Animal Crossing | `028D0001-01BD0502` | `AMC0338-barold.png` | ✓ |
+| AMC0339 | Tammy | Card | Animal Crossing | `028E0001-019E0502` | `AMC0339-tammy.png` | ✓ |
+| AMC0340 | Becky | Card | Animal Crossing | `02A20001-01BA0502` | `AMC0340-becky.png` | ✓ |
+| AMC0341 | Broffina | Card | Animal Crossing | `02A50001-018C0502` | `AMC0341-broffina.png` | ✓ |
+| AMC0342 | Naomi | Card | Animal Crossing | `02B80001-019C0502` | `AMC0342-naomi.png` | ✓ |
+| AMC0343 | Gayle | Card | Animal Crossing | `02CA0001-01CA0502` | `AMC0343-gayle.png` | ✓ |
+| AMC0344 | Bruce | Card | Animal Crossing | `02D90001-01C80502` | `AMC0344-bruce.png` | ✓ |
+| AMC0345 | Erik | Card | Animal Crossing | `02DF0001-01910502` | `AMC0345-erik.png` | ✓ |
+| AMC0346 | Goldie | Card | Animal Crossing | `02EA0001-01800502` | `AMC0346-goldie.png` | ✓ |
+| AMC0347 | Lucky | Card | Animal Crossing | `02EC0001-01C40502` | `AMC0347-lucky.png` | ✓ |
+| AMC0348 | Bones | Card | Animal Crossing | `02EE0001-01990502` | `AMC0348-bones.png` | ✓ |
+| AMC0349 | Shep | Card | Animal Crossing | `02FC0001-018F0502` | `AMC0349-shep.png` | ✓ |
+| AMC0350 | Maelle | Card | Animal Crossing | `030A0001-01C70502` | `AMC0350-maelle.png` | ✓ |
+| AMC0351 | Pompom | Card | Animal Crossing | `030C0001-01B80502` | `AMC0351-pompom.png` | ✓ |
+| AMC0352 | Mallary | Card | Animal Crossing | `030D0001-01840502` | `AMC0352-mallary.png` | ✓ |
+| AMC0353 | Gloria | Card | Animal Crossing | `03160001-01C00502` | `AMC0353-gloria.png` | ✓ |
+| AMC0354 | Dizzy | Card | Animal Crossing | `03240001-01890502` | `AMC0354-dizzy.png` | ✓ |
+| AMC0355 | Margie | Card | Animal Crossing | `03270001-01C30502` | `AMC0355-margie.png` | ✓ |
+| AMC0356 | Ribbot | Card | Animal Crossing | `03390001-01B10502` | `AMC0356-ribbot.png` | ✓ |
+| AMC0357 | Frobert | Card | Animal Crossing | `033A0001-01CC0502` | `AMC0357-frobert.png` | ✓ |
+| AMC0358 | Puddles | Card | Animal Crossing | `033E0001-01A20502` | `AMC0358-puddles.png` | ✓ |
+| AMC0359 | Croque | Card | Animal Crossing | `03490001-018D0502` | `AMC0359-croque.png` | ✓ |
+| AMC0360 | Pashmina | Card | Animal Crossing | `035E0001-018E0502` | `AMC0360-pashmina.png` | ✓ |
+| AMC0361 | Peewee | Card | Animal Crossing | `036A0001-019D0502` | `AMC0361-peewee.png` | ✓ |
+| AMC0362 | Boone | Card | Animal Crossing | `036B0001-018B0502` | `AMC0362-boone.png` | ✓ |
+| AMC0363 | Apple | Card | Animal Crossing | `037F0001-01AA0502` | `AMC0363-apple.png` | ✓ |
+| AMC0364 | Graham | Card | Animal Crossing | `03800001-01870502` | `AMC0364-graham.png` | ✓ |
+| AMC0365 | Rocco | Card | Animal Crossing | `03900001-01850502` | `AMC0365-rocco.png` | ✓ |
+| AMC0366 | Hippeux | Card | Animal Crossing | `03990001-01C20502` | `AMC0366-hippeux.png` | ✓ |
+| AMC0367 | Elmer | Card | Animal Crossing | `03A70001-01A10502` | `AMC0367-elmer.png` | ✓ |
+| AMC0368 | Peaches | Card | Animal Crossing | `03AC0001-01880502` | `AMC0368-peaches.png` | ✓ |
+| AMC0369 | Annalise | Card | Animal Crossing | `03AD0001-01B20502` | `AMC0369-annalise.png` | ✓ |
+| AMC0370 | Papi | Card | Animal Crossing | `03B00001-01A90502` | `AMC0370-papi.png` | ✓ |
+| AMC0371 | Melba | Card | Animal Crossing | `03BE0001-01980502` | `AMC0371-melba.png` | ✓ |
+| AMC0372 | Sydney | Card | Animal Crossing | `03BF0001-01BC0502` | `AMC0372-sydney.png` | ✓ |
+| AMC0373 | Sylvia | Card | Animal Crossing | `03D70001-01B40502` | `AMC0373-sylvia.png` | ✓ |
+| AMC0374 | Walt | Card | Animal Crossing | `03D90001-01A50502` | `AMC0374-walt.png` | ✓ |
+| AMC0375 | Mott | Card | Animal Crossing | `03EC0001-01830502` | `AMC0375-mott.png` | ✓ |
+| AMC0376 | Rory | Card | Animal Crossing | `03ED0001-01A30502` | `AMC0376-rory.png` | ✓ |
+| AMC0377 | Simon | Card | Animal Crossing | `03FB0001-01CF0502` | `AMC0377-simon.png` | ✓ |
+| AMC0378 | Elise | Card | Animal Crossing | `03FE0001-01A40502` | `AMC0378-elise.png` | ✓ |
+| AMC0379 | Rod | Card | Animal Crossing | `04110001-01AB0502` | `AMC0379-rod.png` | ✓ |
+| AMC0380 | Rizzo | Card | Animal Crossing | `04150001-01BB0502` | `AMC0380-rizzo.png` | ✓ |
+| AMC0381 | Penelope | Card | Animal Crossing | `041D0001-018A0502` | `AMC0381-penelope.png` | ✓ |
+| AMC0382 | Zucker | Card | Animal Crossing | `042B0001-01AF0502` | `AMC0382-zucker.png` | ✓ |
+| AMC0383 | Queenie | Card | Animal Crossing | `04360001-01940502` | `AMC0383-queenie.png` | ✓ |
+| AMC0384 | Cranston | Card | Animal Crossing | `043C0001-01CB0502` | `AMC0384-cranston.png` | ✓ |
+| AMC0385 | Pierce | Card | Animal Crossing | `044D0001-01930502` | `AMC0385-pierce.png` | ✓ |
+| AMC0386 | Celia | Card | Animal Crossing | `04540001-01AE0502` | `AMC0386-celia.png` | ✓ |
+| AMC0387 | Aurora | Card | Animal Crossing | `045F0001-01A80502` | `AMC0387-aurora.png` | ✓ |
+| AMC0388 | Iggly | Card | Animal Crossing | `046A0001-01D00502` | `AMC0388-iggly.png` | ✓ |
+| AMC0389 | Tex | Card | Animal Crossing | `046B0001-01970502` | `AMC0389-tex.png` | ✓ |
+| AMC0390 | Lucy | Card | Animal Crossing | `047C0001-01A00502` | `AMC0390-lucy.png` | ✓ |
+| AMC0391 | Peggy | Card | Animal Crossing | `04830001-01B00502` | `AMC0391-peggy.png` | ✓ |
+| AMC0392 | Kevin | Card | Animal Crossing | `04870001-01BF0502` | `AMC0392-kevin.png` | ✓ |
+| AMC0393 | Dotty | Card | Animal Crossing | `04950001-01920502` | `AMC0393-dotty.png` | ✓ |
+| AMC0394 | Doc | Card | Animal Crossing | `049E0001-01B70502` | `AMC0394-doc.png` | ✓ |
+| AMC0395 | OHare | Card | Animal Crossing | `04A30001-01C90502` | `AMC0395-ohare.png` | ✓ |
+| AMC0396 | Mira | Card | Animal Crossing | `04A70001-01A60502` | `AMC0396-mira.png` | ✓ |
+| AMC0397 | Tank | Card | Animal Crossing | `04B20001-01B90502` | `AMC0397-tank.png` | ✓ |
+| AMC0398 | Frita | Card | Animal Crossing | `04D00001-01960502` | `AMC0398-frita.png` | ✓ |
+| AMC0399 | Pietro | Card | Animal Crossing | `04D20001-01A70502` | `AMC0399-pietro.png` | ✓ |
+| AMC0400 | Nibbles | Card | Animal Crossing | `04E10001-01BE0502` | `AMC0400-nibbles.png` | ✓ |
+| AMC0401 | Sally | Card | Animal Crossing | `04E40001-01B60502` | `AMC0401-sally.png` | ✓ |
+| AMC0402 | Static | Card | Animal Crossing | `04E50001-01AD0502` | `AMC0402-static.png` | ✓ |
+| AMC0403 | Cally | Card | Animal Crossing | `04E80001-01CE0502` | `AMC0403-cally.png` | ✓ |
+| AMC0404 | Rowan | Card | Animal Crossing | `04FB0001-01C60502` | `AMC0404-rowan.png` | ✓ |
+| AMC0405 | Lobo | Card | Animal Crossing | `050C0001-01C10502` | `AMC0405-lobo.png` | ✓ |
+| AMC0406 | Fang | Card | Animal Crossing | `05110001-01950502` | `AMC0406-fang.png` | ✓ |
+| AMC0407 | Snooty | Card | Animal Crossing | `02060001-03120502` | `AMC0407-snooty.png` | ✓ |
+| AMC0408 | Ursala | Card | Animal Crossing | `021C0001-02F70502` | `AMC0408-ursala.png` | ✓ |
+| AMC0409 | Ike | Card | Animal Crossing | `021F0001-03170502` | `AMC0409-ike.png` | ✓ |
+| AMC0410 | Piper | Card | Animal Crossing | `02320001-02EA0502` | `AMC0410-piper.png` | ✓ |
+| AMC0411 | Admiral | Card | Animal Crossing | `02330001-03060502` | `AMC0411-admiral.png` | ✓ |
+| AMC0412 | Jacob | Card | Animal Crossing | `02380001-02F80502` | `AMC0412-jacob.png` | ✓ |
+| AMC0413 | Stu | Card | Animal Crossing | `024D0001-02F60502` | `AMC0413-stu.png` | ✓ |
+| AMC0414 | Murphy | Card | Animal Crossing | `02840001-02FE0502` | `AMC0414-murphy.png` | ✓ |
+| AMC0415 | Olive | Card | Animal Crossing | `02860001-03130502` | `AMC0415-olive.png` | ✓ |
+| AMC0416 | June | Card | Animal Crossing | `028A0001-02E90502` | `AMC0416-june.png` | ✓ |
+| AMC0417 | Marty | Card | Animal Crossing | `028F0101-031A0502` | `AMC0417-marty.png` | ✓ |
+| AMC0418 | Plucky | Card | Animal Crossing | `02A30001-02FF0502` | `AMC0418-plucky.png` | ✓ |
+| AMC0419 | Norma | Card | Animal Crossing | `02B70001-030F0502` | `AMC0419-norma.png` | ✓ |
+| AMC0420 | Boots | Card | Animal Crossing | `02C50001-03080502` | `AMC0420-boots.png` | ✓ |
+| AMC0421 | Chelsea | Card | Animal Crossing | `02E00101-031D0502` | `AMC0421-chelsea.png` | ✓ |
+| AMC0422 | Maddie | Card | Animal Crossing | `02F30001-02F90502` | `AMC0422-maddie.png` | ✓ |
+| AMC0423 | Bea | Card | Animal Crossing | `02F40001-03050502` | `AMC0423-bea.png` | ✓ |
+| AMC0424 | Weber | Card | Animal Crossing | `03120001-03090502` | `AMC0424-weber.png` | ✓ |
+| AMC0425 | Ketchup | Card | Animal Crossing | `03140001-02F40502` | `AMC0425-ketchup.png` | ✓ |
+| AMC0426 | Paolo | Card | Animal Crossing | `03280001-02EB0502` | `AMC0426-paolo.png` | ✓ |
+| AMC0427 | Ellie | Card | Animal Crossing | `032A0001-03070502` | `AMC0427-ellie.png` | ✓ |
+| AMC0428 | Chai | Card | Animal Crossing | `032E0101-031C0502` | `AMC0428-chai.png` | ✓ |
+| AMC0429 | Tad | Card | Animal Crossing | `03410001-030E0502` | `AMC0429-tad.png` | ✓ |
+| AMC0430 | Huck | Card | Animal Crossing | `03430001-02EF0502` | `AMC0430-huck.png` | ✓ |
+| AMC0431 | Raddle | Card | Animal Crossing | `03470001-03020502` | `AMC0431-raddle.png` | ✓ |
+| AMC0432 | Billy | Card | Animal Crossing | `03580001-02FA0502` | `AMC0432-billy.png` | ✓ |
+| AMC0433 | Louie | Card | Animal Crossing | `036D0001-03040502` | `AMC0433-louie.png` | ✓ |
+| AMC0434 | Boyd | Card | Animal Crossing | `036E0001-02FB0502` | `AMC0434-boyd.png` | ✓ |
+| AMC0435 | Rilla | Card | Animal Crossing | `03740101-03190502` | `AMC0435-rilla.png` | ✓ |
+| AMC0436 | Bitty | Card | Animal Crossing | `03950001-02FC0502` | `AMC0436-bitty.png` | ✓ |
+| AMC0437 | Cleo | Card | Animal Crossing | `03AB0001-03160502` | `AMC0437-cleo.png` | ✓ |
+| AMC0438 | Gonzo | Card | Animal Crossing | `03C00001-03100502` | `AMC0438-gonzo.png` | ✓ |
+| AMC0439 | Carrie | Card | Animal Crossing | `03D30001-02F30502` | `AMC0439-carrie.png` | ✓ |
+| AMC0440 | Rex | Card | Animal Crossing | `03E80001-02F50502` | `AMC0440-rex.png` | ✓ |
+| AMC0441 | Leopold | Card | Animal Crossing | `03EA0001-030B0502` | `AMC0441-leopold.png` | ✓ |
+| AMC0442 | Candi | Card | Animal Crossing | `04140001-030A0502` | `AMC0442-candi.png` | ✓ |
+| AMC0443 | Sandy | Card | Animal Crossing | `04380001-03000502` | `AMC0443-sandy.png` | ✓ |
+| AMC0444 | Sprocket | Card | Animal Crossing | `04390001-03110502` | `AMC0444-sprocket.png` | ✓ |
+| AMC0445 | Julia | Card | Animal Crossing | `043B0001-03030502` | `AMC0445-julia.png` | ✓ |
+| AMC0446 | Buzz | Card | Animal Crossing | `044E0001-03150502` | `AMC0446-buzz.png` | ✓ |
+| AMC0447 | Wade | Card | Animal Crossing | `04680001-02F20502` | `AMC0447-wade.png` | ✓ |
+| AMC0448 | Boris | Card | Animal Crossing | `04810001-02F10502` | `AMC0448-boris.png` | ✓ |
+| AMC0449 | Maggie | Card | Animal Crossing | `04820001-02FD0502` | `AMC0449-maggie.png` | ✓ |
+| AMC0450 | Claude | Card | Animal Crossing | `049F0001-03010502` | `AMC0450-claude.png` | ✓ |
+| AMC0451 | Hopkins | Card | Animal Crossing | `04A20001-02E80502` | `AMC0451-hopkins.png` | ✓ |
+| AMC0452 | Toby | Card | Animal Crossing | `04A80101-031E0502` | `AMC0452-toby.png` | ✓ |
+| AMC0453 | Spike | Card | Animal Crossing | `04B40001-030C0502` | `AMC0453-spike.png` | ✓ |
+| AMC0454 | Hornsby | Card | Animal Crossing | `04B60001-02EC0502` | `AMC0454-hornsby.png` | ✓ |
+| AMC0455 | Stella | Card | Animal Crossing | `04C80001-02ED0502` | `AMC0455-stella.png` | ✓ |
+| AMC0456 | Cashmere | Card | Animal Crossing | `04C90001-030D0502` | `AMC0456-cashmere.png` | ✓ |
+| AMC0457 | Étoile | Card | Animal Crossing | `04D30101-031B0502` | `AMC0457-toile.png` | ✓ |
+| AMC0458 | Tasha | Card | Animal Crossing | `04EA0001-03180502` | `AMC0458-tasha.png` | ✓ |
+| AMC0459 | Sylvana | Card | Animal Crossing | `04EB0001-02F00502` | `AMC0459-sylvana.png` | ✓ |
+| AMC0460 | Tybalt | Card | Animal Crossing | `04FC0001-02EE0502` | `AMC0460-tybalt.png` | ✓ |
+| AMC0461 | Dobie | Card | Animal Crossing | `050F0001-03140502` | `AMC0461-dobie.png` | ✓ |
+| AMC0462 | Vivian | Card | Animal Crossing | `05130001-02E70502` | `AMC0462-vivian.png` | ✓ |
+| AMC0567 | Timmy & Tommy | Card | Animal Crossing | `01840501-03A90502` | `AMC0567-timmy-tommy.png` | ✓ |
+| AMC0568 | Isabelle (Series 5) | Card | Animal Crossing | `01810401-03AA0502` | `AMC0568-isabelle-series-5.png` | ✓ |
+| AMC0569 | Isabelle - Sweater | Card | Animal Crossing | `01810501-03BF0502` | `AMC0569-isabelle-sweater.png` | ✓ |
+| AMC0570 | K.K. Slider (Series 5) | Card | Animal Crossing | `01820001-03B20502` | `AMC0570-k-k-slider-series-5.png` | ✓ |
+| AMC0571 | Tom Nook (Series 5) | Card | Animal Crossing | `01830201-03A80502` | `AMC0571-tom-nook-series-5.png` | ✓ |
+| AMC0572 | Tom Nook - Coat | Card | Animal Crossing | `01830301-03BE0502` | `AMC0572-tom-nook-coat.png` | ✓ |
+| AMC0573 | Sable (Series 5) | Card | Animal Crossing | `01870001-03B00502` | `AMC0573-sable-series-5.png` | ✓ |
+| AMC0574 | Mabel (Series 5) | Card | Animal Crossing | `01880001-03AF0502` | `AMC0574-mabel-series-5.png` | ✓ |
+| AMC0575 | Label | Card | Animal Crossing | `01890101-03B10502` | `AMC0575-label.png` | ✓ |
+| AMC0576 | Blathers (Series 5) | Card | Animal Crossing | `01920001-03AD0502` | `AMC0576-blathers-series-5.png` | ✓ |
+| AMC0577 | Celeste (Series 5) | Card | Animal Crossing | `01930001-03AE0502` | `AMC0577-celeste-series-5.png` | ✓ |
+| AMC0578 | Kicks (Series 5) | Card | Animal Crossing | `01940001-03B60502` | `AMC0578-kicks-series-5.png` | ✓ |
+| AMC0579 | Gulliver (Series 5) | Card | Animal Crossing | `01A20001-03B90502` | `AMC0579-gulliver-series-5.png` | ✓ |
+| AMC0580 | Saharah (Series 5) | Card | Animal Crossing | `01A60001-03B70502` | `AMC0580-saharah-series-5.png` | ✓ |
+| AMC0581 | Lottie - Island | Card | Animal Crossing | `01C10201-03BB0502` | `AMC0581-lottie-island.png` | ✓ |
+| AMC0582 | Orville | Card | Animal Crossing | `0A000001-03AB0502` | `AMC0582-orville.png` | ✓ |
+| AMC0583 | Wilbur | Card | Animal Crossing | `0A010001-03AC0502` | `AMC0583-wilbur.png` | ✓ |
+| AMC0584 | C.J. | Card | Animal Crossing | `0A020001-03B30502` | `AMC0584-c-j.png` | ✓ |
+| AMC0585 | Flick | Card | Animal Crossing | `0A030001-03B40502` | `AMC0585-flick.png` | ✓ |
+| AMC0586 | Daisy Mae | Card | Animal Crossing | `0A040001-03B50502` | `AMC0586-daisy-mae.png` | ✓ |
+| AMC0587 | Harvey | Card | Animal Crossing | `0A050001-03B80502` | `AMC0587-harvey.png` | ✓ |
+| AMC0588 | Wisp | Card | Animal Crossing | `0A060001-03BA0502` | `AMC0588-wisp.png` | ✓ |
+| AMC0589 | Niko | Card | Animal Crossing | `0A070001-03BC0502` | `AMC0589-niko.png` | ✓ |
+| AMC0590 | Wardell | Card | Animal Crossing | `0A080001-03BD0502` | `AMC0590-wardell.png` | ✓ |
+| AMC0591 | Sherb | Card | Animal Crossing | `0A090001-03C00502` | `AMC0591-sherb.png` | ✓ |
+| AMC0592 | Megan | Card | Animal Crossing | `0A0A0001-03C10502` | `AMC0592-megan.png` | ✓ |
+| AMC0593 | Dom | Card | Animal Crossing | `0A0B0001-03C20502` | `AMC0593-dom.png` | ✓ |
+| AMC0594 | Audie | Card | Animal Crossing | `0A0C0001-03C30502` | `AMC0594-audie.png` | ✓ |
+| AMC0595 | Cyd | Card | Animal Crossing | `0A0D0001-03C40502` | `AMC0595-cyd.png` | ✓ |
+| AMC0596 | Judy | Card | Animal Crossing | `0A0E0001-03C50502` | `AMC0596-judy.png` | ✓ |
+| AMC0597 | Raymond | Card | Animal Crossing | `0A0F0001-03C60502` | `AMC0597-raymond.png` | ✓ |
+| AMC0598 | Reneigh | Card | Animal Crossing | `0A100001-03C70502` | `AMC0598-reneigh.png` | ✓ |
+| AMC0599 | Sasha | Card | Animal Crossing | `0A110001-03C80502` | `AMC0599-sasha.png` | ✓ |
+| AMC0600 | Ione | Card | Animal Crossing | `0A120001-03C90502` | `AMC0600-ione.png` | ✓ |
+| AMC0601 | Tiansheng | Card | Animal Crossing | `0A130001-03CA0502` | `AMC0601-tiansheng.png` | ✓ |
+| AMC0602 | Shino | Card | Animal Crossing | `0A140001-03CB0502` | `AMC0602-shino.png` | ✓ |
+| AMC0603 | Marlo | Card | Animal Crossing | `0A150001-03CC0502` | `AMC0603-marlo.png` | ✓ |
+| AMC0604 | Petri | Card | Animal Crossing | `0A160001-03CD0502` | `AMC0604-petri.png` | ✓ |
+| AMC0605 | Cephalobot | Card | Animal Crossing | `0A170001-03CE0502` | `AMC0605-cephalobot.png` | ✓ |
+| AMC0606 | Quinn | Card | Animal Crossing | `0A180001-03CF0502` | `AMC0606-quinn.png` | ✓ |
+| AMC0607 | Chabwick | Card | Animal Crossing | `0A190001-03D00502` | `AMC0607-chabwick.png` | ✓ |
+| AMC0608 | Zoe | Card | Animal Crossing | `0A1A0001-03D10502` | `AMC0608-zoe.png` | ✓ |
+| AMC0609 | Ace | Card | Animal Crossing | `0A1B0001-03D20502` | `AMC0609-ace.png` | ✓ |
+| AMC0610 | Rio | Card | Animal Crossing | `0A1C0001-03D30502` | `AMC0610-rio.png` | ✓ |
+| AMC0611 | Frett | Card | Animal Crossing | `0A1D0001-03D40502` | `AMC0611-frett.png` | ✓ |
+| AMC0612 | Azalea | Card | Animal Crossing | `0A1E0001-03D50502` | `AMC0612-azalea.png` | ✓ |
+| AMC0613 | Roswell | Card | Animal Crossing | `0A1F0001-03D60502` | `AMC0613-roswell.png` | ✓ |
+| AMC0614 | Faith | Card | Animal Crossing | `0A200001-03D70502` | `AMC0614-faith.png` | ✓ |
+| AMF0070 | Isabelle - Winter Outfit | Figure | Animal Crossing | `01810100-023F0502` | `AMF0070-isabelle-winter-outfit.png` | ✓ |
+| AMF0071 | K. K. Slider | Figure | Animal Crossing | `01820000-02400502` | `AMF0071-k-k-slider.png` | ✓ |
+| AMF0072 | Tom Nook | Figure | Animal Crossing | `01830000-02420502` | `AMF0072-tom-nook.png` | ✓ |
+| AMF0073 | Mabel | Figure | Animal Crossing | `01880000-02410502` | `AMF0073-mabel.png` | ✓ |
+| AMF0074 | Reese | Figure | Animal Crossing | `018A0000-02450502` | `AMF0074-reese.png` | ✓ |
+| AMF0075 | Cyrus | Figure | Animal Crossing | `018B0000-02460502` | `AMF0075-cyrus.png` | ✓ |
+| AMF0076 | Digby | Figure | Animal Crossing | `018C0000-02430502` | `AMF0076-digby.png` | ✓ |
+| AMF0077 | Lottie | Figure | Animal Crossing | `01C10000-02440502` | `AMF0077-lottie.png` | ✓ |
+| AMF0079 | Resetti | Figure | Animal Crossing | `018E0000-02490502` | `AMF0079-resetti.png` | ✓ |
+| AMF0080 | Blathers | Figure | Animal Crossing | `01920000-02470502` | `AMF0080-blathers.png` | ✓ |
+| AMF0081 | Celeste | Figure | Animal Crossing | `01930000-02480502` | `AMF0081-celeste.png` | ✓ |
+| AMF0082 | Kicks | Figure | Animal Crossing | `01940000-024A0502` | `AMF0082-kicks.png` | ✓ |
+| AMF0086 | Isabelle - Summer Outfit | Figure | Animal Crossing | `01810000-024B0502` | `AMF0086-isabelle-summer-outfit.png` | ✓ |
+| AMF0087 | Timmy & Tommy | Figure | Animal Crossing | `01840000-024D0502` | `AMF0087-timmy-tommy.png` | ✓ |
+| AMF0088 | Rover | Figure | Animal Crossing | `018D0000-024C0502` | `AMF0088-rover.png` | ✓ |
+| AMF0089 | Kapp'n | Figure | Animal Crossing | `01960000-024E0502` | `AMF0089-kapp-n.png` | ✓ |
 
 ### BoxBoy! (1)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Qbby | Qbby | BoxBoy! | Figure | `1f400000-035e1002` | `amiibo/qbby-boxboy.png` | — |
+| AMF0118 | Qbby | Figure | BoxBoy! | `1F400000-035E1002` | `AMF0118-qbby.png` | ✓ |
 
 ### Chibi-Robo! (1)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Chibi Robo | Chibi-Robo | Chibi Robo | Figure | `22c00000-003a0202` | `amiibo/chibi-robo-chibi-robo.png` | — |
+| AMF0066 | Chibi Robo | Figure | Chibi-Robo! | `22C00000-003A0202` | `AMF0066-chibi-robo.png` | ✓ |
 
 ### Diablo (1)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Loot Goblin | Loot Goblin | Diablo | Figure | `38c00000-03911602` | `amiibo/loot-goblin-diablo.png` | — |
+| AMF0163 | Loot Goblin | Figure | Diablo | `38C00000-03911602` | `AMF0163-loot-goblin.png` | ✓ |
 
 ### Donkey Kong (1)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Donkey Kong & Pauline | Donkey Kong | Super Mario | Figure | `00080100-042f1a02` | `amiibo/donkey-kong-and-pauline-donkey-kong.png` | — |
+| AMF0235 | Donkey Kong & Pauline | Figure | Super Mario | `00080100-042F1A02` | `AMF0235-donkey-kong-pauline.png` | ✓ |
 
 ### Fire Emblem (4)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Alm | Alm | Fire Emblem | Figure | `21060000-03601202` | `amiibo/alm-fire-emblem.png` | — |
-| Celica | Celica | Fire Emblem | Figure | `21070000-03611202` | `amiibo/celica-fire-emblem.png` | — |
-| Chrom | Chrom | Fire Emblem | Figure | `21080000-036f1202` | `amiibo/chrom-fire-emblem.png` | — |
-| Tiki | Tiki | Fire Emblem | Figure | `21090000-03701202` | `amiibo/tiki-fire-emblem.png` | — |
+| AMF0124 | Alm | Figure | Fire Emblem | `21060000-03601202` | `AMF0124-alm.png` | ✓ |
+| AMF0125 | Celica | Figure | Fire Emblem | `21070000-03611202` | `AMF0125-celica.png` | ✓ |
+| AMF0141 | Chrom | Figure | Fire Emblem | `21080000-036F1202` | `AMF0141-chrom.png` | ✓ |
+| AMF0142 | Tiki | Figure | Fire Emblem | `21090000-03701202` | `AMF0142-tiki.png` | ✓ |
 
 ### Kirby (4)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| King Dedede | King Dedede | Kirby | Figure | `1f020000-02560c02` | `amiibo/king-dedede-kirby.png` | — |
-| Kirby | Kirby | Kirby | Figure | `1f000000-02540c02` | `amiibo/kirby-kirby.png` | — |
-| Meta Knight | Meta Knight | Kirby | Figure | `1f010000-02550c02` | `amiibo/meta-knight-kirby.png` | — |
-| Waddle Dee | Waddle Dee | Kirby | Figure | `1f030000-02570c02` | `amiibo/waddle-dee-kirby.png` | — |
+| AMF0092 | Kirby | Figure | Kirby | `1F000000-02540C02` | `AMF0092-kirby.png` | ✓ |
+| AMF0093 | Meta Knight | Figure | Kirby | `1F010000-02550C02` | `AMF0093-meta-knight.png` | ✓ |
+| AMF0094 | King Dedede | Figure | Kirby | `1F020000-02560C02` | `AMF0094-king-dedede.png` | ✓ |
+| AMF0095 | Waddle Dee | Figure | Kirby | `1F030000-02570C02` | `AMF0095-waddle-dee.png` | ✓ |
 
 ### Kirby Air Riders (2)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Bandana Waddle Dee | Waddle Dee | Kirby | Figure | `1f030100-04c91e03` | `amiibo/bandana-waddle-dee-kirby-air-riders.png` | — |
-| Kirby | Kirby | Kirby | Figure | `1f000000-04c41e03` | `amiibo/kirby-kirby-air-riders.png` | — |
-
-### Legend Of Zelda (26)
-
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
-|---|---|---|---|---|---|---|
-| 8-Bit Link | Link | The Legend of Zelda | Figure | `01000000-034f0902` | `amiibo/8-bit-link-legend-of-zelda.png` | — |
-| Bokoblin | Bokoblin | The Legend of Zelda | Figure | `01410000-035c0902` | `amiibo/bokoblin-legend-of-zelda.png` | — |
-| Daruk | Daruk | The Legend of Zelda | Figure | `01050000-03580902` | `amiibo/daruk-legend-of-zelda.png` | — |
-| Ganondorf - Tears of the Kingdom | Ganon | The Legend of Zelda | Figure | `01020100-041a0902` | `amiibo/ganondorf-tears-of-the-kingdom-legend-of-zelda.png` | — |
-| Guardian | Guardian | The Legend of Zelda | Figure | `01400000-03550902` | `amiibo/guardian-legend-of-zelda.png` | — |
-| Link - Archer | Link | The Legend of Zelda | Figure | `01000000-03530902` | `amiibo/link-archer-legend-of-zelda.png` | — |
-| Link - Link's Awakening | Link | The Legend of Zelda | Figure | `01000000-03990902` | `amiibo/link-links-awakening-legend-of-zelda.png` | — |
-| Link - Majora's Mask | Link | The Legend of Zelda | Figure | `01000000-034c0902` | `amiibo/link-majoras-mask-legend-of-zelda.png` | — |
-| Link - Ocarina of Time | Link | The Legend of Zelda | Figure | `01000000-034b0902` | `amiibo/link-ocarina-of-time-legend-of-zelda.png` | — |
-| Link - Rider | Link | The Legend of Zelda | Figure | `01000000-03540902` | `amiibo/link-rider-legend-of-zelda.png` | — |
-| Link - Skyward Sword | Link | The Legend of Zelda | Figure | `01000000-034e0902` | `amiibo/link-skyward-sword-legend-of-zelda.png` | — |
-| Link - Tears of the Kingdom | Link | The Legend of Zelda | Figure | `01000000-04180902` | `amiibo/link-tears-of-the-kingdom-legend-of-zelda.png` | — |
-| Link - Twilight Princess | Link | The Legend of Zelda | Figure | `01000000-034d0902` | `amiibo/link-twilight-princess-legend-of-zelda.png` | — |
-| Midna & Wolf Link | Midna | The Legend of Zelda | Figure | `01030000-024f0902` | `amiibo/midna-and-wolf-link-legend-of-zelda.png` | — |
-| Mipha | Mipha | The Legend of Zelda | Figure | `01070000-035a0902` | `amiibo/mipha-legend-of-zelda.png` | — |
-| Revali | Revali | The Legend of Zelda | Figure | `01080000-035b0902` | `amiibo/revali-legend-of-zelda.png` | — |
-| Riju | Riju | The Legend of Zelda | Figure | `01090000-04a30902` | `amiibo/riju-legend-of-zelda.png` | — |
-| Sidon | Sidon | The Legend of Zelda | Figure | `010a0000-04a40902` | `amiibo/sidon-legend-of-zelda.png` | — |
-| Toon Link - The Wind Waker | Link | The Legend of Zelda | Figure | `01000100-03500902` | `amiibo/toon-link-the-wind-waker-legend-of-zelda.png` | — |
-| Toon Zelda - The Wind Waker | Zelda | The Legend of Zelda | Figure | `01010000-03520902` | `amiibo/toon-zelda-the-wind-waker-legend-of-zelda.png` | — |
-| Tulin | Tulin | The Legend of Zelda | Figure | `010b0000-04a50902` | `amiibo/tulin-legend-of-zelda.png` | — |
-| Urbosa | Urbosa | The Legend of Zelda | Figure | `01060000-03590902` | `amiibo/urbosa-legend-of-zelda.png` | — |
-| Yunobo | Yunobo | The Legend of Zelda | Figure | `010c0000-04a60902` | `amiibo/yunobo-legend-of-zelda.png` | — |
-| Zelda | Zelda | The Legend of Zelda | Figure | `01010000-03560902` | `amiibo/zelda-legend-of-zelda.png` | — |
-| Zelda & Loftwing | Zelda | The Legend of Zelda | Figure | `01010300-04140902` | `amiibo/zelda-and-loftwing-legend-of-zelda.png` | — |
-| Zelda - Tears of the Kingdom | Zelda | The Legend of Zelda | Figure | `01010000-04190902` | `amiibo/zelda-tears-of-the-kingdom-legend-of-zelda.png` | — |
+| AMF0238 | Kirby | Figure | Kirby | `1F000000-04C41E03` | `AMF0238-kirby.png` | ✓ |
+| AMF0239 | Bandana Waddle Dee | Figure | Kirby | `1F030100-04C91E03` | `AMF0239-bandana-waddle-dee.png` | ✓ |
 
 ### Mario Sports Superstars (90)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Baby Luigi - Baseball | Baby Luigi | Mario Sports Superstars | Card | `09cd0201-02ab0e02` | `amiibo/baby-luigi-baseball-mario-sports-superstars.png` | — |
-| Baby Luigi - Golf | Baby Luigi | Mario Sports Superstars | Card | `09cd0401-02ad0e02` | `amiibo/baby-luigi-golf-mario-sports-superstars.png` | — |
-| Baby Luigi - Horse Racing | Baby Luigi | Mario Sports Superstars | Card | `09cd0501-02ae0e02` | `amiibo/baby-luigi-horse-racing-mario-sports-superstars.png` | — |
-| Baby Luigi - Soccer | Baby Luigi | Mario Sports Superstars | Card | `09cd0101-02aa0e02` | `amiibo/baby-luigi-soccer-mario-sports-superstars.png` | — |
-| Baby Luigi - Tennis | Baby Luigi | Mario Sports Superstars | Card | `09cd0301-02ac0e02` | `amiibo/baby-luigi-tennis-mario-sports-superstars.png` | — |
-| Baby Mario - Baseball | Baby Mario | Mario Sports Superstars | Card | `09cc0201-02a60e02` | `amiibo/baby-mario-baseball-mario-sports-superstars.png` | — |
-| Baby Mario - Golf | Baby Mario | Mario Sports Superstars | Card | `09cc0401-02a80e02` | `amiibo/baby-mario-golf-mario-sports-superstars.png` | — |
-| Baby Mario - Horse Racing | Baby Mario | Mario Sports Superstars | Card | `09cc0501-02a90e02` | `amiibo/baby-mario-horse-racing-mario-sports-superstars.png` | — |
-| Baby Mario - Soccer | Baby Mario | Mario Sports Superstars | Card | `09cc0101-02a50e02` | `amiibo/baby-mario-soccer-mario-sports-superstars.png` | — |
-| Baby Mario - Tennis | Baby Mario | Mario Sports Superstars | Card | `09cc0301-02a70e02` | `amiibo/baby-mario-tennis-mario-sports-superstars.png` | — |
-| Birdo - Baseball | Birdo | Mario Sports Superstars | Card | `09ce0201-02b00e02` | `amiibo/birdo-baseball-mario-sports-superstars.png` | — |
-| Birdo - Golf | Birdo | Mario Sports Superstars | Card | `09ce0401-02b20e02` | `amiibo/birdo-golf-mario-sports-superstars.png` | — |
-| Birdo - Horse Racing | Birdo | Mario Sports Superstars | Card | `09ce0501-02b30e02` | `amiibo/birdo-horse-racing-mario-sports-superstars.png` | — |
-| Birdo - Soccer | Birdo | Mario Sports Superstars | Card | `09ce0101-02af0e02` | `amiibo/birdo-soccer-mario-sports-superstars.png` | — |
-| Birdo - Tennis | Birdo | Mario Sports Superstars | Card | `09ce0301-02b10e02` | `amiibo/birdo-tennis-mario-sports-superstars.png` | — |
-| Boo - Baseball | Boo | Mario Sports Superstars | Card | `09cb0201-02a10e02` | `amiibo/boo-baseball-mario-sports-superstars.png` | — |
-| Boo - Golf | Boo | Mario Sports Superstars | Card | `09cb0401-02a30e02` | `amiibo/boo-golf-mario-sports-superstars.png` | — |
-| Boo - Horse Racing | Boo | Mario Sports Superstars | Card | `09cb0501-02a40e02` | `amiibo/boo-horse-racing-mario-sports-superstars.png` | — |
-| Boo - Soccer | Boo | Mario Sports Superstars | Card | `09cb0101-02a00e02` | `amiibo/boo-soccer-mario-sports-superstars.png` | — |
-| Boo - Tennis | Boo | Mario Sports Superstars | Card | `09cb0301-02a20e02` | `amiibo/boo-tennis-mario-sports-superstars.png` | — |
-| Bowser - Baseball | Bowser | Mario Sports Superstars | Card | `09c90201-02970e02` | `amiibo/bowser-baseball-mario-sports-superstars.png` | — |
-| Bowser - Golf | Bowser | Mario Sports Superstars | Card | `09c90401-02990e02` | `amiibo/bowser-golf-mario-sports-superstars.png` | — |
-| Bowser - Horse Racing | Bowser | Mario Sports Superstars | Card | `09c90501-029a0e02` | `amiibo/bowser-horse-racing-mario-sports-superstars.png` | — |
-| Bowser - Soccer | Bowser | Mario Sports Superstars | Card | `09c90101-02960e02` | `amiibo/bowser-soccer-mario-sports-superstars.png` | — |
-| Bowser - Tennis | Bowser | Mario Sports Superstars | Card | `09c90301-02980e02` | `amiibo/bowser-tennis-mario-sports-superstars.png` | — |
-| Bowser Jr. - Baseball | Bowser Jr. | Mario Sports Superstars | Card | `09ca0201-029c0e02` | `amiibo/bowser-jr-baseball-mario-sports-superstars.png` | — |
-| Bowser Jr. - Golf | Bowser Jr. | Mario Sports Superstars | Card | `09ca0401-029e0e02` | `amiibo/bowser-jr-golf-mario-sports-superstars.png` | — |
-| Bowser Jr. - Horse Racing | Bowser Jr. | Mario Sports Superstars | Card | `09ca0501-029f0e02` | `amiibo/bowser-jr-horse-racing-mario-sports-superstars.png` | — |
-| Bowser Jr. - Soccer | Bowser Jr. | Mario Sports Superstars | Card | `09ca0101-029b0e02` | `amiibo/bowser-jr-soccer-mario-sports-superstars.png` | — |
-| Bowser Jr. - Tennis | Bowser Jr. | Mario Sports Superstars | Card | `09ca0301-029d0e02` | `amiibo/bowser-jr-tennis-mario-sports-superstars.png` | — |
-| Daisy - Baseball | Daisy | Mario Sports Superstars | Card | `09c30201-02790e02` | `amiibo/daisy-baseball-mario-sports-superstars.png` | — |
-| Daisy - Golf | Daisy | Mario Sports Superstars | Card | `09c30401-027b0e02` | `amiibo/daisy-golf-mario-sports-superstars.png` | — |
-| Daisy - Horse Racing | Daisy | Mario Sports Superstars | Card | `09c30501-027c0e02` | `amiibo/daisy-horse-racing-mario-sports-superstars.png` | — |
-| Daisy - Soccer | Daisy | Mario Sports Superstars | Card | `09c30101-02780e02` | `amiibo/daisy-soccer-mario-sports-superstars.png` | — |
-| Daisy - Tennis | Daisy | Mario Sports Superstars | Card | `09c30301-027a0e02` | `amiibo/daisy-tennis-mario-sports-superstars.png` | — |
-| Diddy Kong - Baseball | Diddy Kong | Mario Sports Superstars | Card | `09c80201-02920e02` | `amiibo/diddy-kong-baseball-mario-sports-superstars.png` | — |
-| Diddy Kong - Golf | Diddy Kong | Mario Sports Superstars | Card | `09c80401-02940e02` | `amiibo/diddy-kong-golf-mario-sports-superstars.png` | — |
-| Diddy Kong - Horse Racing | Diddy Kong | Mario Sports Superstars | Card | `09c80501-02950e02` | `amiibo/diddy-kong-horse-racing-mario-sports-superstars.png` | — |
-| Diddy Kong - Soccer | Diddy Kong | Mario Sports Superstars | Card | `09c80101-02910e02` | `amiibo/diddy-kong-soccer-mario-sports-superstars.png` | — |
-| Diddy Kong - Tennis | Diddy Kong | Mario Sports Superstars | Card | `09c80301-02930e02` | `amiibo/diddy-kong-tennis-mario-sports-superstars.png` | — |
-| Donkey Kong - Baseball | Donkey Kong | Mario Sports Superstars | Card | `09c70201-028d0e02` | `amiibo/donkey-kong-baseball-mario-sports-superstars.png` | — |
-| Donkey Kong - Golf | Donkey Kong | Mario Sports Superstars | Card | `09c70401-028f0e02` | `amiibo/donkey-kong-golf-mario-sports-superstars.png` | — |
-| Donkey Kong - Horse Racing | Donkey Kong | Mario Sports Superstars | Card | `09c70501-02900e02` | `amiibo/donkey-kong-horse-racing-mario-sports-superstars.png` | — |
-| Donkey Kong - Soccer | Donkey Kong | Mario Sports Superstars | Card | `09c70101-028c0e02` | `amiibo/donkey-kong-soccer-mario-sports-superstars.png` | — |
-| Donkey Kong - Tennis | Donkey Kong | Mario Sports Superstars | Card | `09c70301-028e0e02` | `amiibo/donkey-kong-tennis-mario-sports-superstars.png` | — |
-| Luigi - Baseball | Luigi | Mario Sports Superstars | Card | `09c10201-026f0e02` | `amiibo/luigi-baseball-mario-sports-superstars.png` | — |
-| Luigi - Golf | Luigi | Mario Sports Superstars | Card | `09c10401-02710e02` | `amiibo/luigi-golf-mario-sports-superstars.png` | — |
-| Luigi - Horse Racing | Luigi | Mario Sports Superstars | Card | `09c10501-02720e02` | `amiibo/luigi-horse-racing-mario-sports-superstars.png` | — |
-| Luigi - Soccer | Luigi | Mario Sports Superstars | Card | `09c10101-026e0e02` | `amiibo/luigi-soccer-mario-sports-superstars.png` | — |
-| Luigi - Tennis | Luigi | Mario Sports Superstars | Card | `09c10301-02700e02` | `amiibo/luigi-tennis-mario-sports-superstars.png` | — |
-| Mario - Baseball | Mario | Mario Sports Superstars | Card | `09c00201-026a0e02` | `amiibo/mario-baseball-mario-sports-superstars.png` | — |
-| Mario - Golf | Mario | Mario Sports Superstars | Card | `09c00401-026c0e02` | `amiibo/mario-golf-mario-sports-superstars.png` | — |
-| Mario - Horse Racing | Mario | Mario Sports Superstars | Card | `09c00501-026d0e02` | `amiibo/mario-horse-racing-mario-sports-superstars.png` | — |
-| Mario - Soccer | Mario | Mario Sports Superstars | Card | `09c00101-02690e02` | `amiibo/mario-soccer-mario-sports-superstars.png` | — |
-| Mario - Tennis | Mario | Mario Sports Superstars | Card | `09c00301-026b0e02` | `amiibo/mario-tennis-mario-sports-superstars.png` | — |
-| Metal Mario - Baseball | Metal Mario | Mario Sports Superstars | Card | `09d00201-02ba0e02` | `amiibo/metal-mario-baseball-mario-sports-superstars.png` | — |
-| Metal Mario - Golf | Metal Mario | Mario Sports Superstars | Card | `09d00401-02bc0e02` | `amiibo/metal-mario-golf-mario-sports-superstars.png` | — |
-| Metal Mario - Horse Racing | Metal Mario | Mario Sports Superstars | Card | `09d00501-02bd0e02` | `amiibo/metal-mario-horse-racing-mario-sports-superstars.png` | — |
-| Metal Mario - Soccer | Metal Mario | Mario Sports Superstars | Card | `09d00101-02b90e02` | `amiibo/metal-mario-soccer-mario-sports-superstars.png` | — |
-| Metal Mario - Tennis | Metal Mario | Mario Sports Superstars | Card | `09d00301-02bb0e02` | `amiibo/metal-mario-tennis-mario-sports-superstars.png` | — |
-| Peach - Baseball | Peach | Mario Sports Superstars | Card | `09c20201-02740e02` | `amiibo/peach-baseball-mario-sports-superstars.png` | — |
-| Peach - Golf | Peach | Mario Sports Superstars | Card | `09c20401-02760e02` | `amiibo/peach-golf-mario-sports-superstars.png` | — |
-| Peach - Horse Racing | Peach | Mario Sports Superstars | Card | `09c20501-02770e02` | `amiibo/peach-horse-racing-mario-sports-superstars.png` | — |
-| Peach - Soccer | Peach | Mario Sports Superstars | Card | `09c20101-02730e02` | `amiibo/peach-soccer-mario-sports-superstars.png` | — |
-| Peach - Tennis | Peach | Mario Sports Superstars | Card | `09c20301-02750e02` | `amiibo/peach-tennis-mario-sports-superstars.png` | — |
-| Pink Gold Peach - Baseball | Pink Gold Peach | Mario Sports Superstars | Card | `09d10201-02bf0e02` | `amiibo/pink-gold-peach-baseball-mario-sports-superstars.png` | — |
-| Pink Gold Peach - Golf | Pink Gold Peach | Mario Sports Superstars | Card | `09d10401-02c10e02` | `amiibo/pink-gold-peach-golf-mario-sports-superstars.png` | — |
-| Pink Gold Peach - Horse Racing | Pink Gold Peach | Mario Sports Superstars | Card | `09d10501-02c20e02` | `amiibo/pink-gold-peach-horse-racing-mario-sports-superstars.png` | — |
-| Pink Gold Peach - Soccer | Pink Gold Peach | Mario Sports Superstars | Card | `09d10101-02be0e02` | `amiibo/pink-gold-peach-soccer-mario-sports-superstars.png` | — |
-| Pink Gold Peach - Tennis | Pink Gold Peach | Mario Sports Superstars | Card | `09d10301-02c00e02` | `amiibo/pink-gold-peach-tennis-mario-sports-superstars.png` | — |
-| Rosalina - Baseball | Rosalina | Mario Sports Superstars | Card | `09cf0201-02b50e02` | `amiibo/rosalina-baseball-mario-sports-superstars.png` | — |
-| Rosalina - Golf | Rosalina | Mario Sports Superstars | Card | `09cf0401-02b70e02` | `amiibo/rosalina-golf-mario-sports-superstars.png` | — |
-| Rosalina - Horse Racing | Rosalina | Mario Sports Superstars | Card | `09cf0501-02b80e02` | `amiibo/rosalina-horse-racing-mario-sports-superstars.png` | — |
-| Rosalina - Soccer | Rosalina | Mario Sports Superstars | Card | `09cf0101-02b40e02` | `amiibo/rosalina-soccer-mario-sports-superstars.png` | — |
-| Rosalina - Tennis | Rosalina | Mario Sports Superstars | Card | `09cf0301-02b60e02` | `amiibo/rosalina-tennis-mario-sports-superstars.png` | — |
-| Waluigi - Baseball | Waluigi | Mario Sports Superstars | Card | `09c60201-02880e02` | `amiibo/waluigi-baseball-mario-sports-superstars.png` | — |
-| Waluigi - Golf | Waluigi | Mario Sports Superstars | Card | `09c60401-028a0e02` | `amiibo/waluigi-golf-mario-sports-superstars.png` | — |
-| Waluigi - Horse Racing | Waluigi | Mario Sports Superstars | Card | `09c60501-028b0e02` | `amiibo/waluigi-horse-racing-mario-sports-superstars.png` | — |
-| Waluigi - Soccer | Waluigi | Mario Sports Superstars | Card | `09c60101-02870e02` | `amiibo/waluigi-soccer-mario-sports-superstars.png` | — |
-| Waluigi - Tennis | Waluigi | Mario Sports Superstars | Card | `09c60301-02890e02` | `amiibo/waluigi-tennis-mario-sports-superstars.png` | — |
-| Wario - Baseball | Wario | Mario Sports Superstars | Card | `09c50201-02830e02` | `amiibo/wario-baseball-mario-sports-superstars.png` | — |
-| Wario - Golf | Wario | Mario Sports Superstars | Card | `09c50401-02850e02` | `amiibo/wario-golf-mario-sports-superstars.png` | — |
-| Wario - Horse Racing | Wario | Mario Sports Superstars | Card | `09c50501-02860e02` | `amiibo/wario-horse-racing-mario-sports-superstars.png` | — |
-| Wario - Soccer | Wario | Mario Sports Superstars | Card | `09c50101-02820e02` | `amiibo/wario-soccer-mario-sports-superstars.png` | — |
-| Wario - Tennis | Wario | Mario Sports Superstars | Card | `09c50301-02840e02` | `amiibo/wario-tennis-mario-sports-superstars.png` | — |
-| Yoshi - Baseball | Yoshi | Mario Sports Superstars | Card | `09c40201-027e0e02` | `amiibo/yoshi-baseball-mario-sports-superstars.png` | — |
-| Yoshi - Golf | Yoshi | Mario Sports Superstars | Card | `09c40401-02800e02` | `amiibo/yoshi-golf-mario-sports-superstars.png` | — |
-| Yoshi - Horse Racing | Yoshi | Mario Sports Superstars | Card | `09c40501-02810e02` | `amiibo/yoshi-horse-racing-mario-sports-superstars.png` | — |
-| Yoshi - Soccer | Yoshi | Mario Sports Superstars | Card | `09c40101-027d0e02` | `amiibo/yoshi-soccer-mario-sports-superstars.png` | — |
-| Yoshi - Tennis | Yoshi | Mario Sports Superstars | Card | `09c40301-027f0e02` | `amiibo/yoshi-tennis-mario-sports-superstars.png` | — |
+| AMC0463 | Mario - Soccer | Card | Mario Sports Superstars | `09C00101-02690E02` | `AMC0463-mario-soccer.png` | ✓ |
+| AMC0464 | Mario - Baseball | Card | Mario Sports Superstars | `09C00201-026A0E02` | `AMC0464-mario-baseball.png` | ✓ |
+| AMC0465 | Mario - Tennis | Card | Mario Sports Superstars | `09C00301-026B0E02` | `AMC0465-mario-tennis.png` | ✓ |
+| AMC0466 | Mario - Golf | Card | Mario Sports Superstars | `09C00401-026C0E02` | `AMC0466-mario-golf.png` | ✓ |
+| AMC0467 | Mario - Horse Racing | Card | Mario Sports Superstars | `09C00501-026D0E02` | `AMC0467-mario-horse-racing.png` | ✓ |
+| AMC0468 | Luigi - Soccer | Card | Mario Sports Superstars | `09C10101-026E0E02` | `AMC0468-luigi-soccer.png` | ✓ |
+| AMC0469 | Luigi - Baseball | Card | Mario Sports Superstars | `09C10201-026F0E02` | `AMC0469-luigi-baseball.png` | ✓ |
+| AMC0470 | Luigi - Tennis | Card | Mario Sports Superstars | `09C10301-02700E02` | `AMC0470-luigi-tennis.png` | ✓ |
+| AMC0471 | Luigi - Golf | Card | Mario Sports Superstars | `09C10401-02710E02` | `AMC0471-luigi-golf.png` | ✓ |
+| AMC0472 | Luigi - Horse Racing | Card | Mario Sports Superstars | `09C10501-02720E02` | `AMC0472-luigi-horse-racing.png` | ✓ |
+| AMC0473 | Peach - Soccer | Card | Mario Sports Superstars | `09C20101-02730E02` | `AMC0473-peach-soccer.png` | ✓ |
+| AMC0474 | Peach - Baseball | Card | Mario Sports Superstars | `09C20201-02740E02` | `AMC0474-peach-baseball.png` | ✓ |
+| AMC0475 | Peach - Tennis | Card | Mario Sports Superstars | `09C20301-02750E02` | `AMC0475-peach-tennis.png` | ✓ |
+| AMC0476 | Peach - Golf | Card | Mario Sports Superstars | `09C20401-02760E02` | `AMC0476-peach-golf.png` | ✓ |
+| AMC0477 | Peach - Horse Racing | Card | Mario Sports Superstars | `09C20501-02770E02` | `AMC0477-peach-horse-racing.png` | ✓ |
+| AMC0478 | Daisy - Soccer | Card | Mario Sports Superstars | `09C30101-02780E02` | `AMC0478-daisy-soccer.png` | ✓ |
+| AMC0479 | Daisy - Baseball | Card | Mario Sports Superstars | `09C30201-02790E02` | `AMC0479-daisy-baseball.png` | ✓ |
+| AMC0480 | Daisy - Tennis | Card | Mario Sports Superstars | `09C30301-027A0E02` | `AMC0480-daisy-tennis.png` | ✓ |
+| AMC0481 | Daisy - Golf | Card | Mario Sports Superstars | `09C30401-027B0E02` | `AMC0481-daisy-golf.png` | ✓ |
+| AMC0482 | Daisy - Horse Racing | Card | Mario Sports Superstars | `09C30501-027C0E02` | `AMC0482-daisy-horse-racing.png` | ✓ |
+| AMC0483 | Yoshi - Soccer | Card | Mario Sports Superstars | `09C40101-027D0E02` | `AMC0483-yoshi-soccer.png` | ✓ |
+| AMC0484 | Yoshi - Baseball | Card | Mario Sports Superstars | `09C40201-027E0E02` | `AMC0484-yoshi-baseball.png` | ✓ |
+| AMC0485 | Yoshi - Tennis | Card | Mario Sports Superstars | `09C40301-027F0E02` | `AMC0485-yoshi-tennis.png` | ✓ |
+| AMC0486 | Yoshi - Golf | Card | Mario Sports Superstars | `09C40401-02800E02` | `AMC0486-yoshi-golf.png` | ✓ |
+| AMC0487 | Yoshi - Horse Racing | Card | Mario Sports Superstars | `09C40501-02810E02` | `AMC0487-yoshi-horse-racing.png` | ✓ |
+| AMC0488 | Wario - Soccer | Card | Mario Sports Superstars | `09C50101-02820E02` | `AMC0488-wario-soccer.png` | ✓ |
+| AMC0489 | Wario - Baseball | Card | Mario Sports Superstars | `09C50201-02830E02` | `AMC0489-wario-baseball.png` | ✓ |
+| AMC0490 | Wario - Tennis | Card | Mario Sports Superstars | `09C50301-02840E02` | `AMC0490-wario-tennis.png` | ✓ |
+| AMC0491 | Wario - Golf | Card | Mario Sports Superstars | `09C50401-02850E02` | `AMC0491-wario-golf.png` | ✓ |
+| AMC0492 | Wario - Horse Racing | Card | Mario Sports Superstars | `09C50501-02860E02` | `AMC0492-wario-horse-racing.png` | ✓ |
+| AMC0493 | Waluigi - Soccer | Card | Mario Sports Superstars | `09C60101-02870E02` | `AMC0493-waluigi-soccer.png` | ✓ |
+| AMC0494 | Waluigi - Baseball | Card | Mario Sports Superstars | `09C60201-02880E02` | `AMC0494-waluigi-baseball.png` | ✓ |
+| AMC0495 | Waluigi - Tennis | Card | Mario Sports Superstars | `09C60301-02890E02` | `AMC0495-waluigi-tennis.png` | ✓ |
+| AMC0496 | Waluigi - Golf | Card | Mario Sports Superstars | `09C60401-028A0E02` | `AMC0496-waluigi-golf.png` | ✓ |
+| AMC0497 | Waluigi - Horse Racing | Card | Mario Sports Superstars | `09C60501-028B0E02` | `AMC0497-waluigi-horse-racing.png` | ✓ |
+| AMC0498 | Donkey Kong - Soccer | Card | Mario Sports Superstars | `09C70101-028C0E02` | `AMC0498-donkey-kong-soccer.png` | ✓ |
+| AMC0499 | Donkey Kong - Baseball | Card | Mario Sports Superstars | `09C70201-028D0E02` | `AMC0499-donkey-kong-baseball.png` | ✓ |
+| AMC0500 | Donkey Kong - Tennis | Card | Mario Sports Superstars | `09C70301-028E0E02` | `AMC0500-donkey-kong-tennis.png` | ✓ |
+| AMC0501 | Donkey Kong - Golf | Card | Mario Sports Superstars | `09C70401-028F0E02` | `AMC0501-donkey-kong-golf.png` | ✓ |
+| AMC0502 | Donkey Kong - Horse Racing | Card | Mario Sports Superstars | `09C70501-02900E02` | `AMC0502-donkey-kong-horse-racing.png` | ✓ |
+| AMC0503 | Diddy Kong - Soccer | Card | Mario Sports Superstars | `09C80101-02910E02` | `AMC0503-diddy-kong-soccer.png` | ✓ |
+| AMC0504 | Diddy Kong - Baseball | Card | Mario Sports Superstars | `09C80201-02920E02` | `AMC0504-diddy-kong-baseball.png` | ✓ |
+| AMC0505 | Diddy Kong - Tennis | Card | Mario Sports Superstars | `09C80301-02930E02` | `AMC0505-diddy-kong-tennis.png` | ✓ |
+| AMC0506 | Diddy Kong - Golf | Card | Mario Sports Superstars | `09C80401-02940E02` | `AMC0506-diddy-kong-golf.png` | ✓ |
+| AMC0507 | Diddy Kong - Horse Racing | Card | Mario Sports Superstars | `09C80501-02950E02` | `AMC0507-diddy-kong-horse-racing.png` | ✓ |
+| AMC0508 | Bowser - Soccer | Card | Mario Sports Superstars | `09C90101-02960E02` | `AMC0508-bowser-soccer.png` | ✓ |
+| AMC0509 | Bowser - Baseball | Card | Mario Sports Superstars | `09C90201-02970E02` | `AMC0509-bowser-baseball.png` | ✓ |
+| AMC0510 | Bowser - Tennis | Card | Mario Sports Superstars | `09C90301-02980E02` | `AMC0510-bowser-tennis.png` | ✓ |
+| AMC0511 | Bowser - Golf | Card | Mario Sports Superstars | `09C90401-02990E02` | `AMC0511-bowser-golf.png` | ✓ |
+| AMC0512 | Bowser - Horse Racing | Card | Mario Sports Superstars | `09C90501-029A0E02` | `AMC0512-bowser-horse-racing.png` | ✓ |
+| AMC0513 | Bowser Jr. - Soccer | Card | Mario Sports Superstars | `09CA0101-029B0E02` | `AMC0513-bowser-jr-soccer.png` | ✓ |
+| AMC0514 | Bowser Jr. - Baseball | Card | Mario Sports Superstars | `09CA0201-029C0E02` | `AMC0514-bowser-jr-baseball.png` | ✓ |
+| AMC0515 | Bowser Jr. - Tennis | Card | Mario Sports Superstars | `09CA0301-029D0E02` | `AMC0515-bowser-jr-tennis.png` | ✓ |
+| AMC0516 | Bowser Jr. - Golf | Card | Mario Sports Superstars | `09CA0401-029E0E02` | `AMC0516-bowser-jr-golf.png` | ✓ |
+| AMC0517 | Bowser Jr. - Horse Racing | Card | Mario Sports Superstars | `09CA0501-029F0E02` | `AMC0517-bowser-jr-horse-racing.png` | ✓ |
+| AMC0518 | Boo - Soccer | Card | Mario Sports Superstars | `09CB0101-02A00E02` | `AMC0518-boo-soccer.png` | ✓ |
+| AMC0519 | Boo - Baseball | Card | Mario Sports Superstars | `09CB0201-02A10E02` | `AMC0519-boo-baseball.png` | ✓ |
+| AMC0520 | Boo - Tennis | Card | Mario Sports Superstars | `09CB0301-02A20E02` | `AMC0520-boo-tennis.png` | ✓ |
+| AMC0521 | Boo - Golf | Card | Mario Sports Superstars | `09CB0401-02A30E02` | `AMC0521-boo-golf.png` | ✓ |
+| AMC0522 | Boo - Horse Racing | Card | Mario Sports Superstars | `09CB0501-02A40E02` | `AMC0522-boo-horse-racing.png` | ✓ |
+| AMC0523 | Baby Mario - Soccer | Card | Mario Sports Superstars | `09CC0101-02A50E02` | `AMC0523-baby-mario-soccer.png` | ✓ |
+| AMC0524 | Baby Mario - Baseball | Card | Mario Sports Superstars | `09CC0201-02A60E02` | `AMC0524-baby-mario-baseball.png` | ✓ |
+| AMC0525 | Baby Mario - Tennis | Card | Mario Sports Superstars | `09CC0301-02A70E02` | `AMC0525-baby-mario-tennis.png` | ✓ |
+| AMC0526 | Baby Mario - Golf | Card | Mario Sports Superstars | `09CC0401-02A80E02` | `AMC0526-baby-mario-golf.png` | ✓ |
+| AMC0527 | Baby Mario - Horse Racing | Card | Mario Sports Superstars | `09CC0501-02A90E02` | `AMC0527-baby-mario-horse-racing.png` | ✓ |
+| AMC0528 | Baby Luigi - Soccer | Card | Mario Sports Superstars | `09CD0101-02AA0E02` | `AMC0528-baby-luigi-soccer.png` | ✓ |
+| AMC0529 | Baby Luigi - Baseball | Card | Mario Sports Superstars | `09CD0201-02AB0E02` | `AMC0529-baby-luigi-baseball.png` | ✓ |
+| AMC0530 | Baby Luigi - Tennis | Card | Mario Sports Superstars | `09CD0301-02AC0E02` | `AMC0530-baby-luigi-tennis.png` | ✓ |
+| AMC0531 | Baby Luigi - Golf | Card | Mario Sports Superstars | `09CD0401-02AD0E02` | `AMC0531-baby-luigi-golf.png` | ✓ |
+| AMC0532 | Baby Luigi - Horse Racing | Card | Mario Sports Superstars | `09CD0501-02AE0E02` | `AMC0532-baby-luigi-horse-racing.png` | ✓ |
+| AMC0533 | Birdo - Soccer | Card | Mario Sports Superstars | `09CE0101-02AF0E02` | `AMC0533-birdo-soccer.png` | ✓ |
+| AMC0534 | Birdo - Baseball | Card | Mario Sports Superstars | `09CE0201-02B00E02` | `AMC0534-birdo-baseball.png` | ✓ |
+| AMC0535 | Birdo - Tennis | Card | Mario Sports Superstars | `09CE0301-02B10E02` | `AMC0535-birdo-tennis.png` | ✓ |
+| AMC0536 | Birdo - Golf | Card | Mario Sports Superstars | `09CE0401-02B20E02` | `AMC0536-birdo-golf.png` | ✓ |
+| AMC0537 | Birdo - Horse Racing | Card | Mario Sports Superstars | `09CE0501-02B30E02` | `AMC0537-birdo-horse-racing.png` | ✓ |
+| AMC0538 | Rosalina - Soccer | Card | Mario Sports Superstars | `09CF0101-02B40E02` | `AMC0538-rosalina-soccer.png` | ✓ |
+| AMC0539 | Rosalina - Baseball | Card | Mario Sports Superstars | `09CF0201-02B50E02` | `AMC0539-rosalina-baseball.png` | ✓ |
+| AMC0540 | Rosalina - Tennis | Card | Mario Sports Superstars | `09CF0301-02B60E02` | `AMC0540-rosalina-tennis.png` | ✓ |
+| AMC0541 | Rosalina - Golf | Card | Mario Sports Superstars | `09CF0401-02B70E02` | `AMC0541-rosalina-golf.png` | ✓ |
+| AMC0542 | Rosalina - Horse Racing | Card | Mario Sports Superstars | `09CF0501-02B80E02` | `AMC0542-rosalina-horse-racing.png` | ✓ |
+| AMC0543 | Metal Mario - Soccer | Card | Mario Sports Superstars | `09D00101-02B90E02` | `AMC0543-metal-mario-soccer.png` | ✓ |
+| AMC0544 | Metal Mario - Baseball | Card | Mario Sports Superstars | `09D00201-02BA0E02` | `AMC0544-metal-mario-baseball.png` | ✓ |
+| AMC0545 | Metal Mario - Tennis | Card | Mario Sports Superstars | `09D00301-02BB0E02` | `AMC0545-metal-mario-tennis.png` | ✓ |
+| AMC0546 | Metal Mario - Golf | Card | Mario Sports Superstars | `09D00401-02BC0E02` | `AMC0546-metal-mario-golf.png` | ✓ |
+| AMC0547 | Metal Mario - Horse Racing | Card | Mario Sports Superstars | `09D00501-02BD0E02` | `AMC0547-metal-mario-horse-racing.png` | ✓ |
+| AMC0548 | Pink Gold Peach - Soccer | Card | Mario Sports Superstars | `09D10101-02BE0E02` | `AMC0548-pink-gold-peach-soccer.png` | ✓ |
+| AMC0549 | Pink Gold Peach - Baseball | Card | Mario Sports Superstars | `09D10201-02BF0E02` | `AMC0549-pink-gold-peach-baseball.png` | ✓ |
+| AMC0550 | Pink Gold Peach - Tennis | Card | Mario Sports Superstars | `09D10301-02C00E02` | `AMC0550-pink-gold-peach-tennis.png` | ✓ |
+| AMC0551 | Pink Gold Peach - Golf | Card | Mario Sports Superstars | `09D10401-02C10E02` | `AMC0551-pink-gold-peach-golf.png` | ✓ |
+| AMC0552 | Pink Gold Peach - Horse Racing | Card | Mario Sports Superstars | `09D10501-02C20E02` | `AMC0552-pink-gold-peach-horse-racing.png` | ✓ |
 
 ### Mega Man (1)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Mega Man | Mega Man | Megaman | Figure | `34800000-03791502` | `amiibo/mega-man-mega-man.png` | — |
+| AMF0155 | Mega Man | Figure | Mega Man | `34800000-03791502` | `AMF0155-mega-man.png` | ✓ |
 
 ### Metroid (7)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| E.M.M.I. | E.M.M.I. | Metroid | Figure | `05c40000-04131302` | `amiibo/e-m-m-i-metroid.png` | — |
-| Metroid | Metroid | Metroid | Figure | `05c10000-03661302` | `amiibo/metroid-metroid.png` | — |
-| Samus | Samus | Metroid | Figure | `05c00000-043b1302` | `amiibo/samus-metroid.png` | — |
-| Samus & Vi-O-La | Samus | Metroid | Figure | `05c00000-043a1302` | `amiibo/samus-and-vi-o-la-metroid.png` | — |
-| Samus - Metroid Dread | Samus | Metroid | Figure | `05c00000-04121302` | `amiibo/samus-metroid-dread-metroid.png` | — |
-| Samus Aran | Samus | Metroid | Figure | `05c00000-03651302` | `amiibo/samus-aran-metroid.png` | — |
-| Sylux | Sylux | Metroid | Figure | `05c50000-043c1302` | `amiibo/sylux-metroid.png` | — |
+| AMF0139 | Samus Aran | Figure | Metroid | `05C00000-03651302` | `AMF0139-samus-aran.png` | ✓ |
+| AMF0140 | Metroid | Figure | Metroid | `05C10000-03661302` | `AMF0140-metroid.png` | ✓ |
+| AMF0200 | Samus - Metroid Dread | Figure | Metroid | `05C00000-04121302` | `AMF0200-samus-metroid-dread.png` | ✓ |
+| AMF0201 | E.M.M.I. | Figure | Metroid | `05C40000-04131302` | `AMF0201-e-m-m-i.png` | ✓ |
+| AMF0236 | Samus & Vi-O-La | Figure | Metroid | `05C00000-043A1302` | `AMF0236-samus-vi-o-la.png` | ✓ |
+| AMF0237 | Samus | Figure | Metroid | `05C00000-043B1302` | `AMF0237-samus.png` | ✓ |
+| AMF0240 | Sylux | Figure | Metroid | `05C50000-043C1302` | `AMF0240-sylux.png` | ✓ |
 
 ### Monster Hunter (9)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Barioth and Ayuria | Barioth | Monster Hunter | Figure | `35030100-02e50f02` | `amiibo/barioth-and-ayuria-monster-hunter.png` | — |
-| Ena | Ena | Monster Hunter | Figure | `35060000-040d0f02` | `amiibo/ena-monster-hunter.png` | — |
-| Nabiru | Nabiru | Monster Hunter | Figure | `35010000-02e30f02` | `amiibo/nabiru-monster-hunter.png` | — |
-| One-Eyed Rathalos and Rider - Female | One-Eyed Rathalos | Monster Hunter | Figure | `35000200-02e20f02` | `amiibo/one-eyed-rathalos-and-rider-female-monster-hunter.png` | — |
-| One-Eyed Rathalos and Rider - Male | One-Eyed Rathalos | Monster Hunter | Figure | `35000100-02e10f02` | `amiibo/one-eyed-rathalos-and-rider-male-monster-hunter.png` | — |
-| Qurupeco and Dan | Qurupeco | Monster Hunter | Figure | `35040100-02e60f02` | `amiibo/qurupeco-and-dan-monster-hunter.png` | — |
-| Rathian and Cheval | Rathian | Monster Hunter | Figure | `35020100-02e40f02` | `amiibo/rathian-and-cheval-monster-hunter.png` | — |
-| Razewing Ratha | Razewing Ratha | Monster Hunter | Figure | `35050000-040c0f02` | `amiibo/razewing-ratha-monster-hunter.png` | — |
-| Tsukino | Tsukino | Monster Hunter | Figure | `35070000-040e0f02` | `amiibo/tsukino-monster-hunter.png` | — |
+| AMF0105 | One-Eyed Rathalos and Rider - Male | Figure | Monster Hunter | `35000100-02E10F02` | `AMF0105-one-eyed-rathalos-and-rider-male.png` | ✓ |
+| AMF0106 | One-Eyed Rathalos and Rider - Female | Figure | Monster Hunter | `35000200-02E20F02` | `AMF0106-one-eyed-rathalos-and-rider-female.png` | ✓ |
+| AMF0107 | Nabiru | Figure | Monster Hunter | `35010000-02E30F02` | `AMF0107-nabiru.png` | ✓ |
+| AMF0115 | Rathian and Cheval | Figure | Monster Hunter | `35020100-02E40F02` | `AMF0115-rathian-and-cheval.png` | ✓ |
+| AMF0116 | Barioth and Ayuria | Figure | Monster Hunter | `35030100-02E50F02` | `AMF0116-barioth-and-ayuria.png` | ✓ |
+| AMF0117 | Qurupeco and Dan | Figure | Monster Hunter | `35040100-02E60F02` | `AMF0117-qurupeco-and-dan.png` | ✓ |
+| AMF0196 | Razewing Ratha | Figure | Monster Hunter | `35050000-040C0F02` | `AMF0196-razewing-ratha.png` | ✓ |
+| AMF0197 | Ena | Figure | Monster Hunter | `35060000-040D0F02` | `AMF0197-ena.png` | ✓ |
+| AMF0198 | Tsukino | Figure | Monster Hunter | `35070000-040E0F02` | `AMF0198-tsukino.png` | ✓ |
 
 ### Monster Hunter Rise (6)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Magnamalo | Magnamalo | Monster Hunter | Figure | `35080000-040f1802` | `amiibo/magnamalo-monster-hunter-rise.png` | — |
-| Malzeno | Malzeno | Monster Hunter | Figure | `350b0000-042d1802` | `amiibo/malzeno-monster-hunter-rise.png` | — |
-| Palamute | Palamute | Monster Hunter | Figure | `350a0000-04111802` | `amiibo/palamute-monster-hunter-rise-figure-2.png` | — |
-| Palamute | Palamute | Monster Hunter | Figure | `350a0100-042c1802` | `amiibo/palamute-monster-hunter-rise-figure-1.png` | — |
-| Palico | Palico | Monster Hunter | Figure | `35090000-04101802` | `amiibo/palico-monster-hunter-rise-figure-2.png` | — |
-| Palico | Palico | Monster Hunter | Figure | `35090100-042b1802` | `amiibo/palico-monster-hunter-rise-figure-1.png` | — |
+| AMF0191 | Magnamalo | Figure | Monster Hunter | `35080000-040F1802` | `AMF0191-magnamalo.png` | ✓ |
+| AMF0192 | Palico | Figure | Monster Hunter | `35090000-04101802` | `AMF0192-palico.png` | ✓ |
+| AMF0193 | Palamute | Figure | Monster Hunter | `350A0000-04111802` | `AMF0193-palamute.png` | ✓ |
+| AMF0203 | Palico (Sunbreak) | Figure | Monster Hunter | `35090100-042B1802` | `AMF0203-palico-sunbreak.png` | ✓ |
+| AMF0204 | Palamute (Sunbreak) | Figure | Monster Hunter | `350A0100-042C1802` | `AMF0204-palamute-sunbreak.png` | ✓ |
+| AMF0205 | Malzeno | Figure | Monster Hunter | `350B0000-042D1802` | `AMF0205-malzeno.png` | ✓ |
 
 ### My Mario Wooden Blocks (4)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Luigi - My Mario Wooden Blocks | Luigi | Super Mario | Block | `00010004-04401c02` | `amiibo/luigi-my-mario-wooden-blocks-my-mario-wooden-blocks.png` | — |
-| Mario - My Mario Wooden Blocks | Mario | Super Mario | Block | `00000004-043f1c02` | `amiibo/mario-my-mario-wooden-blocks-my-mario-wooden-blocks.png` | — |
-| Peach - My Mario Wooden Blocks | Peach | Super Mario | Block | `00020004-04411c02` | `amiibo/peach-my-mario-wooden-blocks-my-mario-wooden-blocks.png` | — |
-| Yoshi - My Mario Wooden Blocks | Yoshi | Super Mario | Block | `00030004-04421c02` | `amiibo/yoshi-my-mario-wooden-blocks-my-mario-wooden-blocks.png` | — |
+| AMK0001 | Mario - My Mario Wooden Blocks | Block | Super Mario | `00000004-043F1C02` | `AMK0001-mario-my-mario-wooden-blocks.png` | ✓ |
+| AMK0002 | Luigi - My Mario Wooden Blocks | Block | Super Mario | `00010004-04401C02` | `AMK0002-luigi-my-mario-wooden-blocks.png` | ✓ |
+| AMK0003 | Peach - My Mario Wooden Blocks | Block | Super Mario | `00020004-04411C02` | `AMK0003-peach-my-mario-wooden-blocks.png` | ✓ |
+| AMK0004 | Yoshi - My Mario Wooden Blocks | Block | Super Mario | `00030004-04421C02` | `AMK0004-yoshi-my-mario-wooden-blocks.png` | ✓ |
 
 ### Others (2)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Solaire of Astora | Solaire of Astora | Dark Souls | Figure | `33800000-03781402` | `amiibo/solaire-of-astora-others.png` | — |
-| Super Mario Cereal | Mario Cereal | Kellogs | Card | `37400001-03741402` | `amiibo/super-mario-cereal-others.png` | — |
+| AMC0553 | Super Mario Cereal | Card | Super Mario | `37400001-03741402` | `AMC0553-super-mario-cereal.png` | ✓ |
+| AMF0156 | Solaire of Astora | Figure | Dark Souls | `33800000-03781402` | `AMF0156-solaire-of-astora.png` | ✓ |
 
 ### Pikmin (1)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Pikmin | Pikmin | Pikmin | Figure | `06420000-035f1102` | `amiibo/pikmin-pikmin.png` | — |
+| AMF0129 | Pikmin | Figure | Pikmin | `06420000-035F1102` | `AMF0129-pikmin.png` | ✓ |
 
-### Pokemon (2)
+### Pokémon (2)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Detective Pikachu | Detective Pikachu | Pokemon | Figure | `1d010000-03750d02` | `amiibo/detective-pikachu-pokemon.png` | — |
-| Shadow Mewtwo | Shadow Mewtwo | Pokemon | Card | `1d000001-025c0d02` | `amiibo/shadow-mewtwo-pokemon.png` | — |
+| AMC0306 | Shadow Mewtwo | Card | Pokémon | `1D000001-025C0D02` | `AMC0306-shadow-mewtwo.png` | ✓ |
+| AMF0152 | Detective Pikachu | Figure | Pokémon | `1D010000-03750D02` | `AMF0152-detective-pikachu.png` | ✓ |
 
 ### Power Pros (6)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Daijobu | Daijobu | Power Pros | Card | `38050001-03981702` | `amiibo/daijobu-power-pros.png` | — |
-| Ganda | Ganda | Power Pros | Card | `38040001-03971702` | `amiibo/ganda-power-pros.png` | — |
-| Hayakawa | Hayakawa | Power Pros | Card | `38030001-03961702` | `amiibo/hayakawa-power-pros.png` | — |
-| Ikari | Ikari | Power Pros | Card | `38010001-03941702` | `amiibo/ikari-power-pros.png` | — |
-| Pawapuro | Pawapuro | Power Pros | Card | `38000001-03931702` | `amiibo/pawapuro-power-pros.png` | — |
-| Yabe | Yabe | Power Pros | Card | `38020001-03951702` | `amiibo/yabe-power-pros.png` | — |
+| AMC0554 | Pawapuro | Card | Power Pros | `38000001-03931702` | `AMC0554-pawapuro.png` | ✓ |
+| AMC0555 | Ikari | Card | Power Pros | `38010001-03941702` | `AMC0555-ikari.png` | ✓ |
+| AMC0556 | Yabe | Card | Power Pros | `38020001-03951702` | `AMC0556-yabe.png` | ✓ |
+| AMC0557 | Hayakawa | Card | Power Pros | `38030001-03961702` | `AMC0557-hayakawa.png` | ✓ |
+| AMC0558 | Ganda | Card | Power Pros | `38040001-03971702` | `AMC0558-ganda.png` | ✓ |
+| AMC0559 | Daijobu | Card | Power Pros | `38050001-03981702` | `AMC0559-daijobu.png` | ✓ |
 
 ### Shovel Knight (5)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| King Knight | King Knight | Shovel Knight | Figure | `35c30000-036e0a02` | `amiibo/king-knight-shovel-knight.png` | — |
-| Plague Knight | Plague Knight | Shovel Knight | Figure | `35c10000-036c0a02` | `amiibo/plague-knight-shovel-knight.png` | — |
-| Shovel Knight | Shovel Knight | Shovel Knight | Figure | `35c00000-02500a02` | `amiibo/shovel-knight-shovel-knight.png` | — |
-| Shovel Knight - Gold Edition | Shovel Knight | Shovel Knight | Figure | `35c00000-03920a02` | `amiibo/shovel-knight-gold-edition-shovel-knight.png` | — |
-| Specter Knight | Specter Knight | Shovel Knight | Figure | `35c20000-036d0a02` | `amiibo/specter-knight-shovel-knight.png` | — |
+| AMF0078 | Shovel Knight | Figure | Shovel Knight | `35C00000-02500A02` | `AMF0078-shovel-knight.png` | ✓ |
+| AMF0180 | Shovel Knight - Gold Edition | Figure | Shovel Knight | `35C00000-03920A02` | `AMF0180-shovel-knight-gold-edition.png` | ✓ |
+| AMF0181 | Plague Knight | Figure | Shovel Knight | `35C10000-036C0A02` | `AMF0181-plague-knight.png` | ✓ |
+| AMF0182 | Specter Knight | Figure | Shovel Knight | `35C20000-036D0A02` | `AMF0182-specter-knight.png` | ✓ |
+| AMF0183 | King Knight | Figure | Shovel Knight | `35C30000-036E0A02` | `AMF0183-king-knight.png` | ✓ |
 
 ### Skylanders (2)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Hammer Slam Bowser | Bowser | Super Mario | Figure | `0005ff00-023a0702` | `amiibo/hammer-slam-bowser-skylanders.png` | — |
-| Turbo Charge Donkey Kong | Donkey Kong | Super Mario | Figure | `0008ff00-023b0702` | `amiibo/turbo-charge-donkey-kong-skylanders.png` | — |
+| AMF0061 | Hammer Slam Bowser | Figure | Super Mario | `0005FF00-023A0702` | `AMF0061-hammer-slam-bowser.png` | ✓ |
+| AMF0062 | Turbo Charge Donkey Kong | Figure | Super Mario | `0008FF00-023B0702` | `AMF0062-turbo-charge-donkey-kong.png` | ✓ |
 
 ### Splatoon (26)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Big Man | Big Man | Splatoon | Figure | `08090000-04350402` | `amiibo/big-man-splatoon.png` | — |
-| Callie | Callie | Splatoon | Figure | `08010000-025d0402` | `amiibo/callie-splatoon.png` | — |
-| Callie - Alterna | Callie | Splatoon | Figure | `08010000-04360402` | `amiibo/callie-alterna-splatoon.png` | — |
-| Frye | Frye | Splatoon | Figure | `08080000-04340402` | `amiibo/frye-splatoon.png` | — |
-| Inkling - Yellow | Inkling | Splatoon | Figure | `08000100-04150402` | `amiibo/inkling-yellow-splatoon.png` | — |
-| Inkling Boy | Inkling | Splatoon | Figure | `08000200-003f0402` | `amiibo/inkling-boy-splatoon.png` | — |
-| Inkling Boy - Neon Green | Inkling | Splatoon | Figure | `08000200-036a0402` | `amiibo/inkling-boy-neon-green-splatoon.png` | — |
-| Inkling Boy - Purple | Inkling | Splatoon | Figure | `08000200-02600402` | `amiibo/inkling-boy-purple-splatoon.png` | — |
-| Inkling Girl | Inkling | Splatoon | Figure | `08000100-003e0402` | `amiibo/inkling-girl-splatoon.png` | — |
-| Inkling Girl - Lime Green | Inkling | Splatoon | Figure | `08000100-025f0402` | `amiibo/inkling-girl-lime-green-splatoon.png` | — |
-| Inkling Girl - Neon Pink | Inkling | Splatoon | Figure | `08000100-03690402` | `amiibo/inkling-girl-neon-pink-splatoon.png` | — |
-| Inkling Squid | Inkling | Splatoon | Figure | `08000300-00400402` | `amiibo/inkling-squid-splatoon.png` | — |
-| Inkling Squid - Neon Purple | Inkling | Splatoon | Figure | `08000300-036b0402` | `amiibo/inkling-squid-neon-purple-splatoon.png` | — |
-| Inkling Squid - Orange | Inkling | Splatoon | Figure | `08000300-02610402` | `amiibo/inkling-squid-orange-splatoon.png` | — |
-| Marie | Marie | Splatoon | Figure | `08020000-025e0402` | `amiibo/marie-splatoon.png` | — |
-| Marie - Alterna | Marie | Splatoon | Figure | `08020000-04370402` | `amiibo/marie-alterna-splatoon.png` | — |
-| Marina | Marina | Splatoon | Figure | `08040000-03770402` | `amiibo/marina-splatoon.png` | — |
-| Marina - Side Order | Marina | Splatoon | Figure | `08040000-04390402` | `amiibo/marina-side-order-splatoon.png` | — |
-| Octoling - Blue | Octoling | Splatoon | Figure | `08050200-041b0402` | `amiibo/octoling-blue-splatoon.png` | — |
-| Octoling Boy | Octoling | Splatoon | Figure | `08050200-038f0402` | `amiibo/octoling-boy-splatoon.png` | — |
-| Octoling Girl | Octoling | Splatoon | Figure | `08050100-038e0402` | `amiibo/octoling-girl-splatoon.png` | — |
-| Octoling Octopus | Octoling | Splatoon | Figure | `08050300-03900402` | `amiibo/octoling-octopus-splatoon.png` | — |
-| Pearl | Pearl | Splatoon | Figure | `08030000-03760402` | `amiibo/pearl-splatoon.png` | — |
-| Pearl - Side Order | Pearl | Splatoon | Figure | `08030000-04380402` | `amiibo/pearl-side-order-splatoon.png` | — |
-| Shiver | Shiver | Splatoon | Figure | `08070000-04330402` | `amiibo/shiver-splatoon.png` | — |
-| Smallfry | Smallfry | Splatoon | Figure | `08060100-041c0402` | `amiibo/smallfry-splatoon.png` | — |
+| AMF0045 | Inkling Girl | Figure | Splatoon | `08000100-003E0402` | `AMF0045-inkling-girl.png` | ✓ |
+| AMF0046 | Inkling Boy | Figure | Splatoon | `08000200-003F0402` | `AMF0046-inkling-boy.png` | ✓ |
+| AMF0047 | Inkling Squid | Figure | Splatoon | `08000300-00400402` | `AMF0047-inkling-squid.png` | ✓ |
+| AMF0096 | Inkling Girl - Lime Green | Figure | Splatoon | `08000100-025F0402` | `AMF0096-inkling-girl-lime-green.png` | ✓ |
+| AMF0097 | Inkling Boy - Purple | Figure | Splatoon | `08000200-02600402` | `AMF0097-inkling-boy-purple.png` | ✓ |
+| AMF0098 | Inkling Squid - Orange | Figure | Splatoon | `08000300-02610402` | `AMF0098-inkling-squid-orange.png` | ✓ |
+| AMF0099 | Callie | Figure | Splatoon | `08010000-025D0402` | `AMF0099-callie.png` | ✓ |
+| AMF0100 | Marie | Figure | Splatoon | `08020000-025E0402` | `AMF0100-marie.png` | ✓ |
+| AMF0130 | Inkling Girl - Neon Pink | Figure | Splatoon | `08000100-03690402` | `AMF0130-inkling-girl-neon-pink.png` | ✓ |
+| AMF0131 | Inkling Boy - Neon Green | Figure | Splatoon | `08000200-036A0402` | `AMF0131-inkling-boy-neon-green.png` | ✓ |
+| AMF0132 | Inkling Squid - Neon Purple | Figure | Splatoon | `08000300-036B0402` | `AMF0132-inkling-squid-neon-purple.png` | ✓ |
+| AMF0153 | Pearl | Figure | Splatoon | `08030000-03760402` | `AMF0153-pearl.png` | ✓ |
+| AMF0154 | Marina | Figure | Splatoon | `08040000-03770402` | `AMF0154-marina.png` | ✓ |
+| AMF0157 | Octoling Girl | Figure | Splatoon | `08050100-038E0402` | `AMF0157-octoling-girl.png` | ✓ |
+| AMF0158 | Octoling Boy | Figure | Splatoon | `08050200-038F0402` | `AMF0158-octoling-boy.png` | ✓ |
+| AMF0159 | Octoling Octopus | Figure | Splatoon | `08050300-03900402` | `AMF0159-octoling-octopus.png` | ✓ |
+| AMF0208 | Inkling - Yellow | Figure | Splatoon | `08000100-04150402` | `AMF0208-inkling-yellow.png` | ✓ |
+| AMF0209 | Octoling - Blue | Figure | Splatoon | `08050200-041B0402` | `AMF0209-octoling-blue.png` | ✓ |
+| AMF0210 | Smallfry | Figure | Splatoon | `08060100-041C0402` | `AMF0210-smallfry.png` | ✓ |
+| AMF0218 | Shiver | Figure | Splatoon | `08070000-04330402` | `AMF0218-shiver.png` | ✓ |
+| AMF0219 | Frye | Figure | Splatoon | `08080000-04340402` | `AMF0219-frye.png` | ✓ |
+| AMF0220 | Big Man | Figure | Splatoon | `08090000-04350402` | `AMF0220-big-man.png` | ✓ |
+| AMF0224 | Callie - Alterna | Figure | Splatoon | `08010000-04360402` | `AMF0224-callie-alterna.png` | ✓ |
+| AMF0225 | Marie - Alterna | Figure | Splatoon | `08020000-04370402` | `AMF0225-marie-alterna.png` | ✓ |
+| AMF0226 | Pearl - Side Order | Figure | Splatoon | `08030000-04380402` | `AMF0226-pearl-side-order.png` | ✓ |
+| AMF0227 | Marina - Side Order | Figure | Splatoon | `08040000-04390402` | `AMF0227-marina-side-order.png` | ✓ |
 
 ### Street Fighter 6 (63)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| A.K.I | A.K.I | Street Fighter | Card | `34d30001-04be1d02` | `amiibo/a-k-i-street-fighter-6-card-1.png` | — |
-| A.K.I | A.K.I | Street Fighter | Card | `34d30001-04de1d02` | `amiibo/a-k-i-street-fighter-6-card-2.png` | — |
-| Akuma | Akuma | Street Fighter | Card | `34d50001-04c01d02` | `amiibo/akuma-street-fighter-6-card-1.png` | — |
-| Akuma | Akuma | Street Fighter | Card | `34d50001-04e01d02` | `amiibo/akuma-street-fighter-6-card-2.png` | — |
-| Alex | Alex | Street Fighter | Card | `34db0001-04e61d02` | `amiibo/alex-street-fighter-6-card-1.png` | — |
-| Alex | Alex | Street Fighter | Card | `34db0001-04ef1d02` | `amiibo/alex-street-fighter-6-card-2.png` | — |
-| Blanka | Blanka | Street Fighter | Card | `34c80001-04b31d02` | `amiibo/blanka-street-fighter-6-card-1.png` | — |
-| Blanka | Blanka | Street Fighter | Card | `34c80001-04d31d02` | `amiibo/blanka-street-fighter-6-card-2.png` | — |
-| C. Viper | C. Viper | Street Fighter | Card | `34da0001-04e51d02` | `amiibo/c-viper-street-fighter-6-card-1.png` | — |
-| C. Viper | C. Viper | Street Fighter | Card | `34da0001-04ee1d02` | `amiibo/c-viper-street-fighter-6-card-2.png` | — |
-| Cammy | Cammy | Street Fighter | Card | `34d10001-04bc1d02` | `amiibo/cammy-street-fighter-6-card-1.png` | — |
-| Cammy | Cammy | Street Fighter | Card | `34d10001-04dc1d02` | `amiibo/cammy-street-fighter-6-card-2.png` | — |
-| Chun-Li | Chun-Li | Street Fighter | Card | `34c50001-04b01d02` | `amiibo/chun-li-street-fighter-6-card-1.png` | — |
-| Chun-Li | Chun-Li | Street Fighter | Card | `34c50001-04d01d02` | `amiibo/chun-li-street-fighter-6-card-2.png` | — |
-| Dee Jay | Dee Jay | Street Fighter | Card | `34cb0001-04b61d02` | `amiibo/dee-jay-street-fighter-6-card-1.png` | — |
-| Dee Jay | Dee Jay | Street Fighter | Card | `34cb0001-04d61d02` | `amiibo/dee-jay-street-fighter-6-card-2.png` | — |
-| Dhalsim | Dhalsim | Street Fighter | Card | `34c90001-04b41d02` | `amiibo/dhalsim-street-fighter-6-card-1.png` | — |
-| Dhalsim | Dhalsim | Street Fighter | Card | `34c90001-04d41d02` | `amiibo/dhalsim-street-fighter-6-card-2.png` | — |
-| E. Honda | E. Honda | Street Fighter | Card | `34ca0001-04b51d02` | `amiibo/e-honda-street-fighter-6-card-1.png` | — |
-| E. Honda | E. Honda | Street Fighter | Card | `34ca0001-04d51d02` | `amiibo/e-honda-street-fighter-6-card-2.png` | — |
-| Ed | Ed | Street Fighter | Card | `34d40001-04bf1d02` | `amiibo/ed-street-fighter-6-card-1.png` | — |
-| Ed | Ed | Street Fighter | Card | `34d40001-04df1d02` | `amiibo/ed-street-fighter-6-card-2.png` | — |
-| Elena | Elena | Street Fighter | Card | `34d80001-04e31d02` | `amiibo/elena-street-fighter-6-card-1.png` | — |
-| Elena | Elena | Street Fighter | Card | `34d80001-04ec1d02` | `amiibo/elena-street-fighter-6-card-2.png` | — |
-| Guile | Guile | Street Fighter | Card | `34c60001-04b11d02` | `amiibo/guile-street-fighter-6-card-1.png` | — |
-| Guile | Guile | Street Fighter | Card | `34c60001-04d11d02` | `amiibo/guile-street-fighter-6-card-2.png` | — |
-| Ingrid | Ingrid | Street Fighter | Card | `34dc0001-04e71d02` | `amiibo/ingrid-street-fighter-6-card-1.png` | — |
-| Ingrid | Ingrid | Street Fighter | Card | `34dc0001-04f01d02` | `amiibo/ingrid-street-fighter-6-card-2.png` | — |
-| Jamie | Jamie | Street Fighter | Figure | `34c30000-04ac1d02` | `amiibo/jamie-street-fighter-6-figure.png` | — |
-| Jamie | Jamie | Street Fighter | Card | `34c30001-04ad1d02` | `amiibo/jamie-street-fighter-6-card-1.png` | — |
-| Jamie | Jamie | Street Fighter | Card | `34c30001-04ce1d02` | `amiibo/jamie-street-fighter-6-card-2.png` | — |
-| JP | JP | Street Fighter | Card | `34ce0001-04b91d02` | `amiibo/jp-street-fighter-6-card-1.png` | — |
-| JP | JP | Street Fighter | Card | `34ce0001-04d91d02` | `amiibo/jp-street-fighter-6-card-2.png` | — |
-| Juri | Juri | Street Fighter | Card | `34c70001-04b21d02` | `amiibo/juri-street-fighter-6-card-1.png` | — |
-| Juri | Juri | Street Fighter | Card | `34c70001-04d21d02` | `amiibo/juri-street-fighter-6-card-2.png` | — |
-| Ken | Ken | Street Fighter | Card | `34c10001-04a91d02` | `amiibo/ken-street-fighter-6-card-1.png` | — |
-| Ken | Ken | Street Fighter | Card | `34c10001-04cc1d02` | `amiibo/ken-street-fighter-6-card-2.png` | — |
-| Kimberly | Kimberly | Street Fighter | Figure | `34c40000-04ae1d02` | `amiibo/kimberly-street-fighter-6-figure.png` | — |
-| Kimberly | Kimberly | Street Fighter | Card | `34c40001-04af1d02` | `amiibo/kimberly-street-fighter-6-card-1.png` | — |
-| Kimberly | Kimberly | Street Fighter | Card | `34c40001-04cf1d02` | `amiibo/kimberly-street-fighter-6-card-2.png` | — |
-| Lily | Lily | Street Fighter | Card | `34d00001-04bb1d02` | `amiibo/lily-street-fighter-6-card-1.png` | — |
-| Lily | Lily | Street Fighter | Card | `34d00001-04db1d02` | `amiibo/lily-street-fighter-6-card-2.png` | — |
-| Luke | Luke | Street Fighter | Figure | `34c20000-04aa1d02` | `amiibo/luke-street-fighter-6-figure.png` | — |
-| Luke | Luke | Street Fighter | Card | `34c20001-04ab1d02` | `amiibo/luke-street-fighter-6-card-1.png` | — |
-| Luke | Luke | Street Fighter | Card | `34c20001-04cd1d02` | `amiibo/luke-street-fighter-6-card-2.png` | — |
-| M. Bison | M. Bison | Street Fighter | Card | `34d60001-04e11d02` | `amiibo/m-bison-street-fighter-6-card-1.png` | — |
-| M. Bison | M. Bison | Street Fighter | Card | `34d60001-04eb1d02` | `amiibo/m-bison-street-fighter-6-card-2.png` | — |
-| Mai | Mai | Fatal Fury | Card | `3c810001-04f21d02` | `amiibo/mai-street-fighter-6-card-1.png` | — |
-| Mai | Mai | Fatal Fury | Card | `3c810001-04f31d02` | `amiibo/mai-street-fighter-6-card-2.png` | — |
-| Manon | Manon | Street Fighter | Card | `34cc0001-04b71d02` | `amiibo/manon-street-fighter-6-card-1.png` | — |
-| Manon | Manon | Street Fighter | Card | `34cc0001-04d71d02` | `amiibo/manon-street-fighter-6-card-2.png` | — |
-| Marisa | Marisa | Street Fighter | Card | `34cd0001-04b81d02` | `amiibo/marisa-street-fighter-6-card-1.png` | — |
-| Marisa | Marisa | Street Fighter | Card | `34cd0001-04d81d02` | `amiibo/marisa-street-fighter-6-card-2.png` | — |
-| Rashid | Rashid | Street Fighter | Card | `34d20001-04bd1d02` | `amiibo/rashid-street-fighter-6-card-1.png` | — |
-| Rashid | Rashid | Street Fighter | Card | `34d20001-04dd1d02` | `amiibo/rashid-street-fighter-6-card-2.png` | — |
-| Ryu | Ryu | Street Fighter | Card | `34c00001-04a81d02` | `amiibo/ryu-street-fighter-6-card-1.png` | — |
-| Ryu | Ryu | Street Fighter | Card | `34c00001-04cb1d02` | `amiibo/ryu-street-fighter-6-card-2.png` | — |
-| Sagat | Sagat | Street Fighter | Card | `34d90001-04e41d02` | `amiibo/sagat-street-fighter-6-card-1.png` | — |
-| Sagat | Sagat | Street Fighter | Card | `34d90001-04ed1d02` | `amiibo/sagat-street-fighter-6-card-2.png` | — |
-| Terry | Terry | Fatal Fury | Card | `3c800001-04e81d02` | `amiibo/terry-street-fighter-6-card-1.png` | — |
-| Terry | Terry | Fatal Fury | Card | `3c800001-04f11d02` | `amiibo/terry-street-fighter-6-card-2.png` | — |
-| Zangief | Zangief | Street Fighter | Card | `34cf0001-04ba1d02` | `amiibo/zangief-street-fighter-6-card-1.png` | — |
-| Zangief | Zangief | Street Fighter | Card | `34cf0001-04da1d02` | `amiibo/zangief-street-fighter-6-card-2.png` | — |
+| AMC0615 | Ryu (Series 1) | Card | Street Fighter | `34C00001-04A81D02` | `AMC0615-ryu-series-1.png` | ✓ |
+| AMC0616 | Ken (Series 1) | Card | Street Fighter | `34C10001-04A91D02` | `AMC0616-ken-series-1.png` | ✓ |
+| AMC0617 | Luke (Series 1) | Card | Street Fighter | `34C20001-04AB1D02` | `AMC0617-luke-series-1.png` | ✓ |
+| AMC0618 | Jamie (Series 1) | Card | Street Fighter | `34C30001-04AD1D02` | `AMC0618-jamie-series-1.png` | ✓ |
+| AMC0619 | Kimberly (Series 1) | Card | Street Fighter | `34C40001-04AF1D02` | `AMC0619-kimberly-series-1.png` | ✓ |
+| AMC0620 | Chun-Li (Series 1) | Card | Street Fighter | `34C50001-04B01D02` | `AMC0620-chun-li-series-1.png` | ✓ |
+| AMC0621 | Guile (Series 1) | Card | Street Fighter | `34C60001-04B11D02` | `AMC0621-guile-series-1.png` | ✓ |
+| AMC0622 | Juri (Series 1) | Card | Street Fighter | `34C70001-04B21D02` | `AMC0622-juri-series-1.png` | ✓ |
+| AMC0623 | Blanka (Series 1) | Card | Street Fighter | `34C80001-04B31D02` | `AMC0623-blanka-series-1.png` | ✓ |
+| AMC0624 | Dhalsim (Series 1) | Card | Street Fighter | `34C90001-04B41D02` | `AMC0624-dhalsim-series-1.png` | ✓ |
+| AMC0625 | E. Honda (Series 1) | Card | Street Fighter | `34CA0001-04B51D02` | `AMC0625-e-honda-series-1.png` | ✓ |
+| AMC0626 | Dee Jay (Series 1) | Card | Street Fighter | `34CB0001-04B61D02` | `AMC0626-dee-jay-series-1.png` | ✓ |
+| AMC0627 | Manon (Series 1) | Card | Street Fighter | `34CC0001-04B71D02` | `AMC0627-manon-series-1.png` | ✓ |
+| AMC0628 | Marisa (Series 1) | Card | Street Fighter | `34CD0001-04B81D02` | `AMC0628-marisa-series-1.png` | ✓ |
+| AMC0629 | JP (Series 1) | Card | Street Fighter | `34CE0001-04B91D02` | `AMC0629-jp-series-1.png` | ✓ |
+| AMC0630 | Zangief (Series 1) | Card | Street Fighter | `34CF0001-04BA1D02` | `AMC0630-zangief-series-1.png` | ✓ |
+| AMC0631 | Lily (Series 1) | Card | Street Fighter | `34D00001-04BB1D02` | `AMC0631-lily-series-1.png` | ✓ |
+| AMC0632 | Cammy (Series 1) | Card | Street Fighter | `34D10001-04BC1D02` | `AMC0632-cammy-series-1.png` | ✓ |
+| AMC0633 | Rashid (Series 1) | Card | Street Fighter | `34D20001-04BD1D02` | `AMC0633-rashid-series-1.png` | ✓ |
+| AMC0634 | A.K.I (Series 1) | Card | Street Fighter | `34D30001-04BE1D02` | `AMC0634-a-k-i-series-1.png` | ✓ |
+| AMC0635 | Ed (Series 1) | Card | Street Fighter | `34D40001-04BF1D02` | `AMC0635-ed-series-1.png` | ✓ |
+| AMC0636 | Akuma (Series 1) | Card | Street Fighter | `34D50001-04C01D02` | `AMC0636-akuma-series-1.png` | ✓ |
+| AMC0637 | Ryu (Series 2) | Card | Street Fighter | `34C00001-04CB1D02` | `AMC0637-ryu-series-2.png` | ✓ |
+| AMC0638 | Ken (Series 2) | Card | Street Fighter | `34C10001-04CC1D02` | `AMC0638-ken-series-2.png` | ✓ |
+| AMC0639 | Luke (Series 2) | Card | Street Fighter | `34C20001-04CD1D02` | `AMC0639-luke-series-2.png` | ✓ |
+| AMC0640 | Jamie (Series 2) | Card | Street Fighter | `34C30001-04CE1D02` | `AMC0640-jamie-series-2.png` | ✓ |
+| AMC0641 | Kimberly (Series 2) | Card | Street Fighter | `34C40001-04CF1D02` | `AMC0641-kimberly-series-2.png` | ✓ |
+| AMC0642 | Chun-Li (Series 2) | Card | Street Fighter | `34C50001-04D01D02` | `AMC0642-chun-li-series-2.png` | ✓ |
+| AMC0643 | Guile (Series 2) | Card | Street Fighter | `34C60001-04D11D02` | `AMC0643-guile-series-2.png` | ✓ |
+| AMC0644 | Juri (Series 2) | Card | Street Fighter | `34C70001-04D21D02` | `AMC0644-juri-series-2.png` | ✓ |
+| AMC0645 | Blanka (Series 2) | Card | Street Fighter | `34C80001-04D31D02` | `AMC0645-blanka-series-2.png` | ✓ |
+| AMC0646 | Dhalsim (Series 2) | Card | Street Fighter | `34C90001-04D41D02` | `AMC0646-dhalsim-series-2.png` | ✓ |
+| AMC0647 | E. Honda (Series 2) | Card | Street Fighter | `34CA0001-04D51D02` | `AMC0647-e-honda-series-2.png` | ✓ |
+| AMC0648 | Dee Jay (Series 2) | Card | Street Fighter | `34CB0001-04D61D02` | `AMC0648-dee-jay-series-2.png` | ✓ |
+| AMC0649 | Manon (Series 2) | Card | Street Fighter | `34CC0001-04D71D02` | `AMC0649-manon-series-2.png` | ✓ |
+| AMC0650 | Marisa (Series 2) | Card | Street Fighter | `34CD0001-04D81D02` | `AMC0650-marisa-series-2.png` | ✓ |
+| AMC0651 | JP (Series 2) | Card | Street Fighter | `34CE0001-04D91D02` | `AMC0651-jp-series-2.png` | ✓ |
+| AMC0652 | Zangief (Series 2) | Card | Street Fighter | `34CF0001-04DA1D02` | `AMC0652-zangief-series-2.png` | ✓ |
+| AMC0653 | Lily (Series 2) | Card | Street Fighter | `34D00001-04DB1D02` | `AMC0653-lily-series-2.png` | ✓ |
+| AMC0654 | Cammy (Series 2) | Card | Street Fighter | `34D10001-04DC1D02` | `AMC0654-cammy-series-2.png` | ✓ |
+| AMC0655 | Rashid (Series 2) | Card | Street Fighter | `34D20001-04DD1D02` | `AMC0655-rashid-series-2.png` | ✓ |
+| AMC0656 | A.K.I (Series 2) | Card | Street Fighter | `34D30001-04DE1D02` | `AMC0656-a-k-i-series-2.png` | ✓ |
+| AMC0657 | Ed (Series 2) | Card | Street Fighter | `34D40001-04DF1D02` | `AMC0657-ed-series-2.png` | ✓ |
+| AMC0658 | Akuma (Series 2) | Card | Street Fighter | `34D50001-04E01D02` | `AMC0658-akuma-series-2.png` | ✓ |
+| AMC0659 | M. Bison (Series 2, Card 1) | Card | Street Fighter | `34D60001-04E11D02` | `AMC0659-m-bison-series-2-card-1.png` | ✓ |
+| AMC0660 | M. Bison (Series 2, Card 2) | Card | Street Fighter | `34D60001-04EB1D02` | `AMC0660-m-bison-series-2-card-2.png` | ✓ |
+| AMC0661 | Elena (Series 2, Card 1) | Card | Street Fighter | `34D80001-04E31D02` | `AMC0661-elena-series-2-card-1.png` | ✓ |
+| AMC0662 | Elena (Series 2, Card 2) | Card | Street Fighter | `34D80001-04EC1D02` | `AMC0662-elena-series-2-card-2.png` | ✓ |
+| AMC0663 | Sagat (Series 2, Card 1) | Card | Street Fighter | `34D90001-04E41D02` | `AMC0663-sagat-series-2-card-1.png` | ✓ |
+| AMC0664 | Sagat (Series 2, Card 2) | Card | Street Fighter | `34D90001-04ED1D02` | `AMC0664-sagat-series-2-card-2.png` | ✓ |
+| AMC0665 | C. Viper (Series 2, Card 1) | Card | Street Fighter | `34DA0001-04E51D02` | `AMC0665-c-viper-series-2-card-1.png` | ✓ |
+| AMC0666 | C. Viper (Series 2, Card 2) | Card | Street Fighter | `34DA0001-04EE1D02` | `AMC0666-c-viper-series-2-card-2.png` | ✓ |
+| AMC0667 | Alex (Series 2, Card 1) | Card | Street Fighter | `34DB0001-04E61D02` | `AMC0667-alex-series-2-card-1.png` | ✓ |
+| AMC0668 | Alex (Series 2, Card 2) | Card | Street Fighter | `34DB0001-04EF1D02` | `AMC0668-alex-series-2-card-2.png` | ✓ |
+| AMC0669 | Ingrid (Series 2, Card 1) | Card | Street Fighter | `34DC0001-04E71D02` | `AMC0669-ingrid-series-2-card-1.png` | ✓ |
+| AMC0670 | Ingrid (Series 2, Card 2) | Card | Street Fighter | `34DC0001-04F01D02` | `AMC0670-ingrid-series-2-card-2.png` | ✓ |
+| AMC0671 | Terry (Series 2, Card 1) | Card | Fatal Fury | `3C800001-04E81D02` | `AMC0671-terry-series-2-card-1.png` | ✓ |
+| AMC0672 | Terry (Series 2, Card 2) | Card | Fatal Fury | `3C800001-04F11D02` | `AMC0672-terry-series-2-card-2.png` | ✓ |
+| AMC0673 | Mai (Series 2, Card 1) | Card | Fatal Fury | `3C810001-04F21D02` | `AMC0673-mai-series-2-card-1.png` | ✓ |
+| AMC0674 | Mai (Series 2, Card 2) | Card | Fatal Fury | `3C810001-04F31D02` | `AMC0674-mai-series-2-card-2.png` | ✓ |
+| AMF0232 | Luke | Figure | Street Fighter | `34C20000-04AA1D02` | `AMF0232-luke.png` | ✓ |
+| AMF0233 | Jamie | Figure | Street Fighter | `34C30000-04AC1D02` | `AMF0233-jamie.png` | ✓ |
+| AMF0234 | Kimberly | Figure | Street Fighter | `34C40000-04AE1D02` | `AMF0234-kimberly.png` | ✓ |
 
 ### Super Mario Bros. (22)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Boo | Boo | Super Mario | Figure | `00170000-02680102` | `amiibo/boo-super-mario-bros.png` | — |
-| Bowser | Bowser | Super Mario | Figure | `00050000-00390102` | `amiibo/bowser-super-mario-bros.png` | — |
-| Bowser - Wedding | Bowser | Super Mario | Figure | `00050000-03730102` | `amiibo/bowser-wedding-super-mario-bros.png` | — |
-| Daisy | Daisy | Super Mario | Figure | `00130000-02660102` | `amiibo/daisy-super-mario-bros.png` | — |
-| Diddy Kong | Diddy Kong | Super Mario | Figure | `00090000-02650102` | `amiibo/diddy-kong-super-mario-bros.png` | — |
-| Donkey Kong | Donkey Kong | Super Mario | Figure | `00080000-02640102` | `amiibo/donkey-kong-super-mario-bros.png` | — |
-| Goomba | Goomba | Super Mario | Figure | `00150000-03670102` | `amiibo/goomba-super-mario-bros.png` | — |
-| Koopa Troopa | Koopa Troopa | Super Mario | Figure | `00230000-03680102` | `amiibo/koopa-troopa-super-mario-bros.png` | — |
-| Luigi | Luigi | Super Mario | Figure | `00010000-00350102` | `amiibo/luigi-super-mario-bros.png` | — |
-| Mario | Mario | Super Mario | Figure | `00000000-00340102` | `amiibo/mario-super-mario-bros.png` | — |
-| Mario - Cat | Mario | Super Mario | Figure | `00000300-03a60102` | `amiibo/mario-cat-super-mario-bros.png` | — |
-| Mario - Gold Edition | Mario | Super Mario | Figure | `00000000-003c0102` | `amiibo/mario-gold-edition-super-mario-bros.png` | — |
-| Mario - Silver Edition | Mario | Super Mario | Figure | `00000000-003d0102` | `amiibo/mario-silver-edition-super-mario-bros.png` | — |
-| Mario - Wedding | Mario | Super Mario | Figure | `00000000-03710102` | `amiibo/mario-wedding-super-mario-bros.png` | — |
-| Peach | Peach | Super Mario | Figure | `00020000-00360102` | `amiibo/peach-super-mario-bros.png` | — |
-| Peach - Cat | Peach | Super Mario | Figure | `00020100-03a70102` | `amiibo/peach-cat-super-mario-bros.png` | — |
-| Peach - Wedding | Peach | Super Mario | Figure | `00020000-03720102` | `amiibo/peach-wedding-super-mario-bros.png` | — |
-| Rosalina | Rosalina | Super Mario | Figure | `00040000-02620102` | `amiibo/rosalina-super-mario-bros.png` | — |
-| Toad | Toad | Super Mario | Figure | `000a0000-00380102` | `amiibo/toad-super-mario-bros.png` | — |
-| Waluigi | Waluigi | Super Mario | Figure | `00140000-02670102` | `amiibo/waluigi-super-mario-bros.png` | — |
-| Wario | Wario | Super Mario | Figure | `00070000-02630102` | `amiibo/wario-super-mario-bros.png` | — |
-| Yoshi | Yoshi | Super Mario | Figure | `00030000-00370102` | `amiibo/yoshi-super-mario-bros.png` | — |
+| AMF0030 | Mario | Figure | Super Mario | `00000000-00340102` | `AMF0030-mario.png` | ✓ |
+| AMF0031 | Luigi | Figure | Super Mario | `00010000-00350102` | `AMF0031-luigi.png` | ✓ |
+| AMF0032 | Peach | Figure | Super Mario | `00020000-00360102` | `AMF0032-peach.png` | ✓ |
+| AMF0033 | Yoshi | Figure | Super Mario | `00030000-00370102` | `AMF0033-yoshi.png` | ✓ |
+| AMF0034 | Bowser | Figure | Super Mario | `00050000-00390102` | `AMF0034-bowser.png` | ✓ |
+| AMF0035 | Toad | Figure | Super Mario | `000A0000-00380102` | `AMF0035-toad.png` | ✓ |
+| AMF0036 | Mario - Gold Edition | Figure | Super Mario | `00000000-003C0102` | `AMF0036-mario-gold-edition.png` | ✓ |
+| AMF0048 | Mario - Silver Edition | Figure | Super Mario | `00000000-003D0102` | `AMF0048-mario-silver-edition.png` | ✓ |
+| AMF0101 | Rosalina | Figure | Super Mario | `00040000-02620102` | `AMF0101-rosalina.png` | ✓ |
+| AMF0102 | Wario | Figure | Super Mario | `00070000-02630102` | `AMF0102-wario.png` | ✓ |
+| AMF0103 | Donkey Kong | Figure | Super Mario | `00080000-02640102` | `AMF0103-donkey-kong.png` | ✓ |
+| AMF0104 | Boo | Figure | Super Mario | `00170000-02680102` | `AMF0104-boo.png` | ✓ |
+| AMF0108 | Diddy Kong | Figure | Super Mario | `00090000-02650102` | `AMF0108-diddy-kong.png` | ✓ |
+| AMF0109 | Daisy | Figure | Super Mario | `00130000-02660102` | `AMF0109-daisy.png` | ✓ |
+| AMF0110 | Waluigi | Figure | Super Mario | `00140000-02670102` | `AMF0110-waluigi.png` | ✓ |
+| AMF0143 | Goomba | Figure | Super Mario | `00150000-03670102` | `AMF0143-goomba.png` | ✓ |
+| AMF0144 | Koopa Troopa | Figure | Super Mario | `00230000-03680102` | `AMF0144-koopa-troopa.png` | ✓ |
+| AMF0145 | Mario - Wedding | Figure | Super Mario | `00000000-03710102` | `AMF0145-mario-wedding.png` | ✓ |
+| AMF0146 | Peach - Wedding | Figure | Super Mario | `00020000-03720102` | `AMF0146-peach-wedding.png` | ✓ |
+| AMF0147 | Bowser - Wedding | Figure | Super Mario | `00050000-03730102` | `AMF0147-bowser-wedding.png` | ✓ |
+| AMF0188 | Mario - Cat | Figure | Super Mario | `00000300-03A60102` | `AMF0188-mario-cat.png` | ✓ |
+| AMF0189 | Peach - Cat | Figure | Super Mario | `00020100-03A70102` | `AMF0189-peach-cat.png` | ✓ |
 
 ### Super Nintendo World (9)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Daisy - Power Up Band | Daisy | Super Mario | Band | `00130003-039eff02` | `amiibo/daisy-power-up-band-super-nintendo-world.png` | — |
-| Diddy Kong - Power Up Band | Diddy Kong | Super Mario | Band | `00090003-0432ff02` | `amiibo/diddy-kong-power-up-band-super-nintendo-world.png` | — |
-| Donkey Kong - Power Up Band | Donkey Kong | Super Mario | Band | `00080003-0431ff02` | `amiibo/donkey-kong-power-up-band-super-nintendo-world.png` | — |
-| Golden - Power Up Band | Mario | Super Mario | Band | `00000003-0430ff02` | `amiibo/golden-power-up-band-super-nintendo-world.png` | — |
-| Luigi - Power Up Band | Luigi | Super Mario | Band | `00010003-039cff02` | `amiibo/luigi-power-up-band-super-nintendo-world.png` | — |
-| Mario - Power Up Band | Mario | Super Mario | Band | `00000003-039bff02` | `amiibo/mario-power-up-band-super-nintendo-world.png` | — |
-| Peach - Power Up Band | Peach | Super Mario | Band | `00020003-039dff02` | `amiibo/peach-power-up-band-super-nintendo-world.png` | — |
-| Toad - Power Up Band | Toad | Super Mario | Band | `000a0003-03a0ff02` | `amiibo/toad-power-up-band-super-nintendo-world.png` | — |
-| Yoshi - Power Up Band | Yoshi | Super Mario | Band | `00030003-039fff02` | `amiibo/yoshi-power-up-band-super-nintendo-world.png` | — |
+| AMB0001 | Mario - Power Up Band | Band | Super Mario | `00000003-039BFF02` | `AMB0001-mario-power-up-band.png` | ✓ |
+| AMB0002 | Luigi - Power Up Band | Band | Super Mario | `00010003-039CFF02` | `AMB0002-luigi-power-up-band.png` | ✓ |
+| AMB0003 | Peach - Power Up Band | Band | Super Mario | `00020003-039DFF02` | `AMB0003-peach-power-up-band.png` | ✓ |
+| AMB0004 | Yoshi - Power Up Band | Band | Super Mario | `00030003-039FFF02` | `AMB0004-yoshi-power-up-band.png` | ✓ |
+| AMB0005 | Toad - Power Up Band | Band | Super Mario | `000A0003-03A0FF02` | `AMB0005-toad-power-up-band.png` | ✓ |
+| AMB0006 | Daisy - Power Up Band | Band | Super Mario | `00130003-039EFF02` | `AMB0006-daisy-power-up-band.png` | ✓ |
+| AMB0007 | Golden - Power Up Band | Band | Super Mario | `00000003-0430FF02` | `AMB0007-golden-power-up-band.png` | ✓ |
+| AMB0008 | Donkey Kong - Power Up Band | Band | Super Mario | `00080003-0431FF02` | `AMB0008-donkey-kong-power-up-band.png` | ✓ |
+| AMB0009 | Diddy Kong - Power Up Band | Band | Super Mario | `00090003-0432FF02` | `AMB0009-diddy-kong-power-up-band.png` | ✓ |
 
 ### Super Smash Bros. (96)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Alex | Alex | Minecraft | Figure | `3dc10000-04230002` | `amiibo/alex-super-smash-bros.png` | — |
-| Banjo & Kazooie | Banjo | Banjo Kazooie | Figure | `3b400000-03a30002` | `amiibo/banjo-and-kazooie-super-smash-bros.png` | — |
-| Bayonetta | Bayonetta | Bayonetta | Figure | `32400000-025b0002` | `amiibo/bayonetta-super-smash-bros.png` | — |
-| Bayonetta - Player 2 | Bayonetta | Bayonetta | Figure | `32400100-03640002` | `amiibo/bayonetta-player-2-super-smash-bros.png` | — |
-| Bowser | Bowser | Super Mario | Figure | `00050000-00140002` | `amiibo/bowser-super-smash-bros.png` | — |
-| Bowser Jr. | Bowser Jr. | Super Mario | Figure | `00060000-00150002` | `amiibo/bowser-jr-super-smash-bros.png` | — |
-| Byleth | Byleth | Fire Emblem | Figure | `210b0000-03a50002` | `amiibo/byleth-super-smash-bros.png` | — |
-| Captain Falcon | Captain Falcon | F-Zero | Figure | `06000000-00120002` | `amiibo/captain-falcon-super-smash-bros.png` | — |
-| Charizard | Charizard | Pokemon | Figure | `19060000-00240002` | `amiibo/charizard-super-smash-bros.png` | — |
-| Chrom | Chrom | Fire Emblem | Figure | `21080000-03880002` | `amiibo/chrom-super-smash-bros.png` | — |
-| Cloud | Cloud Strife | Final Fantasy | Figure | `36000000-02590002` | `amiibo/cloud-super-smash-bros.png` | — |
-| Cloud - Player 2 | Cloud Strife | Final Fantasy | Figure | `36000100-03620002` | `amiibo/cloud-player-2-super-smash-bros.png` | — |
-| Corrin | Corrin | Fire Emblem | Figure | `21050000-025a0002` | `amiibo/corrin-super-smash-bros.png` | — |
-| Corrin - Player 2 | Corrin | Fire Emblem | Figure | `21050100-03630002` | `amiibo/corrin-player-2-super-smash-bros.png` | — |
-| Daisy | Daisy | Super Mario | Figure | `00130000-037a0002` | `amiibo/daisy-super-smash-bros.png` | — |
-| Dark Pit | Dark Pit | Kid Icarus | Figure | `07410000-00200002` | `amiibo/dark-pit-super-smash-bros.png` | — |
-| Dark Samus | Dark Samus | Metroid | Figure | `05c30000-03800002` | `amiibo/dark-samus-super-smash-bros.png` | — |
-| Diddy Kong | Diddy Kong | Super Mario | Figure | `00090000-000d0002` | `amiibo/diddy-kong-super-smash-bros.png` | — |
-| Donkey Kong | Donkey Kong | Super Mario | Figure | `00080000-00030002` | `amiibo/donkey-kong-super-smash-bros.png` | — |
-| Dr. Mario | Mario | Super Mario | Figure | `00000100-00190002` | `amiibo/dr-mario-super-smash-bros.png` | — |
-| Duck Hunt | Duck Hunt | Classic Nintendo | Figure | `07820000-002f0002` | `amiibo/duck-hunt-super-smash-bros.png` | — |
-| Falco | Falco | Star Fox | Figure | `05810000-001c0002` | `amiibo/falco-super-smash-bros.png` | — |
-| Fox | Fox | Star Fox | Figure | `05800000-00050002` | `amiibo/fox-super-smash-bros.png` | — |
-| Ganondorf | Ganon | The Legend of Zelda | Figure | `01020100-001b0002` | `amiibo/ganondorf-super-smash-bros.png` | — |
-| Greninja | Greninja | Pokemon | Figure | `1b920000-00250002` | `amiibo/greninja-super-smash-bros.png` | — |
-| Hero | Hero | Dragon Quest | Figure | `36400000-03a20002` | `amiibo/hero-super-smash-bros.png` | — |
-| Ice Climbers | Ice Climbers | Classic Nintendo | Figure | `078f0000-03810002` | `amiibo/ice-climbers-super-smash-bros.png` | — |
-| Ike | Ike | Fire Emblem | Figure | `21010000-00180002` | `amiibo/ike-super-smash-bros.png` | — |
-| Incineroar | Incineroar | Pokemon | Figure | `1bd70000-03860002` | `amiibo/incineroar-super-smash-bros.png` | — |
-| Inkling | Inkling | Splatoon | Figure | `08000100-03820002` | `amiibo/inkling-super-smash-bros.png` | — |
-| Isabelle | Isabelle | Animal Crossing | Figure | `01810000-037d0002` | `amiibo/isabelle-super-smash-bros.png` | — |
-| Ivysaur | Ivysaur | Pokemon | Figure | `19020000-03830002` | `amiibo/ivysaur-super-smash-bros.png` | — |
-| Jigglypuff | Jigglypuff | Pokemon | Figure | `19270000-00260002` | `amiibo/jigglypuff-super-smash-bros.png` | — |
-| Joker | Joker | Persona | Figure | `3a000000-03a10002` | `amiibo/joker-super-smash-bros.png` | — |
-| Kazuya | Kazuya | Tekken | Figure | `33c00000-04200002` | `amiibo/kazuya-super-smash-bros.png` | — |
-| Ken | Ken | Street Fighter | Figure | `34c10000-03890002` | `amiibo/ken-super-smash-bros.png` | — |
-| King Dedede | King Dedede | Kirby | Figure | `1f020000-00280002` | `amiibo/king-dedede-super-smash-bros.png` | — |
-| King K. Rool | King K. Rool | Donkey Kong | Figure | `00c00000-037b0002` | `amiibo/king-k-rool-super-smash-bros.png` | — |
-| Kirby | Kirby | Kirby | Figure | `1f000000-000a0002` | `amiibo/kirby-super-smash-bros.png` | — |
-| Link | Link | The Legend of Zelda | Figure | `01000000-00040002` | `amiibo/link-super-smash-bros.png` | — |
-| Little Mac | Little Mac | Punch Out | Figure | `06c00000-000f0002` | `amiibo/little-mac-super-smash-bros.png` | — |
-| Lucario | Lucario | Pokemon | Figure | `1ac00000-00110002` | `amiibo/lucario-super-smash-bros.png` | — |
-| Lucas | Lucas | Earthbound | Figure | `22810000-02510002` | `amiibo/lucas-super-smash-bros.png` | — |
-| Lucina | Lucina | Fire Emblem | Figure | `21020000-00290002` | `amiibo/lucina-super-smash-bros.png` | — |
-| Luigi | Luigi | Super Mario | Figure | `00010000-000c0002` | `amiibo/luigi-super-smash-bros.png` | — |
-| Mario | Mario | Super Mario | Figure | `00000000-00000002` | `amiibo/mario-super-smash-bros.png` | — |
-| Marth | Marth | Fire Emblem | Figure | `21000000-000b0002` | `amiibo/marth-super-smash-bros.png` | — |
-| Mega Man | Mega Man | Megaman | Figure | `34800000-00310002` | `amiibo/mega-man-super-smash-bros.png` | — |
-| Mega Man - Gold Edition | Mega Man | Megaman | Figure | `34800000-02580002` | `amiibo/mega-man-gold-edition-super-smash-bros.png` | — |
-| Meta Knight | Meta Knight | Kirby | Figure | `1f010000-00270002` | `amiibo/meta-knight-super-smash-bros.png` | — |
-| Mewtwo | Mewtwo | Pokemon | Figure | `19960000-023d0002` | `amiibo/mewtwo-super-smash-bros.png` | — |
-| Mii Brawler | Mii | Mii | Figure | `07c00000-00210002` | `amiibo/mii-brawler-super-smash-bros.png` | — |
-| Mii Gunner | Mii | Mii | Figure | `07c00200-00230002` | `amiibo/mii-gunner-super-smash-bros.png` | — |
-| Mii Swordfighter | Mii | Mii | Figure | `07c00100-00220002` | `amiibo/mii-swordfighter-super-smash-bros.png` | — |
-| Min Min | Min Min | ARMS | Figure | `0a400000-041d0002` | `amiibo/min-min-super-smash-bros.png` | — |
-| Mr. Game & Watch | Mr. G&W | Classic Nintendo | Figure | `07800000-002d0002` | `amiibo/mr-game-and-watch-super-smash-bros.png` | — |
-| Mythra | Mythra | Xenoblade | Figure | `22420000-041f0002` | `amiibo/mythra-super-smash-bros.png` | — |
-| Ness | Ness | Earthbound | Figure | `22800000-002c0002` | `amiibo/ness-super-smash-bros.png` | — |
-| Olimar | Olimar | Pikmin | Figure | `06400100-001e0002` | `amiibo/olimar-super-smash-bros.png` | — |
-| Pac-Man | PAC-MAN | Pac-man | Figure | `33400000-00320002` | `amiibo/pac-man-super-smash-bros.png` | — |
-| Palutena | Palutena | Kid Icarus | Figure | `07420000-001f0002` | `amiibo/palutena-super-smash-bros.png` | — |
-| Peach | Peach | Super Mario | Figure | `00020000-00010002` | `amiibo/peach-super-smash-bros.png` | — |
-| Pichu | Pichu | Pokemon | Figure | `19ac0000-03850002` | `amiibo/pichu-super-smash-bros.png` | — |
-| Pikachu | Pikachu | Pokemon | Figure | `19190000-00090002` | `amiibo/pikachu-super-smash-bros.png` | — |
-| Piranha Plant | Piranha Plant | Super Mario | Figure | `00240000-038d0002` | `amiibo/piranha-plant-super-smash-bros.png` | — |
-| Pit | Pit | Kid Icarus | Figure | `07400000-00100002` | `amiibo/pit-super-smash-bros.png` | — |
-| Pokemon Trainer | Pokemon Trainer | Pokemon | Figure | `1d400000-03870002` | `amiibo/pokemon-trainer-super-smash-bros.png` | — |
-| Pyra | Pyra | Xenoblade | Figure | `22410000-041e0002` | `amiibo/pyra-super-smash-bros.png` | — |
-| R.O.B. - Famicom | R.O.B. | Classic Nintendo | Figure | `07810000-002e0002` | `amiibo/r-o-b-famicom-super-smash-bros.png` | — |
-| R.O.B. - NES | R.O.B. | Classic Nintendo | Figure | `07810000-00330002` | `amiibo/r-o-b-nes-super-smash-bros.png` | — |
-| Richter | Richter | Castlevania | Figure | `37c10000-038c0002` | `amiibo/richter-super-smash-bros.png` | — |
-| Ridley | Ridley | Metroid | Figure | `05c20000-037f0002` | `amiibo/ridley-super-smash-bros.png` | — |
-| Robin | Robin | Fire Emblem | Figure | `21030000-002a0002` | `amiibo/robin-super-smash-bros.png` | — |
-| Rosalina & Luma | Rosalina | Super Mario | Figure | `00040100-00130002` | `amiibo/rosalina-and-luma-super-smash-bros.png` | — |
-| Roy | Roy | Fire Emblem | Figure | `21040000-02520002` | `amiibo/roy-super-smash-bros.png` | — |
-| Ryu | Ryu | Street Fighter | Figure | `34c00000-02530002` | `amiibo/ryu-super-smash-bros.png` | — |
-| Samus | Samus | Metroid | Figure | `05c00000-00060002` | `amiibo/samus-super-smash-bros.png` | — |
-| Sephiroth | Sephiroth | Final Fantasy | Figure | `36010000-04210002` | `amiibo/sephiroth-super-smash-bros.png` | — |
-| Sheik | Zelda | The Legend of Zelda | Figure | `01010100-00170002` | `amiibo/sheik-super-smash-bros.png` | — |
-| Shulk | Shulk | Xenoblade | Figure | `22400000-002b0002` | `amiibo/shulk-super-smash-bros.png` | — |
-| Simon | Simon | Castlevania | Figure | `37c00000-038b0002` | `amiibo/simon-super-smash-bros.png` | — |
-| Snake | Snake | Metal Gear Solid | Figure | `37800000-038a0002` | `amiibo/snake-super-smash-bros.png` | — |
-| Sonic | Sonic | Sonic | Figure | `32000000-00300002` | `amiibo/sonic-super-smash-bros.png` | — |
-| Sora | Sora | Kingdom Hearts | Figure | `3f000000-042e0002` | `amiibo/sora-super-smash-bros.png` | — |
-| Squirtle | Squirtle | Pokemon | Figure | `19070000-03840002` | `amiibo/squirtle-super-smash-bros.png` | — |
-| Steve | Steve | Minecraft | Figure | `3dc00000-04220002` | `amiibo/steve-super-smash-bros.png` | — |
-| Terry | Terry | Fatal Fury | Figure | `3c800000-03a40002` | `amiibo/terry-super-smash-bros.png` | — |
-| Toon Link | Link | The Legend of Zelda | Figure | `01000100-00160002` | `amiibo/toon-link-super-smash-bros.png` | — |
-| Villager | Villager | Animal Crossing | Figure | `01800000-00080002` | `amiibo/villager-super-smash-bros.png` | — |
-| Wario | Wario | Super Mario | Figure | `00070000-001a0002` | `amiibo/wario-super-smash-bros.png` | — |
-| Wii Fit Trainer | Wii Fit Trainer | Wii Fit | Figure | `07000000-00070002` | `amiibo/wii-fit-trainer-super-smash-bros.png` | — |
-| Wolf | Wolf | Star Fox | Figure | `05840000-037e0002` | `amiibo/wolf-super-smash-bros.png` | — |
-| Yoshi | Yoshi | Super Mario | Figure | `00030000-00020002` | `amiibo/yoshi-super-smash-bros.png` | — |
-| Young Link | Link | The Legend of Zelda | Figure | `01000000-037c0002` | `amiibo/young-link-super-smash-bros.png` | — |
-| Zelda | Zelda | The Legend of Zelda | Figure | `01010000-000e0002` | `amiibo/zelda-super-smash-bros.png` | — |
-| Zero Suit Samus | Samus | Metroid | Figure | `05c00100-001d0002` | `amiibo/zero-suit-samus-super-smash-bros.png` | — |
+| AMF0001 | Mario | Figure | Super Mario | `00000000-00000002` | `AMF0001-mario.png` | ✓ |
+| AMF0002 | Peach | Figure | Super Mario | `00020000-00010002` | `AMF0002-peach.png` | ✓ |
+| AMF0003 | Yoshi | Figure | Super Mario | `00030000-00020002` | `AMF0003-yoshi.png` | ✓ |
+| AMF0004 | Donkey Kong | Figure | Super Mario | `00080000-00030002` | `AMF0004-donkey-kong.png` | ✓ |
+| AMF0005 | Link | Figure | The Legend of Zelda | `01000000-00040002` | `AMF0005-link.png` | ✓ |
+| AMF0006 | Villager | Figure | Animal Crossing | `01800000-00080002` | `AMF0006-villager.png` | ✓ |
+| AMF0007 | Fox | Figure | Star Fox | `05800000-00050002` | `AMF0007-fox.png` | ✓ |
+| AMF0008 | Samus | Figure | Metroid | `05C00000-00060002` | `AMF0008-samus.png` | ✓ |
+| AMF0009 | Wii Fit Trainer | Figure | Wii Fit | `07000000-00070002` | `AMF0009-wii-fit-trainer.png` | ✓ |
+| AMF0010 | Pikachu | Figure | Pokémon | `19190000-00090002` | `AMF0010-pikachu.png` | ✓ |
+| AMF0011 | Kirby | Figure | Kirby | `1F000000-000A0002` | `AMF0011-kirby.png` | ✓ |
+| AMF0012 | Marth | Figure | Fire Emblem | `21000000-000B0002` | `AMF0012-marth.png` | ✓ |
+| AMF0013 | Luigi | Figure | Super Mario | `00010000-000C0002` | `AMF0013-luigi.png` | ✓ |
+| AMF0014 | Diddy Kong | Figure | Super Mario | `00090000-000D0002` | `AMF0014-diddy-kong.png` | ✓ |
+| AMF0015 | Zelda | Figure | The Legend of Zelda | `01010000-000E0002` | `AMF0015-zelda.png` | ✓ |
+| AMF0016 | Captain Falcon | Figure | F-Zero | `06000000-00120002` | `AMF0016-captain-falcon.png` | ✓ |
+| AMF0017 | Little Mac | Figure | Punch-Out!! | `06C00000-000F0002` | `AMF0017-little-mac.png` | ✓ |
+| AMF0018 | Pit | Figure | Kid Icarus | `07400000-00100002` | `AMF0018-pit.png` | ✓ |
+| AMF0019 | Rosalina & Luma | Figure | Super Mario | `00040100-00130002` | `AMF0019-rosalina-luma.png` | ✓ |
+| AMF0020 | Bowser | Figure | Super Mario | `00050000-00140002` | `AMF0020-bowser.png` | ✓ |
+| AMF0021 | Toon Link | Figure | The Legend of Zelda | `01000100-00160002` | `AMF0021-toon-link.png` | ✓ |
+| AMF0022 | Sheik | Figure | The Legend of Zelda | `01010100-00170002` | `AMF0022-sheik.png` | ✓ |
+| AMF0023 | Lucario | Figure | Pokémon | `1AC00000-00110002` | `AMF0023-lucario.png` | ✓ |
+| AMF0024 | Meta Knight | Figure | Kirby | `1F010000-00270002` | `AMF0024-meta-knight.png` | ✓ |
+| AMF0025 | King Dedede | Figure | Kirby | `1F020000-00280002` | `AMF0025-king-dedede.png` | ✓ |
+| AMF0026 | Ike | Figure | Fire Emblem | `21010000-00180002` | `AMF0026-ike.png` | ✓ |
+| AMF0027 | Shulk | Figure | Xenoblade Chronicles | `22400000-002B0002` | `AMF0027-shulk.png` | ✓ |
+| AMF0028 | Sonic | Figure | Sonic the Hedgehog | `32000000-00300002` | `AMF0028-sonic.png` | ✓ |
+| AMF0029 | Mega Man | Figure | Mega Man | `34800000-00310002` | `AMF0029-mega-man.png` | ✓ |
+| AMF0037 | Wario | Figure | Super Mario | `00070000-001A0002` | `AMF0037-wario.png` | ✓ |
+| AMF0038 | Charizard | Figure | Pokémon | `19060000-00240002` | `AMF0038-charizard.png` | ✓ |
+| AMF0039 | Lucina | Figure | Fire Emblem | `21020000-00290002` | `AMF0039-lucina.png` | ✓ |
+| AMF0040 | Robin | Figure | Fire Emblem | `21030000-002A0002` | `AMF0040-robin.png` | ✓ |
+| AMF0041 | Ness | Figure | EarthBound | `22800000-002C0002` | `AMF0041-ness.png` | ✓ |
+| AMF0042 | Pac-Man | Figure | Pac-Man | `33400000-00320002` | `AMF0042-pac-man.png` | ✓ |
+| AMF0043 | Jigglypuff | Figure | Pokémon | `19270000-00260002` | `AMF0043-jigglypuff.png` | ✓ |
+| AMF0044 | Greninja | Figure | Pokémon | `1B920000-00250002` | `AMF0044-greninja.png` | ✓ |
+| AMF0049 | Ganondorf | Figure | The Legend of Zelda | `01020100-001B0002` | `AMF0049-ganondorf.png` | ✓ |
+| AMF0050 | Zero Suit Samus | Figure | Metroid | `05C00100-001D0002` | `AMF0050-zero-suit-samus.png` | ✓ |
+| AMF0051 | Dark Pit | Figure | Kid Icarus | `07410000-00200002` | `AMF0051-dark-pit.png` | ✓ |
+| AMF0052 | Palutena | Figure | Kid Icarus | `07420000-001F0002` | `AMF0052-palutena.png` | ✓ |
+| AMF0053 | Dr. Mario | Figure | Super Mario | `00000100-00190002` | `AMF0053-dr-mario.png` | ✓ |
+| AMF0054 | Bowser Jr. | Figure | Super Mario | `00060000-00150002` | `AMF0054-bowser-jr.png` | ✓ |
+| AMF0055 | Olimar | Figure | Pikmin | `06400100-001E0002` | `AMF0055-olimar.png` | ✓ |
+| AMF0058 | Mii Brawler | Figure | Mii | `07C00000-00210002` | `AMF0058-mii-brawler.png` | ✓ |
+| AMF0059 | Mii Swordfighter | Figure | Mii | `07C00100-00220002` | `AMF0059-mii-swordfighter.png` | ✓ |
+| AMF0060 | Mii Gunner | Figure | Mii | `07C00200-00230002` | `AMF0060-mii-gunner.png` | ✓ |
+| AMF0063 | Mr. Game & Watch | Figure | Classic Nintendo | `07800000-002D0002` | `AMF0063-mr-game-watch.png` | ✓ |
+| AMF0064 | R.O.B. - NES | Figure | Classic Nintendo | `07810000-00330002` | `AMF0064-r-o-b-nes.png` | ✓ |
+| AMF0065 | Duck Hunt | Figure | Classic Nintendo | `07820000-002F0002` | `AMF0065-duck-hunt.png` | ✓ |
+| AMF0067 | Mewtwo | Figure | Pokémon | `19960000-023D0002` | `AMF0067-mewtwo.png` | ✓ |
+| AMF0068 | R.O.B. - Famicom | Figure | Classic Nintendo | `07810000-002E0002` | `AMF0068-r-o-b-famicom.png` | ✓ |
+| AMF0069 | Falco | Figure | Star Fox | `05810000-001C0002` | `AMF0069-falco.png` | ✓ |
+| AMF0083 | Lucas | Figure | EarthBound | `22810000-02510002` | `AMF0083-lucas.png` | ✓ |
+| AMF0084 | Mega Man - Gold Edition | Figure | Mega Man | `34800000-02580002` | `AMF0084-mega-man-gold-edition.png` | ✓ |
+| AMF0090 | Roy | Figure | Fire Emblem | `21040000-02520002` | `AMF0090-roy.png` | ✓ |
+| AMF0091 | Ryu | Figure | Street Fighter | `34C00000-02530002` | `AMF0091-ryu.png` | ✓ |
+| AMF0133 | Corrin | Figure | Fire Emblem | `21050000-025A0002` | `AMF0133-corrin.png` | ✓ |
+| AMF0134 | Corrin - Player 2 | Figure | Fire Emblem | `21050100-03630002` | `AMF0134-corrin-player-2.png` | ✓ |
+| AMF0135 | Bayonetta | Figure | Bayonetta | `32400000-025B0002` | `AMF0135-bayonetta.png` | ✓ |
+| AMF0136 | Bayonetta - Player 2 | Figure | Bayonetta | `32400100-03640002` | `AMF0136-bayonetta-player-2.png` | ✓ |
+| AMF0137 | Cloud | Figure | Final Fantasy | `36000000-02590002` | `AMF0137-cloud.png` | ✓ |
+| AMF0138 | Cloud - Player 2 | Figure | Final Fantasy | `36000100-03620002` | `AMF0138-cloud-player-2.png` | ✓ |
+| AMF0160 | Wolf | Figure | Star Fox | `05840000-037E0002` | `AMF0160-wolf.png` | ✓ |
+| AMF0161 | Ridley | Figure | Metroid | `05C20000-037F0002` | `AMF0161-ridley.png` | ✓ |
+| AMF0162 | Inkling | Figure | Splatoon | `08000100-03820002` | `AMF0162-inkling.png` | ✓ |
+| AMF0164 | Piranha Plant | Figure | Super Mario | `00240000-038D0002` | `AMF0164-piranha-plant.png` | ✓ |
+| AMF0165 | King K. Rool | Figure | Donkey Kong | `00C00000-037B0002` | `AMF0165-king-k-rool.png` | ✓ |
+| AMF0166 | Ice Climbers | Figure | Classic Nintendo | `078F0000-03810002` | `AMF0166-ice-climbers.png` | ✓ |
+| AMF0167 | Daisy | Figure | Super Mario | `00130000-037A0002` | `AMF0167-daisy.png` | ✓ |
+| AMF0168 | Young Link | Figure | The Legend of Zelda | `01000000-037C0002` | `AMF0168-young-link.png` | ✓ |
+| AMF0169 | Ken | Figure | Street Fighter | `34C10000-03890002` | `AMF0169-ken.png` | ✓ |
+| AMF0170 | Isabelle | Figure | Animal Crossing | `01810000-037D0002` | `AMF0170-isabelle.png` | ✓ |
+| AMF0171 | Pichu | Figure | Pokémon | `19AC0000-03850002` | `AMF0171-pichu.png` | ✓ |
+| AMF0172 | Pokemon Trainer | Figure | Pokémon | `1D400000-03870002` | `AMF0172-pokemon-trainer.png` | ✓ |
+| AMF0174 | Ivysaur | Figure | Pokémon | `19020000-03830002` | `AMF0174-ivysaur.png` | ✓ |
+| AMF0175 | Squirtle | Figure | Pokémon | `19070000-03840002` | `AMF0175-squirtle.png` | ✓ |
+| AMF0176 | Snake | Figure | Metal Gear Solid | `37800000-038A0002` | `AMF0176-snake.png` | ✓ |
+| AMF0177 | Incineroar | Figure | Pokémon | `1BD70000-03860002` | `AMF0177-incineroar.png` | ✓ |
+| AMF0178 | Chrom | Figure | Fire Emblem | `21080000-03880002` | `AMF0178-chrom.png` | ✓ |
+| AMF0179 | Simon | Figure | Castlevania | `37C00000-038B0002` | `AMF0179-simon.png` | ✓ |
+| AMF0184 | Dark Samus | Figure | Metroid | `05C30000-03800002` | `AMF0184-dark-samus.png` | ✓ |
+| AMF0185 | Richter | Figure | Castlevania | `37C10000-038C0002` | `AMF0185-richter.png` | ✓ |
+| AMF0186 | Hero | Figure | Dragon Quest | `36400000-03A20002` | `AMF0186-hero.png` | ✓ |
+| AMF0187 | Joker | Figure | Persona | `3A000000-03A10002` | `AMF0187-joker.png` | ✓ |
+| AMF0190 | Byleth | Figure | Fire Emblem | `210B0000-03A50002` | `AMF0190-byleth.png` | ✓ |
+| AMF0194 | Banjo & Kazooie | Figure | Banjo-Kazooie | `3B400000-03A30002` | `AMF0194-banjo-kazooie.png` | ✓ |
+| AMF0195 | Terry | Figure | Fatal Fury | `3C800000-03A40002` | `AMF0195-terry.png` | ✓ |
+| AMF0202 | Min Min | Figure | ARMS | `0A400000-041D0002` | `AMF0202-min-min.png` | ✓ |
+| AMF0206 | Steve | Figure | Minecraft | `3DC00000-04220002` | `AMF0206-steve.png` | ✓ |
+| AMF0207 | Alex | Figure | Minecraft | `3DC10000-04230002` | `AMF0207-alex.png` | ✓ |
+| AMF0211 | Kazuya | Figure | Tekken | `33C00000-04200002` | `AMF0211-kazuya.png` | ✓ |
+| AMF0212 | Sephiroth | Figure | Final Fantasy | `36010000-04210002` | `AMF0212-sephiroth.png` | ✓ |
+| AMF0214 | Pyra | Figure | Xenoblade Chronicles | `22410000-041E0002` | `AMF0214-pyra.png` | ✓ |
+| AMF0215 | Mythra | Figure | Xenoblade Chronicles | `22420000-041F0002` | `AMF0215-mythra.png` | ✓ |
+| AMF0223 | Sora | Figure | Kingdom Hearts | `3F000000-042E0002` | `AMF0223-sora.png` | ✓ |
+
+### The Legend of Zelda (26)
+
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
+|---|---|---|---|---|---|---|
+| AMF0085 | Midna & Wolf Link | Figure | The Legend of Zelda | `01030000-024F0902` | `AMF0085-midna-wolf-link.png` | ✓ |
+| AMF0111 | Link - Ocarina of Time | Figure | The Legend of Zelda | `01000000-034B0902` | `AMF0111-link-ocarina-of-time.png` | ✓ |
+| AMF0112 | 8-Bit Link | Figure | The Legend of Zelda | `01000000-034F0902` | `AMF0112-8-bit-link.png` | ✓ |
+| AMF0113 | Toon Link - The Wind Waker | Figure | The Legend of Zelda | `01000100-03500902` | `AMF0113-toon-link-the-wind-waker.png` | ✓ |
+| AMF0114 | Toon Zelda - The Wind Waker | Figure | The Legend of Zelda | `01010000-03520902` | `AMF0114-toon-zelda-the-wind-waker.png` | ✓ |
+| AMF0119 | Link - Archer | Figure | The Legend of Zelda | `01000000-03530902` | `AMF0119-link-archer.png` | ✓ |
+| AMF0120 | Link - Rider | Figure | The Legend of Zelda | `01000000-03540902` | `AMF0120-link-rider.png` | ✓ |
+| AMF0121 | Zelda | Figure | The Legend of Zelda | `01010000-03560902` | `AMF0121-zelda.png` | ✓ |
+| AMF0122 | Guardian | Figure | The Legend of Zelda | `01400000-03550902` | `AMF0122-guardian.png` | ✓ |
+| AMF0123 | Bokoblin | Figure | The Legend of Zelda | `01410000-035C0902` | `AMF0123-bokoblin.png` | ✓ |
+| AMF0126 | Link - Majora's Mask | Figure | The Legend of Zelda | `01000000-034C0902` | `AMF0126-link-majora-s-mask.png` | ✓ |
+| AMF0127 | Link - Twilight Princess | Figure | The Legend of Zelda | `01000000-034D0902` | `AMF0127-link-twilight-princess.png` | ✓ |
+| AMF0128 | Link - Skyward Sword | Figure | The Legend of Zelda | `01000000-034E0902` | `AMF0128-link-skyward-sword.png` | ✓ |
+| AMF0148 | Daruk | Figure | The Legend of Zelda | `01050000-03580902` | `AMF0148-daruk.png` | ✓ |
+| AMF0149 | Urbosa | Figure | The Legend of Zelda | `01060000-03590902` | `AMF0149-urbosa.png` | ✓ |
+| AMF0150 | Mipha | Figure | The Legend of Zelda | `01070000-035A0902` | `AMF0150-mipha.png` | ✓ |
+| AMF0151 | Revali | Figure | The Legend of Zelda | `01080000-035B0902` | `AMF0151-revali.png` | ✓ |
+| AMF0173 | Link - Link's Awakening | Figure | The Legend of Zelda | `01000000-03990902` | `AMF0173-link-link-s-awakening.png` | ✓ |
+| AMF0199 | Zelda & Loftwing | Figure | The Legend of Zelda | `01010300-04140902` | `AMF0199-zelda-loftwing.png` | ✓ |
+| AMF0213 | Link - Tears of the Kingdom | Figure | The Legend of Zelda | `01000000-04180902` | `AMF0213-link-tears-of-the-kingdom.png` | ✓ |
+| AMF0216 | Zelda - Tears of the Kingdom | Figure | The Legend of Zelda | `01010000-04190902` | `AMF0216-zelda-tears-of-the-kingdom.png` | ✓ |
+| AMF0217 | Ganondorf - Tears of the Kingdom | Figure | The Legend of Zelda | `01020100-041A0902` | `AMF0217-ganondorf-tears-of-the-kingdom.png` | ✓ |
+| AMF0228 | Riju | Figure | The Legend of Zelda | `01090000-04A30902` | `AMF0228-riju.png` | ✓ |
+| AMF0229 | Sidon | Figure | The Legend of Zelda | `010A0000-04A40902` | `AMF0229-sidon.png` | ✓ |
+| AMF0230 | Tulin | Figure | The Legend of Zelda | `010B0000-04A50902` | `AMF0230-tulin.png` | ✓ |
+| AMF0231 | Yunobo | Figure | The Legend of Zelda | `010C0000-04A60902` | `AMF0231-yunobo.png` | ✓ |
 
 ### Xenoblade Chronicles 3 (2)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Mio | Mio | Xenoblade | Figure | `22440000-043e1b02` | `amiibo/mio-xenoblade-chronicles-3.png` | — |
-| Noah | Noah | Xenoblade | Figure | `22430000-043d1b02` | `amiibo/noah-xenoblade-chronicles-3.png` | — |
+| AMF0221 | Noah | Figure | Xenoblade Chronicles | `22430000-043D1B02` | `AMF0221-noah.png` | ✓ |
+| AMF0222 | Mio | Figure | Xenoblade Chronicles | `22440000-043E1B02` | `AMF0222-mio.png` | ✓ |
 
 ### Yoshi's Woolly World (5)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Green Yarn Yoshi | Yoshi | Super Mario | Yarn | `00030102-00410302` | `amiibo/green-yarn-yoshi-yoshis-woolly-world.png` | — |
-| Light Blue Yarn Yoshi | Yoshi | Super Mario | Yarn | `00030102-00430302` | `amiibo/light-blue-yarn-yoshi-yoshis-woolly-world.png` | — |
-| Mega Yarn Yoshi | Yoshi | Super Mario | Yarn | `00030102-023e0302` | `amiibo/mega-yarn-yoshi-yoshis-woolly-world.png` | — |
-| Pink Yarn Yoshi | Yoshi | Super Mario | Yarn | `00030102-00420302` | `amiibo/pink-yarn-yoshi-yoshis-woolly-world.png` | — |
-| Poochy | Poochy | Yoshi's Woolly World | Yarn | `00800102-035d0302` | `amiibo/poochy-yoshis-woolly-world.png` | — |
+| AMY0001 | Green Yarn Yoshi | Yarn | Super Mario | `00030102-00410302` | `AMY0001-green-yarn-yoshi.png` | ✓ |
+| AMY0002 | Pink Yarn Yoshi | Yarn | Super Mario | `00030102-00420302` | `AMY0002-pink-yarn-yoshi.png` | ✓ |
+| AMY0003 | Light Blue Yarn Yoshi | Yarn | Super Mario | `00030102-00430302` | `AMY0003-light-blue-yarn-yoshi.png` | ✓ |
+| AMY0004 | Mega Yarn Yoshi | Yarn | Super Mario | `00030102-023E0302` | `AMY0004-mega-yarn-yoshi.png` | ✓ |
+| AMY0005 | Poochy | Yarn | Yoshi's Woolly World | `00800102-035D0302` | `AMY0005-poochy.png` | ✓ |
 
 ### Yu-Gi-Oh! (7)
 
-| Name | Character | Game series | Type | amiibo ID | Image filename | Image present |
+| Set number | Name | Type | Game series | amiibo ID | Image filename | Image present |
 |---|---|---|---|---|---|---|
-| Asana Mutsuba | Asana Mutsuba | Yu-Gi-Oh! | Card | `38460001-042a1902` | `amiibo/asana-mutsuba-yu-gi-oh.png` | — |
-| Gakuto Sōgetsu | Gakuto Sōgetsu | Yu-Gi-Oh! | Card | `38420001-04261902` | `amiibo/gakuto-s-getsu-yu-gi-oh.png` | — |
-| Nail Saionji | Nail Saionji | Yu-Gi-Oh! | Card | `38450001-04291902` | `amiibo/nail-saionji-yu-gi-oh.png` | — |
-| Roa Kirishima | Roa Kirishima | Yu-Gi-Oh! | Card | `38440001-04281902` | `amiibo/roa-kirishima-yu-gi-oh.png` | — |
-| Romin Kirishima | Romin Kirishima | Yu-Gi-Oh! | Card | `38430001-04271902` | `amiibo/romin-kirishima-yu-gi-oh.png` | — |
-| Tatsuhisa “Luke” Kamijō | Tatsuhisa “Luke” Kamijō | Yu-Gi-Oh! | Card | `38410001-04251902` | `amiibo/tatsuhisa-luke-kamij-yu-gi-oh.png` | — |
-| Yuga Ohdo | Yuga Ohdo | Yu-Gi-Oh! | Card | `38400001-04241902` | `amiibo/yuga-ohdo-yu-gi-oh.png` | — |
+| AMC0560 | Yuga Ohdo | Card | Yu-Gi-Oh! | `38400001-04241902` | `AMC0560-yuga-ohdo.png` | ✓ |
+| AMC0561 | Tatsuhisa “Luke” Kamijō | Card | Yu-Gi-Oh! | `38410001-04251902` | `AMC0561-tatsuhisa-luke-kamij.png` | ✓ |
+| AMC0562 | Gakuto Sōgetsu | Card | Yu-Gi-Oh! | `38420001-04261902` | `AMC0562-gakuto-s-getsu.png` | ✓ |
+| AMC0563 | Romin Kirishima | Card | Yu-Gi-Oh! | `38430001-04271902` | `AMC0563-romin-kirishima.png` | ✓ |
+| AMC0564 | Roa Kirishima | Card | Yu-Gi-Oh! | `38440001-04281902` | `AMC0564-roa-kirishima.png` | ✓ |
+| AMC0565 | Nail Saionji | Card | Yu-Gi-Oh! | `38450001-04291902` | `AMC0565-nail-saionji.png` | ✓ |
+| AMC0566 | Asana Mutsuba | Card | Yu-Gi-Oh! | `38460001-042A1902` | `AMC0566-asana-mutsuba.png` | ✓ |
 
-## Skylanders (565)
+## Skylanders (663)
 
-### Spyro's Adventure (54)
+### Skylanders: Spyro's Adventure (84)
 
-| Name | Variant | Type | Element | Battle class | Toy ID | Image filename | Image present |
+| Set number | Name | Type | Element | Variant | Toy ID | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|---|
+| SL1A001 | Darklight Crypt Adventure Pack | Adventure Pack | — | — | — | — | `SL1A001-darklight-crypt-adventure-pack.png` | — |
+| SL1A002 | Dragon's Peak Adventure Pack | Adventure Pack | — | — | — | — | `SL1A002-dragon-s-peak-adventure-pack.png` | — |
+| SL1A003 | Empire of Ice Adventure Pack | Adventure Pack | — | — | — | — | `SL1A003-empire-of-ice-adventure-pack.png` | — |
+| SL1A004 | Pirate Seas Adventure Pack | Adventure Pack | — | — | — | — | `SL1A004-pirate-seas-adventure-pack.png` | — |
+| SL1I001 | Anvil Rain | Magic Item | — | — | `200:0000` | — | `SL1I001-anvil-rain.png` | — |
+| SL1I002 | Darklight Crypt | Magic Item | — | — | `303:0000` | — | `SL1I002-darklight-crypt.png` | — |
+| SL1I003 | Dragon's Peak | Magic Item | — | — | `300:0000` | — | `SL1I003-dragon-s-peak.png` | — |
+| SL1I004 | Empire of Ice | Magic Item | — | — | `301:0000` | — | `SL1I004-empire-of-ice.png` | — |
+| SL1I005 | Ghost Pirate Swords | Magic Item | — | — | `203:0000` | — | `SL1I005-ghost-pirate-swords.png` | — |
+| SL1I006 | Healing Elixir | Magic Item | — | — | `202:0000` | — | `SL1I006-healing-elixir.png` | — |
+| SL1I007 | Hidden Treasure | Magic Item | — | — | `201:0000` | — | `SL1I007-hidden-treasure.png` | — |
+| SL1I008 | Pirate Seas | Magic Item | — | — | `302:0000` | — | `SL1I008-pirate-seas.png` | — |
+| SL1I009 | Sky-Iron Shield | Magic Item | — | — | `205:0000` | — | `SL1I009-sky-iron-shield.png` | — |
+| SL1I010 | Sparx the Dragonfly | Magic Item | — | — | `207:0000` | — | `SL1I010-sparx-the-dragonfly.png` | — |
+| SL1I011 | Time Twister Hourglass | Magic Item | — | — | `204:0000` | — | `SL1I011-time-twister-hourglass.png` | — |
+| SL1I012 | Volcanic Vault | Magic Item | — | — | `304:0000` | — | `SL1I012-volcanic-vault.png` | — |
+| SL1I013 | Winged Boots | Magic Item | — | — | `206:0000` | — | `SL1I013-winged-boots.png` | — |
+| SL1K001 | Skylanders: Spyro's Adventure Starter Pack: Wii | Starter Pack | — | — | — | Wii | `SL1K001-skylanders-spyro-s-adventure-starter-pack-wii.png` | — |
+| SL1K002 | Skylanders: Spyro's Adventure Starter Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL1K002-skylanders-spyro-s-adventure-starter-pack-playstation-3.png` | — |
+| SL1K003 | Skylanders: Spyro's Adventure Starter Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL1K003-skylanders-spyro-s-adventure-starter-pack-xbox-360.png` | — |
+| SL1K004 | Skylanders: Spyro's Adventure Starter Pack: Nintendo 3DS | Starter Pack | — | — | — | Nintendo 3DS | `SL1K004-skylanders-spyro-s-adventure-starter-pack-nintendo-3ds.png` | — |
+| SL1K005 | Skylanders: Spyro's Adventure Starter Pack: PC | Starter Pack | — | — | — | PC | `SL1K005-skylanders-spyro-s-adventure-starter-pack-pc.png` | — |
+| SL1N001 | Gill Runt (Sidekick) | Mini | Water | Sidekick | `514:0000` | — | `SL1N001-gill-runt-sidekick.png` | — |
+| SL1N002 | Terrabite (Sidekick) | Mini | Earth | Sidekick | `505:0000` | — | `SL1N002-terrabite-sidekick.png` | — |
+| SL1N003 | Trigger Snappy (Sidekick) | Mini | Tech | Sidekick | `519:0000` | — | `SL1N003-trigger-snappy-sidekick.png` | — |
+| SL1N004 | Whisper Elf (Sidekick) | Mini | Life | Sidekick | `526:0000` | — | `SL1N004-whisper-elf-sidekick.png` | — |
+| SL1S001 | Bash | Skylander | Earth | — | `4:0000` | — | `SL1S001-bash.png` | — |
+| SL1S002 | Legendary Bash | Skylander | Earth | Legendary | `404:0000` | — | `SL1S002-legendary-bash.png` | — |
+| SL1S003 | Translucent Blue Bash | Skylander | Earth | Translucent Blue | `4:0000` | — | `SL1S003-translucent-blue-bash.png` | — |
+| SL1S004 | Boomer | Skylander | Tech | — | `22:0000` | — | `SL1S004-boomer.png` | — |
+| SL1S005 | Silver Boomer | Skylander | Tech | Silver | `22:0000` | — | `SL1S005-silver-boomer.png` | — |
+| SL1S006 | Camo | Skylander | Life | — | `24:0000` | — | `SL1S006-camo.png` | — |
+| SL1S007 | Translucent Red Camo | Skylander | Life | Translucent Red | `24:0000` | — | `SL1S007-translucent-red-camo.png` | — |
+| SL1S008 | Chop Chop | Skylander | Undead | — | `30:0000` | — | `SL1S008-chop-chop.png` | — |
+| SL1S009 | Legendary Chop Chop | Skylander | Undead | Legendary | `430:0000` | — | `SL1S009-legendary-chop-chop.png` | — |
+| SL1S010 | Gold Chop Chop | Skylander | Undead | Gold | `30:0000` | — | `SL1S010-gold-chop-chop.png` | — |
+| SL1S011 | Cynder | Skylander | Undead | — | `32:0000` | — | `SL1S011-cynder.png` | — |
+| SL1S012 | Crystal Cynder | Skylander | Undead | Crystal | `32:0000` | — | `SL1S012-crystal-cynder.png` | — |
+| SL1S013 | Metallic Purple Cynder | Skylander | Undead | Metallic Purple | `32:0000` | — | `SL1S013-metallic-purple-cynder.png` | — |
+| SL1S014 | Dino-Rang | Skylander | Earth | — | `6:0000` | — | `SL1S014-dino-rang.png` | — |
+| SL1S015 | Silver Dino-Rang | Skylander | Earth | Silver | `6:0000` | — | `SL1S015-silver-dino-rang.png` | — |
+| SL1S016 | Double Trouble | Skylander | Magic | — | `18:0000` | — | `SL1S016-double-trouble.png` | — |
+| SL1S017 | Drill Sergeant | Skylander | Tech | — | `21:0000` | — | `SL1S017-drill-sergeant.png` | — |
+| SL1S018 | Gold Drill Sergeant | Skylander | Tech | Gold | `21:0000` | — | `SL1S018-gold-drill-sergeant.png` | — |
+| SL1S019 | Translucent Red Drill Sergeant | Skylander | Tech | Translucent Red | `21:0000` | — | `SL1S019-translucent-red-drill-sergeant.png` | — |
+| SL1S020 | Drobot | Skylander | Tech | — | `20:0000` | — | `SL1S020-drobot.png` | — |
+| SL1S021 | Eruptor | Skylander | Fire | — | `9:0000` | — | `SL1S021-eruptor.png` | — |
+| SL1S022 | Silver Eruptor | Skylander | Fire | Silver | `9:0000` | — | `SL1S022-silver-eruptor.png` | — |
+| SL1S023 | Flameslinger | Skylander | Fire | — | `11:0000` | — | `SL1S023-flameslinger.png` | — |
+| SL1S024 | Gold Flameslinger | Skylander | Fire | Gold | `11:0000` | — | `SL1S024-gold-flameslinger.png` | — |
+| SL1S025 | Ghost Roaster | Skylander | Undead | — | `31:0000` | — | `SL1S025-ghost-roaster.png` | — |
+| SL1S026 | Gill Grunt | Skylander | Water | — | `14:0000` | — | `SL1S026-gill-grunt.png` | — |
+| SL1S027 | Green Armor Gill Grunt | Skylander | Water | Green Armor | `14:0000` | — | `SL1S027-green-armor-gill-grunt.png` | — |
+| SL1S028 | Hex | Skylander | Undead | — | `29:0000` | — | `SL1S028-hex.png` | — |
+| SL1S029 | Pearl Hex | Skylander | Undead | Pearl | `29:0000` | — | `SL1S029-pearl-hex.png` | — |
+| SL1S030 | Ignitor | Skylander | Fire | — | `10:0000` | — | `SL1S030-ignitor.png` | — |
+| SL1S031 | Lightning Rod | Skylander | Air | — | `3:0000` | — | `SL1S031-lightning-rod.png` | — |
+| SL1S032 | Prism Break | Skylander | Earth | — | `7:0000` | — | `SL1S032-prism-break.png` | — |
+| SL1S033 | Slam Bam | Skylander | Water | — | `15:0000` | — | `SL1S033-slam-bam.png` | — |
+| SL1S034 | Sonic Boom | Skylander | Air | — | `1:0000` | — | `SL1S034-sonic-boom.png` | — |
+| SL1S035 | Spyro | Skylander | Magic | — | `16:0000` | — | `SL1S035-spyro.png` | — |
+| SL1S036 | Dark Spyro | Skylander | Magic | Dark | `28:0000` | — | `SL1S036-dark-spyro.png` | — |
+| SL1S037 | Legendary Spyro | Skylander | Magic | Legendary | `416:0000` | — | `SL1S037-legendary-spyro.png` | — |
+| SL1S038 | Chrome Spyro | Skylander | Magic | Chrome | `16:0000` | — | `SL1S038-chrome-spyro.png` | — |
+| SL1S039 | Stealth Elf | Skylander | Life | — | `26:0000` | — | `SL1S039-stealth-elf.png` | — |
+| SL1S040 | Crystal Stealth Elf | Skylander | Life | Crystal | `26:0000` | — | `SL1S040-crystal-stealth-elf.png` | — |
+| SL1S041 | Stump Smash | Skylander | Life | — | `27:0000` | — | `SL1S041-stump-smash.png` | — |
+| SL1S042 | Flocked Stump Smash | Skylander | Life | Flocked | `27:0000` | — | `SL1S042-flocked-stump-smash.png` | — |
+| SL1S043 | Sunburn | Skylander | Fire | — | `8:0000` | — | `SL1S043-sunburn.png` | — |
+| SL1S044 | Terrafin | Skylander | Earth | — | `5:0000` | — | `SL1S044-terrafin.png` | — |
+| SL1S045 | Trigger Happy | Skylander | Tech | — | `19:0000` | — | `SL1S045-trigger-happy.png` | — |
+| SL1S046 | Legendary Trigger Happy | Skylander | Tech | Legendary | `419:0000` | — | `SL1S046-legendary-trigger-happy.png` | — |
+| SL1S047 | Voodood | Skylander | Magic | — | `17:0000` | — | `SL1S047-voodood.png` | — |
+| SL1S048 | Warnado | Skylander | Air | — | `2:0000` | — | `SL1S048-warnado.png` | — |
+| SL1S049 | Glow-in-the-Dark Warnado | Skylander | Air | Glow-in-the-Dark | `2:0000` | — | `SL1S049-glow-in-the-dark-warnado.png` | — |
+| SL1S050 | Wham-Shell | Skylander | Water | — | `13:0000` | — | `SL1S050-wham-shell.png` | — |
+| SL1S051 | Crystal Wham-Shell | Skylander | Water | Crystal | `13:0000` | — | `SL1S051-crystal-wham-shell.png` | — |
+| SL1S052 | Whirlwind | Skylander | Air | — | `0:0000` | — | `SL1S052-whirlwind.png` | — |
+| SL1S053 | Crystal Whirlwind | Skylander | Air | Crystal | `0:0000` | — | `SL1S053-crystal-whirlwind.png` | — |
+| SL1S054 | Wrecking Ball | Skylander | Magic | — | `23:0000` | — | `SL1S054-wrecking-ball.png` | — |
+| SL1S055 | Glow-in-the-Dark Wrecking Ball | Skylander | Magic | Glow-in-the-Dark | `23:0000` | — | `SL1S055-glow-in-the-dark-wrecking-ball.png` | — |
+| SL1S056 | Zap | Skylander | Water | — | `12:0000` | — | `SL1S056-zap.png` | — |
+| SL1S057 | Glow-in-the-Dark Zap | Skylander | Water | Glow-in-the-Dark | `12:0000` | — | `SL1S057-glow-in-the-dark-zap.png` | — |
+| SL1S058 | Zook | Skylander | Life | — | `25:0000` | — | `SL1S058-zook.png` | — |
+
+### Skylanders: Giants (104)
+
+| Set number | Name | Type | Element | Variant | Toy ID | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|---|
+| SL2B001 | Dragonfire Cannon Battle Pack | Battle Pack | — | — | — | — | `SL2B001-dragonfire-cannon-battle-pack.png` | — |
+| SL2B002 | Golden Dragonfire Cannon Battle Pack | Battle Pack | — | — | — | — | `SL2B002-golden-dragonfire-cannon-battle-pack.png` | — |
+| SL2B003 | Scorpion Striker Battle Pack | Battle Pack | — | — | — | — | `SL2B003-scorpion-striker-battle-pack.png` | — |
+| SL2G001 | Bouncer | Giant | Tech | — | `110:1206` | — | `SL2G001-bouncer.png` | — |
+| SL2G002 | Legendary Bouncer | Giant | Tech | Legendary | `110:1603` | — | `SL2G002-legendary-bouncer.png` | — |
+| SL2G003 | Crusher | Giant | Earth | — | `102:1206` | — | `SL2G003-crusher.png` | — |
+| SL2G004 | Granite Crusher | Giant | Earth | Granite | `102:1602` | — | `SL2G004-granite-crusher.png` | — |
+| SL2G005 | Eye-Brawl | Giant | Undead | — | `114:1206` | — | `SL2G005-eye-brawl.png` | — |
+| SL2G006 | Iridescent Eye-Brawl | Giant | Undead | Iridescent | `114:1214` | — | `SL2G006-iridescent-eye-brawl.png` | — |
+| SL2G007 | Pumpkin Eye-Brawl | Giant | Undead | Pumpkin | `114:1215` | — | `SL2G007-pumpkin-eye-brawl.png` | — |
+| SL2G008 | Hot Head | Giant | Fire | — | `104:1206` | — | `SL2G008-hot-head.png` | — |
+| SL2G009 | Sparkle Hot Head | Giant | Fire | Sparkle | `104:1213` | — | `SL2G009-sparkle-hot-head.png` | — |
+| SL2G010 | Ninjini | Giant | Magic | — | `109:1206` | — | `SL2G010-ninjini.png` | — |
+| SL2G011 | Scarlet Ninjini | Giant | Magic | Scarlet | `109:1602` | — | `SL2G011-scarlet-ninjini.png` | — |
+| SL2G012 | Swarm | Giant | Air | — | `101:1206` | — | `SL2G012-swarm.png` | — |
+| SL2G013 | Thumpback | Giant | Water | — | `107:1206` | — | `SL2G013-thumpback.png` | — |
+| SL2G014 | Tree Rex | Giant | Life | — | `112:1206` | — | `SL2G014-tree-rex.png` | — |
+| SL2G015 | Gnarly Tree Rex | Giant | Life | Gnarly | `112:1602` | — | `SL2G015-gnarly-tree-rex.png` | — |
+| SL2I001 | Dragonfire Cannon | Magic Item | — | — | `208:1206` | — | `SL2I001-dragonfire-cannon.png` | — |
+| SL2I002 | Golden Dragonfire Cannon | Magic Item | — | — | `208:1602` | — | `SL2I002-golden-dragonfire-cannon.png` | — |
+| SL2I003 | Platinum Treasure Chest | Magic Item | — | Platinum | `201:0002` | — | `SL2I003-platinum-treasure-chest.png` | — |
+| SL2I004 | Scorpion Striker | Magic Item | — | — | `209:1206` | — | `SL2I004-scorpion-striker.png` | — |
+| SL2K001 | Skylanders: Giants Starter Pack: Wii | Starter Pack | — | — | — | Wii | `SL2K001-skylanders-giants-starter-pack-wii.png` | — |
+| SL2K002 | Skylanders: Giants Starter Pack: Wii U | Starter Pack | — | — | — | Wii U | `SL2K002-skylanders-giants-starter-pack-wii-u.png` | — |
+| SL2K003 | Skylanders: Giants Starter Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL2K003-skylanders-giants-starter-pack-playstation-3.png` | — |
+| SL2K004 | Skylanders: Giants Starter Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL2K004-skylanders-giants-starter-pack-xbox-360.png` | — |
+| SL2K005 | Skylanders: Giants Starter Pack: Nintendo 3DS | Starter Pack | — | — | — | Nintendo 3DS | `SL2K005-skylanders-giants-starter-pack-nintendo-3ds.png` | — |
+| SL2K006 | Skylanders: Giants Portal Owners Pack: Wii | Starter Pack | — | — | — | Wii | `SL2K006-skylanders-giants-portal-owners-pack-wii.png` | — |
+| SL2K007 | Skylanders: Giants Portal Owners Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL2K007-skylanders-giants-portal-owners-pack-playstation-3.png` | — |
+| SL2K008 | Skylanders: Giants Portal Owners Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL2K008-skylanders-giants-portal-owners-pack-xbox-360.png` | — |
+| SL2K009 | Skylanders: Giants Portal Owners Pack: Nintendo 3DS | Starter Pack | — | — | — | Nintendo 3DS | `SL2K009-skylanders-giants-portal-owners-pack-nintendo-3ds.png` | — |
+| SL2L001 | LightCore Chill | LightCore | Water | — | `106:1206` | — | `SL2L001-lightcore-chill.png` | — |
+| SL2L002 | Legendary Chill | LightCore | Water | Legendary | `106:1603` | — | `SL2L002-legendary-chill.png` | — |
+| SL2L003 | LightCore Drobot | LightCore | Tech | — | `20:1206` | — | `SL2L003-lightcore-drobot.png` | — |
+| SL2L004 | LightCore Eruptor | LightCore | Fire | — | `9:1206` | — | `SL2L004-lightcore-eruptor.png` | — |
+| SL2L005 | LightCore Hex | LightCore | Undead | — | `29:1206` | — | `SL2L005-lightcore-hex.png` | — |
+| SL2L006 | LightCore Jet-Vac | LightCore | Air | — | `100:1206` | — | `SL2L006-lightcore-jet-vac.png` | — |
+| SL2L007 | LightCore Pop Fizz | LightCore | Magic | — | `108:1206` | — | `SL2L007-lightcore-pop-fizz.png` | — |
+| SL2L008 | LightCore Prism Break | LightCore | Earth | — | `7:1206` | — | `SL2L008-lightcore-prism-break.png` | — |
+| SL2L009 | Snow Flocked Prism Break | LightCore | Earth | Snow Flocked | `7:1214` | — | `SL2L009-snow-flocked-prism-break.png` | — |
+| SL2L010 | LightCore Shroomboom | LightCore | Life | — | `113:1206` | — | `SL2L010-lightcore-shroomboom.png` | — |
+| SL2N001 | Barkley (Sidekick) | Mini | Life | Sidekick | `540:1000` | — | `SL2N001-barkley-sidekick.png` | — |
+| SL2N002 | Eye-Small (Sidekick) | Mini | Undead | Sidekick | `543:1000` | — | `SL2N002-eye-small-sidekick.png` | — |
+| SL2N003 | Mini-Jini (Sidekick) | Mini | Magic | Sidekick | `542:1000` | — | `SL2N003-mini-jini-sidekick.png` | — |
+| SL2N004 | Thumpling (Sidekick) | Mini | Water | Sidekick | `541:1000` | — | `SL2N004-thumpling-sidekick.png` | — |
+| SL2S001 | Bash (Series 2) | Skylander | Earth | Series 2 | `4:1801` | — | `SL2S001-bash-series-2.png` | — |
+| SL2S002 | Chill | Skylander | Water | — | `106:1000` | — | `SL2S002-chill.png` | — |
+| SL2S003 | Chop Chop (Series 2) | Skylander | Undead | Series 2 | `30:1801` | — | `SL2S003-chop-chop-series-2.png` | — |
+| SL2S004 | Metallic Blue Chop Chop | Skylander | Undead | Metallic Blue | `30:1804` | — | `SL2S004-metallic-blue-chop-chop.png` | — |
+| SL2S005 | Cynder (Series 2) | Skylander | Undead | Series 2 | `32:1801` | — | `SL2S005-cynder-series-2.png` | — |
+| SL2S006 | Glow-in-the-Dark Cynder | Skylander | Undead | Glow-in-the-Dark | `32:1811` | — | `SL2S006-glow-in-the-dark-cynder.png` | — |
+| SL2S007 | Double Trouble (Series 2) | Skylander | Magic | Series 2 | `18:1801` | — | `SL2S007-double-trouble-series-2.png` | — |
+| SL2S008 | Royal Double Trouble | Skylander | Magic | Royal | `18:1C02` | — | `SL2S008-royal-double-trouble.png` | — |
+| SL2S009 | Drill Sergeant (Series 2) | Skylander | Tech | Series 2 | `21:1801` | — | `SL2S009-drill-sergeant-series-2.png` | — |
+| SL2S010 | Drobot (Series 2) | Skylander | Tech | Series 2 | `20:1801` | — | `SL2S010-drobot-series-2.png` | — |
+| SL2S011 | Eruptor (Series 2) | Skylander | Fire | Series 2 | `9:1801` | — | `SL2S011-eruptor-series-2.png` | — |
+| SL2S012 | Snow Flocked Eruptor | Skylander | Fire | Snow Flocked | `9:1814` | — | `SL2S012-snow-flocked-eruptor.png` | — |
+| SL2S013 | Flameslinger (Series 2) | Skylander | Fire | Series 2 | `11:1801` | — | `SL2S013-flameslinger-series-2.png` | — |
+| SL2S014 | Golden Flameslinger | Skylander | Fire | Golden | `11:1802` | — | `SL2S014-golden-flameslinger.png` | — |
+| SL2S015 | Flashwing | Skylander | Earth | — | `103:1000` | — | `SL2S015-flashwing.png` | — |
+| SL2S016 | Jade Flashwing | Skylander | Earth | Jade | `103:1402` | — | `SL2S016-jade-flashwing.png` | — |
+| SL2S017 | Fright Rider | Skylander | Undead | — | `115:1000` | — | `SL2S017-fright-rider.png` | — |
+| SL2S018 | Glow-in-the-Dark Fright Rider | Skylander | Undead | Glow-in-the-Dark | `115:1011` | — | `SL2S018-glow-in-the-dark-fright-rider.png` | — |
+| SL2S019 | Halloween Fright Rider | Skylander | Undead | Halloween | `115:1015` | — | `SL2S019-halloween-fright-rider.png` | — |
+| SL2S020 | Gill Grunt (Series 2) | Skylander | Water | Series 2 | `14:1801` | — | `SL2S020-gill-grunt-series-2.png` | — |
+| SL2S021 | Color-Shift Gill Grunt | Skylander | Water | Color-Shift | `14:1817` | — | `SL2S021-color-shift-gill-grunt.png` | — |
+| SL2S022 | Hex (Series 2) | Skylander | Undead | Series 2 | `29:1801` | — | `SL2S022-hex-series-2.png` | — |
+| SL2S023 | Hot Dog | Skylander | Fire | — | `105:1000` | — | `SL2S023-hot-dog.png` | — |
+| SL2S024 | Bronze Hot Dog | Skylander | Fire | Bronze | `105:1015` | — | `SL2S024-bronze-hot-dog.png` | — |
+| SL2S025 | Molten Hot Dog | Skylander | Fire | Molten | `105:1402` | — | `SL2S025-molten-hot-dog.png` | — |
+| SL2S026 | Ignitor (Series 2) | Skylander | Fire | Series 2 | `10:1801` | — | `SL2S026-ignitor-series-2.png` | — |
+| SL2S027 | Legendary Ignitor | Skylander | Fire | Legendary | `10:1C03` | — | `SL2S027-legendary-ignitor.png` | — |
+| SL2S028 | Jet-Vac | Skylander | Air | — | `100:1000` | — | `SL2S028-jet-vac.png` | — |
+| SL2S029 | Legendary Jet-Vac | Skylander | Air | Legendary | `100:1403` | — | `SL2S029-legendary-jet-vac.png` | — |
+| SL2S030 | Lightning Rod (Series 2) | Skylander | Air | Series 2 | `3:1801` | — | `SL2S030-lightning-rod-series-2.png` | — |
+| SL2S031 | Iridescent Lightning Rod | Skylander | Air | Iridescent | `3:1814` | — | `SL2S031-iridescent-lightning-rod.png` | — |
+| SL2S032 | Pop Fizz | Skylander | Magic | — | `108:1000` | — | `SL2S032-pop-fizz.png` | — |
+| SL2S033 | Punch Pop Fizz | Skylander | Magic | Punch | `108:1402` | — | `SL2S033-punch-pop-fizz.png` | — |
+| SL2S034 | Prism Break (Series 2) | Skylander | Earth | Series 2 | `7:1801` | — | `SL2S034-prism-break-series-2.png` | — |
+| SL2S035 | Employee Edition Prism Break | Skylander | Earth | Employee Edition | — | — | `SL2S035-employee-edition-prism-break.png` | — |
+| SL2S036 | Shroomboom | Skylander | Life | — | `113:1000` | — | `SL2S036-shroomboom.png` | — |
+| SL2S037 | Color-Shift Shroomboom | Skylander | Life | Color-Shift | `113:1017` | — | `SL2S037-color-shift-shroomboom.png` | — |
+| SL2S038 | Slam Bam (Series 2) | Skylander | Water | Series 2 | `15:1801` | — | `SL2S038-slam-bam-series-2.png` | — |
+| SL2S039 | Legendary Slam Bam | Skylander | Water | Legendary | `15:1C03` | — | `SL2S039-legendary-slam-bam.png` | — |
+| SL2S040 | Sonic Boom (Series 2) | Skylander | Air | Series 2 | `1:1801` | — | `SL2S040-sonic-boom-series-2.png` | — |
+| SL2S041 | Glow-in-the-Dark Sonic Boom | Skylander | Air | Glow-in-the-Dark | `1:1811` | — | `SL2S041-glow-in-the-dark-sonic-boom.png` | — |
+| SL2S042 | Sparkle Sonic Boom | Skylander | Air | Sparkle | `1:1813` | — | `SL2S042-sparkle-sonic-boom.png` | — |
+| SL2S043 | Sprocket | Skylander | Tech | — | `111:1000` | — | `SL2S043-sprocket.png` | — |
+| SL2S044 | Sparkle Sprocket | Skylander | Tech | Sparkle | `111:1013` | — | `SL2S044-sparkle-sprocket.png` | — |
+| SL2S045 | Spyro (Series 2) | Skylander | Magic | Series 2 | `16:1801` | — | `SL2S045-spyro-series-2.png` | — |
+| SL2S046 | Stealth Elf (Series 2) | Skylander | Life | Series 2 | `26:1801` | — | `SL2S046-stealth-elf-series-2.png` | — |
+| SL2S047 | Legendary Stealth Elf | Skylander | Life | Legendary | `26:1C03` | — | `SL2S047-legendary-stealth-elf.png` | — |
+| SL2S048 | Stump Smash (Series 2) | Skylander | Life | Series 2 | `27:1801` | — | `SL2S048-stump-smash-series-2.png` | — |
+| SL2S049 | Snow Flocked Stump Smash | Skylander | Life | Snow Flocked | `27:1814` | — | `SL2S049-snow-flocked-stump-smash.png` | — |
+| SL2S050 | Terrafin (Series 2) | Skylander | Earth | Series 2 | `5:1801` | — | `SL2S050-terrafin-series-2.png` | — |
+| SL2S051 | Trigger Happy (Series 2) | Skylander | Tech | Series 2 | `19:1801` | — | `SL2S051-trigger-happy-series-2.png` | — |
+| SL2S052 | Whirlwind (Series 2) | Skylander | Air | Series 2 | `0:1801` | — | `SL2S052-whirlwind-series-2.png` | — |
+| SL2S053 | Stone Whirlwind | Skylander | Air | Stone | `0:1812` | — | `SL2S053-stone-whirlwind.png` | — |
+| SL2S054 | Polar Whirlwind | Skylander | Air | Polar | `0:1C02` | — | `SL2S054-polar-whirlwind.png` | — |
+| SL2S055 | Wrecking Ball (Series 2) | Skylander | Magic | Series 2 | `23:1801` | — | `SL2S055-wrecking-ball-series-2.png` | — |
+| SL2S056 | Iridescent Wrecking Ball | Skylander | Magic | Iridescent | `23:1814` | — | `SL2S056-iridescent-wrecking-ball.png` | — |
+| SL2S057 | Zap (Series 2) | Skylander | Water | Series 2 | `12:1801` | — | `SL2S057-zap-series-2.png` | — |
+| SL2S058 | Zook (Series 2) | Skylander | Life | Series 2 | `25:1801` | — | `SL2S058-zook-series-2.png` | — |
+| SL2S059 | Stone Zook | Skylander | Life | Stone | `25:1812` | — | `SL2S059-stone-zook.png` | — |
+
+### Skylanders: Swap Force (111)
+
+| Set number | Name | Type | Element | Variant | Toy ID | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|---|
+| SL3A001 | Sheep Wreck Island Adventure Pack | Adventure Pack | — | — | — | — | `SL3A001-sheep-wreck-island-adventure-pack.png` | — |
+| SL3A002 | Tower of Time Adventure Pack | Adventure Pack | — | — | — | — | `SL3A002-tower-of-time-adventure-pack.png` | — |
+| SL3B001 | Arkeyan Crossbow Battle Pack | Battle Pack | — | — | — | — | `SL3B001-arkeyan-crossbow-battle-pack.png` | — |
+| SL3B002 | Fiery Forge Battle Pack | Battle Pack | — | — | — | — | `SL3B002-fiery-forge-battle-pack.png` | — |
+| SL3I001 | Arkeyan Crossbow | Magic Item | — | — | `3303:2206` | — | `SL3I001-arkeyan-crossbow.png` | — |
+| SL3I002 | Battle Hammer | Magic Item | — | — | `3200:2000` | — | `SL3I002-battle-hammer.png` | — |
+| SL3I003 | Fiery Forge | Magic Item | — | — | `3302:2206` | — | `SL3I003-fiery-forge.png` | — |
+| SL3I004 | Groove Machine | Magic Item | — | — | `3203:2000` | — | `SL3I004-groove-machine.png` | — |
+| SL3I005 | Platinum Sheep | Magic Item | — | — | `3202:2000` | — | `SL3I005-platinum-sheep.png` | — |
+| SL3I006 | Sheep Wreck Island | Magic Item | — | — | `3300:2000` | — | `SL3I006-sheep-wreck-island.png` | — |
+| SL3I007 | Sky Diamond | Magic Item | — | — | `3201:2000` | — | `SL3I007-sky-diamond.png` | — |
+| SL3I008 | Tower of Time | Magic Item | — | — | `3301:2000` | — | `SL3I008-tower-of-time.png` | — |
+| SL3I009 | UFO Hat | Magic Item | — | — | `3204:2000` | — | `SL3I009-ufo-hat.png` | — |
+| SL3K001 | Skylanders: Swap Force Starter Pack: Wii | Starter Pack | — | — | — | Wii | `SL3K001-skylanders-swap-force-starter-pack-wii.png` | — |
+| SL3K002 | Skylanders: Swap Force Starter Pack: Wii U | Starter Pack | — | — | — | Wii U | `SL3K002-skylanders-swap-force-starter-pack-wii-u.png` | — |
+| SL3K003 | Skylanders: Swap Force Starter Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL3K003-skylanders-swap-force-starter-pack-playstation-3.png` | — |
+| SL3K004 | Skylanders: Swap Force Starter Pack: PlayStation 4 | Starter Pack | — | — | — | PlayStation 4 | `SL3K004-skylanders-swap-force-starter-pack-playstation-4.png` | — |
+| SL3K005 | Skylanders: Swap Force Starter Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL3K005-skylanders-swap-force-starter-pack-xbox-360.png` | — |
+| SL3K006 | Skylanders: Swap Force Starter Pack: Xbox One | Starter Pack | — | — | — | Xbox One | `SL3K006-skylanders-swap-force-starter-pack-xbox-one.png` | — |
+| SL3K007 | Skylanders: Swap Force Starter Pack: Nintendo 3DS | Starter Pack | — | — | — | Nintendo 3DS | `SL3K007-skylanders-swap-force-starter-pack-nintendo-3ds.png` | — |
+| SL3K008 | Skylanders: Swap Force Dark Edition Starter Pack | Starter Pack | — | — | — | — | `SL3K008-skylanders-swap-force-dark-edition-starter-pack.png` | — |
+| SL3L001 | LightCore Bumble Blast | LightCore | Life | — | `3006:2206` | — | `SL3L001-lightcore-bumble-blast.png` | — |
+| SL3L002 | LightCore Countdown | LightCore | Tech | — | `3010:2206` | — | `SL3L002-lightcore-countdown.png` | — |
+| SL3L003 | LightCore Flashwing | LightCore | Earth | — | `103:2206` | — | `SL3L003-lightcore-flashwing.png` | — |
+| SL3L004 | LightCore Grim Creeper | LightCore | Undead | — | `3013:2206` | — | `SL3L004-lightcore-grim-creeper.png` | — |
+| SL3L005 | Legendary Grim Creeper | LightCore | Undead | Legendary | `3013:2603` | — | `SL3L005-legendary-grim-creeper.png` | — |
+| SL3L006 | LightCore Smolderdash | LightCore | Fire | — | `3005:2206` | — | `SL3L006-lightcore-smolderdash.png` | — |
+| SL3L007 | LightCore Snowderdash | LightCore | Fire | — | `3005:2219` | — | `SL3L007-lightcore-snowderdash.png` | — |
+| SL3L008 | LightCore Star Strike | LightCore | Magic | — | `3009:2206` | — | `SL3L008-lightcore-star-strike.png` | — |
+| SL3L009 | Enchanted Star Strike | LightCore | Magic | Enchanted | `3009:2602` | — | `SL3L009-enchanted-star-strike.png` | — |
+| SL3L010 | LightCore Warnado | LightCore | Air | — | `2:2206` | — | `SL3L010-lightcore-warnado.png` | — |
+| SL3L011 | LightCore Wham-Shell | LightCore | Water | — | `13:2206` | — | `SL3L011-lightcore-wham-shell.png` | — |
+| SL3S001 | Bumble Blast | Skylander | Life | — | `3006:2000` | — | `SL3S001-bumble-blast.png` | — |
+| SL3S002 | Jolly Bumble Blast | Skylander | Life | Jolly | `3006:2402` | — | `SL3S002-jolly-bumble-blast.png` | — |
+| SL3S003 | Thorn Horn Camo | Skylander | Life | Thorn Horn | `24:2805` | — | `SL3S003-thorn-horn-camo.png` | — |
+| SL3S004 | Blizzard Chill | Skylander | Water | Blizzard | `106:2805` | — | `SL3S004-blizzard-chill.png` | — |
+| SL3S005 | Twin Blade Chop Chop | Skylander | Undead | Twin Blade | `30:2805` | — | `SL3S005-twin-blade-chop-chop.png` | — |
+| SL3S006 | Translucent Green Chop Chop | Skylander | Undead | Translucent Green Twin Blade | `30:2816` | — | `SL3S006-translucent-green-chop-chop.png` | — |
+| SL3S007 | Countdown | Skylander | Tech | — | `3010:2000` | — | `SL3S007-countdown.png` | — |
+| SL3S008 | Kickoff Countdown | Skylander | Tech | Kickoff | `3010:2402` | — | `SL3S008-kickoff-countdown.png` | — |
+| SL3S009 | Phantom Cynder | Skylander | Undead | Phantom | `32:2805` | — | `SL3S009-phantom-cynder.png` | — |
+| SL3S010 | Dune Bug | Skylander | Magic | — | `3008:2000` | — | `SL3S010-dune-bug.png` | — |
+| SL3S011 | Metallic Red Dune Bug | Skylander | Magic | Metallic Red | `3008:2004` | — | `SL3S011-metallic-red-dune-bug.png` | — |
+| SL3S012 | Lava Barf Eruptor | Skylander | Fire | Lava Barf | `9:2805` | — | `SL3S012-lava-barf-eruptor.png` | — |
+| SL3S013 | Volcanic Eruptor | Skylander | Fire | Volcanic Lava Barf | `9:2C02` | — | `SL3S013-volcanic-eruptor.png` | — |
+| SL3S014 | Fryno | Skylander | Fire | — | `3004:2000` | — | `SL3S014-fryno.png` | — |
+| SL3S015 | Anchors Away Gill Grunt | Skylander | Water | Anchors Away | `14:2805` | — | `SL3S015-anchors-away-gill-grunt.png` | — |
+| SL3S016 | Grim Creeper | Skylander | Undead | — | `3013:2000` | — | `SL3S016-grim-creeper.png` | — |
+| SL3S017 | Fire Bone Hot Dog | Skylander | Fire | Fire Bone | `105:2805` | — | `SL3S017-fire-bone-hot-dog.png` | — |
+| SL3S018 | Red Flame Frito-Lay Fire Bone Hot Dog | Skylander | Fire | Red Flame Frito-Lay Fire Bone | `105:281A` | — | `SL3S018-red-flame-frito-lay-fire-bone-hot-dog.png` | — |
+| SL3S019 | Green Flame Frito-Lay Fire Bone Hot Dog | Skylander | Fire | Green Flame Frito-Lay Fire Bone | `105:281B` | — | `SL3S019-green-flame-frito-lay-fire-bone-hot-dog.png` | — |
+| SL3S020 | Purple Flame Frito-Lay Fire Bone Hot Dog | Skylander | Fire | Purple Flame Frito-Lay Fire Bone | `105:281C` | — | `SL3S020-purple-flame-frito-lay-fire-bone-hot-dog.png` | — |
+| SL3S021 | Turbo Jet-Vac | Skylander | Air | Turbo | `100:2805` | — | `SL3S021-turbo-jet-vac.png` | — |
+| SL3S022 | Super Gulp Pop Fizz | Skylander | Magic | Super Gulp | `108:2805` | — | `SL3S022-super-gulp-pop-fizz.png` | — |
+| SL3S023 | Pop Thorn | Skylander | Air | — | `3001:2000` | — | `SL3S023-pop-thorn.png` | — |
+| SL3S024 | Hyper Beam Prism Break | Skylander | Earth | Hyper Beam | `7:2805` | — | `SL3S024-hyper-beam-prism-break.png` | — |
+| SL3S025 | Punk Shock | Skylander | Water | — | `3015:2000` | — | `SL3S025-punk-shock.png` | — |
+| SL3S026 | Rip Tide | Skylander | Water | — | `3014:2000` | — | `SL3S026-rip-tide.png` | — |
+| SL3S027 | Translucent Green Rip Tide | Skylander | Water | Translucent Green | `3014:2016` | — | `SL3S027-translucent-green-rip-tide.png` | — |
+| SL3S028 | Roller Brawl | Skylander | Undead | — | `3012:2000` | — | `SL3S028-roller-brawl.png` | — |
+| SL3S029 | Scorp | Skylander | Earth | — | `3003:2000` | — | `SL3S029-scorp.png` | — |
+| SL3S030 | Translucent Green Scorp | Skylander | Earth | Translucent Green | `3003:2016` | — | `SL3S030-translucent-green-scorp.png` | — |
+| SL3S031 | Scratch | Skylander | Air | — | `3000:2000` | — | `SL3S031-scratch.png` | — |
+| SL3S032 | Slobber Tooth | Skylander | Earth | — | `3002:2000` | — | `SL3S032-slobber-tooth.png` | — |
+| SL3S033 | Dark Slobber Tooth | Skylander | Earth | Dark | `3002:2402` | — | `SL3S033-dark-slobber-tooth.png` | — |
+| SL3S034 | Smolderdash | Skylander | Fire | — | `3005:2000` | — | `SL3S034-smolderdash.png` | — |
+| SL3S035 | Heavy Duty Sprocket | Skylander | Tech | Heavy Duty | `111:2805` | — | `SL3S035-heavy-duty-sprocket.png` | — |
+| SL3S036 | Heavy Metal Sprocket | Skylander | Tech | Heavy Metal Heavy Duty | `111:2819` | — | `SL3S036-heavy-metal-sprocket.png` | — |
+| SL3S037 | Mega Ram Spyro | Skylander | Magic | Mega Ram | `16:2805` | — | `SL3S037-mega-ram-spyro.png` | — |
+| SL3S038 | Dark Mega Ram Spyro | Skylander | Magic | Dark Mega Ram | `16:2C02` | — | `SL3S038-dark-mega-ram-spyro.png` | — |
+| SL3S039 | Star Strike | Skylander | Magic | — | `3009:2000` | — | `SL3S039-star-strike.png` | — |
+| SL3S040 | Ninja Stealth Elf | Skylander | Life | Ninja | `26:2805` | — | `SL3S040-ninja-stealth-elf.png` | — |
+| SL3S041 | Dark Stealth Elf | Skylander | Life | Dark Ninja | `26:2C02` | — | `SL3S041-dark-stealth-elf.png` | — |
+| SL3S042 | Knockout Terrafin | Skylander | Earth | Knockout | `5:2805` | — | `SL3S042-knockout-terrafin.png` | — |
+| SL3S043 | Big Bang Trigger Happy | Skylander | Tech | Big Bang | `19:2805` | — | `SL3S043-big-bang-trigger-happy.png` | — |
+| SL3S044 | Springtime Trigger Happy | Skylander | Tech | Springtime | `19:2C02` | — | `SL3S044-springtime-trigger-happy.png` | — |
+| SL3S045 | Horn Blast Whirlwind | Skylander | Air | Horn Blast | `0:2805` | — | `SL3S045-horn-blast-whirlwind.png` | — |
+| SL3S046 | Wind-Up | Skylander | Tech | — | `3011:2000` | — | `SL3S046-wind-up.png` | — |
+| SL3S047 | Gear Head Vicarious Visions Wind-Up | Skylander | Tech | Gear Head Vicarious Visions | `3011:2404` | — | `SL3S047-gear-head-vicarious-visions-wind-up.png` | — |
+| SL3S048 | Zoo Lou | Skylander | Life | — | `3007:2000` | — | `SL3S048-zoo-lou.png` | — |
+| SL3S049 | Legendary Zoo Lou | Skylander | Life | Legendary | `3007:2403` | — | `SL3S049-legendary-zoo-lou.png` | — |
+| SL3W001 | Blast Zone | Swapper | Fire | — | `2004:2000 / 1004:2000` | — | `SL3W001-blast-zone.png` | — |
+| SL3W002 | Dark Blast Zone | Swapper | Fire | Dark | `2004:2402 / 1004:2402` | — | `SL3W002-dark-blast-zone.png` | — |
+| SL3W003 | Boom Jet | Swapper | Air | — | `2000:2000 / 1000:2000` | — | `SL3W003-boom-jet.png` | — |
+| SL3W004 | Doom Stone | Swapper | Earth | — | `2003:2000 / 1003:2000` | — | `SL3W004-doom-stone.png` | — |
+| SL3W005 | Gold/Copper Doom Stone | Swapper | Earth | Gold/Copper | `2003:2016 / 1003:2016` | — | `SL3W005-gold-copper-doom-stone.png` | — |
+| SL3W006 | Fire Kraken | Swapper | Fire | — | `2005:2000 / 1005:2000` | — | `SL3W006-fire-kraken.png` | — |
+| SL3W007 | Chrome Gold Fire Kraken | Swapper | Fire | Chrome Gold | `2005:2004 / 1005:2004` | — | `SL3W007-chrome-gold-fire-kraken.png` | — |
+| SL3W008 | Jade Fire Kraken | Swapper | Fire | Jade | `2005:2402 / 1005:2402` | — | `SL3W008-jade-fire-kraken.png` | — |
+| SL3W009 | Free Ranger | Swapper | Air | — | `2001:2000 / 1001:2000` | — | `SL3W009-free-ranger.png` | — |
+| SL3W010 | Legendary Free Ranger | Swapper | Air | Legendary | `2001:2403 / 1001:2403` | — | `SL3W010-legendary-free-ranger.png` | — |
+| SL3W011 | Freeze Blade | Swapper | Water | — | `2014:2000 / 1014:2000` | — | `SL3W011-freeze-blade.png` | — |
+| SL3W012 | Nitro Freeze Blade | Swapper | Water | Nitro | `2014:2402 / 1014:2402` | — | `SL3W012-nitro-freeze-blade.png` | — |
+| SL3W013 | Grilla Drilla | Swapper | Life | — | `2007:2000 / 1007:2000` | — | `SL3W013-grilla-drilla.png` | — |
+| SL3W014 | Hoot Loop | Swapper | Magic | — | `2008:2000 / 1008:2000` | — | `SL3W014-hoot-loop.png` | — |
+| SL3W015 | Enchanted Hoot Loop | Swapper | Magic | Enchanted | `2008:2402 / 1008:2402` | — | `SL3W015-enchanted-hoot-loop.png` | — |
+| SL3W016 | Magna Charge | Swapper | Tech | — | `2010:2000 / 1010:2000` | — | `SL3W016-magna-charge.png` | — |
+| SL3W017 | Nitro Magna Charge | Swapper | Tech | Nitro | `2010:2402 / 1010:2402` | — | `SL3W017-nitro-magna-charge.png` | — |
+| SL3W018 | Night Shift | Swapper | Undead | — | `2012:2000 / 1012:2000` | — | `SL3W018-night-shift.png` | — |
+| SL3W019 | Legendary Night Shift | Swapper | Undead | Legendary | `2012:2403 / 1012:2403` | — | `SL3W019-legendary-night-shift.png` | — |
+| SL3W020 | Rattle Shake | Swapper | Undead | — | `2013:2000 / 1013:2000` | — | `SL3W020-rattle-shake.png` | — |
+| SL3W021 | Quickdraw Rattle Shake | Swapper | Undead | Quickdraw | `2013:2402 / 1013:2402` | — | `SL3W021-quickdraw-rattle-shake.png` | — |
+| SL3W022 | Rubble Rouser | Swapper | Earth | — | `2002:2000 / 1002:2000` | — | `SL3W022-rubble-rouser.png` | — |
+| SL3W023 | Spy Rise | Swapper | Tech | — | `2011:2000 / 1011:2000` | — | `SL3W023-spy-rise.png` | — |
+| SL3W024 | Stink Bomb | Swapper | Life | — | `2006:2000 / 1006:2000` | — | `SL3W024-stink-bomb.png` | — |
+| SL3W025 | Silver/Gold Stink Bomb | Swapper | Life | Silver/Gold | `2006:2016 / 1006:2016` | — | `SL3W025-silver-gold-stink-bomb.png` | — |
+| SL3W026 | Trap Shadow | Swapper | Magic | — | `2009:2000 / 1009:2000` | — | `SL3W026-trap-shadow.png` | — |
+| SL3W027 | Copper/Silver Trap Shadow | Swapper | Magic | Copper/Silver | `2009:2016 / 1009:2016` | — | `SL3W027-copper-silver-trap-shadow.png` | — |
+| SL3W028 | Wash Buckler | Swapper | Water | — | `2015:2000 / 1015:2000` | — | `SL3W028-wash-buckler.png` | — |
+| SL3W029 | Color-Shift Wash Buckler | Swapper | Water | Color-Shift | `2015:2018 / 1015:2018` | — | `SL3W029-color-shift-wash-buckler.png` | — |
+| SL3W030 | Dark Wash Buckler | Swapper | Water | Dark | `2015:2402 / 1015:2402` | — | `SL3W030-dark-wash-buckler.png` | — |
+
+### Skylanders: Trap Team (166)
+
+| Set number | Name | Type | Element | Variant | Toy ID | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|---|
+| SL4A001 | Legendary Nightmare Express Adventure Pack | Adventure Pack | — | — | — | — | `SL4A001-legendary-nightmare-express-adventure-pack.png` | — |
+| SL4A002 | Midnight Museum Expansion Pack | Adventure Pack | — | — | — | — | `SL4A002-midnight-museum-expansion-pack.png` | — |
+| SL4A003 | Mirror of Mystery Adventure Pack | Adventure Pack | — | — | — | — | `SL4A003-mirror-of-mystery-adventure-pack.png` | — |
+| SL4A004 | Nightmare Express Adventure Pack | Adventure Pack | — | — | — | — | `SL4A004-nightmare-express-adventure-pack.png` | — |
+| SL4A005 | Sunscraper Spire Expansion Pack | Adventure Pack | — | — | — | — | `SL4A005-sunscraper-spire-expansion-pack.png` | — |
+| SL4I001 | Hand of Fate | Magic Item | — | — | `230:3000` | — | `SL4I001-hand-of-fate.png` | — |
+| SL4I002 | Legendary Hand of Fate | Magic Item | — | Legendary | `230:3403` | — | `SL4I002-legendary-hand-of-fate.png` | — |
+| SL4I003 | Midnight Museum | Magic Item | — | — | `308:3206` | — | `SL4I003-midnight-museum.png` | — |
+| SL4I004 | Mirror of Mystery | Magic Item | — | — | `305:3000` | — | `SL4I004-mirror-of-mystery.png` | — |
+| SL4I005 | Nightmare Express | Magic Item | — | — | `306:3000` | — | `SL4I005-nightmare-express.png` | — |
+| SL4I006 | Piggy Bank | Magic Item | — | — | `231:3000` | — | `SL4I006-piggy-bank.png` | — |
+| SL4I007 | Rocket Ram | Magic Item | — | — | `232:3000` | — | `SL4I007-rocket-ram.png` | — |
+| SL4I008 | Sunscraper Spire | Magic Item | — | — | `307:3206` | — | `SL4I008-sunscraper-spire.png` | — |
+| SL4I009 | Tiki Speaky | Magic Item | — | — | `233:3000` | — | `SL4I009-tiki-speaky.png` | — |
+| SL4K001 | Skylanders: Trap Team Starter Pack: Wii | Starter Pack | — | — | — | Wii | `SL4K001-skylanders-trap-team-starter-pack-wii.png` | — |
+| SL4K002 | Skylanders: Trap Team Starter Pack: Wii U | Starter Pack | — | — | — | Wii U | `SL4K002-skylanders-trap-team-starter-pack-wii-u.png` | — |
+| SL4K003 | Skylanders: Trap Team Starter Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL4K003-skylanders-trap-team-starter-pack-playstation-3.png` | — |
+| SL4K004 | Skylanders: Trap Team Starter Pack: PlayStation 4 | Starter Pack | — | — | — | PlayStation 4 | `SL4K004-skylanders-trap-team-starter-pack-playstation-4.png` | — |
+| SL4K005 | Skylanders: Trap Team Starter Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL4K005-skylanders-trap-team-starter-pack-xbox-360.png` | — |
+| SL4K006 | Skylanders: Trap Team Starter Pack: Xbox One | Starter Pack | — | — | — | Xbox One | `SL4K006-skylanders-trap-team-starter-pack-xbox-one.png` | — |
+| SL4K007 | Skylanders: Trap Team Starter Pack: Nintendo 3DS | Starter Pack | — | — | — | Nintendo 3DS | `SL4K007-skylanders-trap-team-starter-pack-nintendo-3ds.png` | — |
+| SL4K008 | Skylanders: Trap Team Starter Pack: iOS | Starter Pack | — | — | — | iOS | `SL4K008-skylanders-trap-team-starter-pack-ios.png` | — |
+| SL4K009 | Skylanders: Trap Team Dark Edition Starter Pack | Starter Pack | — | — | — | — | `SL4K009-skylanders-trap-team-dark-edition-starter-pack.png` | — |
+| SL4M001 | Blastermind | Trap Master | Magic | — | `466:3000` | — | `SL4M001-blastermind.png` | — |
+| SL4M002 | Bushwhack | Trap Master | Life | — | `474:3000` | — | `SL4M002-bushwhack.png` | — |
+| SL4M003 | Legendary Bushwhack | Trap Master | Life | Legendary | `474:3403` | — | `SL4M003-legendary-bushwhack.png` | — |
+| SL4M004 | Enigma | Trap Master | Magic | — | `467:3000` | — | `SL4M004-enigma.png` | — |
+| SL4M005 | Gearshift | Trap Master | Tech | — | `471:3000` | — | `SL4M005-gearshift.png` | — |
+| SL4M006 | Gusto | Trap Master | Air | — | `450:3000` | — | `SL4M006-gusto.png` | — |
+| SL4M007 | Head Rush | Trap Master | Earth | — | `455:3000` | — | `SL4M007-head-rush.png` | — |
+| SL4M008 | Nitro Head Rush | Trap Master | Earth | Nitro | `455:3402` | — | `SL4M008-nitro-head-rush.png` | — |
+| SL4M009 | Jawbreaker | Trap Master | Tech | — | `470:3000` | — | `SL4M009-jawbreaker.png` | — |
+| SL4M010 | Legendary Jawbreaker | Trap Master | Tech | Legendary | `470:3403` | — | `SL4M010-legendary-jawbreaker.png` | — |
+| SL4M011 | Ka-Boom | Trap Master | Fire | — | `459:3000` | — | `SL4M011-ka-boom.png` | — |
+| SL4M012 | Knight Light | Trap Master | Light | — | `482:3000` | — | `SL4M012-knight-light.png` | — |
+| SL4M013 | Knight Mare | Trap Master | Dark | — | `484:3000` | — | `SL4M013-knight-mare.png` | — |
+| SL4M014 | Krypt King | Trap Master | Undead | — | `478:3000` | — | `SL4M014-krypt-king.png` | — |
+| SL4M015 | Nitro Krypt King | Trap Master | Undead | Nitro | `478:3402` | — | `SL4M015-nitro-krypt-king.png` | — |
+| SL4M016 | Lob-Star | Trap Master | Water | — | `463:3000` | — | `SL4M016-lob-star.png` | — |
+| SL4M017 | Winterfest Lob-Star | Trap Master | Water | Winterfest | `463:3402` | — | `SL4M017-winterfest-lob-star.png` | — |
+| SL4M018 | Short Cut | Trap Master | Undead | — | `479:3000` | — | `SL4M018-short-cut.png` | — |
+| SL4M019 | Crystal Short Cut | Trap Master | Undead | Crystal | `479:301D` | — | `SL4M019-crystal-short-cut.png` | — |
+| SL4M020 | Snap Shot | Trap Master | Water | — | `462:3000` | — | `SL4M020-snap-shot.png` | — |
+| SL4M021 | Dark Snap Shot | Trap Master | Water | Dark | `462:3402` | — | `SL4M021-dark-snap-shot.png` | — |
+| SL4M022 | Thunderbolt | Trap Master | Air | — | `451:3000` | — | `SL4M022-thunderbolt.png` | — |
+| SL4M023 | Crystal Thunderbolt | Trap Master | Air | Crystal | `451:301D` | — | `SL4M023-crystal-thunderbolt.png` | — |
+| SL4M024 | Tuff Luck | Trap Master | Life | — | `475:3000` | — | `SL4M024-tuff-luck.png` | — |
+| SL4M025 | Crystal Tuff Luck | Trap Master | Life | Crystal | `475:301D` | — | `SL4M025-crystal-tuff-luck.png` | — |
+| SL4M026 | Wallop | Trap Master | Earth | — | `454:3000` | — | `SL4M026-wallop.png` | — |
+| SL4M027 | Wildfire | Trap Master | Fire | — | `458:3000` | — | `SL4M027-wildfire.png` | — |
+| SL4M028 | Dark Wildfire | Trap Master | Fire | Dark | `458:3402` | — | `SL4M028-dark-wildfire.png` | — |
+| SL4N001 | Barkley | Mini | Life | — | `540:3000` | — | `SL4N001-barkley.png` | — |
+| SL4N002 | Gnarly Barkley | Mini | Life | Gnarly | `540:3402` | — | `SL4N002-gnarly-barkley.png` | — |
+| SL4N003 | Bop | Mini | Earth | — | `502:3000` | — | `SL4N003-bop.png` | — |
+| SL4N004 | Breeze | Mini | Air | — | `506:3000` | — | `SL4N004-breeze.png` | — |
+| SL4N005 | Drobit | Mini | Tech | — | `510:3000` | — | `SL4N005-drobit.png` | — |
+| SL4N006 | Eye-Small | Mini | Undead | — | `543:3000` | — | `SL4N006-eye-small.png` | — |
+| SL4N007 | Gill Runt | Mini | Water | — | `514:3000` | — | `SL4N007-gill-runt.png` | — |
+| SL4N008 | Hijinx | Mini | Undead | — | `504:3000` | — | `SL4N008-hijinx.png` | — |
+| SL4N009 | Mini-Jini | Mini | Magic | — | `542:3000` | — | `SL4N009-mini-jini.png` | — |
+| SL4N010 | Pet-Vac | Mini | Air | — | `508:3000` | — | `SL4N010-pet-vac.png` | — |
+| SL4N011 | Power Punch Pet-Vac | Mini | Air | Power Punch | `508:3402` | — | `SL4N011-power-punch-pet-vac.png` | — |
+| SL4N012 | Small Fry | Mini | Fire | — | `509:3000` | — | `SL4N012-small-fry.png` | — |
+| SL4N013 | Spry | Mini | Magic | — | `503:3000` | — | `SL4N013-spry.png` | — |
+| SL4N014 | Terrabite | Mini | Earth | — | `505:3000` | — | `SL4N014-terrabite.png` | — |
+| SL4N015 | Thumpling | Mini | Water | — | `541:3000` | — | `SL4N015-thumpling.png` | — |
+| SL4N016 | Trigger Snappy | Mini | Tech | — | `519:3000` | — | `SL4N016-trigger-snappy.png` | — |
+| SL4N017 | Weeruptor | Mini | Fire | — | `507:3000` | — | `SL4N017-weeruptor.png` | — |
+| SL4N018 | Eggsellent Weeruptor | Mini | Fire | Eggsellent | `507:3402` | — | `SL4N018-eggsellent-weeruptor.png` | — |
+| SL4N019 | Whisper Elf | Mini | Life | — | `526:3000` | — | `SL4N019-whisper-elf.png` | — |
+| SL4S001 | Bat Spin | Skylander | Undead | — | `480:3000` | — | `SL4S001-bat-spin.png` | — |
+| SL4S002 | Blackout | Skylander | Dark | — | `485:3000` | — | `SL4S002-blackout.png` | — |
+| SL4S003 | Blades | Skylander | Air | — | `453:3000` | — | `SL4S003-blades.png` | — |
+| SL4S004 | Legendary Blades | Skylander | Air | Legendary | `453:3403` | — | `SL4S004-legendary-blades.png` | — |
+| SL4S005 | Eon's Elite Chop Chop | Skylander | Undead | Eon's Elite | `30:3810` | — | `SL4S005-eon-s-elite-chop-chop.png` | — |
+| SL4S006 | Chopper | Skylander | Tech | — | `472:3000` | — | `SL4S006-chopper.png` | — |
+| SL4S007 | Cobra Cadabra | Skylander | Magic | — | `469:3000` | — | `SL4S007-cobra-cadabra.png` | — |
+| SL4S008 | King Cobra Cadabra | Skylander | Magic | King | `469:3402` | — | `SL4S008-king-cobra-cadabra.png` | — |
+| SL4S009 | Déjà Vu | Skylander | Magic | — | `468:3000` | — | `SL4S009-d-j-vu.png` | — |
+| SL4S010 | Legendary Déjà Vu | Skylander | Magic | Legendary | `468:3403` | — | `SL4S010-legendary-d-j-vu.png` | — |
+| SL4S011 | Echo | Skylander | Water | — | `465:3000` | — | `SL4S011-echo.png` | — |
+| SL4S012 | Eon's Elite Eruptor | Skylander | Fire | Eon's Elite | `9:3810` | — | `SL4S012-eon-s-elite-eruptor.png` | — |
+| SL4S013 | Fist Bump | Skylander | Earth | — | `456:3000` | — | `SL4S013-fist-bump.png` | — |
+| SL4S014 | Fling Kong | Skylander | Air | — | `452:3000` | — | `SL4S014-fling-kong.png` | — |
+| SL4S015 | Flip Wreck | Skylander | Water | — | `464:3000` | — | `SL4S015-flip-wreck.png` | — |
+| SL4S016 | Food Fight | Skylander | Life | — | `476:3000` | — | `SL4S016-food-fight.png` | — |
+| SL4S017 | Dark Food Fight | Skylander | Life | Dark | `476:3402` | — | `SL4S017-dark-food-fight.png` | — |
+| SL4S018 | Hog Wild Fryno | Skylander | Fire | Hog Wild | `3004:3801` | — | `SL4S018-hog-wild-fryno.png` | — |
+| SL4S019 | Funny Bone | Skylander | Undead | — | `481:3000` | — | `SL4S019-funny-bone.png` | — |
+| SL4S020 | Tidal Wave Gill Grunt | Skylander | Water | Tidal Wave | `14:3809` | — | `SL4S020-tidal-wave-gill-grunt.png` | — |
+| SL4S021 | Eon's Elite Gill Grunt | Skylander | Water | Eon's Elite | `14:3810` | — | `SL4S021-eon-s-elite-gill-grunt.png` | — |
+| SL4S022 | High Five | Skylander | Life | — | `477:3000` | — | `SL4S022-high-five.png` | — |
+| SL4S023 | Full Blast Jet-Vac | Skylander | Air | Full Blast | `100:3805` | — | `SL4S023-full-blast-jet-vac.png` | — |
+| SL4S024 | Fizzy Frenzy Pop Fizz | Skylander | Magic | Fizzy Frenzy | `108:3805` | — | `SL4S024-fizzy-frenzy-pop-fizz.png` | — |
+| SL4S025 | Love Potion Pop Fizz | Skylander | Magic | Love Potion Fizzy Frenzy | `108:3C02` | — | `SL4S025-love-potion-pop-fizz.png` | — |
+| SL4S026 | Rocky Roll | Skylander | Earth | — | `457:3000` | — | `SL4S026-rocky-roll.png` | — |
+| SL4S027 | Sure Shot Shroomboom | Skylander | Life | Sure Shot | `113:3801` | — | `SL4S027-sure-shot-shroomboom.png` | — |
+| SL4S028 | Spotlight | Skylander | Light | — | `483:3000` | — | `SL4S028-spotlight.png` | — |
+| SL4S029 | Eon's Elite Spyro | Skylander | Magic | Eon's Elite | `16:3810` | — | `SL4S029-eon-s-elite-spyro.png` | — |
+| SL4S030 | Eon's Elite Stealth Elf | Skylander | Life | Eon's Elite | `26:3810` | — | `SL4S030-eon-s-elite-stealth-elf.png` | — |
+| SL4S031 | Eon's Elite Terrafin | Skylander | Earth | Eon's Elite | `5:3810` | — | `SL4S031-eon-s-elite-terrafin.png` | — |
+| SL4S032 | Torch | Skylander | Fire | — | `461:3000` | — | `SL4S032-torch.png` | — |
+| SL4S033 | Trail Blazer | Skylander | Fire | — | `460:3000` | — | `SL4S033-trail-blazer.png` | — |
+| SL4S034 | Tread Head | Skylander | Tech | — | `473:3000` | — | `SL4S034-tread-head.png` | — |
+| SL4S035 | Eon's Elite Trigger Happy | Skylander | Tech | Eon's Elite | `19:3810` | — | `SL4S035-eon-s-elite-trigger-happy.png` | — |
+| SL4S036 | Eon's Elite Whirlwind | Skylander | Air | Eon's Elite | `0:3810` | — | `SL4S036-eon-s-elite-whirlwind.png` | — |
+| SL4T001 | Tempest Timer (Air Hourglass) | Trap | Air | — | `212:300E` | — | `SL4T001-tempest-timer-air-hourglass.png` | — |
+| SL4T002 | Drafty Decanter (Air Jughead) | Trap | Air | — | `212:3006` | — | `SL4T002-drafty-decanter-air-jughead.png` | — |
+| SL4T003 | Storm Warning (Air Screamer) | Trap | Air | — | `212:3011` | — | `SL4T003-storm-warning-air-screamer.png` | — |
+| SL4T004 | Cloudy Cobra (Air Snake) | Trap | Air | — | `212:3010` | — | `SL4T004-cloudy-cobra-air-snake.png` | — |
+| SL4T005 | Cyclone Sabre (Air Sword) | Trap | Air | — | `212:3018` | — | `SL4T005-cyclone-sabre-air-sword.png` | — |
+| SL4T006 | Breezy Bird (Air Toucan) | Trap | Air | — | `212:3003` | — | `SL4T006-breezy-bird-air-toucan.png` | — |
+| SL4T007 | Ghastly Grimace (Dark Handstand) | Trap | Dark | — | `218:301A` | — | `SL4T007-ghastly-grimace-dark-handstand.png` | — |
+| SL4T008 | Shadow Spider (Dark Spider) | Trap | Dark | — | `218:3014` | — | `SL4T008-shadow-spider-dark-spider.png` | — |
+| SL4T009 | Dark Dagger (Dark Sword) | Trap | Dark | — | `218:3018` | — | `SL4T009-dark-dagger-dark-sword.png` | — |
+| SL4T010 | Slag Hammer (Earth Hammer) | Trap | Earth | — | `216:300A` | — | `SL4T010-slag-hammer-earth-hammer.png` | — |
+| SL4T011 | Rubble Trouble (Earth Handstand) | Trap | Earth | — | `216:301A` | — | `SL4T011-rubble-trouble-earth-handstand.png` | — |
+| SL4T012 | Easter Rubble Trouble (Earth Handstand) | Trap | Earth | Easter | — | — | `SL4T012-easter-rubble-trouble-earth-handstand.png` | — |
+| SL4T013 | Dust of Time (Earth Hourglass) | Trap | Earth | — | `216:300E` | — | `SL4T013-dust-of-time-earth-hourglass.png` | — |
+| SL4T014 | Banded Boulder (Earth Orb) | Trap | Earth | — | `216:3004` | — | `SL4T014-banded-boulder-earth-orb.png` | — |
+| SL4T015 | Spinning Sandstorm (Earth Totem) | Trap | Earth | — | `216:3012` | — | `SL4T015-spinning-sandstorm-earth-totem.png` | — |
+| SL4T016 | Rock Hawk (Earth Toucan) | Trap | Earth | — | `216:3003` | — | `SL4T016-rock-hawk-earth-toucan.png` | — |
+| SL4T017 | Spark Spear (Fire Captain's Hat) | Trap | Fire | — | `215:3017` | — | `SL4T017-spark-spear-fire-captain-s-hat.png` | — |
+| SL4T018 | Fire Flower (Fire Scepter) | Trap | Fire | — | `215:3009` | — | `SL4T018-fire-flower-fire-scepter.png` | — |
+| SL4T019 | Scorching Stopper (Fire Screamer) | Trap | Fire | — | `215:3011` | — | `SL4T019-scorching-stopper-fire-screamer.png` | — |
+| SL4T020 | Eternal Flame (Fire Torch) | Trap | Fire | — | `215:3005` | — | `SL4T020-eternal-flame-fire-torch.png` | — |
+| SL4T021 | Searing Spinner (Fire Totem) | Trap | Fire | — | `215:3012` | — | `SL4T021-searing-spinner-fire-totem.png` | — |
+| SL4T022 | Blazing Belch (Fire Yawn) | Trap | Fire | — | `215:301B` | — | `SL4T022-blazing-belch-fire-yawn.png` | — |
+| SL4T023 | The Kaos Trap | Trap | Kaos | — | `220:301E` | — | `SL4T023-the-kaos-trap.png` | — |
+| SL4T024 | Ultimate Kaos Trap | Trap | Kaos | Ultimate | `220:351F` | — | `SL4T024-ultimate-kaos-trap.png` | — |
+| SL4T025 | Weed Whacker (Life Hammer) | Trap | Life | — | `217:300A` | — | `SL4T025-weed-whacker-life-hammer.png` | — |
+| SL4T026 | Seed Serpent (Life Snake) | Trap | Life | — | `217:3010` | — | `SL4T026-seed-serpent-life-snake.png` | — |
+| SL4T027 | Jade Blade (Life Sword) | Trap | Life | — | `217:3018` | — | `SL4T027-jade-blade-life-sword.png` | — |
+| SL4T028 | Emerald Energy (Life Torch) | Trap | Life | — | `217:3005` | — | `SL4T028-emerald-energy-life-torch.png` | — |
+| SL4T029 | Oak Eagle (Life Toucan) | Trap | Life | — | `217:3001` | — | `SL4T029-oak-eagle-life-toucan.png` | — |
+| SL4T030 | Shrub Shrieker (Life Yawn) | Trap | Life | — | `217:301B` | — | `SL4T030-shrub-shrieker-life-yawn.png` | — |
+| SL4T031 | Heavenly Hawk (Light Owl) | Trap | Light | — | `219:300F` | — | `SL4T031-heavenly-hawk-light-owl.png` | — |
+| SL4T032 | Shining Ship (Light Rocket) | Trap | Light | — | `219:3015` | — | `SL4T032-shining-ship-light-rocket.png` | — |
+| SL4T033 | Beam Scream (Light Yawn) | Trap | Light | — | `219:301B` | — | `SL4T033-beam-scream-light-yawn.png` | — |
+| SL4T034 | Axe of Illusion (Magic Axe) | Trap | Magic | — | `210:300B` | — | `SL4T034-axe-of-illusion-magic-axe.png` | — |
+| SL4T035 | Arcane Hourglass (Magic Hourglass) | Trap | Magic | — | `210:300E` | — | `SL4T035-arcane-hourglass-magic-hourglass.png` | — |
+| SL4T036 | Biter's Bane (Magic Log Holder) | Trap | Magic | — | `210:3002` | — | `SL4T036-biter-s-bane-magic-log-holder.png` | — |
+| SL4T037 | Rune Rocket (Magic Rocket) | Trap | Magic | — | `210:3015` | — | `SL4T037-rune-rocket-magic-rocket.png` | — |
+| SL4T038 | Sorcerous Skull (Magic Skull) | Trap | Magic | — | `210:3008` | — | `SL4T038-sorcerous-skull-magic-skull.png` | — |
+| SL4T039 | Spell Slapper (Magic Totem) | Trap | Magic | — | `210:3012` | — | `SL4T039-spell-slapper-magic-totem.png` | — |
+| SL4T040 | Automatic Angel (Tech Angel) | Trap | Tech | — | `214:3007` | — | `SL4T040-automatic-angel-tech-angel.png` | — |
+| SL4T041 | Makers Mana (Tech Flying Helmet) | Trap | Tech | — | `214:3016` | — | `SL4T041-makers-mana-tech-flying-helmet.png` | — |
+| SL4T042 | Grabbing Gadget (Tech Hand) | Trap | Tech | — | `214:300C` | — | `SL4T042-grabbing-gadget-tech-hand.png` | — |
+| SL4T043 | Topsy Techy (Tech Handstand) | Trap | Tech | — | `214:301A` | — | `SL4T043-topsy-techy-tech-handstand.png` | — |
+| SL4T044 | Factory Flower (Tech Scepter) | Trap | Tech | — | `214:3009` | — | `SL4T044-factory-flower-tech-scepter.png` | — |
+| SL4T045 | Tech Totem (Tech Tiki) | Trap | Tech | — | `214:3001` | — | `SL4T045-tech-totem-tech-tiki.png` | — |
+| SL4T046 | Haunted Hatchet (Undead Axe) | Trap | Undead | — | `213:300B` | — | `SL4T046-haunted-hatchet-undead-axe.png` | — |
+| SL4T047 | Dream Piercer (Undead Captain's Hat) | Trap | Undead | — | `213:3017` | — | `SL4T047-dream-piercer-undead-captain-s-hat.png` | — |
+| SL4T048 | Grim Gripper (Undead Hand) | Trap | Undead | — | `213:300C` | — | `SL4T048-grim-gripper-undead-hand.png` | — |
+| SL4T049 | Spirit Sphere (Undead Orb) | Trap | Undead | — | `213:3004` | — | `SL4T049-spirit-sphere-undead-orb.png` | — |
+| SL4T050 | Legendary Spirit Sphere (Undead Orb) | Trap | Undead | Legendary | `213:3404` | — | `SL4T050-legendary-spirit-sphere-undead-orb.png` | — |
+| SL4T051 | Spectral Skull (Undead Skull) | Trap | Undead | — | `213:3008` | — | `SL4T051-spectral-skull-undead-skull.png` | — |
+| SL4T052 | Legendary Spectral Skull (Undead Skull) | Trap | Undead | Legendary | `213:3408` | — | `SL4T052-legendary-spectral-skull-undead-skull.png` | — |
+| SL4T053 | Spooky Snake (Undead Snake) | Trap | Undead | — | `213:3010` | — | `SL4T053-spooky-snake-undead-snake.png` | — |
+| SL4T054 | Soaking Staff (Water Angel) | Trap | Water | — | `211:3007` | — | `SL4T054-soaking-staff-water-angel.png` | — |
+| SL4T055 | Aqua Axe (Water Axe) | Trap | Water | — | `211:300B` | — | `SL4T055-aqua-axe-water-axe.png` | — |
+| SL4T056 | Frost Helm (Water Flying Helmet) | Trap | Water | — | `211:3016` | — | `SL4T056-frost-helm-water-flying-helmet.png` | — |
+| SL4T057 | Flood Flask (Water Jughead) | Trap | Water | — | `211:3006` | — | `SL4T057-flood-flask-water-jughead.png` | — |
+| SL4T058 | Legendary Flood Flask (Water Jughead) | Trap | Water | Legendary | `211:3406` | — | `SL4T058-legendary-flood-flask-water-jughead.png` | — |
+| SL4T059 | Wet Walter (Water Log Holder) | Trap | Water | — | `211:3002` | — | `SL4T059-wet-walter-water-log-holder.png` | — |
+| SL4T060 | Tidal Tiki (Water Tiki) | Trap | Water | — | `211:3001` | — | `SL4T060-tidal-tiki-water-tiki.png` | — |
+
+### Skylanders: SuperChargers (95)
+
+| Set number | Name | Type | Element | Variant | Toy ID | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|---|
+| SL5C001 | Astroblast | SuperCharger | Tech | — | `3426:4100` | — | `SL5C001-astroblast.png` | — |
+| SL5C002 | Legendary Astroblast | SuperCharger | Light | Legendary | `3426:4503` | — | `SL5C002-legendary-astroblast.png` | — |
+| SL5C003 | Hammer Slam Bowser | SuperCharger | Fire | Hammer Slam | `3424:4100` | — | `SL5C003-hammer-slam-bowser.png` | — |
+| SL5C004 | Dark Hammer Slam Bowser | SuperCharger | Fire | Dark Hammer Slam | `3424:4502` | — | `SL5C004-dark-hammer-slam-bowser.png` | — |
+| SL5C005 | Dive-Clops | SuperCharger | Water | — | `3425:4100` | — | `SL5C005-dive-clops.png` | — |
+| SL5C006 | Missile-Tow Dive-Clops | SuperCharger | Water | Missile-Tow | `3425:450E` | — | `SL5C006-missile-tow-dive-clops.png` | — |
+| SL5C007 | Turbo Charge Donkey Kong | SuperCharger | Life | Turbo Charge | `3423:4100` | — | `SL5C007-turbo-charge-donkey-kong.png` | — |
+| SL5C008 | Dark Turbo Charge Donkey Kong | SuperCharger | Life | Dark Turbo Charge | `3423:4502` | — | `SL5C008-dark-turbo-charge-donkey-kong.png` | — |
+| SL5C009 | Lava Lance Eruptor | SuperCharger | Fire | Lava Lance | `3421:4100` | — | `SL5C009-lava-lance-eruptor.png` | — |
+| SL5C010 | Patina Lava Lance Eruptor | SuperCharger | Fire | Patina Lava Lance | `3421:411E` | — | `SL5C010-patina-lava-lance-eruptor.png` | — |
+| SL5C011 | Fiesta | SuperCharger | Undead | — | `3400:4100` | — | `SL5C011-fiesta.png` | — |
+| SL5C012 | Frightful Fiesta | SuperCharger | Undead | Frightful | `3400:4515` | — | `SL5C012-frightful-fiesta.png` | — |
+| SL5C013 | Deep Dive Gill Grunt | SuperCharger | Water | Deep Dive | `3422:4100` | — | `SL5C013-deep-dive-gill-grunt.png` | — |
+| SL5C014 | High Volt | SuperCharger | Tech | — | `3401:4100` | — | `SL5C014-high-volt.png` | — |
+| SL5C015 | Patina High Volt | SuperCharger | Tech | Patina | `3401:411E` | — | `SL5C015-patina-high-volt.png` | — |
+| SL5C016 | Hurricane Jet-Vac | SuperCharger | Air | Hurricane | `3413:4100` | — | `SL5C016-hurricane-jet-vac.png` | — |
+| SL5C017 | Legendary Hurricane Jet-Vac | SuperCharger | Air | Legendary Hurricane | `3413:4503` | — | `SL5C017-legendary-hurricane-jet-vac.png` | — |
+| SL5C018 | Nightfall | SuperCharger | Dark | — | `3427:4100` | — | `SL5C018-nightfall.png` | — |
+| SL5C019 | Big Bubble Pop Fizz | SuperCharger | Magic | Big Bubble | `3420:4100` | — | `SL5C019-big-bubble-pop-fizz.png` | — |
+| SL5C020 | Birthday Bash Big Bubble Pop Fizz | SuperCharger | Magic | Birthday Bash Big Bubble | `3420:450E` | — | `SL5C020-birthday-bash-big-bubble-pop-fizz.png` | — |
+| SL5C021 | Bone Bash Roller Brawl | SuperCharger | Undead | Bone Bash | `3417:4100` | — | `SL5C021-bone-bash-roller-brawl.png` | — |
+| SL5C022 | Dark Bronze Bone Bash Roller Brawl | SuperCharger | Undead | Dark Bronze Bone Bash | `3417:411E` | — | `SL5C022-dark-bronze-bone-bash-roller-brawl.png` | — |
+| SL5C023 | Legendary Bone Bash Roller Brawl | SuperCharger | Undead | Legendary Bone Bash | `3417:4503` | — | `SL5C023-legendary-bone-bash-roller-brawl.png` | — |
+| SL5C024 | Smash Hit | SuperCharger | Earth | — | `3411:4100` | — | `SL5C024-smash-hit.png` | — |
+| SL5C025 | Steel Plated Smash Hit | SuperCharger | Earth | Steel Plated | `3411:4502` | — | `SL5C025-steel-plated-smash-hit.png` | — |
+| SL5C026 | Spitfire | SuperCharger | Fire | — | `3412:4100` | — | `SL5C026-spitfire.png` | — |
+| SL5C027 | Dark Spitfire | SuperCharger | Fire | Dark | `3412:4502` | — | `SL5C027-dark-spitfire.png` | — |
+| SL5C028 | Splat | SuperCharger | Magic | — | `3402:4100` | — | `SL5C028-splat.png` | — |
+| SL5C029 | Power Blue Splat | SuperCharger | Magic | Power Blue | `3402:4502` | — | `SL5C029-power-blue-splat.png` | — |
+| SL5C030 | Super Shot Stealth Elf | SuperCharger | Life | Super Shot | `3415:4100` | — | `SL5C030-super-shot-stealth-elf.png` | — |
+| SL5C031 | Dark Super Shot Stealth Elf | SuperCharger | Life | Dark Super Shot | `3415:4502` | — | `SL5C031-dark-super-shot-stealth-elf.png` | — |
+| SL5C032 | Stormblade | SuperCharger | Air | — | `3406:4100` | — | `SL5C032-stormblade.png` | — |
+| SL5C033 | Snow-Brite Stormblade | SuperCharger | Air | Snow-Brite | `3406:410E` | — | `SL5C033-snow-brite-stormblade.png` | — |
+| SL5C034 | Shark Shooter Terrafin | SuperCharger | Earth | Shark Shooter | `3416:4100` | — | `SL5C034-shark-shooter-terrafin.png` | — |
+| SL5C035 | Thrillipede | SuperCharger | Life | — | `3428:4100` | — | `SL5C035-thrillipede.png` | — |
+| SL5C036 | Eggcited Thrillipede | SuperCharger | Life | Eggcited | `3428:450D` | — | `SL5C036-eggcited-thrillipede.png` | — |
+| SL5C037 | Double Dare Trigger Happy | SuperCharger | Tech | Double Dare | `3414:4100` | — | `SL5C037-double-dare-trigger-happy.png` | — |
+| SL5C038 | Power Blue Trigger Happy | SuperCharger | Tech | Power Blue Double Dare | `3414:4502` | — | `SL5C038-power-blue-trigger-happy.png` | — |
+| SL5K001 | Skylanders: SuperChargers Starter Pack: Wii U | Starter Pack | — | — | — | Wii U | `SL5K001-skylanders-superchargers-starter-pack-wii-u.png` | — |
+| SL5K002 | Skylanders: SuperChargers Starter Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL5K002-skylanders-superchargers-starter-pack-playstation-3.png` | — |
+| SL5K003 | Skylanders: SuperChargers Starter Pack: PlayStation 4 | Starter Pack | — | — | — | PlayStation 4 | `SL5K003-skylanders-superchargers-starter-pack-playstation-4.png` | — |
+| SL5K004 | Skylanders: SuperChargers Starter Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL5K004-skylanders-superchargers-starter-pack-xbox-360.png` | — |
+| SL5K005 | Skylanders: SuperChargers Starter Pack: Xbox One | Starter Pack | — | — | — | Xbox One | `SL5K005-skylanders-superchargers-starter-pack-xbox-one.png` | — |
+| SL5K006 | Skylanders: SuperChargers Starter Pack: iOS | Starter Pack | — | — | — | iOS | `SL5K006-skylanders-superchargers-starter-pack-ios.png` | — |
+| SL5K007 | Skylanders: SuperChargers Racing Starter Pack: Wii | Starter Pack | — | — | — | Wii | `SL5K007-skylanders-superchargers-racing-starter-pack-wii.png` | — |
+| SL5K008 | Skylanders: SuperChargers Racing Starter Pack: Nintendo 3DS | Starter Pack | — | — | — | Nintendo 3DS | `SL5K008-skylanders-superchargers-racing-starter-pack-nintendo-3ds.png` | — |
+| SL5K009 | Skylanders: SuperChargers Dark Edition Starter Pack | Starter Pack | — | — | — | — | `SL5K009-skylanders-superchargers-dark-edition-starter-pack.png` | — |
+| SL5K010 | Skylanders: SuperChargers Dark Edition Starter Pack (Wii U) | Starter Pack | — | — | — | — | `SL5K010-skylanders-superchargers-dark-edition-starter-pack-wii-u.png` | — |
+| SL5K011 | Skylanders: SuperChargers Racing Dark Edition Starter Pack | Starter Pack | — | — | — | — | `SL5K011-skylanders-superchargers-racing-dark-edition-starter-pack.png` | — |
+| SL5R001 | Kaos Trophy | Trophy | Kaos | — | `3503:4000` | — | `SL5R001-kaos-trophy.png` | — |
+| SL5R002 | Land Trophy | Trophy | Earth | — | `3501:4000` | — | `SL5R002-land-trophy.png` | — |
+| SL5R003 | Sea Trophy | Trophy | Water | — | `3502:4000` | — | `SL5R003-sea-trophy.png` | — |
+| SL5R004 | Sky Trophy | Trophy | Air | — | `3500:4000` | — | `SL5R004-sky-trophy.png` | — |
+| SL5S001 | Eon's Elite Boomer | Skylander | Tech | Eon's Elite | `22:4810` | — | `SL5S001-eon-s-elite-boomer.png` | — |
+| SL5S002 | Eon's Elite Dino-Rang | Skylander | Earth | Eon's Elite | `6:4810` | — | `SL5S002-eon-s-elite-dino-rang.png` | — |
+| SL5S003 | Eon's Elite Ghost Roaster | Skylander | Undead | Eon's Elite | `31:4810` | — | `SL5S003-eon-s-elite-ghost-roaster.png` | — |
+| SL5S004 | Eon's Elite Slam Bam | Skylander | Water | Eon's Elite | `15:3810` | — | `SL5S004-eon-s-elite-slam-bam.png` | — |
+| SL5S005 | Eon's Elite Voodood | Skylander | Magic | Eon's Elite | `17:3810` | — | `SL5S005-eon-s-elite-voodood.png` | — |
+| SL5S006 | Eon's Elite Zook | Skylander | Life | Eon's Elite | `25:3810` | — | `SL5S006-eon-s-elite-zook.png` | — |
+| SL5V001 | Barrel Blaster | Vehicle | Tech | — | `3240:4000` | — | `SL5V001-barrel-blaster.png` | — |
+| SL5V002 | Dark Barrel Blaster | Vehicle | Tech | Dark | `3240:4402` | — | `SL5V002-dark-barrel-blaster.png` | — |
+| SL5V003 | Burn-Cycle | Vehicle | Fire | — | `3223:4000` | — | `SL5V003-burn-cycle.png` | — |
+| SL5V004 | Patina Burn-Cycle | Vehicle | Fire | Patina | `3223:401E` | — | `SL5V004-patina-burn-cycle.png` | — |
+| SL5V005 | Buzz Wing | Vehicle | Life | — | `3241:4000` | — | `SL5V005-buzz-wing.png` | — |
+| SL5V006 | Clown Cruiser | Vehicle | Air | — | `3233:4000` | — | `SL5V006-clown-cruiser.png` | — |
+| SL5V007 | Dark Clown Cruiser | Vehicle | Air | Dark | `3233:4402` | — | `SL5V007-dark-clown-cruiser.png` | — |
+| SL5V008 | Crypt Crusher | Vehicle | Undead | — | `3227:4000` | — | `SL5V008-crypt-crusher.png` | — |
+| SL5V009 | Dive Bomber | Vehicle | Water | — | `3231:4000` | — | `SL5V009-dive-bomber.png` | — |
+| SL5V010 | Spring Ahead Dive Bomber | Vehicle | Water | Spring Ahead | `3231:4402` | — | `SL5V010-spring-ahead-dive-bomber.png` | — |
+| SL5V011 | Gold Rusher | Vehicle | Tech | — | `3234:4000` | — | `SL5V011-gold-rusher.png` | — |
+| SL5V012 | Power Blue Gold Rusher | Vehicle | Tech | Power Blue | `3234:4402` | — | `SL5V012-power-blue-gold-rusher.png` | — |
+| SL5V013 | Hot Streak | Vehicle | Fire | — | `3224:4000` | — | `SL5V013-hot-streak.png` | — |
+| SL5V014 | Exclusive Event Edition Hot Streak | Vehicle | Fire | Exclusive Event Edition | `3224:4004` | — | `SL5V014-exclusive-event-edition-hot-streak.png` | — |
+| SL5V015 | Mobile Edition Hot Streak | Vehicle | Fire | Mobile Edition | `3224:411F` | — | `SL5V015-mobile-edition-hot-streak.png` | — |
+| SL5V016 | Dark Hot Streak | Vehicle | Fire | Dark | `3224:4402` | — | `SL5V016-dark-hot-streak.png` | — |
+| SL5V017 | Golden Hot Streak | Vehicle | Fire | Golden | `3224:441E` | — | `SL5V017-golden-hot-streak.png` | — |
+| SL5V018 | Jet Stream | Vehicle | Air | — | `3220:4000` | — | `SL5V018-jet-stream.png` | — |
+| SL5V019 | Reef Ripper | Vehicle | Water | — | `3222:4000` | — | `SL5V019-reef-ripper.png` | — |
+| SL5V020 | Sea Shadow | Vehicle | Dark | — | `3237:4000` | — | `SL5V020-sea-shadow.png` | — |
+| SL5V021 | Dark Sea Shadow | Vehicle | Dark | Dark | `3237:4402` | — | `SL5V021-dark-sea-shadow.png` | — |
+| SL5V022 | Shark Tank | Vehicle | Earth | — | `3225:4000` | — | `SL5V022-shark-tank.png` | — |
+| SL5V023 | Shield Striker | Vehicle | Tech | — | `3235:4000` | — | `SL5V023-shield-striker.png` | — |
+| SL5V024 | Patina Shield Striker | Vehicle | Tech | Patina | `3235:401E` | — | `SL5V024-patina-shield-striker.png` | — |
+| SL5V025 | Sky Slicer | Vehicle | Air | — | `3232:4000` | — | `SL5V025-sky-slicer.png` | — |
+| SL5V026 | Soda Skimmer | Vehicle | Magic | — | `3239:4000` | — | `SL5V026-soda-skimmer.png` | — |
+| SL5V027 | Nitro Soda Skimmer | Vehicle | Magic | Nitro | `3239:4402` | — | `SL5V027-nitro-soda-skimmer.png` | — |
+| SL5V028 | Splatter Splasher | Vehicle | Magic | — | `3238:4000` | — | `SL5V028-splatter-splasher.png` | — |
+| SL5V029 | Power Blue Splatter Splasher | Vehicle | Magic | Power Blue | `3238:4402` | — | `SL5V029-power-blue-splatter-splasher.png` | — |
+| SL5V030 | Stealth Stinger | Vehicle | Life | — | `3228:4000` | — | `SL5V030-stealth-stinger.png` | — |
+| SL5V031 | Nitro Stealth Stinger | Vehicle | Life | Nitro | `3228:4402` | — | `SL5V031-nitro-stealth-stinger.png` | — |
+| SL5V032 | Sun Runner | Vehicle | Light | — | `3236:4000` | — | `SL5V032-sun-runner.png` | — |
+| SL5V033 | Legendary Sun Runner | Vehicle | Light | Legendary | `3236:4403` | — | `SL5V033-legendary-sun-runner.png` | — |
+| SL5V034 | Thump Truck | Vehicle | Earth | — | `3226:4000` | — | `SL5V034-thump-truck.png` | — |
+| SL5V035 | Tomb Buggy | Vehicle | Undead | — | `3221:4000` | — | `SL5V035-tomb-buggy.png` | — |
+| SL5V036 | Dark Bronze Tomb Buggy | Vehicle | Undead | Dark Bronze | `3221:401E` | — | `SL5V036-dark-bronze-tomb-buggy.png` | — |
+
+### Skylanders: Imaginators (103)
+
+| Set number | Name | Type | Element | Variant | Toy ID | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|---|
+| SL6A001 | Cursed Tiki Temple Level Pack | Adventure Pack | — | — | — | — | `SL6A001-cursed-tiki-temple-level-pack.png` | — |
+| SL6A002 | Enchanted Elven Forest Adventure Pack | Adventure Pack | — | — | — | — | `SL6A002-enchanted-elven-forest-adventure-pack.png` | — |
+| SL6A003 | Gryphon Park Observatory Adventure Pack | Adventure Pack | — | — | — | — | `SL6A003-gryphon-park-observatory-adventure-pack.png` | — |
+| SL6A004 | Lost Imaginite Mines Level Pack | Adventure Pack | — | — | — | — | `SL6A004-lost-imaginite-mines-level-pack.png` | — |
+| SL6A005 | Thumpin' Wumpa Islands Adventure Pack | Adventure Pack | — | — | — | — | `SL6A005-thumpin-wumpa-islands-adventure-pack.png` | — |
+| SL6E001 | Air Strike | Sensei | Air | — | `607:5000` | — | `SL6E001-air-strike.png` | — |
+| SL6E002 | Egg Bomber Air Strike | Sensei | Air | Egg Bomber | `607:540D` | — | `SL6E002-egg-bomber-air-strike.png` | — |
+| SL6E003 | Ambush | Sensei | Life | — | `609:5000` | — | `SL6E003-ambush.png` | — |
+| SL6E004 | Aurora | Sensei | Light | — | `619:5000` | — | `SL6E004-aurora.png` | — |
+| SL6E005 | Solar Flare Aurora | Sensei | Light | Solar Flare | `619:5402` | — | `SL6E005-solar-flare-aurora.png` | — |
+| SL6E006 | Bad Juju | Sensei | Air | — | `622:5000` | — | `SL6E006-bad-juju.png` | — |
+| SL6E007 | Mystical Bad Juju | Sensei | Air | Mystical | `622:5402` | — | `SL6E007-mystical-bad-juju.png` | — |
+| SL6E008 | Barbella | Sensei | Earth | — | `606:5000` | — | `SL6E008-barbella.png` | — |
+| SL6E009 | Pink Barbella | Sensei | Earth | Pink | `606:5021` | — | `SL6E009-pink-barbella.png` | — |
+| SL6E010 | Blaster-Tron | Sensei | Light | — | `624:5000` | — | `SL6E010-blaster-tron.png` | — |
+| SL6E011 | Boom Bloom | Sensei | Life | — | `604:5000` | — | `SL6E011-boom-bloom.png` | — |
+| SL6E012 | Buckshot | Sensei | Magic | — | `618:5000` | — | `SL6E012-buckshot.png` | — |
+| SL6E013 | Chain Reaction | Sensei | Tech | — | `626:5000` | — | `SL6E013-chain-reaction.png` | — |
+| SL6E014 | Orange Chain Reaction | Sensei | Tech | Orange | `626:5021` | — | `SL6E014-orange-chain-reaction.png` | — |
+| SL6E015 | Chompy Mage | Sensei | Life | — | `621:5000` | — | `SL6E015-chompy-mage.png` | — |
+| SL6E016 | Jingle Bell Chompy Mage | Sensei | Life | Jingle Bell | `621:540E` | — | `SL6E016-jingle-bell-chompy-mage.png` | — |
+| SL6E017 | Chopscotch | Sensei | Undead | — | `603:5000` | — | `SL6E017-chopscotch.png` | — |
+| SL6E018 | Candy-Coated Chopscotch | Sensei | Undead | Candy-Coated | `603:5415` | — | `SL6E018-candy-coated-chopscotch.png` | — |
+| SL6E019 | Crash Bandicoot | Sensei | Life | — | `630:5000` | — | `SL6E019-crash-bandicoot.png` | — |
+| SL6E020 | Dr. Krankcase | Sensei | Tech | — | `610:5000` | — | `SL6E020-dr-krankcase.png` | — |
+| SL6E021 | Dr. Neo Cortex | Sensei | Tech | — | `631:5000` | — | `SL6E021-dr-neo-cortex.png` | — |
+| SL6E022 | Ember | Sensei | Fire | — | `608:5000` | — | `SL6E022-ember.png` | — |
+| SL6E023 | Dec-Ember | Sensei | Fire | Employee Edition | `608:5004` | — | `SL6E023-dec-ember.png` | — |
+| SL6E024 | Flare Wolf | Sensei | Fire | — | `620:5000` | — | `SL6E024-flare-wolf.png` | — |
+| SL6E025 | Hard-Boiled Flare Wolf | Sensei | Fire | Hard-Boiled | `620:540D` | — | `SL6E025-hard-boiled-flare-wolf.png` | — |
+| SL6E026 | Golden Queen | Sensei | Earth | — | `613:5000` | — | `SL6E026-golden-queen.png` | — |
+| SL6E027 | Dark Golden Queen | Sensei | Earth | Dark | `613:5402` | — | `SL6E027-dark-golden-queen.png` | — |
+| SL6E028 | Grave Clobber | Sensei | Water | — | `623:5000` | — | `SL6E028-grave-clobber.png` | — |
+| SL6E029 | Hood Sickle | Sensei | Dark | — | `611:5000` | — | `SL6E029-hood-sickle.png` | — |
+| SL6E030 | Steel Plated Hood Sickle | Sensei | Dark | Steel Plated | `611:5402` | — | `SL6E030-steel-plated-hood-sickle.png` | — |
+| SL6E031 | Kaos | Sensei | Kaos | — | `627:5000` | — | `SL6E031-kaos.png` | — |
+| SL6E032 | King Pen | Sensei | Water | — | `601:5000` | — | `SL6E032-king-pen.png` | — |
+| SL6E033 | Dark King Pen | Sensei | Water | Dark | `601:5402` | — | `SL6E033-dark-king-pen.png` | — |
+| SL6E034 | Mysticat | Sensei | Magic | — | `616:5000` | — | `SL6E034-mysticat.png` | — |
+| SL6E035 | Pain-Yatta | Sensei | Magic | — | `615:5000` | — | `SL6E035-pain-yatta.png` | — |
+| SL6E036 | Rock Candy Pain-Yatta | Sensei | Magic | Rock Candy | `615:5021` | — | `SL6E036-rock-candy-pain-yatta.png` | — |
+| SL6E037 | Pit Boss | Sensei | Undead | — | `605:5000` | — | `SL6E037-pit-boss.png` | — |
+| SL6E038 | Legendary Pit Boss | Sensei | Undead | Legendary | `605:5403` | — | `SL6E038-legendary-pit-boss.png` | — |
+| SL6E039 | Ro-Bow | Sensei | Tech | — | `625:5000` | — | `SL6E039-ro-bow.png` | — |
+| SL6E040 | Starcast | Sensei | Dark | — | `617:5000` | — | `SL6E040-starcast.png` | — |
+| SL6E041 | Clear Starcast | Sensei | Dark | Clear | `617:5021` | — | `SL6E041-clear-starcast.png` | — |
+| SL6E042 | Happy Birthday Ben! Starcast | Sensei | Dark | Happy Birthday Ben! | — | — | `SL6E042-happy-birthday-ben-starcast.png` | — |
+| SL6E043 | Tae Kwon Crow | Sensei | Fire | — | `612:5000` | — | `SL6E043-tae-kwon-crow.png` | — |
+| SL6E044 | Mystical Tae Kwon Crow | Sensei | Fire | Mystical | `612:5402` | — | `SL6E044-mystical-tae-kwon-crow.png` | — |
+| SL6E045 | Tidepool | Sensei | Water | — | `629:5000` | — | `SL6E045-tidepool.png` | — |
+| SL6E046 | Tri-Tip | Sensei | Earth | — | `602:5000` | — | `SL6E046-tri-tip.png` | — |
+| SL6E047 | Legendary Tri-Tip | Sensei | Earth | Legendary | `602:5403` | — | `SL6E047-legendary-tri-tip.png` | — |
+| SL6E048 | Wild Storm | Sensei | Air | — | `628:5000` | — | `SL6E048-wild-storm.png` | — |
+| SL6E049 | Wolfgang | Sensei | Undead | — | `614:5000` | — | `SL6E049-wolfgang.png` | — |
+| SL6E050 | Dark Wolfgang | Sensei | Undead | Dark | `614:5402` | — | `SL6E050-dark-wolfgang.png` | — |
+| SL6I001 | Bronze Imaginite Mystery Chest | Magic Item | — | — | `235:5001` | — | `SL6I001-bronze-imaginite-mystery-chest.png` | — |
+| SL6I002 | Cursed Tiki Temple Imaginite Mystery Chest | Magic Item | — | — | `235:5017` | — | `SL6I002-cursed-tiki-temple-imaginite-mystery-chest.png` | — |
+| SL6I003 | Enchanted Elven Forest | Magic Item | — | — | `311:5000` | — | `SL6I003-enchanted-elven-forest.png` | — |
+| SL6I004 | Gold Imaginite Mystery Chest | Magic Item | — | — | `235:5003` | — | `SL6I004-gold-imaginite-mystery-chest.png` | — |
+| SL6I005 | Gryphon Park Observatory | Magic Item | — | — | `310:5000` | — | `SL6I005-gryphon-park-observatory.png` | — |
+| SL6I006 | Lost Imaginite Mines Imaginite Mystery Chest | Magic Item | — | — | `235:5019` | — | `SL6I006-lost-imaginite-mines-imaginite-mystery-chest.png` | — |
+| SL6I007 | Silver Imaginite Mystery Chest | Magic Item | — | — | `235:5002` | — | `SL6I007-silver-imaginite-mystery-chest.png` | — |
+| SL6K001 | Skylanders: Imaginators Starter Pack: Wii U | Starter Pack | — | — | — | Wii U | `SL6K001-skylanders-imaginators-starter-pack-wii-u.png` | — |
+| SL6K002 | Skylanders: Imaginators Starter Pack: PlayStation 3 | Starter Pack | — | — | — | PlayStation 3 | `SL6K002-skylanders-imaginators-starter-pack-playstation-3.png` | — |
+| SL6K003 | Skylanders: Imaginators Starter Pack: PlayStation 4 | Starter Pack | — | — | — | PlayStation 4 | `SL6K003-skylanders-imaginators-starter-pack-playstation-4.png` | — |
+| SL6K004 | Skylanders: Imaginators Starter Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL6K004-skylanders-imaginators-starter-pack-xbox-360.png` | — |
+| SL6K005 | Skylanders: Imaginators Starter Pack: Xbox One | Starter Pack | — | — | — | Xbox One | `SL6K005-skylanders-imaginators-starter-pack-xbox-one.png` | — |
+| SL6K006 | Skylanders: Imaginators Starter Pack: Nintendo Switch | Starter Pack | — | — | — | Nintendo Switch | `SL6K006-skylanders-imaginators-starter-pack-nintendo-switch.png` | — |
+| SL6K007 | Skylanders: Imaginators Portal Owners Pack: Wii U | Starter Pack | — | — | — | Wii U | `SL6K007-skylanders-imaginators-portal-owners-pack-wii-u.png` | — |
+| SL6K008 | Skylanders: Imaginators Portal Owners Pack: PlayStation 4 | Starter Pack | — | — | — | PlayStation 4 | `SL6K008-skylanders-imaginators-portal-owners-pack-playstation-4.png` | — |
+| SL6K009 | Skylanders: Imaginators Portal Owners Pack: Xbox 360 | Starter Pack | — | — | — | Xbox 360 | `SL6K009-skylanders-imaginators-portal-owners-pack-xbox-360.png` | — |
+| SL6K010 | Skylanders: Imaginators Portal Owners Pack: Xbox One | Starter Pack | — | — | — | Xbox One | `SL6K010-skylanders-imaginators-portal-owners-pack-xbox-one.png` | — |
+| SL6K011 | Skylanders: Imaginators Crash Edition Starter Pack | Starter Pack | — | — | — | — | `SL6K011-skylanders-imaginators-crash-edition-starter-pack.png` | — |
+| SL6K012 | Skylanders: Imaginators Dark Edition Starter Pack | Starter Pack | — | — | — | — | `SL6K012-skylanders-imaginators-dark-edition-starter-pack.png` | — |
+| SL6Y001 | Air Creation Crystal (Angel) | Creation Crystal | Air | — | `682:5202` | — | `SL6Y001-air-creation-crystal-angel.png` | — |
+| SL6Y002 | Air Creation Crystal (Lantern) | Creation Crystal | Air | — | `682:5207` | — | `SL6Y002-air-creation-crystal-lantern.png` | — |
+| SL6Y003 | Dark Creation Crystal (Pyramid) | Creation Crystal | Dark | — | `688:5206` | — | `SL6Y003-dark-creation-crystal-pyramid.png` | — |
+| SL6Y004 | Dark Creation Crystal (Rune) | Creation Crystal | Dark | — | `688:520A` | — | `SL6Y004-dark-creation-crystal-rune.png` | — |
+| SL6Y005 | Dark Creation Crystal (Reactor) | Creation Crystal | Dark | — | `688:520E` | — | `SL6Y005-dark-creation-crystal-reactor.png` | — |
+| SL6Y006 | Earth Creation Crystal (Armor) | Creation Crystal | Earth | — | `686:5213` | — | `SL6Y006-earth-creation-crystal-armor.png` | — |
+| SL6Y007 | Earth Creation Crystal (Rocket) | Creation Crystal | Earth | — | `686:521D` | — | `SL6Y007-earth-creation-crystal-rocket.png` | — |
+| SL6Y008 | Fire Creation Crystal (Reactor) | Creation Crystal | Fire | — | `685:520F` | — | `SL6Y008-fire-creation-crystal-reactor.png` | — |
+| SL6Y009 | Fire Creation Crystal (Acorn) | Creation Crystal | Fire | — | `685:5211` | — | `SL6Y009-fire-creation-crystal-acorn.png` | — |
+| SL6Y010 | Life Creation Crystal (Acorn) | Creation Crystal | Life | — | `687:5210` | — | `SL6Y010-life-creation-crystal-acorn.png` | — |
+| SL6Y011 | Life Creation Crystal (Claw) | Creation Crystal | Life | — | `687:521A` | — | `SL6Y011-life-creation-crystal-claw.png` | — |
+| SL6Y012 | Life Creation Crystal (Rocket) | Creation Crystal | Life | — | `687:521E` | — | `SL6Y012-life-creation-crystal-rocket.png` | — |
+| SL6Y013 | Life Creation Crystal (Rune) | Creation Crystal | Life | — | `687:521F` | — | `SL6Y013-life-creation-crystal-rune.png` | — |
+| SL6Y014 | Legendary Life Creation Crystal (Acorn) | Creation Crystal | Life | Legendary | `687:5610` | — | `SL6Y014-legendary-life-creation-crystal-acorn.png` | — |
+| SL6Y015 | Light Creation Crystal (Rune) | Creation Crystal | Light | — | `689:520B` | — | `SL6Y015-light-creation-crystal-rune.png` | — |
+| SL6Y016 | Light Creation Crystal (Fanged) | Creation Crystal | Light | — | `689:5216` | — | `SL6Y016-light-creation-crystal-fanged.png` | — |
+| SL6Y017 | Legendary Light Creation Crystal (Fanged) | Creation Crystal | Light | Legendary | `689:5616` | — | `SL6Y017-legendary-light-creation-crystal-fanged.png` | — |
+| SL6Y018 | Magic Creation Crystal (Pyramid) | Creation Crystal | Magic | — | `680:5204` | — | `SL6Y018-magic-creation-crystal-pyramid.png` | — |
+| SL6Y019 | Magic Creation Crystal (Lantern) | Creation Crystal | Magic | — | `680:5208` | — | `SL6Y019-magic-creation-crystal-lantern.png` | — |
+| SL6Y020 | Magic Creation Crystal (Claw) | Creation Crystal | Magic | — | `680:521B` | — | `SL6Y020-magic-creation-crystal-claw.png` | — |
+| SL6Y021 | Legendary Magic Creation Crystal (Lantern) | Creation Crystal | Magic | Legendary | `680:5608` | — | `SL6Y021-legendary-magic-creation-crystal-lantern.png` | — |
+| SL6Y022 | Tech Creation Crystal (Reactor) | Creation Crystal | Tech | — | `684:520D` | — | `SL6Y022-tech-creation-crystal-reactor.png` | — |
+| SL6Y023 | Tech Creation Crystal (Armor) | Creation Crystal | Tech | — | `684:5215` | — | `SL6Y023-tech-creation-crystal-armor.png` | — |
+| SL6Y024 | Undead Creation Crystal (Lantern) | Creation Crystal | Undead | — | `683:5209` | — | `SL6Y024-undead-creation-crystal-lantern.png` | — |
+| SL6Y025 | Undead Creation Crystal (Fanged) | Creation Crystal | Undead | — | `683:5217` | — | `SL6Y025-undead-creation-crystal-fanged.png` | — |
+| SL6Y026 | Undead Creation Crystal (Claw) | Creation Crystal | Undead | — | `683:5219` | — | `SL6Y026-undead-creation-crystal-claw.png` | — |
+| SL6Y027 | Water Creation Crystal (Armor) | Creation Crystal | Water | — | `681:5214` | — | `SL6Y027-water-creation-crystal-armor.png` | — |
+| SL6Y028 | Water Creation Crystal (Fanged) | Creation Crystal | Water | — | `681:5218` | — | `SL6Y028-water-creation-crystal-fanged.png` | — |
+| SL6Y029 | Water Creation Crystal (Rocket) | Creation Crystal | Water | — | `681:521C` | — | `SL6Y029-water-creation-crystal-rocket.png` | — |
+
+## Disney Infinity (368)
+
+### Disney Infinity (119)
+
+| Set number | Name | Type | Franchise | Model number | Platform | Image filename | Image present |
 |---|---|---|---|---|---|---|---|
-| Bash | Base | Core | Earth | — | `4:0000` | `skylanders/bash.png` | — |
-| Bash | Legendary | Core | Earth | — | `404:0000` | `skylanders/bash-legendary.png` | — |
-| Boomer | Base | Core | Tech | — | `22:0000` | `skylanders/boomer.png` | — |
-| Camo | Base | Core | Life | — | `24:0000` | `skylanders/camo.png` | — |
-| Chop Chop | Base | Core | Undead | — | `30:0000` | `skylanders/chop-chop.png` | — |
-| Chop Chop | Legendary | Core | Undead | — | `430:0000` | `skylanders/chop-chop-legendary.png` | — |
-| Cynder | Base | Core | Undead | — | `32:0000` | `skylanders/cynder.png` | — |
-| Dino-Rang | Base | Core | Earth | — | `6:0000` | `skylanders/dino-rang.png` | — |
-| Double Trouble | Base | Core | Magic | — | `18:0000` | `skylanders/double-trouble.png` | — |
-| Drill Sergeant | Base | Core | Tech | — | `21:0000` | `skylanders/drill-sergeant.png` | — |
-| Drobot | Base | Core | Tech | — | `20:0000` | `skylanders/drobot.png` | — |
-| Eruptor | Base | Core | Fire | — | `9:0000` | `skylanders/eruptor.png` | — |
-| Flameslinger | Base | Core | Fire | — | `11:0000` | `skylanders/flameslinger.png` | — |
-| Ghost Roaster | Base | Core | Undead | — | `31:0000` | `skylanders/ghost-roaster.png` | — |
-| Gill Grunt | Base | Core | Water | — | `14:0000` | `skylanders/gill-grunt.png` | — |
-| Hex | Base | Core | Undead | — | `29:0000` | `skylanders/hex.png` | — |
-| Ignitor | Base | Core | Fire | — | `10:0000` | `skylanders/ignitor.png` | — |
-| Lightning Rod | Base | Core | Air | — | `3:0000` | `skylanders/lightning-rod.png` | — |
-| Prism Break | Base | Core | Earth | — | `7:0000` | `skylanders/prism-break.png` | — |
-| Slam Bam | Base | Core | Water | — | `15:0000` | `skylanders/slam-bam.png` | — |
-| Sonic Boom | Base | Core | Air | — | `1:0000` | `skylanders/sonic-boom.png` | — |
-| Spyro | Base | Core | Magic | — | `16:0000` | `skylanders/spyro.png` | — |
-| Spyro | Dark | Core | Magic | — | `28:0000` | `skylanders/spyro-dark.png` | — |
-| Spyro | Legendary | Core | Magic | — | `416:0000` | `skylanders/spyro-legendary.png` | — |
-| Stealth Elf | Base | Core | Life | — | `26:0000` | `skylanders/stealth-elf.png` | — |
-| Stump Smash | Base | Core | Life | — | `27:0000` | `skylanders/stump-smash.png` | — |
-| Sunburn | Base | Core | Fire | — | `8:0000` | `skylanders/sunburn.png` | — |
-| Terrafin | Base | Core | Earth | — | `5:0000` | `skylanders/terrafin.png` | — |
-| Trigger Happy | Base | Core | Tech | — | `19:0000` | `skylanders/trigger-happy.png` | — |
-| Trigger Happy | Legendary | Core | Tech | — | `419:0000` | `skylanders/trigger-happy-legendary.png` | — |
-| Voodood | Base | Core | Magic | — | `17:0000` | `skylanders/voodood.png` | — |
-| Warnado | Base | Core | Air | — | `2:0000` | `skylanders/warnado.png` | — |
-| Wham-Shell | Base | Core | Water | — | `13:0000` | `skylanders/wham-shell.png` | — |
-| Whirlwind | Base | Core | Air | — | `0:0000` | `skylanders/whirlwind.png` | — |
-| Wrecking Ball | Base | Core | Magic | — | `23:0000` | `skylanders/wrecking-ball.png` | — |
-| Zap | Base | Core | Water | — | `12:0000` | `skylanders/zap.png` | — |
-| Zook | Base | Core | Life | — | `25:0000` | `skylanders/zook.png` | — |
-| Gill Runt | Sidekick | Mini | Water | — | `514:0000` | `skylanders/gill-runt-sidekick.png` | — |
-| Terrabite | Sidekick | Mini | Earth | — | `505:0000` | `skylanders/terrabite-sidekick.png` | — |
-| Trigger Snappy | Sidekick | Mini | Tech | — | `519:0000` | `skylanders/trigger-snappy-sidekick.png` | — |
-| Whisper Elf | Sidekick | Mini | Life | — | `526:0000` | `skylanders/whisper-elf-sidekick.png` | — |
-| Anvil Rain | Base | Magic Item | — | — | `200:0000` | `skylanders/anvil-rain.png` | — |
-| Ghost Pirate Swords | Base | Magic Item | — | — | `203:0000` | `skylanders/ghost-pirate-swords.png` | — |
-| Healing Elixir | Base | Magic Item | — | — | `202:0000` | `skylanders/healing-elixir.png` | — |
-| Hidden Treasure | Base | Magic Item | — | — | `201:0000` | `skylanders/hidden-treasure.png` | — |
-| Sky-Iron Shield | Base | Magic Item | — | — | `205:0000` | `skylanders/sky-iron-shield.png` | — |
-| Sparx Dragonfly | Base | Magic Item | — | — | `207:0000` | `skylanders/sparx-dragonfly.png` | — |
-| Time Twister Hourglass | Base | Magic Item | — | — | `204:0000` | `skylanders/time-twister-hourglass.png` | — |
-| Winged Boots | Base | Magic Item | — | — | `206:0000` | `skylanders/winged-boots.png` | — |
-| Darklight Crypt | Base | Adventure Pack | — | — | `303:0000` | `skylanders/darklight-crypt.png` | — |
-| Dragon's Peak | Base | Adventure Pack | — | — | `300:0000` | `skylanders/dragons-peak.png` | — |
-| Empire of Ice | Base | Adventure Pack | — | — | `301:0000` | `skylanders/empire-of-ice.png` | — |
-| Pirate Seas | Base | Adventure Pack | — | — | `302:0000` | `skylanders/pirate-seas.png` | — |
-| Volcanic Vault | Base | Adventure Pack | — | — | `304:0000` | `skylanders/volcanic-vault.png` | — |
+| DI1B001 | The Lone Ranger Play Set Pack | Play Set Pack | The Lone Ranger | — | — | `DI1B001-the-lone-ranger-play-set-pack.png` | — |
+| DI1B002 | Cars Play Set Pack | Play Set Pack | Cars | — | — | `DI1B002-cars-play-set-pack.png` | — |
+| DI1B003 | Toy Story in Space Play Set Pack | Play Set Pack | Toy Story | — | — | `DI1B003-toy-story-in-space-play-set-pack.png` | — |
+| DI1C001 | Crystal Mr. Incredible | Crystal Figure | The Incredibles | `INF-1000030` | — | `DI1C001-crystal-mr-incredible.png` | ✓ |
+| DI1C002 | Crystal Jack Sparrow | Crystal Figure | Pirates of the Caribbean | `INF-1000031` | — | `DI1C002-crystal-jack-sparrow.png` | ✓ |
+| DI1C003 | Crystal Sulley | Crystal Figure | Monsters, Inc. | `INF-1000032` | — | `DI1C003-crystal-sulley.png` | ✓ |
+| DI1C004 | Crystal Lightning McQueen | Crystal Figure | Cars | `INF-1000033` | — | `DI1C004-crystal-lightning-mcqueen.png` | ✓ |
+| DI1C005 | Crystal Lone Ranger | Crystal Figure | The Lone Ranger | `INF-1000034` | — | `DI1C005-crystal-lone-ranger.png` | ✓ |
+| DI1C006 | Crystal Buzz Lightyear | Crystal Figure | Toy Story | `INF-1000035` | — | `DI1C006-crystal-buzz-lightyear.png` | ✓ |
+| DI1C007 | Crystal Agent P | Crystal Figure | Phineas and Ferb | `INF-1000036` | — | `DI1C007-crystal-agent-p.png` | ✓ |
+| DI1F001 | Mr. Incredible | Figure | The Incredibles | `INF-1000001` | — | `DI1F001-mr-incredible.png` | ✓ |
+| DI1F002 | Sulley | Figure | Monsters, Inc. | `INF-1000002` | — | `DI1F002-sulley.png` | ✓ |
+| DI1F003 | Captain Jack Sparrow | Figure | Pirates of the Caribbean | `INF-1000003` | — | `DI1F003-captain-jack-sparrow.png` | ✓ |
+| DI1F004 | The Lone Ranger | Figure | The Lone Ranger | `INF-1000004` | — | `DI1F004-the-lone-ranger.png` | ✓ |
+| DI1F005 | Tonto | Figure | The Lone Ranger | `INF-1000005` | — | `DI1F005-tonto.png` | ✓ |
+| DI1F006 | Lightning McQueen | Figure | Cars | `INF-1000006` | — | `DI1F006-lightning-mcqueen.png` | ✓ |
+| DI1F007 | Holley Shiftwell | Figure | Cars | `INF-1000007` | — | `DI1F007-holley-shiftwell.png` | ✓ |
+| DI1F008 | Buzz Lightyear | Figure | Toy Story | `INF-1000008` | — | `DI1F008-buzz-lightyear.png` | ✓ |
+| DI1F009 | Jessie | Figure | Toy Story | `INF-1000009` | — | `DI1F009-jessie.png` | ✓ |
+| DI1F010 | Mike Wazowski | Figure | Monsters, Inc. | `INF-1000010` | — | `DI1F010-mike-wazowski.png` | ✓ |
+| DI1F011 | Mrs. Incredible | Figure | The Incredibles | `INF-1000011` | — | `DI1F011-mrs-incredible.png` | ✓ |
+| DI1F012 | Hector Barbossa | Figure | Pirates of the Caribbean | `INF-1000012` | — | `DI1F012-hector-barbossa.png` | ✓ |
+| DI1F013 | Davy Jones | Figure | Pirates of the Caribbean | `INF-1000013` | — | `DI1F013-davy-jones.png` | ✓ |
+| DI1F014 | Randy | Figure | Monsters, Inc. | `INF-1000014` | — | `DI1F014-randy.png` | ✓ |
+| DI1F015 | Syndrome | Figure | The Incredibles | `INF-1000015` | — | `DI1F015-syndrome.png` | ✓ |
+| DI1F016 | Woody | Figure | Toy Story | `INF-1000016` | — | `DI1F016-woody.png` | ✓ |
+| DI1F017 | Mater | Figure | Cars | `INF-1000017` | — | `DI1F017-mater.png` | ✓ |
+| DI1F018 | Dash | Figure | The Incredibles | `INF-1000018` | — | `DI1F018-dash.png` | ✓ |
+| DI1F019 | Violet | Figure | The Incredibles | `INF-1000019` | — | `DI1F019-violet.png` | ✓ |
+| DI1F020 | Francesco Bernoulli | Figure | Cars | `INF-1000020` | — | `DI1F020-francesco-bernoulli.png` | ✓ |
+| DI1F021 | Sorcerer's Apprentice Mickey | Figure | Fantasia | `INF-1000021` | — | `DI1F021-sorcerer-s-apprentice-mickey.png` | ✓ |
+| DI1F022 | Jack Skellington | Figure | The Nightmare Before Christmas | `INF-1000022` | — | `DI1F022-jack-skellington.png` | ✓ |
+| DI1F023 | Rapunzel | Figure | Tangled | `INF-1000023` | — | `DI1F023-rapunzel.png` | ✓ |
+| DI1F024 | Anna | Figure | Frozen | `INF-1000024` | — | `DI1F024-anna.png` | ✓ |
+| DI1F025 | Elsa | Figure | Frozen | `INF-1000025` | — | `DI1F025-elsa.png` | ✓ |
+| DI1F026 | Phineas | Figure | Phineas and Ferb | `INF-1000026` | — | `DI1F026-phineas.png` | ✓ |
+| DI1F027 | Agent P | Figure | Phineas and Ferb | `INF-1000027` | — | `DI1F027-agent-p.png` | ✓ |
+| DI1F028 | Wreck-It Ralph | Figure | Wreck-It Ralph | `INF-1000028` | — | `DI1F028-wreck-it-ralph.png` | ✓ |
+| DI1F029 | Vanellope von Schweetz | Figure | Wreck-It Ralph | `INF-1000029` | — | `DI1F029-vanellope-von-schweetz.png` | ✓ |
+| DI1H001 | Mickey's Car | Power Disc (Hexagonal) | Mickey Mouse | `INF-4000018` | — | `DI1H001-mickey-s-car.png` | ✓ |
+| DI1H002 | Cinderella's Coach | Power Disc (Hexagonal) | Cinderella | `INF-4000019` | — | `DI1H002-cinderella-s-coach.png` | ✓ |
+| DI1H003 | Electric Mayhem Bus | Power Disc (Hexagonal) | The Muppets | `INF-4000020` | — | `DI1H003-electric-mayhem-bus.png` | ✓ |
+| DI1H004 | Cruella De Vil's Car | Power Disc (Hexagonal) | 101 Dalmatians | `INF-4000021` | — | `DI1H004-cruella-de-vil-s-car.png` | ✓ |
+| DI1H005 | Pizza Planet Delivery Truck | Power Disc (Hexagonal) | Toy Story | `INF-4000022` | — | `DI1H005-pizza-planet-delivery-truck.png` | ✓ |
+| DI1H006 | Mike's New Car | Power Disc (Hexagonal) | Monsters, Inc. | `INF-4000023` | — | `DI1H006-mike-s-new-car.png` | ✓ |
+| DI1H007 | Parking Lot Tram | Power Disc (Hexagonal) | Disney Parks | `INF-4000025` | — | `DI1H007-parking-lot-tram.png` | ✓ |
+| DI1H008 | Captain Hook's Ship | Power Disc (Hexagonal) | Peter Pan | `INF-4000026` | — | `DI1H008-captain-hook-s-ship.png` | ✓ |
+| DI1H009 | Dumbo | Power Disc (Hexagonal) | Dumbo | `INF-4000027` | — | `DI1H009-dumbo.png` | ✓ |
+| DI1H010 | Calico Helicopter | Power Disc (Hexagonal) | Bolt | `INF-4000028` | — | `DI1H010-calico-helicopter.png` | ✓ |
+| DI1H011 | Maximus | Power Disc (Hexagonal) | Tangled | `INF-4000029` | — | `DI1H011-maximus.png` | ✓ |
+| DI1H012 | Angus | Power Disc (Hexagonal) | Brave | `INF-4000030` | — | `DI1H012-angus.png` | ✓ |
+| DI1H013 | Abu the Elephant | Power Disc (Hexagonal) | Aladdin | `INF-4000031` | — | `DI1H013-abu-the-elephant.png` | ✓ |
+| DI1H014 | Headless Horseman's Horse | Power Disc (Hexagonal) | The Adventures of Ichabod and Mr. Toad | `INF-4000032` | — | `DI1H014-headless-horseman-s-horse.png` | ✓ |
+| DI1H015 | Philippe | Power Disc (Hexagonal) | Beauty and the Beast | `INF-4000033` | — | `DI1H015-philippe.png` | ✓ |
+| DI1H016 | Khan | Power Disc (Hexagonal) | Mulan | `INF-4000034` | — | `DI1H016-khan.png` | ✓ |
+| DI1H017 | Tantor | Power Disc (Hexagonal) | Tarzan | `INF-4000035` | — | `DI1H017-tantor.png` | ✓ |
+| DI1H018 | Dragon Firework Cannon | Power Disc (Hexagonal) | Mulan | `INF-4000036` | — | `DI1H018-dragon-firework-cannon.png` | ✓ |
+| DI1H019 | Stitch's Blaster | Power Disc (Hexagonal) | Lilo & Stitch | `INF-4000037` | — | `DI1H019-stitch-s-blaster.png` | ✓ |
+| DI1H020 | Toy Story Mania Blaster | Power Disc (Hexagonal) | Toy Story | `INF-4000038` | — | `DI1H020-toy-story-mania-blaster.png` | ✓ |
+| DI1H021 | Flamingo Croquet Mallet | Power Disc (Hexagonal) | Alice in Wonderland | `INF-4000039` | — | `DI1H021-flamingo-croquet-mallet.png` | ✓ |
+| DI1H022 | Carl Fredricksen's Cane | Power Disc (Hexagonal) | Up | `INF-4000040` | — | `DI1H022-carl-fredricksen-s-cane.png` | ✓ |
+| DI1H023 | Hangin' Ten Stitch with Surfboard | Power Disc (Hexagonal) | Lilo & Stitch | `INF-4000041` | — | `DI1H023-hangin-ten-stitch-with-surfboard.png` | ✓ |
+| DI1H024 | Condorman Glider | Power Disc (Hexagonal) | Condorman | `INF-4000042` | — | `DI1H024-condorman-glider.png` | ✓ |
+| DI1H025 | WALL-E's Fire Extinguisher | Power Disc (Hexagonal) | WALL-E | `INF-4000043` | — | `DI1H025-wall-e-s-fire-extinguisher.png` | ✓ |
+| DI1H026 | On the Grid | Power Disc (Hexagonal) | TRON | `INF-4000044` | — | `DI1H026-on-the-grid.png` | ✓ |
+| DI1H027 | WALL-E's Collection | Power Disc (Hexagonal) | WALL-E | `INF-4000045` | — | `DI1H027-wall-e-s-collection.png` | ✓ |
+| DI1H028 | King Candy's Dessert Toppings | Power Disc (Hexagonal) | Wreck-It Ralph | `INF-4000046` | — | `DI1H028-king-candy-s-dessert-toppings.png` | ✓ |
+| DI1H029 | Victor's Experiments | Power Disc (Hexagonal) | Frankenweenie | `INF-4000048` | — | `DI1H029-victor-s-experiments.png` | ✓ |
+| DI1H030 | Jack's Scary Decorations | Power Disc (Hexagonal) | The Nightmare Before Christmas | `INF-4000049` | — | `DI1H030-jack-s-scary-decorations.png` | ✓ |
+| DI1H031 | Frozen Flourish | Power Disc (Hexagonal) | Frozen | `INF-4000051` | — | `DI1H031-frozen-flourish.png` | ✓ |
+| DI1H032 | Rapunzel's Kingdom | Power Disc (Hexagonal) | Tangled | `INF-4000052` | — | `DI1H032-rapunzel-s-kingdom.png` | ✓ |
+| DI1H033 | TRON Interface | Power Disc (Hexagonal) | TRON | `INF-4000053` | — | `DI1H033-tron-interface.png` | ✓ |
+| DI1H034 | Buy N Large Atmosphere | Power Disc (Hexagonal) | WALL-E | `INF-4000054` | — | `DI1H034-buy-n-large-atmosphere.png` | ✓ |
+| DI1H035 | Sugar Rush Sky | Power Disc (Hexagonal) | Wreck-It Ralph | `INF-4000055` | — | `DI1H035-sugar-rush-sky.png` | ✓ |
+| DI1H036 | New Holland Skyline | Power Disc (Hexagonal) | Frankenweenie | `INF-4000057` | — | `DI1H036-new-holland-skyline.png` | ✓ |
+| DI1H037 | Halloween Town Sky | Power Disc (Hexagonal) | The Nightmare Before Christmas | `INF-4000058` | — | `DI1H037-halloween-town-sky.png` | ✓ |
+| DI1H038 | Chill in the Air | Power Disc (Hexagonal) | Frozen | `INF-4000060` | — | `DI1H038-chill-in-the-air.png` | ✓ |
+| DI1H039 | Rapunzel's Birthday Sky | Power Disc (Hexagonal) | Tangled | `INF-4000061` | — | `DI1H039-rapunzel-s-birthday-sky.png` | ✓ |
+| DI1H040 | Astro Blasters Space Cruiser | Power Disc (Hexagonal) | Toy Story | `INF-4000064` | — | `DI1H040-astro-blasters-space-cruiser.png` | ✓ |
+| DI1H041 | Marlin's Reef | Power Disc (Hexagonal) | Finding Nemo | `INF-4000065` | — | `DI1H041-marlin-s-reef.png` | ✓ |
+| DI1H042 | Nemo's Seascape | Power Disc (Hexagonal) | Finding Nemo | `INF-4000066` | — | `DI1H042-nemo-s-seascape.png` | ✓ |
+| DI1H043 | Alice's Wonderland | Power Disc (Hexagonal) | Alice in Wonderland | `INF-4000067` | — | `DI1H043-alice-s-wonderland.png` | ✓ |
+| DI1H044 | Tulgey Wood | Power Disc (Hexagonal) | Alice in Wonderland | `INF-4000068` | — | `DI1H044-tulgey-wood.png` | ✓ |
+| DI1H045 | Tri-State Area Terrain | Power Disc (Hexagonal) | Phineas and Ferb | `INF-4000069` | — | `DI1H045-tri-state-area-terrain.png` | ✓ |
+| DI1H046 | Danville Sky | Power Disc (Hexagonal) | Phineas and Ferb | `INF-4000070` | — | `DI1H046-danville-sky.png` | ✓ |
+| DI1K001 | Disney Infinity Starter Pack: PlayStation 3 | Starter Pack | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | — | PlayStation 3 | `DI1K001-disney-infinity-starter-pack-playstation-3.png` | — |
+| DI1K002 | Disney Infinity Starter Pack: Xbox 360 | Starter Pack | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | — | Xbox 360 | `DI1K002-disney-infinity-starter-pack-xbox-360.png` | — |
+| DI1K003 | Disney Infinity Starter Pack: Wii | Starter Pack | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | — | Wii | `DI1K003-disney-infinity-starter-pack-wii.png` | — |
+| DI1K004 | Disney Infinity Starter Pack: Wii U | Starter Pack | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | — | Wii U | `DI1K004-disney-infinity-starter-pack-wii-u.png` | — |
+| DI1K005 | Disney Infinity: Toy Box Challenge Starter Pack: Nintendo 3DS | Starter Pack | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | — | Nintendo 3DS | `DI1K005-disney-infinity-toy-box-challenge-starter-pack-nintendo-3ds.png` | — |
+| DI1M001 | Sidekicks Pack | Figure Pack | Monsters, Inc., The Incredibles, Pirates of the Caribbean | — | — | `DI1M001-sidekicks-pack.png` | — |
+| DI1M002 | Villains Pack | Figure Pack | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | — | — | `DI1M002-villains-pack.png` | — |
+| DI1M003 | Girl Power Pack | Figure Pack | Wreck-It Ralph, The Incredibles, Tangled | — | — | `DI1M003-girl-power-pack.png` | — |
+| DI1P001 | Starter Pack Play Set | Play Set | Pirates of the Caribbean, The Incredibles, Monsters, Inc. | `INF-2000001` | — | `DI1P001-starter-pack-play-set.png` | ✓ |
+| DI1P002 | The Lone Ranger Play Set | Play Set | The Lone Ranger | `INF-2000002` | — | `DI1P002-the-lone-ranger-play-set.png` | ✓ |
+| DI1P003 | Cars Play Set | Play Set | Cars | `INF-2000003` | — | `DI1P003-cars-play-set.png` | ✓ |
+| DI1P004 | Toy Story in Space Play Set | Play Set | Toy Story | `INF-2000004` | — | `DI1P004-toy-story-in-space-play-set.png` | ✓ |
+| DI1R001 | Bolt's Super Strength | Power Disc (Round) | Bolt | `INF-3000003` | — | `DI1R001-bolt-s-super-strength.png` | ✓ |
+| DI1R002 | Ralph's Power of Destruction | Power Disc (Round) | Wreck-It Ralph | `INF-3000004` | — | `DI1R002-ralph-s-power-of-destruction.png` | ✓ |
+| DI1R003 | Chernabog's Power | Power Disc (Round) | Fantasia | `INF-3000005` | — | `DI1R003-chernabog-s-power.png` | ✓ |
+| DI1R004 | C.H.R.O.M.E. Damage Increaser | Power Disc (Round) | Cars | `INF-3000006` | — | `DI1R004-c-h-r-o-m-e-damage-increaser.png` | ✓ |
+| DI1R005 | Dr. Doofenshmirtz's Damage-Inator! | Power Disc (Round) | Phineas and Ferb | `INF-3000007` | — | `DI1R005-dr-doofenshmirtz-s-damage-inator.png` | ✓ |
+| DI1R006 | Electro-Charge | Power Disc (Round) | Frankenweenie | `INF-3000008` | — | `DI1R006-electro-charge.png` | ✓ |
+| DI1R007 | Fix-It Felix's Repair Power | Power Disc (Round) | Wreck-It Ralph | `INF-3000009` | — | `DI1R007-fix-it-felix-s-repair-power.png` | ✓ |
+| DI1R008 | Rapunzel's Healing | Power Disc (Round) | Tangled | `INF-3000010` | — | `DI1R008-rapunzel-s-healing.png` | ✓ |
+| DI1R009 | C.H.R.O.M.E. Armor Shield | Power Disc (Round) | Cars | `INF-3000011` | — | `DI1R009-c-h-r-o-m-e-armor-shield.png` | ✓ |
+| DI1R010 | Star Command Shield | Power Disc (Round) | Toy Story | `INF-3000012` | — | `DI1R010-star-command-shield.png` | ✓ |
+| DI1R011 | Violet's Force Field | Power Disc (Round) | The Incredibles | `INF-3000013` | — | `DI1R011-violet-s-force-field.png` | ✓ |
+| DI1R012 | Pieces of Eight | Power Disc (Round) | Pirates of the Caribbean | `INF-3000014` | — | `DI1R012-pieces-of-eight.png` | ✓ |
+| DI1R013 | Scrooge McDuck's Lucky Dime | Power Disc (Round) | DuckTales | `INF-3000015` | — | `DI1R013-scrooge-mcduck-s-lucky-dime.png` | ✓ |
+| DI1R014 | User Control | Power Disc (Round) | TRON | `INF-3000016` | — | `DI1R014-user-control.png` | ✓ |
+| DI1R015 | Sorcerer Mickey's Hat | Power Disc (Round) | Fantasia | `INF-3000017` | — | `DI1R015-sorcerer-mickey-s-hat.png` | ✓ |
+| DI1R016 | Emperor Zurg's Wrath | Power Disc (Round) | Toy Story | `INF-3000062` | — | `DI1R016-emperor-zurg-s-wrath.png` | ✓ |
+| DI1R017 | Merlin's Summon | Power Disc (Round) | The Sword in the Stone | `INF-3000063` | — | `DI1R017-merlin-s-summon.png` | ✓ |
+| DI1T001 | Frozen Toy Box Pack | Toy Box Pack | Frozen | — | — | `DI1T001-frozen-toy-box-pack.png` | — |
+| DI1T002 | Race to Space Toy Box Pack | Toy Box Pack | Cars, Toy Story | — | — | `DI1T002-race-to-space-toy-box-pack.png` | — |
+| DI1T003 | Wreck-It Ralph Toy Box Pack | Toy Box Pack | Wreck-It Ralph | — | — | `DI1T003-wreck-it-ralph-toy-box-pack.png` | — |
+| DI1T004 | Phineas and Ferb Toy Box Pack | Toy Box Pack | Phineas and Ferb | — | — | `DI1T004-phineas-and-ferb-toy-box-pack.png` | — |
+| DI1X001 | Sorcerer's Apprentice Mickey (D23 Expo Exclusive) | Exclusive / Promo | Fantasia | — | — | `DI1X001-sorcerer-s-apprentice-mickey-d23-expo-exclusive.png` | ✓ |
 
-### Giants (91)
+### Disney Infinity: 2.0 (140)
 
-| Name | Variant | Type | Element | Battle class | Toy ID | Image filename | Image present |
+| Set number | Name | Type | Franchise | Model number | Platform | Image filename | Image present |
 |---|---|---|---|---|---|---|---|
-| Bash | Series 2 | Core | Earth | — | `4:1801` | `skylanders/bash-series-2.png` | — |
-| Chill | Base | Core | Water | — | `106:1000` | `skylanders/chill.png` | — |
-| Chill | Legendary LightCore | Core | Water | — | `106:1603` | `skylanders/chill-legendary-lightcore.png` | — |
-| Chill | LightCore | Core | Water | — | `106:1206` | `skylanders/chill-lightcore.png` | — |
-| Chop Chop | Metallic Blue | Core | Undead | — | `30:1804` | `skylanders/chop-chop-metallic-blue.png` | — |
-| Chop Chop | Series 2 | Core | Undead | — | `30:1801` | `skylanders/chop-chop-series-2.png` | — |
-| Cynder | Glow in the Dark | Core | Undead | — | `32:1811` | `skylanders/cynder-glow-in-the-dark.png` | — |
-| Cynder | Series 2 | Core | Undead | — | `32:1801` | `skylanders/cynder-series-2.png` | — |
-| Double Trouble | Royal | Core | Magic | — | `18:1C02` | `skylanders/double-trouble-royal.png` | — |
-| Double Trouble | Series 2 | Core | Magic | — | `18:1801` | `skylanders/double-trouble-series-2.png` | — |
-| Drill Sergeant | Series 2 | Core | Tech | — | `21:1801` | `skylanders/drill-sergeant-series-2.png` | — |
-| Drobot | LightCore | Core | Tech | — | `20:1206` | `skylanders/drobot-lightcore.png` | — |
-| Drobot | Series 2 | Core | Tech | — | `20:1801` | `skylanders/drobot-series-2.png` | — |
-| Eruptor | LightCore | Core | Fire | — | `9:1206` | `skylanders/eruptor-lightcore.png` | — |
-| Eruptor | Series 2 | Core | Fire | — | `9:1801` | `skylanders/eruptor-series-2.png` | — |
-| Eruptor | White Flocked | Core | Fire | — | `9:1814` | `skylanders/eruptor-white-flocked.png` | — |
-| Flameslinger | Golden | Core | Fire | — | `11:1802` | `skylanders/flameslinger-golden.png` | — |
-| Flameslinger | Series 2 | Core | Fire | — | `11:1801` | `skylanders/flameslinger-series-2.png` | — |
-| Flashwing | Base | Core | Earth | — | `103:1000` | `skylanders/flashwing.png` | — |
-| Flashwing | Jade | Core | Earth | — | `103:1402` | `skylanders/flashwing-jade.png` | — |
-| Fright Rider | Base | Core | Undead | — | `115:1000` | `skylanders/fright-rider.png` | — |
-| Fright Rider | Glow in the Dark | Core | Undead | — | `115:1011` | `skylanders/fright-rider-glow-in-the-dark.png` | — |
-| Fright Rider | Halloween | Core | Undead | — | `115:1015` | `skylanders/fright-rider-halloween.png` | — |
-| Gill Grunt | Metallic Green | Core | Water | — | `14:1817` | `skylanders/gill-grunt-metallic-green.png` | — |
-| Gill Grunt | Series 2 | Core | Water | — | `14:1801` | `skylanders/gill-grunt-series-2.png` | — |
-| Hex | LightCore | Core | Undead | — | `29:1206` | `skylanders/hex-lightcore.png` | — |
-| Hex | Series 2 | Core | Undead | — | `29:1801` | `skylanders/hex-series-2.png` | — |
-| Hot Dog | Base | Core | Fire | — | `105:1000` | `skylanders/hot-dog.png` | — |
-| Hot Dog | Bronze | Core | Fire | — | `105:1015` | `skylanders/hot-dog-bronze.png` | — |
-| Hot Dog | Molten | Core | Fire | — | `105:1402` | `skylanders/hot-dog-molten.png` | — |
-| Ignitor | Legendary | Core | Fire | — | `10:1C03` | `skylanders/ignitor-legendary.png` | — |
-| Ignitor | Series 2 | Core | Fire | — | `10:1801` | `skylanders/ignitor-series-2.png` | — |
-| Jet-Vac | Base | Core | Air | — | `100:1000` | `skylanders/jet-vac.png` | — |
-| Jet-Vac | Legendary | Core | Air | — | `100:1403` | `skylanders/jet-vac-legendary.png` | — |
-| Jet-Vac | LightCore | Core | Air | — | `100:1206` | `skylanders/jet-vac-lightcore.png` | — |
-| Lightning Rod | Metallic Purple | Core | Air | — | `3:1814` | `skylanders/lightning-rod-metallic-purple.png` | — |
-| Lightning Rod | Series 2 | Core | Air | — | `3:1801` | `skylanders/lightning-rod-series-2.png` | — |
-| Pop Fizz | Base | Core | Magic | — | `108:1000` | `skylanders/pop-fizz.png` | — |
-| Pop Fizz | LightCore | Core | Magic | — | `108:1206` | `skylanders/pop-fizz-lightcore.png` | — |
-| Pop Fizz | Punch | Core | Magic | — | `108:1402` | `skylanders/pop-fizz-punch.png` | — |
-| Prism Break | LightCore | Core | Earth | — | `7:1206` | `skylanders/prism-break-lightcore.png` | — |
-| Prism Break | Series 2 | Core | Earth | — | `7:1801` | `skylanders/prism-break-series-2.png` | — |
-| Prism Break | White Flocked LightCore | Core | Earth | — | `7:1214` | `skylanders/prism-break-white-flocked-lightcore.png` | — |
-| Shroomboom | Base | Core | Life | — | `113:1000` | `skylanders/shroomboom.png` | — |
-| Shroomboom | LightCore | Core | Life | — | `113:1206` | `skylanders/shroomboom-lightcore.png` | — |
-| Shroomboom | Metallic Green | Core | Life | — | `113:1017` | `skylanders/shroomboom-metallic-green.png` | — |
-| Slam Bam | Legendary | Core | Water | — | `15:1C03` | `skylanders/slam-bam-legendary.png` | — |
-| Slam Bam | Series 2 | Core | Water | — | `15:1801` | `skylanders/slam-bam-series-2.png` | — |
-| Sonic Boom | Glow in the Dark | Core | Air | — | `1:1811` | `skylanders/sonic-boom-glow-in-the-dark.png` | — |
-| Sonic Boom | Series 2 | Core | Air | — | `1:1801` | `skylanders/sonic-boom-series-2.png` | — |
-| Sonic Boom | Sparkle | Core | Air | — | `1:1813` | `skylanders/sonic-boom-sparkle.png` | — |
-| Sprocket | Base | Core | Tech | — | `111:1000` | `skylanders/sprocket.png` | — |
-| Sprocket | Sparkle | Core | Tech | — | `111:1013` | `skylanders/sprocket-sparkle.png` | — |
-| Spyro | Series 2 | Core | Magic | — | `16:1801` | `skylanders/spyro-series-2.png` | — |
-| Stealth Elf | Legendary | Core | Life | — | `26:1C03` | `skylanders/stealth-elf-legendary.png` | — |
-| Stealth Elf | Series 2 | Core | Life | — | `26:1801` | `skylanders/stealth-elf-series-2.png` | — |
-| Stump Smash | Series 2 | Core | Life | — | `27:1801` | `skylanders/stump-smash-series-2.png` | — |
-| Stump Smash | White Flocked | Core | Life | — | `27:1814` | `skylanders/stump-smash-white-flocked.png` | — |
-| Terrafin | Series 2 | Core | Earth | — | `5:1801` | `skylanders/terrafin-series-2.png` | — |
-| Trigger Happy | Series 2 | Core | Tech | — | `19:1801` | `skylanders/trigger-happy-series-2.png` | — |
-| Whirlwind | Polar | Core | Air | — | `0:1C02` | `skylanders/whirlwind-polar.png` | — |
-| Whirlwind | Series 2 | Core | Air | — | `0:1801` | `skylanders/whirlwind-series-2.png` | — |
-| Whirlwind | Stone | Core | Air | — | `0:1812` | `skylanders/whirlwind-stone.png` | — |
-| Wrecking Ball | Metallic Purple | Core | Magic | — | `23:1814` | `skylanders/wrecking-ball-metallic-purple.png` | — |
-| Wrecking Ball | Series 2 | Core | Magic | — | `23:1801` | `skylanders/wrecking-ball-series-2.png` | — |
-| Zap | Series 2 | Core | Water | — | `12:1801` | `skylanders/zap-series-2.png` | — |
-| Zook | Series 2 | Core | Life | — | `25:1801` | `skylanders/zook-series-2.png` | — |
-| Zook | Stone | Core | Life | — | `25:1812` | `skylanders/zook-stone.png` | — |
-| Bouncer | Base | Giant | Tech | — | `110:1206` | `skylanders/bouncer.png` | — |
-| Bouncer | Legendary | Giant | Tech | — | `110:1603` | `skylanders/bouncer-legendary.png` | — |
-| Crusher | Base | Giant | Earth | — | `102:1206` | `skylanders/crusher.png` | — |
-| Crusher | Granite | Giant | Earth | — | `102:1602` | `skylanders/crusher-granite.png` | — |
-| Eye-Brawl | Base | Giant | Undead | — | `114:1206` | `skylanders/eye-brawl.png` | — |
-| Eye-Brawl | Metallic Purple | Giant | Undead | — | `114:1214` | `skylanders/eye-brawl-metallic-purple.png` | — |
-| Eye-Brawl | Pumpkin | Giant | Undead | — | `114:1215` | `skylanders/eye-brawl-pumpkin.png` | — |
-| Hot Head | Base | Giant | Fire | — | `104:1206` | `skylanders/hot-head.png` | — |
-| Hot Head | Sparkle | Giant | Fire | — | `104:1213` | `skylanders/hot-head-sparkle.png` | — |
-| Ninjini | Base | Giant | Magic | — | `109:1206` | `skylanders/ninjini.png` | — |
-| Ninjini | Scarlet | Giant | Magic | — | `109:1602` | `skylanders/ninjini-scarlet.png` | — |
-| Swarm | Base | Giant | Air | — | `101:1206` | `skylanders/swarm.png` | — |
-| Thumpback | Base | Giant | Water | — | `107:1206` | `skylanders/thumpback.png` | — |
-| Tree Rex | Base | Giant | Life | — | `112:1206` | `skylanders/tree-rex.png` | — |
-| Tree Rex | Gnarly | Giant | Life | — | `112:1602` | `skylanders/tree-rex-gnarly.png` | — |
-| Barkley | Sidekick | Mini | Life | — | `540:1000` | `skylanders/barkley-sidekick.png` | — |
-| Eye-Small | Sidekick | Mini | Undead | — | `543:1000` | `skylanders/eye-small-sidekick.png` | — |
-| Mini Jini | Sidekick | Mini | Magic | — | `542:1000` | `skylanders/mini-jini-sidekick.png` | — |
-| Thumpling | Sidekick | Mini | Water | — | `541:1000` | `skylanders/thumpling-sidekick.png` | — |
-| Dragonfire Cannon | Base | Magic Item | — | — | `208:1206` | `skylanders/dragonfire-cannon.png` | — |
-| Golden Dragonfire Cannon | Base | Magic Item | — | — | `208:1602` | `skylanders/golden-dragonfire-cannon.png` | — |
-| Hidden Treasure | Platinum | Magic Item | — | — | `201:0002` | `skylanders/hidden-treasure-platinum.png` | — |
-| Scorpion Striker Catapult | Base | Magic Item | — | — | `209:1206` | `skylanders/scorpion-striker-catapult.png` | — |
+| DI2B001 | Marvel's Spider-Man Play Set Pack | Play Set Pack | Marvel | — | — | `DI2B001-marvel-s-spider-man-play-set-pack.png` | — |
+| DI2B002 | Marvel's Guardians of the Galaxy Play Set Pack | Play Set Pack | Marvel | — | — | `DI2B002-marvel-s-guardians-of-the-galaxy-play-set-pack.png` | — |
+| DI2C001 | Crystal Sorcerer's Apprentice Mickey | Crystal Figure | Fantasia | `INF-1000037` | — | `DI2C001-crystal-sorcerer-s-apprentice-mickey.png` | ✓ |
+| DI2F001 | Captain America | Figure | Marvel | `INF-1000100` | — | `DI2F001-captain-america.png` | ✓ |
+| DI2F002 | Hulk | Figure | Marvel | `INF-1000101` | — | `DI2F002-hulk.png` | ✓ |
+| DI2F003 | Iron Man | Figure | Marvel | `INF-1000102` | — | `DI2F003-iron-man.png` | ✓ |
+| DI2F004 | Thor | Figure | Marvel | `INF-1000103` | — | `DI2F004-thor.png` | ✓ |
+| DI2F005 | Groot | Figure | Marvel | `INF-1000104` | — | `DI2F005-groot.png` | ✓ |
+| DI2F006 | Rocket Raccoon | Figure | Marvel | `INF-1000105` | — | `DI2F006-rocket-raccoon.png` | ✓ |
+| DI2F007 | Star-Lord | Figure | Marvel | `INF-1000106` | — | `DI2F007-star-lord.png` | ✓ |
+| DI2F008 | Spider-Man | Figure | Marvel | `INF-1000107` | — | `DI2F008-spider-man.png` | ✓ |
+| DI2F009 | Nick Fury | Figure | Marvel | `INF-1000108` | — | `DI2F009-nick-fury.png` | ✓ |
+| DI2F010 | Black Widow | Figure | Marvel | `INF-1000109` | — | `DI2F010-black-widow.png` | ✓ |
+| DI2F011 | Hawkeye | Figure | Marvel | `INF-1000110` | — | `DI2F011-hawkeye.png` | ✓ |
+| DI2F012 | Drax | Figure | Marvel | `INF-1000111` | — | `DI2F012-drax.png` | ✓ |
+| DI2F013 | Gamora | Figure | Marvel | `INF-1000112` | — | `DI2F013-gamora.png` | ✓ |
+| DI2F014 | Iron Fist | Figure | Marvel | `INF-1000113` | — | `DI2F014-iron-fist.png` | ✓ |
+| DI2F015 | Nova | Figure | Marvel | `INF-1000114` | — | `DI2F015-nova.png` | ✓ |
+| DI2F016 | Venom | Figure | Marvel | `INF-1000115` | — | `DI2F016-venom.png` | ✓ |
+| DI2F017 | Donald Duck | Figure | Mickey Mouse | `INF-1000116` | — | `DI2F017-donald-duck.png` | ✓ |
+| DI2F018 | Aladdin | Figure | Aladdin | `INF-1000117` | — | `DI2F018-aladdin.png` | ✓ |
+| DI2F019 | Stitch | Figure | Lilo & Stitch | `INF-1000118` | — | `DI2F019-stitch.png` | ✓ |
+| DI2F020 | Merida | Figure | Brave | `INF-1000119` | — | `DI2F020-merida.png` | ✓ |
+| DI2F021 | Tinker Bell | Figure | Peter Pan | `INF-1000120` | — | `DI2F021-tinker-bell.png` | ✓ |
+| DI2F022 | Maleficent | Figure | Maleficent | `INF-1000121` | — | `DI2F022-maleficent.png` | ✓ |
+| DI2F023 | Hiro Hamada | Figure | Big Hero 6 | `INF-1000122` | — | `DI2F023-hiro-hamada.png` | ✓ |
+| DI2F024 | Baymax | Figure | Big Hero 6 | `INF-1000123` | — | `DI2F024-baymax.png` | ✓ |
+| DI2F025 | Loki | Figure | Marvel | `INF-1000124` | — | `DI2F025-loki.png` | ✓ |
+| DI2F026 | Ronan | Figure | Marvel | `INF-1000125` | — | `DI2F026-ronan.png` | ✓ |
+| DI2F027 | Green Goblin | Figure | Marvel | `INF-1000126` | — | `DI2F027-green-goblin.png` | ✓ |
+| DI2F028 | Falcon | Figure | Marvel | `INF-1000127` | — | `DI2F028-falcon.png` | ✓ |
+| DI2F029 | Yondu | Figure | Marvel | `INF-1000128` | — | `DI2F029-yondu.png` | ✓ |
+| DI2F030 | Jasmine | Figure | Aladdin | `INF-1000129` | — | `DI2F030-jasmine.png` | ✓ |
+| DI2F031 | Black Suit Spider-Man | Figure | Marvel | `INF-1000134` | — | `DI2F031-black-suit-spider-man.png` | ✓ |
+| DI2G001 | Assault on Asgard | Toy Box Game | Marvel | `INF-2000103` | — | `DI2G001-assault-on-asgard.png` | ✓ |
+| DI2G002 | Escape from the Kyln | Toy Box Game | Marvel | `INF-2000104` | — | `DI2G002-escape-from-the-kyln.png` | ✓ |
+| DI2G003 | Stitch's Tropical Rescue | Toy Box Game | Lilo & Stitch | `INF-2000105` | — | `DI2G003-stitch-s-tropical-rescue.png` | ✓ |
+| DI2G004 | Brave Forest Siege | Toy Box Game | Brave | `INF-2000106` | — | `DI2G004-brave-forest-siege.png` | ✓ |
+| DI2H001 | Stark Tech | Power Disc (Hexagonal) | Marvel | `INF-4000101` | — | `DI2H001-stark-tech.png` | ✓ |
+| DI2H002 | Spider-Streets | Power Disc (Hexagonal) | Marvel | `INF-4000102` | — | `DI2H002-spider-streets.png` | ✓ |
+| DI2H003 | World War Hulk | Power Disc (Hexagonal) | Marvel | `INF-4000103` | — | `DI2H003-world-war-hulk.png` | ✓ |
+| DI2H004 | Gravity Falls Forest | Power Disc (Hexagonal) | Gravity Falls | `INF-4000104` | — | `DI2H004-gravity-falls-forest.png` | ✓ |
+| DI2H005 | Neverland | Power Disc (Hexagonal) | Peter Pan | `INF-4000105` | — | `DI2H005-neverland.png` | ✓ |
+| DI2H006 | Simba's Pridelands | Power Disc (Hexagonal) | The Lion King | `INF-4000106` | — | `DI2H006-simba-s-pridelands.png` | ✓ |
+| DI2H007 | Calhoun's Command | Power Disc (Hexagonal) | Wreck-It Ralph | `INF-4000108` | — | `DI2H007-calhoun-s-command.png` | ✓ |
+| DI2H008 | Star-Lord's Galaxy | Power Disc (Hexagonal) | Marvel | `INF-4000109` | — | `DI2H008-star-lord-s-galaxy.png` | ✓ |
+| DI2H009 | Dinosaur World | Power Disc (Hexagonal) | Marvel | `INF-4000110` | — | `DI2H009-dinosaur-world.png` | ✓ |
+| DI2H010 | Groot's Roots | Power Disc (Hexagonal) | Marvel | `INF-4000111` | — | `DI2H010-groot-s-roots.png` | ✓ |
+| DI2H011 | Mulan's Countryside | Power Disc (Hexagonal) | Mulan | `INF-4000112` | — | `DI2H011-mulan-s-countryside.png` | ✓ |
+| DI2H012 | The Sands of Agrabah | Power Disc (Hexagonal) | Aladdin | `INF-4000113` | — | `DI2H012-the-sands-of-agrabah.png` | ✓ |
+| DI2H013 | A Small World | Power Disc (Hexagonal) | Disney Parks | `INF-4000116` | — | `DI2H013-a-small-world.png` | ✓ |
+| DI2H014 | View from the Suit | Power Disc (Hexagonal) | Marvel | `INF-4000117` | — | `DI2H014-view-from-the-suit.png` | ✓ |
+| DI2H015 | Spider-Sky | Power Disc (Hexagonal) | Marvel | `INF-4000118` | — | `DI2H015-spider-sky.png` | ✓ |
+| DI2H016 | World War Hulk Sky | Power Disc (Hexagonal) | Marvel | `INF-4000119` | — | `DI2H016-world-war-hulk-sky.png` | ✓ |
+| DI2H017 | Gravity Falls Sky | Power Disc (Hexagonal) | Gravity Falls | `INF-4000120` | — | `DI2H017-gravity-falls-sky.png` | ✓ |
+| DI2H018 | Second Star to the Right | Power Disc (Hexagonal) | Peter Pan | `INF-4000121` | — | `DI2H018-second-star-to-the-right.png` | ✓ |
+| DI2H019 | The King's Domain | Power Disc (Hexagonal) | The Lion King | `INF-4000122` | — | `DI2H019-the-king-s-domain.png` | ✓ |
+| DI2H020 | CyBug Swarm | Power Disc (Hexagonal) | Wreck-It Ralph | `INF-4000124` | — | `DI2H020-cybug-swarm.png` | ✓ |
+| DI2H021 | The Rip | Power Disc (Hexagonal) | Marvel | `INF-4000125` | — | `DI2H021-the-rip.png` | ✓ |
+| DI2H022 | Forgotten Skies | Power Disc (Hexagonal) | Marvel | `INF-4000126` | — | `DI2H022-forgotten-skies.png` | ✓ |
+| DI2H023 | Groot's View | Power Disc (Hexagonal) | Marvel | `INF-4000127` | — | `DI2H023-groot-s-view.png` | ✓ |
+| DI2H024 | The Middle Kingdom | Power Disc (Hexagonal) | Mulan | `INF-4000128` | — | `DI2H024-the-middle-kingdom.png` | ✓ |
+| DI2H025 | Skies of the World | Power Disc (Hexagonal) | Disney Parks | `INF-4000132` | — | `DI2H025-skies-of-the-world.png` | ✓ |
+| DI2H026 | S.H.I.E.L.D. Containment Truck | Power Disc (Hexagonal) | Marvel | `INF-4000133` | — | `DI2H026-s-h-i-e-l-d-containment-truck.png` | ✓ |
+| DI2H027 | Main Street Electrical Parade Float | Power Disc (Hexagonal) | Disney Parks | `INF-4000134` | — | `DI2H027-main-street-electrical-parade-float.png` | ✓ |
+| DI2H028 | Mr. Toad's Motorcar | Power Disc (Hexagonal) | The Adventures of Ichabod and Mr. Toad | `INF-4000135` | — | `DI2H028-mr-toad-s-motorcar.png` | ✓ |
+| DI2H029 | Le Maximum | Power Disc (Hexagonal) | The Muppets | `INF-4000136` | — | `DI2H029-le-maximum.png` | ✓ |
+| DI2H030 | Alice in Wonderland's Caterpillar | Power Disc (Hexagonal) | Alice in Wonderland | `INF-4000137` | — | `DI2H030-alice-in-wonderland-s-caterpillar.png` | ✓ |
+| DI2H031 | Eglantine's Motorcycle | Power Disc (Hexagonal) | Bedknobs and Broomsticks | `INF-4000138` | — | `DI2H031-eglantine-s-motorcycle.png` | ✓ |
+| DI2H032 | Medusa's Swamp Mobile | Power Disc (Hexagonal) | The Rescuers | `INF-4000139` | — | `DI2H032-medusa-s-swamp-mobile.png` | ✓ |
+| DI2H033 | Hydra Motorcycle | Power Disc (Hexagonal) | Marvel | `INF-4000140` | — | `DI2H033-hydra-motorcycle.png` | ✓ |
+| DI2H034 | Darkwing Duck's Ratcatcher | Power Disc (Hexagonal) | Darkwing Duck | `INF-4000141` | — | `DI2H034-darkwing-duck-s-ratcatcher.png` | ✓ |
+| DI2H035 | The USS Swinetrek | Power Disc (Hexagonal) | The Muppets | `INF-4000143` | — | `DI2H035-the-uss-swinetrek.png` | ✓ |
+| DI2H036 | Spider-Copter | Power Disc (Hexagonal) | Marvel | `INF-4000145` | — | `DI2H036-spider-copter.png` | ✓ |
+| DI2H037 | Aerial Area Rug | Power Disc (Hexagonal) | Phineas and Ferb | `INF-4000146` | — | `DI2H037-aerial-area-rug.png` | ✓ |
+| DI2H038 | Jack-O-Lantern's Glider | Power Disc (Hexagonal) | Marvel | `INF-4000147` | — | `DI2H038-jack-o-lantern-s-glider.png` | ✓ |
+| DI2H039 | Spider-Buggy | Power Disc (Hexagonal) | Marvel | `INF-4000148` | — | `DI2H039-spider-buggy.png` | ✓ |
+| DI2H040 | Jack Skellington's Reindeer | Power Disc (Hexagonal) | The Nightmare Before Christmas | `INF-4000149` | — | `DI2H040-jack-skellington-s-reindeer.png` | ✓ |
+| DI2H041 | Fantasyland Carousel Horse | Power Disc (Hexagonal) | Disney Parks | `INF-4000150` | — | `DI2H041-fantasyland-carousel-horse.png` | ✓ |
+| DI2H042 | Odin's Horse | Power Disc (Hexagonal) | Marvel | `INF-4000151` | — | `DI2H042-odin-s-horse.png` | ✓ |
+| DI2H043 | Gus the Mule | Power Disc (Hexagonal) | Gus | `INF-4000152` | — | `DI2H043-gus-the-mule.png` | ✓ |
+| DI2H044 | Darkwing Duck's Grappling Gun | Power Disc (Hexagonal) | Darkwing Duck | `INF-4000154` | — | `DI2H044-darkwing-duck-s-grappling-gun.png` | ✓ |
+| DI2H045 | Ghost Rider's Chain Whip | Power Disc (Hexagonal) | Marvel | `INF-4000156` | — | `DI2H045-ghost-rider-s-chain-whip.png` | ✓ |
+| DI2H046 | Lew Zealand's Boomerang Fish | Power Disc (Hexagonal) | The Muppets | `INF-4000157` | — | `DI2H046-lew-zealand-s-boomerang-fish.png` | ✓ |
+| DI2H047 | Sergeant Calhoun's Blaster | Power Disc (Hexagonal) | Wreck-It Ralph | `INF-4000158` | — | `DI2H047-sergeant-calhoun-s-blaster.png` | ✓ |
+| DI2H048 | Falcon's Wings | Power Disc (Hexagonal) | Marvel | `INF-4000160` | — | `DI2H048-falcon-s-wings.png` | ✓ |
+| DI2H049 | Mabel's Kittens for Fists | Power Disc (Hexagonal) | Gravity Falls | `INF-4000161` | — | `DI2H049-mabel-s-kittens-for-fists.png` | ✓ |
+| DI2H050 | Jim Hawkins' Solar Board | Power Disc (Hexagonal) | Treasure Planet | `INF-4000162` | — | `DI2H050-jim-hawkins-solar-board.png` | ✓ |
+| DI2H051 | Black Panther's Vibranium Knives | Power Disc (Hexagonal) | Marvel | `INF-4000163` | — | `DI2H051-black-panther-s-vibranium-knives.png` | ✓ |
+| DI2H052 | Cloak of Levitation | Power Disc (Hexagonal) | Marvel | `INF-4000164` | — | `DI2H052-cloak-of-levitation.png` | ✓ |
+| DI2H053 | Aladdin's Magic Carpet | Power Disc (Hexagonal) | Aladdin | `INF-4000165` | — | `DI2H053-aladdin-s-magic-carpet.png` | ✓ |
+| DI2H054 | Honey Lemon's Ice Capsules | Power Disc (Hexagonal) | Big Hero 6 | `INF-4000166` | — | `DI2H054-honey-lemon-s-ice-capsules.png` | ✓ |
+| DI2H055 | Jasmine's Palace View | Power Disc (Hexagonal) | Aladdin | `INF-4000167` | — | `DI2H055-jasmine-s-palace-view.png` | ✓ |
+| DI2H056 | Lola | Power Disc (Hexagonal) | Marvel | `INF-4000193` | — | `DI2H056-lola.png` | ✓ |
+| DI2H057 | Spider-Cycle | Power Disc (Hexagonal) | Marvel | `INF-4000194` | — | `DI2H057-spider-cycle.png` | ✓ |
+| DI2H058 | The Avenjet | Power Disc (Hexagonal) | Marvel | `INF-4000195` | — | `DI2H058-the-avenjet.png` | ✓ |
+| DI2H059 | Spider-Glider | Power Disc (Hexagonal) | Marvel | `INF-4000196` | — | `DI2H059-spider-glider.png` | ✓ |
+| DI2H060 | Light Cycle | Power Disc (Hexagonal) | TRON | `INF-4000197` | — | `DI2H060-light-cycle.png` | ✓ |
+| DI2H061 | Light Jet | Power Disc (Hexagonal) | TRON | `INF-4000198` | — | `DI2H061-light-jet.png` | ✓ |
+| DI2K001 | Disney Infinity 2.0 Marvel Super Heroes Starter Pack: PlayStation 3 | Starter Pack | Marvel | — | PlayStation 3 | `DI2K001-disney-infinity-2-0-marvel-super-heroes-starter-pack-playstation-3.png` | — |
+| DI2K002 | Disney Infinity 2.0 Marvel Super Heroes Starter Pack: PlayStation 4 | Starter Pack | Marvel | — | PlayStation 4 | `DI2K002-disney-infinity-2-0-marvel-super-heroes-starter-pack-playstation-4.png` | — |
+| DI2K003 | Disney Infinity 2.0 Marvel Super Heroes Starter Pack: Xbox 360 | Starter Pack | Marvel | — | Xbox 360 | `DI2K003-disney-infinity-2-0-marvel-super-heroes-starter-pack-xbox-360.png` | — |
+| DI2K004 | Disney Infinity 2.0 Marvel Super Heroes Starter Pack: Xbox One | Starter Pack | Marvel | — | Xbox One | `DI2K004-disney-infinity-2-0-marvel-super-heroes-starter-pack-xbox-one.png` | — |
+| DI2K005 | Disney Infinity 2.0 Marvel Super Heroes Starter Pack: Wii U | Starter Pack | Marvel | — | Wii U | `DI2K005-disney-infinity-2-0-marvel-super-heroes-starter-pack-wii-u.png` | — |
+| DI2K006 | Disney Infinity 2.0 Marvel Super Heroes Starter Pack: PC | Starter Pack | Marvel | — | PC | `DI2K006-disney-infinity-2-0-marvel-super-heroes-starter-pack-pc.png` | — |
+| DI2K007 | Disney Infinity 2.0 Starter Pack: PlayStation Vita | Starter Pack | Marvel | — | PlayStation Vita | `DI2K007-disney-infinity-2-0-starter-pack-playstation-vita.png` | — |
+| DI2K008 | Disney Infinity 2.0 Toy Box Starter Pack: PlayStation 3 | Starter Pack | Lilo & Stitch, Brave | — | PlayStation 3 | `DI2K008-disney-infinity-2-0-toy-box-starter-pack-playstation-3.png` | — |
+| DI2K009 | Disney Infinity 2.0 Toy Box Starter Pack: PlayStation 4 | Starter Pack | Lilo & Stitch, Brave | — | PlayStation 4 | `DI2K009-disney-infinity-2-0-toy-box-starter-pack-playstation-4.png` | — |
+| DI2K010 | Disney Infinity 2.0 Toy Box Starter Pack: Xbox 360 | Starter Pack | Lilo & Stitch, Brave | — | Xbox 360 | `DI2K010-disney-infinity-2-0-toy-box-starter-pack-xbox-360.png` | — |
+| DI2K011 | Disney Infinity 2.0 Toy Box Starter Pack: Xbox One | Starter Pack | Lilo & Stitch, Brave | — | Xbox One | `DI2K011-disney-infinity-2-0-toy-box-starter-pack-xbox-one.png` | — |
+| DI2K012 | Disney Infinity 2.0 Toy Box Starter Pack: Wii U | Starter Pack | Lilo & Stitch, Brave | — | Wii U | `DI2K012-disney-infinity-2-0-toy-box-starter-pack-wii-u.png` | — |
+| DI2P001 | Marvel's The Avengers Play Set | Play Set | Marvel | `INF-2000100` | — | `DI2P001-marvel-s-the-avengers-play-set.png` | ✓ |
+| DI2P002 | Marvel's Spider-Man Play Set | Play Set | Marvel | `INF-2000101` | — | `DI2P002-marvel-s-spider-man-play-set.png` | ✓ |
+| DI2P003 | Marvel's Guardians of the Galaxy Play Set | Play Set | Marvel | `INF-2000102` | — | `DI2P003-marvel-s-guardians-of-the-galaxy-play-set.png` | ✓ |
+| DI2R001 | S.H.I.E.L.D. Helicarrier Strike | Power Disc (Round) | Marvel | `INF-3000168` | — | `DI2R001-s-h-i-e-l-d-helicarrier-strike.png` | ✓ |
+| DI2R002 | Zeus' Thunderbolts | Power Disc (Round) | Hercules | `INF-3000169` | — | `DI2R002-zeus-thunderbolts.png` | ✓ |
+| DI2R003 | King Louie's Monkeys | Power Disc (Round) | The Jungle Book | `INF-3000170` | — | `DI2R003-king-louie-s-monkeys.png` | ✓ |
+| DI2R004 | Infinity Gauntlet | Power Disc (Round) | Marvel | `INF-3000171` | — | `DI2R004-infinity-gauntlet.png` | ✓ |
+| DI2R005 | Sorcerer Supreme | Power Disc (Round) | Marvel | `INF-3000173` | — | `DI2R005-sorcerer-supreme.png` | ✓ |
+| DI2R006 | Maleficent's Spell Cast | Power Disc (Round) | Sleeping Beauty | `INF-3000174` | — | `DI2R006-maleficent-s-spell-cast.png` | ✓ |
+| DI2R007 | Chernabog's Spirit Cyclone | Power Disc (Round) | Fantasia | `INF-3000175` | — | `DI2R007-chernabog-s-spirit-cyclone.png` | ✓ |
+| DI2R008 | Marvel Team-Up: Captain Marvel | Power Disc (Round) | Marvel | `INF-3000176` | — | `DI2R008-marvel-team-up-captain-marvel.png` | ✓ |
+| DI2R009 | Marvel Team-Up: Iron Patriot | Power Disc (Round) | Marvel | `INF-3000177` | — | `DI2R009-marvel-team-up-iron-patriot.png` | ✓ |
+| DI2R010 | Marvel Team-Up: Ant-Man | Power Disc (Round) | Marvel | `INF-3000178` | — | `DI2R010-marvel-team-up-ant-man.png` | ✓ |
+| DI2R011 | Marvel Team-Up: White Tiger | Power Disc (Round) | Marvel | `INF-3000179` | — | `DI2R011-marvel-team-up-white-tiger.png` | ✓ |
+| DI2R012 | Marvel Team-Up: Yondu | Power Disc (Round) | Marvel | `INF-3000180` | — | `DI2R012-marvel-team-up-yondu.png` | ✓ |
+| DI2R013 | Marvel Team-Up: Winter Soldier | Power Disc (Round) | Marvel | `INF-3000181` | — | `DI2R013-marvel-team-up-winter-soldier.png` | ✓ |
+| DI2R014 | Stark Arc Reactor | Power Disc (Round) | Marvel | `INF-3000182` | — | `DI2R014-stark-arc-reactor.png` | ✓ |
+| DI2R015 | Gamma Rays | Power Disc (Round) | Marvel | `INF-3000183` | — | `DI2R015-gamma-rays.png` | ✓ |
+| DI2R016 | Alien Symbiote | Power Disc (Round) | Marvel | `INF-3000184` | — | `DI2R016-alien-symbiote.png` | ✓ |
+| DI2R017 | All for One | Power Disc (Round) | Mickey Mouse | `INF-3000185` | — | `DI2R017-all-for-one.png` | ✓ |
+| DI2R018 | Sandy Claws Surprise | Power Disc (Round) | The Nightmare Before Christmas | `INF-3000186` | — | `DI2R018-sandy-claws-surprise.png` | ✓ |
+| DI2R019 | Glory Days | Power Disc (Round) | The Incredibles | `INF-3000187` | — | `DI2R019-glory-days.png` | ✓ |
+| DI2R020 | Cursed Pirate Gold | Power Disc (Round) | Pirates of the Caribbean | `INF-3000188` | — | `DI2R020-cursed-pirate-gold.png` | ✓ |
+| DI2R021 | Sentinel of Liberty | Power Disc (Round) | Marvel | `INF-3000189` | — | `DI2R021-sentinel-of-liberty.png` | ✓ |
+| DI2R022 | The Immortal Iron Fist | Power Disc (Round) | Marvel | `INF-3000190` | — | `DI2R022-the-immortal-iron-fist.png` | ✓ |
+| DI2R023 | Space Armor | Power Disc (Round) | Marvel | `INF-3000191` | — | `DI2R023-space-armor.png` | ✓ |
+| DI2R024 | Rags to Riches | Power Disc (Round) | Aladdin | `INF-3000192` | — | `DI2R024-rags-to-riches.png` | ✓ |
+| DI2R025 | Ultimate Falcon | Power Disc (Round) | Marvel | `INF-3000193` | — | `DI2R025-ultimate-falcon.png` | ✓ |
+| DI2T001 | Aladdin Toy Box Pack | Toy Box Pack | Aladdin | — | — | `DI2T001-aladdin-toy-box-pack.png` | — |
 
-### Swap Force (99)
+### Disney Infinity 3.0 (109)
 
-| Name | Variant | Type | Element | Battle class | Toy ID | Image filename | Image present |
+| Set number | Name | Type | Franchise | Model number | Platform | Image filename | Image present |
 |---|---|---|---|---|---|---|---|
-| Bumble Blast | Base | Core | Life | — | `3006:2000` | `skylanders/bumble-blast.png` | — |
-| Bumble Blast | Jolly | Core | Life | — | `3006:2402` | `skylanders/bumble-blast-jolly.png` | — |
-| Bumble Blast | LightCore | Core | Life | — | `3006:2206` | `skylanders/bumble-blast-lightcore.png` | — |
-| Camo | Thorn Horn | Core | Life | — | `24:2805` | `skylanders/camo-thorn-horn.png` | — |
-| Chill | Blizzard | Core | Water | — | `106:2805` | `skylanders/chill-blizzard.png` | — |
-| Chop Chop | Green Twin Blade | Core | Undead | — | `30:2816` | `skylanders/chop-chop-green-twin-blade.png` | — |
-| Chop Chop | Twin Blade | Core | Undead | — | `30:2805` | `skylanders/chop-chop-twin-blade.png` | — |
-| Countdown | Base | Core | Tech | — | `3010:2000` | `skylanders/countdown.png` | — |
-| Countdown | Kickoff | Core | Tech | — | `3010:2402` | `skylanders/countdown-kickoff.png` | — |
-| Countdown | LightCore | Core | Tech | — | `3010:2206` | `skylanders/countdown-lightcore.png` | — |
-| Cynder | Phantom | Core | Undead | — | `32:2805` | `skylanders/cynder-phantom.png` | — |
-| Dune Bug | Base | Core | Magic | — | `3008:2000` | `skylanders/dune-bug.png` | — |
-| Dune Bug | Metallic Red | Core | Magic | — | `3008:2004` | `skylanders/dune-bug-metallic-red.png` | — |
-| Eruptor | Lava Barf | Core | Fire | — | `9:2805` | `skylanders/eruptor-lava-barf.png` | — |
-| Eruptor | Volcanic Lava Barf | Core | Fire | — | `9:2C02` | `skylanders/eruptor-volcanic-lava-barf.png` | — |
-| Flashwing | LightCore | Core | Earth | — | `103:2206` | `skylanders/flashwing-lightcore.png` | — |
-| Fryno | Base | Core | Fire | — | `3004:2000` | `skylanders/fryno.png` | — |
-| Gill Grunt | Anchors Away | Core | Water | — | `14:2805` | `skylanders/gill-grunt-anchors-away.png` | — |
-| Grim Creeper | Base | Core | Undead | — | `3013:2000` | `skylanders/grim-creeper.png` | — |
-| Grim Creeper | Legendary LightCore | Core | Undead | — | `3013:2603` | `skylanders/grim-creeper-legendary-lightcore.png` | — |
-| Grim Creeper | LightCore | Core | Undead | — | `3013:2206` | `skylanders/grim-creeper-lightcore.png` | — |
-| Hot Dog | Fire Bone | Core | Fire | — | `105:2805` | `skylanders/hot-dog-fire-bone.png` | — |
-| Hot Dog | Green Flame Frito-Lay Fire Bone | Core | Fire | — | `105:281B` | `skylanders/hot-dog-green-flame-frito-lay-fire-bone.png` | — |
-| Hot Dog | Purple Flame Frito-Lay Fire Bone | Core | Fire | — | `105:281C` | `skylanders/hot-dog-purple-flame-frito-lay-fire-bone.png` | — |
-| Hot Dog | Red Flame Frito-Lay Fire Bone | Core | Fire | — | `105:281A` | `skylanders/hot-dog-red-flame-frito-lay-fire-bone.png` | — |
-| Jet-Vac | Turbo | Core | Air | — | `100:2805` | `skylanders/jet-vac-turbo.png` | — |
-| Pop Fizz | Super Gulp | Core | Magic | — | `108:2805` | `skylanders/pop-fizz-super-gulp.png` | — |
-| Pop Thorn | Base | Core | Air | — | `3001:2000` | `skylanders/pop-thorn.png` | — |
-| Prism Break | Hyper Beam | Core | Earth | — | `7:2805` | `skylanders/prism-break-hyper-beam.png` | — |
-| Punk Shock | Base | Core | Water | — | `3015:2000` | `skylanders/punk-shock.png` | — |
-| Rip Tide | Base | Core | Water | — | `3014:2000` | `skylanders/rip-tide.png` | — |
-| Rip Tide | Green | Core | Water | — | `3014:2016` | `skylanders/rip-tide-green.png` | — |
-| Roller Brawl | Base | Core | Undead | — | `3012:2000` | `skylanders/roller-brawl.png` | — |
-| Scorp | Base | Core | Earth | — | `3003:2000` | `skylanders/scorp.png` | — |
-| Scorp | Green | Core | Earth | — | `3003:2016` | `skylanders/scorp-green.png` | — |
-| Scratch | Base | Core | Air | — | `3000:2000` | `skylanders/scratch.png` | — |
-| Slobber Tooth | Base | Core | Earth | — | `3002:2000` | `skylanders/slobber-tooth.png` | — |
-| Slobber Tooth | Dark | Core | Earth | — | `3002:2402` | `skylanders/slobber-tooth-dark.png` | — |
-| Smolderdash | Base | Core | Fire | — | `3005:2000` | `skylanders/smolderdash.png` | — |
-| Smolderdash | LightCore | Core | Fire | — | `3005:2206` | `skylanders/smolderdash-lightcore.png` | — |
-| Snowderdash | LightCore | Core | Fire | — | `3005:2219` | `skylanders/snowderdash-lightcore.png` | — |
-| Sprocket | Heavy Duty | Core | Tech | — | `111:2805` | `skylanders/sprocket-heavy-duty.png` | — |
-| Sprocket | Heavy Metal Heavy Duty | Core | Tech | — | `111:2819` | `skylanders/sprocket-heavy-metal-heavy-duty.png` | — |
-| Spyro | Dark Mega Ram | Core | Magic | — | `16:2C02` | `skylanders/spyro-dark-mega-ram.png` | — |
-| Spyro | Mega Ram | Core | Magic | — | `16:2805` | `skylanders/spyro-mega-ram.png` | — |
-| Star Strike | Base | Core | Magic | — | `3009:2000` | `skylanders/star-strike.png` | — |
-| Star Strike | Enchanted LightCore | Core | Magic | — | `3009:2602` | `skylanders/star-strike-enchanted-lightcore.png` | — |
-| Star Strike | LightCore | Core | Magic | — | `3009:2206` | `skylanders/star-strike-lightcore.png` | — |
-| Stealth Elf | Dark Ninja | Core | Life | — | `26:2C02` | `skylanders/stealth-elf-dark-ninja.png` | — |
-| Stealth Elf | Ninja | Core | Life | — | `26:2805` | `skylanders/stealth-elf-ninja.png` | — |
-| Terrafin | Knockout | Core | Earth | — | `5:2805` | `skylanders/terrafin-knockout.png` | — |
-| Trigger Happy | Big Bang | Core | Tech | — | `19:2805` | `skylanders/trigger-happy-big-bang.png` | — |
-| Trigger Happy | Springtime Big Bang | Core | Tech | — | `19:2C02` | `skylanders/trigger-happy-springtime-big-bang.png` | — |
-| Warnado | LightCore | Core | Air | — | `2:2206` | `skylanders/warnado-lightcore.png` | — |
-| Wham-Shell | LightCore | Core | Water | — | `13:2206` | `skylanders/wham-shell-lightcore.png` | — |
-| Whirlwind | Horn Blast | Core | Air | — | `0:2805` | `skylanders/whirlwind-horn-blast.png` | — |
-| Wind Up | Base | Core | Tech | — | `3011:2000` | `skylanders/wind-up.png` | — |
-| Wind Up | Gear Head Vicarious Visions | Core | Tech | — | `3011:2404` | `skylanders/wind-up-gear-head-vicarious-visions.png` | — |
-| Zoo Lou | Base | Core | Life | — | `3007:2000` | `skylanders/zoo-lou.png` | — |
-| Zoo Lou | Legendary | Core | Life | — | `3007:2403` | `skylanders/zoo-lou-legendary.png` | — |
-| Blast Zone | Base | Swap Force | Fire | — | `top 2004:2000 / bottom 1004:2000` | `skylanders/blast-zone.png` | — |
-| Blast Zone | Dark | Swap Force | Fire | — | `top 2004:2402 / bottom 1004:2402` | `skylanders/blast-zone-dark.png` | — |
-| Boom Jet | Base | Swap Force | Air | — | `top 2000:2000 / bottom 1000:2000` | `skylanders/boom-jet.png` | — |
-| Doom Stone | Base | Swap Force | Earth | — | `top 2003:2000 / bottom 1003:2000` | `skylanders/doom-stone.png` | — |
-| Doom Stone | Gold & Bronze | Swap Force | Earth | — | `top 2003:2016 / bottom 1003:2016` | `skylanders/doom-stone-gold-and-bronze.png` | — |
-| Fire Kraken | Base | Swap Force | Fire | — | `top 2005:2000 / bottom 1005:2000` | `skylanders/fire-kraken.png` | — |
-| Fire Kraken | Gold | Swap Force | Fire | — | `top 2005:2004 / bottom 1005:2004` | `skylanders/fire-kraken-gold.png` | — |
-| Fire Kraken | Jade | Swap Force | Fire | — | `top 2005:2402 / bottom 1005:2402` | `skylanders/fire-kraken-jade.png` | — |
-| Free Ranger | Base | Swap Force | Air | — | `top 2001:2000 / bottom 1001:2000` | `skylanders/free-ranger.png` | — |
-| Free Ranger | Legendary | Swap Force | Air | — | `top 2001:2403 / bottom 1001:2403` | `skylanders/free-ranger-legendary.png` | — |
-| Freeze Blade | Base | Swap Force | Water | — | `top 2014:2000 / bottom 1014:2000` | `skylanders/freeze-blade.png` | — |
-| Freeze Blade | Nitro | Swap Force | Water | — | `top 2014:2402 / bottom 1014:2402` | `skylanders/freeze-blade-nitro.png` | — |
-| Grilla Drilla | Base | Swap Force | Life | — | `top 2007:2000 / bottom 1007:2000` | `skylanders/grilla-drilla.png` | — |
-| Hoot Loop | Base | Swap Force | Magic | — | `top 2008:2000 / bottom 1008:2000` | `skylanders/hoot-loop.png` | — |
-| Hoot Loop | Enchanted | Swap Force | Magic | — | `top 2008:2402 / bottom 1008:2402` | `skylanders/hoot-loop-enchanted.png` | — |
-| Magna Charge | Base | Swap Force | Tech | — | `top 2010:2000 / bottom 1010:2000` | `skylanders/magna-charge.png` | — |
-| Magna Charge | Nitro | Swap Force | Tech | — | `top 2010:2402 / bottom 1010:2402` | `skylanders/magna-charge-nitro.png` | — |
-| Night Shift | Base | Swap Force | Undead | — | `top 2012:2000 / bottom 1012:2000` | `skylanders/night-shift.png` | — |
-| Night Shift | Legendary | Swap Force | Undead | — | `top 2012:2403 / bottom 1012:2403` | `skylanders/night-shift-legendary.png` | — |
-| Rattle Shake | Base | Swap Force | Undead | — | `top 2013:2000 / bottom 1013:2000` | `skylanders/rattle-shake.png` | — |
-| Rattle Shake | Quickdraw | Swap Force | Undead | — | `top 2013:2402 / bottom 1013:2402` | `skylanders/rattle-shake-quickdraw.png` | — |
-| Rubble Rouser | Base | Swap Force | Earth | — | `top 2002:2000 / bottom 1002:2000` | `skylanders/rubble-rouser.png` | — |
-| Spy Rise | Base | Swap Force | Tech | — | `top 2011:2000 / bottom 1011:2000` | `skylanders/spy-rise.png` | — |
-| Stink Bomb | Base | Swap Force | Life | — | `top 2006:2000 / bottom 1006:2000` | `skylanders/stink-bomb.png` | — |
-| Stink Bomb | Silver & Gold | Swap Force | Life | — | `top 2006:2016 / bottom 1006:2016` | `skylanders/stink-bomb-silver-and-gold.png` | — |
-| Trap Shadow | Base | Swap Force | Magic | — | `top 2009:2000 / bottom 1009:2000` | `skylanders/trap-shadow.png` | — |
-| Trap Shadow | Bronze & Silver | Swap Force | Magic | — | `top 2009:2016 / bottom 1009:2016` | `skylanders/trap-shadow-bronze-and-silver.png` | — |
-| Wash Buckler | Base | Swap Force | Water | — | `top 2015:2000 / bottom 1015:2000` | `skylanders/wash-buckler.png` | — |
-| Wash Buckler | Dark | Swap Force | Water | — | `top 2015:2402 / bottom 1015:2402` | `skylanders/wash-buckler-dark.png` | — |
-| Wash Buckler | Gold | Swap Force | Water | — | `top 2015:2018 / bottom 1015:2018` | `skylanders/wash-buckler-gold.png` | — |
-| Battle Hammer | Base | Magic Item | — | — | `3200:2000` | `skylanders/battle-hammer.png` | — |
-| Groove Machine | Base | Magic Item | — | — | `3203:2000` | `skylanders/groove-machine.png` | — |
-| Platinum Sheep | Base | Magic Item | — | — | `3202:2000` | `skylanders/platinum-sheep.png` | — |
-| Sky Diamond | Base | Magic Item | — | — | `3201:2000` | `skylanders/sky-diamond.png` | — |
-| UFO Hat | Base | Magic Item | — | — | `3204:2000` | `skylanders/ufo-hat.png` | — |
-| Arkeyan Crossbow | Base | Adventure Pack | — | — | `3303:2206` | `skylanders/arkeyan-crossbow.png` | — |
-| Fiery Forge | Base | Adventure Pack | — | — | `3302:2206` | `skylanders/fiery-forge.png` | — |
-| Sheep Wreck Island | Base | Adventure Pack | — | — | `3300:2000` | `skylanders/sheep-wreck-island.png` | — |
-| Tower of Time | Base | Adventure Pack | — | — | `3301:2000` | `skylanders/tower-of-time.png` | — |
-
-### Trap Team (153)
-
-| Name | Variant | Type | Element | Battle class | Toy ID | Image filename | Image present |
-|---|---|---|---|---|---|---|---|
-| Bat Spin | Base | Core | Undead | — | `480:3000` | `skylanders/bat-spin.png` | — |
-| Blackout | Base | Core | Dark | — | `485:3000` | `skylanders/blackout.png` | — |
-| Blades | Base | Core | Air | — | `453:3000` | `skylanders/blades.png` | — |
-| Blades | Legendary | Core | Air | — | `453:3403` | `skylanders/blades-legendary.png` | — |
-| Chop Chop | Eon's Elite | Core | Undead | — | `30:3810` | `skylanders/chop-chop-eons-elite.png` | — |
-| Chopper | Base | Core | Tech | — | `472:3000` | `skylanders/chopper.png` | — |
-| Cobra Cadabra | Base | Core | Magic | — | `469:3000` | `skylanders/cobra-cadabra.png` | — |
-| Cobra Cadabra | King | Core | Magic | — | `469:3402` | `skylanders/cobra-cadabra-king.png` | — |
-| Deja Vu | Base | Core | Magic | — | `468:3000` | `skylanders/deja-vu.png` | — |
-| Deja Vu | Legendary | Core | Magic | — | `468:3403` | `skylanders/deja-vu-legendary.png` | — |
-| Echo | Base | Core | Water | — | `465:3000` | `skylanders/echo.png` | — |
-| Eruptor | Eon's Elite | Core | Fire | — | `9:3810` | `skylanders/eruptor-eons-elite.png` | — |
-| Fist Bump | Base | Core | Earth | — | `456:3000` | `skylanders/fist-bump.png` | — |
-| Fling Kong | Base | Core | Air | — | `452:3000` | `skylanders/fling-kong.png` | — |
-| Flip Wreck | Base | Core | Water | — | `464:3000` | `skylanders/flip-wreck.png` | — |
-| Food Fight | Base | Core | Life | — | `476:3000` | `skylanders/food-fight.png` | — |
-| Food Fight | Dark | Core | Life | — | `476:3402` | `skylanders/food-fight-dark.png` | — |
-| Food Fight | Virtual | Core | Life | — | `476:450F` | `skylanders/food-fight-virtual.png` | — |
-| Fryno | Hog Wild | Core | Fire | — | `3004:3801` | `skylanders/fryno-hog-wild.png` | — |
-| Funny Bone | Base | Core | Undead | — | `481:3000` | `skylanders/funny-bone.png` | — |
-| Gill Grunt | Eon's Elite | Core | Water | — | `14:3810` | `skylanders/gill-grunt-eons-elite.png` | — |
-| Gill Grunt | Tidal Wave | Core | Water | — | `14:3809` | `skylanders/gill-grunt-tidal-wave.png` | — |
-| High Five | Base | Core | Life | — | `477:3000` | `skylanders/high-five.png` | — |
-| Jet-Vac | Full Blast | Core | Air | — | `100:3805` | `skylanders/jet-vac-full-blast.png` | — |
-| Pop Fizz | Fizzy Frenzy | Core | Magic | — | `108:3805` | `skylanders/pop-fizz-fizzy-frenzy.png` | — |
-| Pop Fizz | Love Potion Fizzy Frenzy | Core | Magic | — | `108:3C02` | `skylanders/pop-fizz-love-potion-fizzy-frenzy.png` | — |
-| Rocky Roll | Base | Core | Earth | — | `457:3000` | `skylanders/rocky-roll.png` | — |
-| Shroomboom | Sure Shot | Core | Life | — | `113:3801` | `skylanders/shroomboom-sure-shot.png` | — |
-| Spotlight | Base | Core | Light | — | `483:3000` | `skylanders/spotlight.png` | — |
-| Spyro | Eon's Elite | Core | Magic | — | `16:3810` | `skylanders/spyro-eons-elite.png` | — |
-| Stealth Elf | Eon's Elite | Core | Life | — | `26:3810` | `skylanders/stealth-elf-eons-elite.png` | — |
-| Terrafin | Eon's Elite | Core | Earth | — | `5:3810` | `skylanders/terrafin-eons-elite.png` | — |
-| Torch | Base | Core | Fire | — | `461:3000` | `skylanders/torch.png` | — |
-| Trail Blazer | Base | Core | Fire | — | `460:3000` | `skylanders/trail-blazer.png` | — |
-| Tread Head | Base | Core | Tech | — | `473:3000` | `skylanders/tread-head.png` | — |
-| Trigger Happy | Eon's Elite | Core | Tech | — | `19:3810` | `skylanders/trigger-happy-eons-elite.png` | — |
-| Whirlwind | Eon's Elite | Core | Air | — | `0:3810` | `skylanders/whirlwind-eons-elite.png` | — |
-| Blastermind | Base | Trap Master | Magic | — | `466:3000` | `skylanders/blastermind.png` | — |
-| Bushwhack | Base | Trap Master | Life | — | `474:3000` | `skylanders/bushwhack.png` | — |
-| Bushwhack | Legendary | Trap Master | Life | — | `474:3403` | `skylanders/bushwhack-legendary.png` | — |
-| Enigma | Base | Trap Master | Magic | — | `467:3000` | `skylanders/enigma.png` | — |
-| Gearshift | Base | Trap Master | Tech | — | `471:3000` | `skylanders/gearshift.png` | — |
-| Gusto | Base | Trap Master | Air | — | `450:3000` | `skylanders/gusto.png` | — |
-| Head Rush | Base | Trap Master | Earth | — | `455:3000` | `skylanders/head-rush.png` | — |
-| Head Rush | Nitro | Trap Master | Earth | — | `455:3402` | `skylanders/head-rush-nitro.png` | — |
-| Jawbreaker | Base | Trap Master | Tech | — | `470:3000` | `skylanders/jawbreaker.png` | — |
-| Jawbreaker | Legendary | Trap Master | Tech | — | `470:3403` | `skylanders/jawbreaker-legendary.png` | — |
-| Ka-Boom | Base | Trap Master | Fire | — | `459:3000` | `skylanders/ka-boom.png` | — |
-| Knight Light | Base | Trap Master | Light | — | `482:3000` | `skylanders/knight-light.png` | — |
-| Knight Mare | Base | Trap Master | Dark | — | `484:3000` | `skylanders/knight-mare.png` | — |
-| Krypt King | Base | Trap Master | Undead | — | `478:3000` | `skylanders/krypt-king.png` | — |
-| Krypt King | Nitro | Trap Master | Undead | — | `478:3402` | `skylanders/krypt-king-nitro.png` | — |
-| Lob-Star | Base | Trap Master | Water | — | `463:3000` | `skylanders/lob-star.png` | — |
-| Lob-Star | Winterfest | Trap Master | Water | — | `463:3402` | `skylanders/lob-star-winterfest.png` | — |
-| Short Cut | Base | Trap Master | Undead | — | `479:3000` | `skylanders/short-cut.png` | — |
-| Short Cut | Clear | Trap Master | Undead | — | `479:301D` | `skylanders/short-cut-clear.png` | — |
-| Snap Shot | Base | Trap Master | Water | — | `462:3000` | `skylanders/snap-shot.png` | — |
-| Snap Shot | Dark | Trap Master | Water | — | `462:3402` | `skylanders/snap-shot-dark.png` | — |
-| Snap Shot | Virtual | Trap Master | Water | — | `462:450F` | `skylanders/snap-shot-virtual.png` | — |
-| Thunderbolt | Base | Trap Master | Air | — | `451:3000` | `skylanders/thunderbolt.png` | — |
-| Thunderbolt | Clear | Trap Master | Air | — | `451:301D` | `skylanders/thunderbolt-clear.png` | — |
-| Tuff Luck | Base | Trap Master | Life | — | `475:3000` | `skylanders/tuff-luck.png` | — |
-| Tuff Luck | Clear | Trap Master | Life | — | `475:301D` | `skylanders/tuff-luck-clear.png` | — |
-| Wallop | Base | Trap Master | Earth | — | `454:3000` | `skylanders/wallop.png` | — |
-| Wildfire | Base | Trap Master | Fire | — | `458:3000` | `skylanders/wildfire.png` | — |
-| Wildfire | Dark | Trap Master | Fire | — | `458:3402` | `skylanders/wildfire-dark.png` | — |
-| Barkley | Base | Mini | Life | — | `540:3000` | `skylanders/barkley.png` | — |
-| Barkley | Gnarly | Mini | Life | — | `540:3402` | `skylanders/barkley-gnarly.png` | — |
-| Bop | Base | Mini | Earth | — | `502:3000` | `skylanders/bop.png` | — |
-| Breeze | Base | Mini | Air | — | `506:3000` | `skylanders/breeze.png` | — |
-| Drobit | Base | Mini | Tech | — | `510:3000` | `skylanders/drobit.png` | — |
-| Eye-Small | Base | Mini | Undead | — | `543:3000` | `skylanders/eye-small.png` | — |
-| Gill Runt | Base | Mini | Water | — | `514:3000` | `skylanders/gill-runt.png` | — |
-| Hijinx | Base | Mini | Undead | — | `504:3000` | `skylanders/hijinx.png` | — |
-| Mini Jini | Base | Mini | Magic | — | `542:3000` | `skylanders/mini-jini.png` | — |
-| Pet Vac | Base | Mini | Air | — | `508:3000` | `skylanders/pet-vac.png` | — |
-| Pet Vac | Power Punch | Mini | Air | — | `508:3402` | `skylanders/pet-vac-power-punch.png` | — |
-| Small Fry | Base | Mini | Fire | — | `509:3000` | `skylanders/small-fry.png` | — |
-| Spry | Base | Mini | Magic | — | `503:3000` | `skylanders/spry.png` | — |
-| Terrabite | Base | Mini | Earth | — | `505:3000` | `skylanders/terrabite.png` | — |
-| Thumpling | Base | Mini | Water | — | `541:3000` | `skylanders/thumpling.png` | — |
-| Trigger Snappy | Base | Mini | Tech | — | `519:3000` | `skylanders/trigger-snappy.png` | — |
-| Weeruptor | Base | Mini | Fire | — | `507:3000` | `skylanders/weeruptor.png` | — |
-| Weeruptor | Eggsellent | Mini | Fire | — | `507:3402` | `skylanders/weeruptor-eggsellent.png` | — |
-| Whisper Elf | Base | Mini | Life | — | `526:3000` | `skylanders/whisper-elf.png` | — |
-| Air Hourglass | Base | Trap | Air | — | `212:300E` | `skylanders/air-hourglass.png` | — |
-| Air Jughead | Base | Trap | Air | — | `212:3006` | `skylanders/air-jughead.png` | — |
-| Air Screamer | Base | Trap | Air | — | `212:3011` | `skylanders/air-screamer.png` | — |
-| Air Snake | Base | Trap | Air | — | `212:3010` | `skylanders/air-snake.png` | — |
-| Air Sword | Base | Trap | Air | — | `212:3018` | `skylanders/air-sword.png` | — |
-| Air Toucan | Base | Trap | Air | — | `212:3003` | `skylanders/air-toucan.png` | — |
-| Dark Handstand | Base | Trap | Dark | — | `218:301A` | `skylanders/dark-handstand.png` | — |
-| Dark Spider | Base | Trap | Dark | — | `218:3014` | `skylanders/dark-spider.png` | — |
-| Dark Sword | Base | Trap | Dark | — | `218:3018` | `skylanders/dark-sword.png` | — |
-| Earth Hammer | Base | Trap | Earth | — | `216:300A` | `skylanders/earth-hammer.png` | — |
-| Earth Handstand | Base | Trap | Earth | — | `216:301A` | `skylanders/earth-handstand.png` | — |
-| Earth Hourglass | Base | Trap | Earth | — | `216:300E` | `skylanders/earth-hourglass.png` | — |
-| Earth Orb | Base | Trap | Earth | — | `216:3004` | `skylanders/earth-orb.png` | — |
-| Earth Totem | Base | Trap | Earth | — | `216:3012` | `skylanders/earth-totem.png` | — |
-| Earth Toucan | Base | Trap | Earth | — | `216:3003` | `skylanders/earth-toucan.png` | — |
-| Fire Captain's Hat | Base | Trap | Fire | — | `215:3017` | `skylanders/fire-captains-hat.png` | — |
-| Fire Scepter | Base | Trap | Fire | — | `215:3009` | `skylanders/fire-scepter.png` | — |
-| Fire Screamer | Base | Trap | Fire | — | `215:3011` | `skylanders/fire-screamer.png` | — |
-| Fire Torch | Base | Trap | Fire | — | `215:3005` | `skylanders/fire-torch.png` | — |
-| Fire Totem | Base | Trap | Fire | — | `215:3012` | `skylanders/fire-totem.png` | — |
-| Fire Yawn | Base | Trap | Fire | — | `215:301B` | `skylanders/fire-yawn.png` | — |
-| Kaos | Base | Trap | — | — | `220:301E` | `skylanders/kaos-trap-team.png` | — |
-| Kaos | Ultimate | Trap | — | — | `220:351F` | `skylanders/kaos-ultimate.png` | — |
-| Life Hammer | Base | Trap | Life | — | `217:300A` | `skylanders/life-hammer.png` | — |
-| Life Snake | Base | Trap | Life | — | `217:3010` | `skylanders/life-snake.png` | — |
-| Life Sword | Base | Trap | Life | — | `217:3018` | `skylanders/life-sword.png` | — |
-| Life Torch | Base | Trap | Life | — | `217:3005` | `skylanders/life-torch.png` | — |
-| Life Toucan | Base | Trap | Life | — | `217:3001` | `skylanders/life-toucan.png` | — |
-| Life Yawn | Base | Trap | Life | — | `217:301B` | `skylanders/life-yawn.png` | — |
-| Light Owl | Base | Trap | Light | — | `219:300F` | `skylanders/light-owl.png` | — |
-| Light Rocket | Base | Trap | Light | — | `219:3015` | `skylanders/light-rocket.png` | — |
-| Light Yawn | Base | Trap | Light | — | `219:301B` | `skylanders/light-yawn.png` | — |
-| Magic Axe | Base | Trap | Magic | — | `210:300B` | `skylanders/magic-axe.png` | — |
-| Magic Hourglass | Base | Trap | Magic | — | `210:300E` | `skylanders/magic-hourglass.png` | — |
-| Magic Log Holder | Base | Trap | Magic | — | `210:3002` | `skylanders/magic-log-holder.png` | — |
-| Magic Rocket | Base | Trap | Magic | — | `210:3015` | `skylanders/magic-rocket.png` | — |
-| Magic Skull | Base | Trap | Magic | — | `210:3008` | `skylanders/magic-skull.png` | — |
-| Magic Totem | Base | Trap | Magic | — | `210:3012` | `skylanders/magic-totem.png` | — |
-| Tech Angel | Base | Trap | Tech | — | `214:3007` | `skylanders/tech-angel.png` | — |
-| Tech Flying Helmet | Base | Trap | Tech | — | `214:3016` | `skylanders/tech-flying-helmet.png` | — |
-| Tech Hand | Base | Trap | Tech | — | `214:300C` | `skylanders/tech-hand.png` | — |
-| Tech Handstand | Base | Trap | Tech | — | `214:301A` | `skylanders/tech-handstand.png` | — |
-| Tech Scepter | Base | Trap | Tech | — | `214:3009` | `skylanders/tech-scepter.png` | — |
-| Tech Tiki | Base | Trap | Tech | — | `214:3001` | `skylanders/tech-tiki.png` | — |
-| Undead Axe | Base | Trap | Undead | — | `213:300B` | `skylanders/undead-axe.png` | — |
-| Undead Captain's Hat | Base | Trap | Undead | — | `213:3017` | `skylanders/undead-captains-hat.png` | — |
-| Undead Hand | Base | Trap | Undead | — | `213:300C` | `skylanders/undead-hand.png` | — |
-| Undead Orb | Base | Trap | Undead | — | `213:3004` | `skylanders/undead-orb.png` | — |
-| Undead Orb | Legendary | Trap | Undead | — | `213:3404` | `skylanders/undead-orb-legendary.png` | — |
-| Undead Skull | Base | Trap | Undead | — | `213:3008` | `skylanders/undead-skull.png` | — |
-| Undead Skull | Legendary | Trap | Undead | — | `213:3408` | `skylanders/undead-skull-legendary.png` | — |
-| Undead Snake | Base | Trap | Undead | — | `213:3010` | `skylanders/undead-snake.png` | — |
-| Water Angel | Base | Trap | Water | — | `211:3007` | `skylanders/water-angel.png` | — |
-| Water Axe | Base | Trap | Water | — | `211:300B` | `skylanders/water-axe.png` | — |
-| Water Flying Helmet | Base | Trap | Water | — | `211:3016` | `skylanders/water-flying-helmet.png` | — |
-| Water Jughead | Base | Trap | Water | — | `211:3006` | `skylanders/water-jughead.png` | — |
-| Water Jughead | Legendary | Trap | Water | — | `211:3406` | `skylanders/water-jughead-legendary.png` | — |
-| Water Log Holder | Base | Trap | Water | — | `211:3002` | `skylanders/water-log-holder.png` | — |
-| Water Tiki | Base | Trap | Water | — | `211:3001` | `skylanders/water-tiki.png` | — |
-| Hand of Fate | Base | Magic Item | — | — | `230:3000` | `skylanders/hand-of-fate.png` | — |
-| Hand of Fate | Legendary | Magic Item | — | — | `230:3403` | `skylanders/hand-of-fate-legendary.png` | — |
-| Piggy Bank | Base | Magic Item | — | — | `231:3000` | `skylanders/piggy-bank.png` | — |
-| Rocket Ram | Base | Magic Item | — | — | `232:3000` | `skylanders/rocket-ram.png` | — |
-| Tiki Speaky | Base | Magic Item | — | — | `233:3000` | `skylanders/tiki-speaky.png` | — |
-| Midnight Museum | Base | Adventure Pack | — | — | `308:3206` | `skylanders/midnight-museum.png` | — |
-| Mirror of Mystery | Base | Adventure Pack | — | — | `305:3000` | `skylanders/mirror-of-mystery.png` | — |
-| Nightmare Express | Base | Adventure Pack | — | — | `306:3000` | `skylanders/nightmare-express.png` | — |
-| Sunscraper Spire | Base | Adventure Pack | — | — | `307:3206` | `skylanders/sunscraper-spire.png` | — |
-
-### SuperChargers (90)
-
-| Name | Variant | Type | Element | Battle class | Toy ID | Image filename | Image present |
-|---|---|---|---|---|---|---|---|
-| Astroblast | Base | SuperCharger | Tech | — | `3426:4100` | `skylanders/astroblast.png` | — |
-| Astroblast | Legendary | SuperCharger | Light | — | `3426:4503` | `skylanders/astroblast-legendary.png` | — |
-| Boomer | Eon's Elite | SuperCharger | Tech | — | `22:4810` | `skylanders/boomer-eons-elite.png` | — |
-| Bowser | Dark Hammer Slam | SuperCharger | Fire | — | `3424:4502` | `skylanders/bowser-dark-hammer-slam.png` | — |
-| Bowser | Hammer Slam | SuperCharger | Fire | — | `3424:4100` | `skylanders/bowser-hammer-slam.png` | — |
-| Dino-Rang | Eon's Elite | SuperCharger | Earth | — | `6:4810` | `skylanders/dino-rang-eons-elite.png` | — |
-| Dive-Clops | Base | SuperCharger | Water | — | `3425:4100` | `skylanders/dive-clops.png` | — |
-| Dive-Clops | Instant | SuperCharger | Water | — | `3425:450F` | `skylanders/dive-clops-instant.png` | — |
-| Dive-Clops | Missile-Tow | SuperCharger | Water | — | `3425:450E` | `skylanders/dive-clops-missile-tow.png` | — |
-| Donkey Kong | Dark Turbo Charge | SuperCharger | Life | — | `3423:4502` | `skylanders/donkey-kong-dark-turbo-charge.png` | — |
-| Donkey Kong | Turbo Charge | SuperCharger | Life | — | `3423:4100` | `skylanders/donkey-kong-turbo-charge.png` | — |
-| Eruptor | Lava Lance | SuperCharger | Fire | — | `3421:4100` | `skylanders/eruptor-lava-lance.png` | — |
-| Eruptor | Patina Lava Lance | SuperCharger | Fire | — | `3421:411E` | `skylanders/eruptor-patina-lava-lance.png` | — |
-| Fiesta | Base | SuperCharger | Undead | — | `3400:4100` | `skylanders/fiesta.png` | — |
-| Fiesta | Frightful | SuperCharger | Undead | — | `3400:4515` | `skylanders/fiesta-frightful.png` | — |
-| Ghost Roaster | Eon's Elite | SuperCharger | Undead | — | `31:4810` | `skylanders/ghost-roaster-eons-elite.png` | — |
-| Gill Grunt | Deep Dive | SuperCharger | Water | — | `3422:4100` | `skylanders/gill-grunt-deep-dive.png` | — |
-| High Volt | Base | SuperCharger | Tech | — | `3401:4100` | `skylanders/high-volt.png` | — |
-| High Volt | Patina | SuperCharger | Tech | — | `3401:411E` | `skylanders/high-volt-patina.png` | — |
-| Jet-Vac | Hurricane | SuperCharger | Air | — | `3413:4100` | `skylanders/jet-vac-hurricane.png` | — |
-| Jet-Vac | Legendary Hurricane | SuperCharger | Air | — | `3413:4503` | `skylanders/jet-vac-legendary-hurricane.png` | — |
-| Nightfall | Base | SuperCharger | Dark | — | `3427:4100` | `skylanders/nightfall.png` | — |
-| Pop Fizz | Big Bubble | SuperCharger | Magic | — | `3420:4100` | `skylanders/pop-fizz-big-bubble.png` | — |
-| Pop Fizz | Birthday Bash Big Bubble | SuperCharger | Magic | — | `3420:450E` | `skylanders/pop-fizz-birthday-bash-big-bubble.png` | — |
-| Roller Brawl | Bone Bash | SuperCharger | Undead | — | `3417:4100` | `skylanders/roller-brawl-bone-bash.png` | — |
-| Roller Brawl | Bronze Bone Bash | SuperCharger | Undead | — | `3417:411E` | `skylanders/roller-brawl-bronze-bone-bash.png` | — |
-| Roller Brawl | Legendary Bone Bash | SuperCharger | Undead | — | `3417:4503` | `skylanders/roller-brawl-legendary-bone-bash.png` | — |
-| Slam Bam | Eon's Elite | SuperCharger | Water | — | `15:3810` | `skylanders/slam-bam-eons-elite.png` | — |
-| Smash Hit | Base | SuperCharger | Earth | — | `3411:4100` | `skylanders/smash-hit.png` | — |
-| Smash Hit | Steel Plated | SuperCharger | Earth | — | `3411:4502` | `skylanders/smash-hit-steel-plated.png` | — |
-| Spitfire | Base | SuperCharger | Fire | — | `3412:4100` | `skylanders/spitfire.png` | — |
-| Spitfire | Dark | SuperCharger | Fire | — | `3412:4502` | `skylanders/spitfire-dark.png` | — |
-| Spitfire | Instant | SuperCharger | Fire | — | `3412:450F` | `skylanders/spitfire-instant.png` | — |
-| Splat | Base | SuperCharger | Magic | — | `3402:4100` | `skylanders/splat.png` | — |
-| Splat | Power Blue | SuperCharger | Magic | — | `3402:4502` | `skylanders/splat-power-blue.png` | — |
-| Stealth Elf | Dark Super Shot | SuperCharger | Life | — | `3415:4502` | `skylanders/stealth-elf-dark-super-shot.png` | — |
-| Stealth Elf | Instant Super Shot | SuperCharger | Life | — | `3415:450F` | `skylanders/stealth-elf-instant-super-shot.png` | — |
-| Stealth Elf | Super Shot | SuperCharger | Life | — | `3415:4100` | `skylanders/stealth-elf-super-shot.png` | — |
-| Stormblade | Base | SuperCharger | Air | — | `3406:4100` | `skylanders/stormblade.png` | — |
-| Stormblade | Snow-Brite | SuperCharger | Air | — | `3406:410E` | `skylanders/stormblade-snow-brite.png` | — |
-| Terrafin | Shark Shooter | SuperCharger | Earth | — | `3416:4100` | `skylanders/terrafin-shark-shooter.png` | — |
-| Thrillipede | Base | SuperCharger | Life | — | `3428:4100` | `skylanders/thrillipede.png` | — |
-| Thrillipede | Eggcited | SuperCharger | Life | — | `3428:450D` | `skylanders/thrillipede-eggcited.png` | — |
-| Trigger Happy | Double Dare | SuperCharger | Tech | — | `3414:4100` | `skylanders/trigger-happy-double-dare.png` | — |
-| Trigger Happy | Power Blue Double Dare | SuperCharger | Tech | — | `3414:4502` | `skylanders/trigger-happy-power-blue-double-dare.png` | — |
-| Voodood | Eon's Elite | SuperCharger | Magic | — | `17:3810` | `skylanders/voodood-eons-elite.png` | — |
-| Zook | Eon's Elite | SuperCharger | Life | — | `25:3810` | `skylanders/zook-eons-elite.png` | — |
-| Barrel Blaster | Base | Vehicle | Tech | — | `3240:4000` | `skylanders/barrel-blaster.png` | — |
-| Barrel Blaster | Dark | Vehicle | Tech | — | `3240:4402` | `skylanders/barrel-blaster-dark.png` | — |
-| Burn-Cycle | Base | Vehicle | Fire | — | `3223:4000` | `skylanders/burn-cycle.png` | — |
-| Burn-Cycle | Patina | Vehicle | Fire | — | `3223:401E` | `skylanders/burn-cycle-patina.png` | — |
-| Buzz Wing | Base | Vehicle | Life | — | `3241:4000` | `skylanders/buzz-wing.png` | — |
-| Clown Cruiser | Base | Vehicle | Air | — | `3233:4000` | `skylanders/clown-cruiser.png` | — |
-| Clown Cruiser | Dark | Vehicle | Air | — | `3233:4402` | `skylanders/clown-cruiser-dark.png` | — |
-| Crypt Crusher | Base | Vehicle | Undead | — | `3227:4000` | `skylanders/crypt-crusher.png` | — |
-| Dive Bomber | Base | Vehicle | Water | — | `3231:4000` | `skylanders/dive-bomber.png` | — |
-| Dive Bomber | Instant | Vehicle | Water | — | `3231:450F` | `skylanders/dive-bomber-instant.png` | — |
-| Dive Bomber | Spring Ahead | Vehicle | Water | — | `3231:4402` | `skylanders/dive-bomber-spring-ahead.png` | — |
-| Gold Rusher | Base | Vehicle | Tech | — | `3234:4000` | `skylanders/gold-rusher.png` | — |
-| Gold Rusher | Power Blue | Vehicle | Tech | — | `3234:4402` | `skylanders/gold-rusher-power-blue.png` | — |
-| Hot Streak | Base | Vehicle | Fire | — | `3224:4000` | `skylanders/hot-streak.png` | — |
-| Hot Streak | Dark | Vehicle | Fire | — | `3224:4402` | `skylanders/hot-streak-dark.png` | — |
-| Hot Streak | Event Exclusive | Vehicle | Fire | — | `3224:4004` | `skylanders/hot-streak-event-exclusive.png` | — |
-| Hot Streak | Golden | Vehicle | Fire | — | `3224:441E` | `skylanders/hot-streak-golden.png` | — |
-| Hot Streak | Instant | Vehicle | Fire | — | `3224:450F` | `skylanders/hot-streak-instant.png` | — |
-| Hot Streak | Mobile | Vehicle | Fire | — | `3224:411F` | `skylanders/hot-streak-mobile.png` | — |
-| Jet Stream | Base | Vehicle | Air | — | `3220:4000` | `skylanders/jet-stream.png` | — |
-| Reef Ripper | Base | Vehicle | Water | — | `3222:4000` | `skylanders/reef-ripper.png` | — |
-| Sea Shadow | Base | Vehicle | Dark | — | `3237:4000` | `skylanders/sea-shadow.png` | — |
-| Sea Shadow | Dark | Vehicle | Dark | — | `3237:4402` | `skylanders/sea-shadow-dark.png` | — |
-| Shark Tank | Base | Vehicle | Earth | — | `3225:4000` | `skylanders/shark-tank.png` | — |
-| Shield Striker | Base | Vehicle | Tech | — | `3235:4000` | `skylanders/shield-striker.png` | — |
-| Shield Striker | Patina | Vehicle | Tech | — | `3235:401E` | `skylanders/shield-striker-patina.png` | — |
-| Sky Slicer | Base | Vehicle | Air | — | `3232:4000` | `skylanders/sky-slicer.png` | — |
-| Soda Skimmer | Base | Vehicle | Magic | — | `3239:4000` | `skylanders/soda-skimmer.png` | — |
-| Soda Skimmer | Nitro | Vehicle | Magic | — | `3239:4402` | `skylanders/soda-skimmer-nitro.png` | — |
-| Splatter Splasher | Base | Vehicle | Magic | — | `3238:4000` | `skylanders/splatter-splasher.png` | — |
-| Splatter Splasher | Power Blue | Vehicle | Magic | — | `3238:4402` | `skylanders/splatter-splasher-power-blue.png` | — |
-| Stealth Stinger | Base | Vehicle | Life | — | `3228:4000` | `skylanders/stealth-stinger.png` | — |
-| Stealth Stinger | Instant | Vehicle | Life | — | `3228:450F` | `skylanders/stealth-stinger-instant.png` | — |
-| Stealth Stinger | Nitro | Vehicle | Life | — | `3228:4402` | `skylanders/stealth-stinger-nitro.png` | — |
-| Sun Runner | Base | Vehicle | Light | — | `3236:4000` | `skylanders/sun-runner.png` | — |
-| Sun Runner | Legendary | Vehicle | Light | — | `3236:4403` | `skylanders/sun-runner-legendary.png` | — |
-| Thump Truck | Base | Vehicle | Earth | — | `3226:4000` | `skylanders/thump-truck.png` | — |
-| Tomb Buggy | Base | Vehicle | Undead | — | `3221:4000` | `skylanders/tomb-buggy.png` | — |
-| Tomb Buggy | Bronze | Vehicle | Undead | — | `3221:401E` | `skylanders/tomb-buggy-bronze.png` | — |
-| Kaos Trophy | Base | Racing Trophy | — | — | `3503:4000` | `skylanders/kaos-trophy.png` | — |
-| Land Trophy | Base | Racing Trophy | Earth | — | `3501:4000` | `skylanders/land-trophy.png` | — |
-| Sea Trophy | Base | Racing Trophy | Water | — | `3502:4000` | `skylanders/sea-trophy.png` | — |
-| Sky Trophy | Base | Racing Trophy | Air | — | `3500:4000` | `skylanders/sky-trophy.png` | — |
-
-### Imaginators (78)
-
-| Name | Variant | Type | Element | Battle class | Toy ID | Image filename | Image present |
-|---|---|---|---|---|---|---|---|
-| Air Strike | Base | Sensei | Air | Brawler | — | `skylanders/air-strike.png` | — |
-| Air Strike | Egg Bomber | Sensei | Air | Brawler | — | `skylanders/air-strike-egg-bomber.png` | — |
-| Ambush | Base | Sensei | Life | Knight | — | `skylanders/ambush.png` | — |
-| Aurora | Base | Sensei | Light | Swashbuckler | — | `skylanders/aurora.png` | — |
-| Aurora | Solar Flare | Sensei | Light | Swashbuckler | — | `skylanders/aurora-solar-flare.png` | — |
-| Bad Juju | Base | Sensei | Air | Swashbuckler | — | `skylanders/bad-juju.png` | — |
-| Bad Juju | Mystical | Sensei | Air | Swashbuckler | — | `skylanders/bad-juju-mystical.png` | — |
-| Barbella | Base | Sensei | Earth | Sentinel | — | `skylanders/barbella.png` | — |
-| Blaster-Tron | Base | Sensei | Light | Knight | — | `skylanders/blaster-tron.png` | — |
-| Boom Bloom | Base | Sensei | Life | Ninja | — | `skylanders/boom-bloom.png` | — |
-| Buckshot | Base | Sensei | Magic | Bowslinger | — | `skylanders/buckshot.png` | — |
-| Chain Reaction | Base | Sensei | Tech | Swashbuckler | — | `skylanders/chain-reaction.png` | — |
-| Chompy Mage | Base | Sensei | Life | Bazooker | — | `skylanders/chompy-mage.png` | — |
-| Chompy Mage | Jingle Bell | Sensei | Life | Bazooker | — | `skylanders/chompy-mage-jingle-bell.png` | — |
-| Chopscotch | Base | Sensei | Undead | Smasher | — | `skylanders/chopscotch.png` | — |
-| Chopscotch | Candy-Coated | Sensei | Undead | Smasher | — | `skylanders/chopscotch-candy-coated.png` | — |
-| Crash Bandicoot | Base | Sensei | Life | Brawler | — | `skylanders/crash-bandicoot.png` | — |
-| Dr. Krankcase | Base | Sensei | Tech | Quickshot | — | `skylanders/dr-krankcase.png` | — |
-| Dr. Neo Cortex | Base | Sensei | Tech | Sorcerer | — | `skylanders/dr-neo-cortex.png` | — |
-| Ember | Base | Sensei | Fire | Sentinel | — | `skylanders/ember.png` | — |
-| Flare Wolf | Base | Sensei | Fire | Bazooker | — | `skylanders/flare-wolf.png` | — |
-| Flare Wolf | Hard-Boiled | Sensei | Fire | Bazooker | — | `skylanders/flare-wolf-hard-boiled.png` | — |
-| Golden Queen | Base | Sensei | Earth | Sorcerer | — | `skylanders/golden-queen.png` | — |
-| Golden Queen | Dark | Sensei | Earth | Sorcerer | — | `skylanders/golden-queen-dark.png` | — |
-| Grave Clobber | Base | Sensei | Water | Brawler | — | `skylanders/grave-clobber.png` | — |
-| Hood Sickle | Base | Sensei | Dark | Sentinel | — | `skylanders/hood-sickle.png` | — |
-| Hood Sickle | Steel Plated | Sensei | Dark | Sentinel | — | `skylanders/hood-sickle-steel-plated.png` | — |
-| Kaos | Base | Sensei | Kaos | Kaos | — | `skylanders/kaos-imaginators.png` | — |
-| King Pen | Base | Sensei | Water | Brawler | — | `skylanders/king-pen.png` | — |
-| King Pen | Dark | Sensei | Water | Brawler | — | `skylanders/king-pen-dark.png` | — |
-| Mysticat | Base | Sensei | Magic | Sorcerer | — | `skylanders/mysticat.png` | — |
-| Pain-Yatta | Base | Sensei | Magic | Smasher | — | `skylanders/pain-yatta.png` | — |
-| Pit Boss | Base | Sensei | Undead | Sorcerer | — | `skylanders/pit-boss.png` | — |
-| Pit Boss | Legendary | Sensei | Undead | Sorcerer | — | `skylanders/pit-boss-legendary.png` | — |
-| Ro-Bow | Base | Sensei | Tech | Bowslinger | — | `skylanders/ro-bow.png` | — |
-| Starcast | Base | Sensei | Dark | Ninja | — | `skylanders/starcast.png` | — |
-| Tae Kwon Crow | Base | Sensei | Fire | Ninja | — | `skylanders/tae-kwon-crow.png` | — |
-| Tae Kwon Crow | Mystical | Sensei | Fire | Ninja | — | `skylanders/tae-kwon-crow-mystical.png` | — |
-| Tidepool | Base | Sensei | Water | Quickshot | — | `skylanders/tidepool.png` | — |
-| Tri-Tip | Base | Sensei | Earth | Smasher | — | `skylanders/tri-tip.png` | — |
-| Tri-Tip | Legendary | Sensei | Earth | Smasher | — | `skylanders/tri-tip-legendary.png` | — |
-| Wild Storm | Base | Sensei | Air | Knight | — | `skylanders/wild-storm.png` | — |
-| Wolfgang | Base | Sensei | Undead | Bowslinger | — | `skylanders/wolfgang.png` | — |
-| Wolfgang | Dark | Sensei | Undead | Bowslinger | — | `skylanders/wolfgang-dark.png` | — |
-| Air Creation Crystal | Design 1 of 3 | Creation Crystal | Air | — | — | `skylanders/air-creation-crystal-design-1-of-3.png` | — |
-| Air Creation Crystal | Design 2 of 3 | Creation Crystal | Air | — | — | `skylanders/air-creation-crystal-design-2-of-3.png` | — |
-| Air Creation Crystal | Design 3 of 3 | Creation Crystal | Air | — | — | `skylanders/air-creation-crystal-design-3-of-3.png` | — |
-| Dark Creation Crystal | Design 1 of 3 | Creation Crystal | Dark | — | — | `skylanders/dark-creation-crystal-design-1-of-3.png` | — |
-| Dark Creation Crystal | Design 2 of 3 | Creation Crystal | Dark | — | — | `skylanders/dark-creation-crystal-design-2-of-3.png` | — |
-| Dark Creation Crystal | Design 3 of 3 | Creation Crystal | Dark | — | — | `skylanders/dark-creation-crystal-design-3-of-3.png` | — |
-| Earth Creation Crystal | Design 1 of 3 | Creation Crystal | Earth | — | — | `skylanders/earth-creation-crystal-design-1-of-3.png` | — |
-| Earth Creation Crystal | Design 2 of 3 | Creation Crystal | Earth | — | — | `skylanders/earth-creation-crystal-design-2-of-3.png` | — |
-| Earth Creation Crystal | Design 3 of 3 | Creation Crystal | Earth | — | — | `skylanders/earth-creation-crystal-design-3-of-3.png` | — |
-| Fire Creation Crystal | Design 1 of 3 | Creation Crystal | Fire | — | — | `skylanders/fire-creation-crystal-design-1-of-3.png` | — |
-| Fire Creation Crystal | Design 2 of 3 | Creation Crystal | Fire | — | — | `skylanders/fire-creation-crystal-design-2-of-3.png` | — |
-| Fire Creation Crystal | Design 3 of 3 | Creation Crystal | Fire | — | — | `skylanders/fire-creation-crystal-design-3-of-3.png` | — |
-| Life Creation Crystal | Design 1 of 4 | Creation Crystal | Life | — | — | `skylanders/life-creation-crystal-design-1-of-4.png` | — |
-| Life Creation Crystal | Design 2 of 4 | Creation Crystal | Life | — | — | `skylanders/life-creation-crystal-design-2-of-4.png` | — |
-| Life Creation Crystal | Design 3 of 4 | Creation Crystal | Life | — | — | `skylanders/life-creation-crystal-design-3-of-4.png` | — |
-| Life Creation Crystal | Design 4 of 4 | Creation Crystal | Life | — | — | `skylanders/life-creation-crystal-design-4-of-4.png` | — |
-| Life Creation Crystal | Legendary | Creation Crystal | Life | — | — | `skylanders/life-creation-crystal-legendary.png` | — |
-| Light Creation Crystal | Design 1 of 3 | Creation Crystal | Light | — | — | `skylanders/light-creation-crystal-design-1-of-3.png` | — |
-| Light Creation Crystal | Design 2 of 3 | Creation Crystal | Light | — | — | `skylanders/light-creation-crystal-design-2-of-3.png` | — |
-| Light Creation Crystal | Design 3 of 3 | Creation Crystal | Light | — | — | `skylanders/light-creation-crystal-design-3-of-3.png` | — |
-| Light Creation Crystal | Legendary | Creation Crystal | Light | — | — | `skylanders/light-creation-crystal-legendary.png` | — |
-| Magic Creation Crystal | Design 1 of 3 | Creation Crystal | Magic | — | — | `skylanders/magic-creation-crystal-design-1-of-3.png` | — |
-| Magic Creation Crystal | Design 2 of 3 | Creation Crystal | Magic | — | — | `skylanders/magic-creation-crystal-design-2-of-3.png` | — |
-| Magic Creation Crystal | Design 3 of 3 | Creation Crystal | Magic | — | — | `skylanders/magic-creation-crystal-design-3-of-3.png` | — |
-| Magic Creation Crystal | Legendary | Creation Crystal | Magic | — | — | `skylanders/magic-creation-crystal-legendary.png` | — |
-| Tech Creation Crystal | Design 1 of 3 | Creation Crystal | Tech | — | — | `skylanders/tech-creation-crystal-design-1-of-3.png` | — |
-| Tech Creation Crystal | Design 2 of 3 | Creation Crystal | Tech | — | — | `skylanders/tech-creation-crystal-design-2-of-3.png` | — |
-| Tech Creation Crystal | Design 3 of 3 | Creation Crystal | Tech | — | — | `skylanders/tech-creation-crystal-design-3-of-3.png` | — |
-| Undead Creation Crystal | Design 1 of 3 | Creation Crystal | Undead | — | — | `skylanders/undead-creation-crystal-design-1-of-3.png` | — |
-| Undead Creation Crystal | Design 2 of 3 | Creation Crystal | Undead | — | — | `skylanders/undead-creation-crystal-design-2-of-3.png` | — |
-| Undead Creation Crystal | Design 3 of 3 | Creation Crystal | Undead | — | — | `skylanders/undead-creation-crystal-design-3-of-3.png` | — |
-| Water Creation Crystal | Design 1 of 3 | Creation Crystal | Water | — | — | `skylanders/water-creation-crystal-design-1-of-3.png` | — |
-| Water Creation Crystal | Design 2 of 3 | Creation Crystal | Water | — | — | `skylanders/water-creation-crystal-design-2-of-3.png` | — |
-| Water Creation Crystal | Design 3 of 3 | Creation Crystal | Water | — | — | `skylanders/water-creation-crystal-design-3-of-3.png` | — |
-
-## Disney Infinity (322)
-
-### Disney Infinity 1.0 (105)
-
-| Name | Type | Franchise | Toy ID | Image filename | Image present |
-|---|---|---|---|---|---|
-| Agent P | Figure | Phineas and Ferb | `1000027` | `disney-infinity/agent-p.png` | — |
-| Agent P (Crystal) | Figure | Phineas and Ferb | `1000036` | `disney-infinity/agent-p-crystal.png` | — |
-| Anna | Figure | Frozen | `1000024` | `disney-infinity/anna.png` | — |
-| Buzz Lightyear | Figure | Toy Story | `1000008` | `disney-infinity/buzz-lightyear.png` | — |
-| Buzz Lightyear (Crystal) | Figure | Toy Story | `1000035` | `disney-infinity/buzz-lightyear-crystal.png` | — |
-| Buzz Lightyear (Glowing) | Figure | Toy Story | `1000038` | `disney-infinity/buzz-lightyear-glowing.png` | — |
-| Dash | Figure | The Incredibles | `1000018` | `disney-infinity/dash.png` | — |
-| Davy Jones | Figure | Pirates of the Caribbean | `1000013` | `disney-infinity/davy-jones.png` | — |
-| Elsa | Figure | Frozen | `1000025` | `disney-infinity/elsa.png` | — |
-| Francesco Bernoulli | Figure | Cars | `1000020` | `disney-infinity/francesco-bernoulli.png` | — |
-| Hector Barbossa | Figure | Pirates of the Caribbean | `1000012` | `disney-infinity/hector-barbossa.png` | — |
-| Holley Shiftwell | Figure | Cars | `1000007` | `disney-infinity/holley-shiftwell.png` | — |
-| Jack Skellington | Figure | The Nightmare Before Christmas | `1000022` | `disney-infinity/jack-skellington.png` | — |
-| Jack Sparrow | Figure | Pirates of the Caribbean | `1000003` | `disney-infinity/jack-sparrow.png` | — |
-| Jack Sparrow (Crystal) | Figure | Pirates of the Caribbean | `1000031` | `disney-infinity/jack-sparrow-crystal.png` | — |
-| Jessie | Figure | Toy Story | `1000009` | `disney-infinity/jessie.png` | — |
-| Lightning McQueen | Figure | Cars | `1000006` | `disney-infinity/lightning-mcqueen.png` | — |
-| Lightning McQueen (Crystal) | Figure | Cars | `1000033` | `disney-infinity/lightning-mcqueen-crystal.png` | — |
-| Lone Ranger | Figure | The Lone Ranger | `1000004` | `disney-infinity/lone-ranger.png` | — |
-| Lone Ranger (Crystal) | Figure | The Lone Ranger | `1000034` | `disney-infinity/lone-ranger-crystal.png` | — |
-| Mater | Figure | Cars | `1000017` | `disney-infinity/mater.png` | — |
-| Mike | Figure | Monsters University | `1000010` | `disney-infinity/mike.png` | — |
-| Mr. Incredible | Figure | The Incredibles | `1000001` | `disney-infinity/mr-incredible.png` | — |
-| Mr. Incredible (Crystal) | Figure | The Incredibles | `1000030` | `disney-infinity/mr-incredible-crystal.png` | — |
-| Mrs. Incredible | Figure | The Incredibles | `1000011` | `disney-infinity/mrs-incredible.png` | — |
-| Phineas | Figure | Phineas and Ferb | `1000026` | `disney-infinity/phineas.png` | — |
-| Randy | Figure | Monsters University | `1000014` | `disney-infinity/randy.png` | — |
-| Rapunzel | Figure | Tangled | `1000023` | `disney-infinity/rapunzel.png` | — |
-| Sorcerer's Apprentice Mickey | Figure | Fantasia | `1000021` | `disney-infinity/sorcerers-apprentice-mickey.png` | — |
-| Sorcerer's Apprentice Mickey (Crystal) | Figure | Fantasia | `1000037` | `disney-infinity/sorcerers-apprentice-mickey-crystal.png` | — |
-| Sulley | Figure | Monsters University | `1000002` | `disney-infinity/sulley.png` | — |
-| Sulley (Crystal) | Figure | Monsters University | `1000032` | `disney-infinity/sulley-crystal.png` | — |
-| Syndrome | Figure | The Incredibles | `1000015` | `disney-infinity/syndrome.png` | — |
-| Tonto | Figure | The Lone Ranger | `1000005` | `disney-infinity/tonto.png` | — |
-| Vanellope | Figure | Wreck-It Ralph | `1000029` | `disney-infinity/vanellope.png` | — |
-| Violet | Figure | The Incredibles | `1000019` | `disney-infinity/violet.png` | — |
-| Woody | Figure | Toy Story | `1000016` | `disney-infinity/woody.png` | — |
-| Wreck-It Ralph | Figure | Wreck-It Ralph | `1000028` | `disney-infinity/wreck-it-ralph.png` | — |
-| Cars Play Set | Play Set / Toy Box Game | — | `2000003` | `disney-infinity/cars-play-set.png` | — |
-| Lone Ranger Play Set | Play Set / Toy Box Game | — | `2000002` | `disney-infinity/lone-ranger-play-set.png` | — |
-| Starter Play Set | Play Set / Toy Box Game | The Incredibles - Pirates of the Caribbean | `2000001` | `disney-infinity/starter-play-set.png` | — |
-| Toy Story in Space Play Set | Play Set / Toy Box Game | — | `2000004` | `disney-infinity/toy-story-in-space-play-set.png` | — |
-| Bolt's Super Strength | Power Disc (round) | Bolt - Bolt's Super Strength | `3000003` | `disney-infinity/bolts-super-strength.png` | — |
-| C.H.R.O.M.E. Armor Shield | Power Disc (round) | Cars - C.H.R.O.M.E. Armor Shield | `3000011` | `disney-infinity/c-h-r-o-m-e-armor-shield.png` | — |
-| C.H.R.O.M.E. Damage Increaser | Power Disc (round) | Cars - C.H.R.O.M.E. Damage Increaser | `3000006` | `disney-infinity/c-h-r-o-m-e-damage-increaser.png` | — |
-| Chernabog's Power | Power Disc (round) | Fantasia - Chernabog's Power | `3000005` | `disney-infinity/chernabogs-power.png` | — |
-| Dr. Doofenshmirtz's Damage-Inator! | Power Disc (round) | Phineas and Ferb - Dr. Doofenshmirtz's Damage-Inator! | `3000007` | `disney-infinity/dr-doofenshmirtzs-damage-inator.png` | — |
-| Electro-Charge | Power Disc (round) | Frankenweenie - Electro-Charge | `3000008` | `disney-infinity/electro-charge.png` | — |
-| Emperor Zurg's Wrath | Power Disc (round) | Toy Story - Emperor Zurg's Wrath | `3000062` | `disney-infinity/emperor-zurgs-wrath.png` | — |
-| Fix-It Felix's Repair Power | Power Disc (round) | Wreck-It Ralph - Fix-It Felix's Repair Power | `3000009` | `disney-infinity/fix-it-felixs-repair-power.png` | — |
-| Merlin's Summon | Power Disc (round) | The Sword in the Stone - Merlin's Summon | `3000063` | `disney-infinity/merlins-summon.png` | — |
-| Pieces of Eight | Power Disc (round) | Pirates of the Caribbean - Pieces of Eight | `3000014` | `disney-infinity/pieces-of-eight.png` | — |
-| Ralph's Power of Destruction | Power Disc (round) | Wreck-it Ralph - Ralph's Power of Destruction | `3000004` | `disney-infinity/ralphs-power-of-destruction.png` | — |
-| Rapunzel's Healing | Power Disc (round) | Tangled - Rapunzel's Healing | `3000010` | `disney-infinity/rapunzels-healing.png` | — |
-| Scrooge McDuck's Lucky Dime | Power Disc (round) | DuckTales - Scrooge McDuck's Lucky Dime | `3000015` | `disney-infinity/scrooge-mcducks-lucky-dime.png` | — |
-| Sorcerer Mickey's Hat | Power Disc (round) | Fantasia - Mickey's Sorcerer Hat | `3000017` | `disney-infinity/sorcerer-mickeys-hat.png` | — |
-| Star Command Shield | Power Disc (round) | Toy Story - Star Command Shield | `3000012` | `disney-infinity/star-command-shield.png` | — |
-| User Control | Power Disc (round) | TRON - User Control Disc | `3000016` | `disney-infinity/user-control.png` | — |
-| Violet's Force Field | Power Disc (round) | The Incredibles - Violet's Force Field | `3000013` | `disney-infinity/violets-force-field.png` | — |
-| Abu the Elephant | Power Disc (hexagonal) | Aladdin - Abu the Elephant | `4000031` | `disney-infinity/abu-the-elephant.png` | — |
-| Alice's Wonderland | Power Disc (hexagonal) | Alice in Wonderland - Alice's Wonderland | `4000067` | `disney-infinity/alices-wonderland.png` | — |
-| Angus | Power Disc (hexagonal) | Brave - Angus | `4000030` | `disney-infinity/angus.png` | — |
-| Astro Blasters Space Cruiser | Power Disc (hexagonal) | Toy Story, Disney Parks - Astro Blasters Space Cruiser | `4000064` | `disney-infinity/astro-blasters-space-cruiser.png` | — |
-| Buy N Large Atmosphere | Power Disc (hexagonal) | WALL-E - Buy N Large Atmosphere | `4000054` | `disney-infinity/buy-n-large-atmosphere.png` | — |
-| Calico Helicopter | Power Disc (hexagonal) | Bolt - Calico Helicopter | `4000028` | `disney-infinity/calico-helicopter.png` | — |
-| Captain Hook's Ship | Power Disc (hexagonal) | Peter Pan, Disney Parks - Jolly Roger | `4000026` | `disney-infinity/captain-hooks-ship.png` | — |
-| Carl Fredricksen's Cane | Power Disc (hexagonal) | Up - Carl Fredricksen's Cane | `4000040` | `disney-infinity/carl-fredricksens-cane.png` | — |
-| Chill in the Air | Power Disc (hexagonal) | Frozen - Chill in the Air | `4000060` | `disney-infinity/chill-in-the-air.png` | — |
-| Cinderella's Coach | Power Disc (hexagonal) | Cinderella - Cinderella's Coach | `4000019` | `disney-infinity/cinderellas-coach.png` | — |
-| Condorman Glider | Power Disc (hexagonal) | Condorman - Condorman Glider | `4000042` | `disney-infinity/condorman-glider.png` | — |
-| Cruella De Vil's Car | Power Disc (hexagonal) | 101 Dalmatians - Cruella De Vil's Car | `4000021` | `disney-infinity/cruella-de-vils-car.png` | — |
-| Danville Sky | Power Disc (hexagonal) | Phineas and Ferb - Danville Sky | `4000070` | `disney-infinity/danville-sky.png` | — |
-| Dragon Firework Cannon | Power Disc (hexagonal) | Mulan - Dragon Firework Cannon | `4000036` | `disney-infinity/dragon-firework-cannon.png` | — |
-| Dumbo | Power Disc (hexagonal) | Dumbo, Disney Parks - Dumbo the Flying Elephant | `4000027` | `disney-infinity/dumbo.png` | — |
-| Electric Mayhem Bus | Power Disc (hexagonal) | The Muppets - Electric Mayhem Bus | `4000020` | `disney-infinity/electric-mayhem-bus.png` | — |
-| Flamingo Croquet Mallet | Power Disc (hexagonal) | Alice in Wonderland - Flamingo Croquet Mallet | `4000039` | `disney-infinity/flamingo-croquet-mallet.png` | — |
-| Frozen Flourish | Power Disc (hexagonal) | Frozen - Frozen Flourish | `4000051` | `disney-infinity/frozen-flourish.png` | — |
-| Halloween Town Sky | Power Disc (hexagonal) | The Nightmare Before Christmas - Halloween Town Sky | `4000058` | `disney-infinity/halloween-town-sky.png` | — |
-| Hangin' Ten Stitch With Surfboard | Power Disc (hexagonal) | Lilo & Stitch - Hangin' Ten Stitch With Surfboard | `4000041` | `disney-infinity/hangin-ten-stitch-with-surfboard.png` | — |
-| Headless Horseman's Horse | Power Disc (hexagonal) | The Adventures of Ichabod and Mr. Toad - Headless Horseman's Horse | `4000032` | `disney-infinity/headless-horsemans-horse.png` | — |
-| Jack's Scary Decorations | Power Disc (hexagonal) | The Nightmare Before Christmas - Jack's Scary Decorations | `4000049` | `disney-infinity/jacks-scary-decorations.png` | — |
-| Khan | Power Disc (hexagonal) | Mulan - Khan | `4000034` | `disney-infinity/khan.png` | — |
-| King Candy's Dessert Toppings | Power Disc (hexagonal) | Wreck-It Ralph - King Candy's Dessert Toppings | `4000046` | `disney-infinity/king-candys-dessert-toppings.png` | — |
-| Marlin's Reef | Power Disc (hexagonal) | Finding Nemo - Marlin's Reef | `4000065` | `disney-infinity/marlins-reef.png` | — |
-| Maximus | Power Disc (hexagonal) | Tangled - Maximus | `4000029` | `disney-infinity/maximus.png` | — |
-| Mickey's Car | Power Disc (hexagonal) | Mickey Mouse Universe - Mickey's Car | `4000018` | `disney-infinity/mickeys-car.png` | — |
-| Mike's New Car | Power Disc (hexagonal) | Monsters, Inc. - Mike's New Car | `4000023` | `disney-infinity/mikes-new-car.png` | — |
-| Nemo's Seascape | Power Disc (hexagonal) | Finding Nemo - Nemo's Seascape | `4000066` | `disney-infinity/nemos-seascape.png` | — |
-| New Holland Skyline | Power Disc (hexagonal) | — | `4000057` | `disney-infinity/new-holland-skyline.png` | — |
-| On the Grid | Power Disc (hexagonal) | TRON - On the Grid | `4000044` | `disney-infinity/on-the-grid.png` | — |
-| Parking Lot Tram | Power Disc (hexagonal) | Disney Parks - Disney Parks Parking Lot Tram | `4000025` | `disney-infinity/parking-lot-tram.png` | — |
-| Phillipe | Power Disc (hexagonal) | Beauty and the Beast - Phillipe | `4000033` | `disney-infinity/phillipe.png` | — |
-| Pizza Planet Delivery Truck | Power Disc (hexagonal) | Toy Story - Pizza Planet Delivery Truck | `4000022` | `disney-infinity/pizza-planet-delivery-truck.png` | — |
-| Rapunzel's Birthday Sky | Power Disc (hexagonal) | Tangled - Rapunzel's Birthday Sky | `4000061` | `disney-infinity/rapunzels-birthday-sky.png` | — |
-| Rapunzel's Kingdom | Power Disc (hexagonal) | Tangled - Rapunzel's Kingdom | `4000052` | `disney-infinity/rapunzels-kingdom.png` | — |
-| Stitch's Blaster | Power Disc (hexagonal) | Lilo & Stitch - Stitch's Blaster | `4000037` | `disney-infinity/stitchs-blaster.png` | — |
-| Sugar Rush Sky | Power Disc (hexagonal) | Wreck-It Ralph - Sugar Rush Sky | `4000055` | `disney-infinity/sugar-rush-sky.png` | — |
-| Tantor | Power Disc (hexagonal) | Tarzan - Tantor | `4000035` | `disney-infinity/tantor.png` | — |
-| Toy Story Mania Blaster | Power Disc (hexagonal) | Toy Story, Disney Parks - Toy Story Mania Blaster | `4000038` | `disney-infinity/toy-story-mania-blaster.png` | — |
-| Tri-State Area Terrain | Power Disc (hexagonal) | Phineas and Ferb - Tri-State Area Terrain | `4000069` | `disney-infinity/tri-state-area-terrain.png` | — |
-| TRON Interface | Power Disc (hexagonal) | TRON - TRON Interface | `4000053` | `disney-infinity/tron-interface.png` | — |
-| Tulgey Wood | Power Disc (hexagonal) | Alice in Wonderland - Tulgey Wood | `4000068` | `disney-infinity/tulgey-wood.png` | — |
-| Victor's Experiments | Power Disc (hexagonal) | Frankenweenie - Victor's Experiments | `4000048` | `disney-infinity/victors-experiments.png` | — |
-| WALL-E's Collection | Power Disc (hexagonal) | WALL-E - WALL-E's Collection | `4000045` | `disney-infinity/wall-es-collection.png` | — |
-| WALL-E's Fire Extinguisher | Power Disc (hexagonal) | WALL-E - WALL-E's Fire Extinguisher | `4000043` | `disney-infinity/wall-es-fire-extinguisher.png` | — |
-
-### Disney Infinity 2.0 (127)
-
-| Name | Type | Franchise | Toy ID | Image filename | Image present |
-|---|---|---|---|---|---|
-| Aladdin | Figure | — | `1000117` | `disney-infinity/aladdin.png` | — |
-| Baymax | Figure | — | `1000123` | `disney-infinity/baymax.png` | — |
-| Black Suit Spider-Man | Figure | — | `1000134` | `disney-infinity/black-suit-spider-man.png` | — |
-| Black Widow | Figure | — | `1000109` | `disney-infinity/black-widow.png` | — |
-| Captain America | Figure | — | `1000100` | `disney-infinity/captain-america.png` | — |
-| Donald Duck | Figure | — | `1000116` | `disney-infinity/donald-duck.png` | — |
-| Drax | Figure | — | `1000111` | `disney-infinity/drax.png` | — |
-| Falcon | Figure | — | `1000127` | `disney-infinity/falcon.png` | — |
-| Gamora | Figure | — | `1000112` | `disney-infinity/gamora.png` | — |
-| Green Goblin | Figure | — | `1000126` | `disney-infinity/green-goblin.png` | — |
-| Groot | Figure | — | `1000104` | `disney-infinity/groot.png` | — |
-| Hawkeye | Figure | — | `1000110` | `disney-infinity/hawkeye.png` | — |
-| Hiro | Figure | — | `1000122` | `disney-infinity/hiro.png` | — |
-| Hulk | Figure | — | `1000101` | `disney-infinity/hulk.png` | — |
-| Iron Fist | Figure | — | `1000113` | `disney-infinity/iron-fist.png` | — |
-| Iron Man | Figure | — | `1000102` | `disney-infinity/iron-man.png` | — |
-| Jasmine | Figure | — | `1000129` | `disney-infinity/jasmine.png` | — |
-| Loki | Figure | — | `1000124` | `disney-infinity/loki.png` | — |
-| Maleficent | Figure | — | `1000121` | `disney-infinity/maleficent.png` | — |
-| Merida | Figure | — | `1000119` | `disney-infinity/merida.png` | — |
-| Nick Fury | Figure | — | `1000108` | `disney-infinity/nick-fury.png` | — |
-| Nova | Figure | — | `1000114` | `disney-infinity/nova.png` | — |
-| Rocket Raccoon | Figure | — | `1000105` | `disney-infinity/rocket-raccoon.png` | — |
-| Ronan | Figure | — | `1000125` | `disney-infinity/ronan.png` | — |
-| Spider-Man | Figure | — | `1000107` | `disney-infinity/spider-man.png` | — |
-| Star-Lord | Figure | — | `1000106` | `disney-infinity/star-lord.png` | — |
-| Stitch | Figure | — | `1000118` | `disney-infinity/stitch.png` | — |
-| Thor | Figure | — | `1000103` | `disney-infinity/thor.png` | — |
-| Tinker Bell | Figure | — | `1000120` | `disney-infinity/tinker-bell.png` | — |
-| Venom | Figure | — | `1000115` | `disney-infinity/venom.png` | — |
-| Yondu | Figure | — | `1000128` | `disney-infinity/yondu.png` | — |
-| Assault on Asgard | Play Set / Toy Box Game | — | `2000103` | `disney-infinity/assault-on-asgard.png` | — |
-| Brave Forest Siege | Play Set / Toy Box Game | — | `2000106` | `disney-infinity/brave-forest-siege.png` | — |
-| Escape from the Kyln | Play Set / Toy Box Game | — | `2000104` | `disney-infinity/escape-from-the-kyln.png` | — |
-| Marvel's Guardians of the Galaxy Play Set | Play Set / Toy Box Game | — | `2000102` | `disney-infinity/marvels-guardians-of-the-galaxy-play-set.png` | — |
-| Marvel's Spider-Man Play Set | Play Set / Toy Box Game | — | `2000101` | `disney-infinity/marvels-spider-man-play-set.png` | — |
-| Marvel's The Avengers Play Set | Play Set / Toy Box Game | — | `2000100` | `disney-infinity/marvels-the-avengers-play-set.png` | — |
-| Stitch's Tropical Rescue | Play Set / Toy Box Game | — | `2000105` | `disney-infinity/stitchs-tropical-rescue.png` | — |
-| Alien Symbiote | Power Disc (round) | — | `3000184` | `disney-infinity/alien-symbiote.png` | — |
-| All for One | Power Disc (round) | — | `3000185` | `disney-infinity/all-for-one.png` | — |
-| Chernabog's Spirit Cyclone | Power Disc (round) | — | `3000175` | `disney-infinity/chernabogs-spirit-cyclone.png` | — |
-| Cursed Pirate Gold | Power Disc (round) | — | `3000188` | `disney-infinity/cursed-pirate-gold.png` | — |
-| Enchanted Rose | Power Disc (round) | — | `3000165` | `disney-infinity/enchanted-rose.png` | — |
-| Flubber | Power Disc (round) | — | `3000167` | `disney-infinity/flubber.png` | — |
-| Gamma Rays | Power Disc (round) | — | `3000183` | `disney-infinity/gamma-rays.png` | — |
-| Glory Days | Power Disc (round) | — | `3000187` | `disney-infinity/glory-days.png` | — |
-| Infinity Gauntlet | Power Disc (round) | — | `3000171` | `disney-infinity/infinity-gauntlet.png` | — |
-| King Louie's Monkeys | Power Disc (round) | — | `3000170` | `disney-infinity/king-louies-monkeys.png` | — |
-| Maleficent's Spell Cast | Power Disc (round) | — | `3000174` | `disney-infinity/maleficents-spell-cast.png` | — |
-| Marvel Team-Up: Ant-Man | Power Disc (round) | — | `3000178` | `disney-infinity/marvel-team-up-ant-man.png` | — |
-| Marvel Team-Up: Capt. Marvel | Power Disc (round) | — | `3000176` | `disney-infinity/marvel-team-up-capt-marvel.png` | — |
-| Marvel Team-Up: Iron Patriot | Power Disc (round) | — | `3000177` | `disney-infinity/marvel-team-up-iron-patriot.png` | — |
-| Marvel Team-Up: White Tiger | Power Disc (round) | — | `3000179` | `disney-infinity/marvel-team-up-white-tiger.png` | — |
-| Marvel Team-Up: Winter Soldier | Power Disc (round) | — | `3000181` | `disney-infinity/marvel-team-up-winter-soldier.png` | — |
-| Marvel Team-Up: Yondu | Power Disc (round) | — | `3000180` | `disney-infinity/marvel-team-up-yondu.png` | — |
-| Mulan's Training Uniform | Power Disc (round) | — | `3000166` | `disney-infinity/mulans-training-uniform.png` | — |
-| Rags to Riches | Power Disc (round) | — | `3000192` | `disney-infinity/rags-to-riches.png` | — |
-| S.H.I.E.L.D. Helicarrier Strike | Power Disc (round) | — | `3000168` | `disney-infinity/s-h-i-e-l-d-helicarrier-strike.png` | — |
-| Sandy Claws Surprise | Power Disc (round) | — | `3000186` | `disney-infinity/sandy-claws-surprise.png` | — |
-| Sentinel of Liberty | Power Disc (round) | — | `3000189` | `disney-infinity/sentinel-of-liberty.png` | — |
-| Sorcerer Supreme | Power Disc (round) | — | `3000173` | `disney-infinity/sorcerer-supreme.png` | — |
-| Space Armor | Power Disc (round) | — | `3000191` | `disney-infinity/space-armor.png` | — |
-| Stark Arc Reactor | Power Disc (round) | — | `3000182` | `disney-infinity/stark-arc-reactor.png` | — |
-| The Immortal Iron Fist | Power Disc (round) | — | `3000190` | `disney-infinity/the-immortal-iron-fist.png` | — |
-| Ultimate Falcon | Power Disc (round) | — | `3000193` | `disney-infinity/ultimate-falcon.png` | — |
-| Zeus' Thunderbolts | Power Disc (round) | — | `3000169` | `disney-infinity/zeus-thunderbolts.png` | — |
-| A Small World | Power Disc (hexagonal) | — | `4000116` | `disney-infinity/a-small-world.png` | — |
-| Aerial Area Rug | Power Disc (hexagonal) | — | `4000146` | `disney-infinity/aerial-area-rug.png` | — |
-| Aladdin's Magic Carpet | Power Disc (hexagonal) | — | `4000165` | `disney-infinity/aladdins-magic-carpet.png` | — |
-| Alice in Wonderland's Caterpillar | Power Disc (hexagonal) | — | `4000137` | `disney-infinity/alice-in-wonderlands-caterpillar.png` | — |
-| Black Panther's Vibranium Knives | Power Disc (hexagonal) | — | `4000163` | `disney-infinity/black-panthers-vibranium-knives.png` | — |
-| Calhoun's Command | Power Disc (hexagonal) | — | `4000108` | `disney-infinity/calhouns-command.png` | — |
-| Cloak of Levitation | Power Disc (hexagonal) | — | `4000164` | `disney-infinity/cloak-of-levitation.png` | — |
-| CyBug Swarm | Power Disc (hexagonal) | — | `4000124` | `disney-infinity/cybug-swarm.png` | — |
-| Darkwing Duck's Grappling Gun | Power Disc (hexagonal) | — | `4000154` | `disney-infinity/darkwing-ducks-grappling-gun.png` | — |
-| Darkwing Duck's Ratcatcher | Power Disc (hexagonal) | — | `4000141` | `disney-infinity/darkwing-ducks-ratcatcher.png` | — |
-| Dinosaur World | Power Disc (hexagonal) | — | `4000110` | `disney-infinity/dinosaur-world.png` | — |
-| Eglantine's Motorcycle | Power Disc (hexagonal) | — | `4000138` | `disney-infinity/eglantines-motorcycle.png` | — |
-| Falcon's Wings | Power Disc (hexagonal) | — | `4000160` | `disney-infinity/falcons-wings.png` | — |
-| Fantasyland Carousel Horse | Power Disc (hexagonal) | — | `4000150` | `disney-infinity/fantasyland-carousel-horse.png` | — |
-| Forgotten Skies | Power Disc (hexagonal) | — | `4000126` | `disney-infinity/forgotten-skies.png` | — |
-| Ghost Rider's Chain Whip | Power Disc (hexagonal) | — | `4000156` | `disney-infinity/ghost-riders-chain-whip.png` | — |
-| Gravity Falls Forest | Power Disc (hexagonal) | — | `4000104` | `disney-infinity/gravity-falls-forest.png` | — |
-| Gravity Falls Sky | Power Disc (hexagonal) | — | `4000120` | `disney-infinity/gravity-falls-sky.png` | — |
-| Groot's Roots | Power Disc (hexagonal) | — | `4000111` | `disney-infinity/groots-roots.png` | — |
-| Groot's View | Power Disc (hexagonal) | — | `4000127` | `disney-infinity/groots-view.png` | — |
-| Gus the Mule | Power Disc (hexagonal) | — | `4000152` | `disney-infinity/gus-the-mule.png` | — |
-| Honey Lemon's Ice Capsules | Power Disc (hexagonal) | — | `4000166` | `disney-infinity/honey-lemons-ice-capsules.png` | — |
-| Hydra Motorcycle | Power Disc (hexagonal) | — | `4000140` | `disney-infinity/hydra-motorcycle.png` | — |
-| Jack Skellington's Reindeer | Power Disc (hexagonal) | — | `4000149` | `disney-infinity/jack-skellingtons-reindeer.png` | — |
-| Jack-O-Lantern's Glider | Power Disc (hexagonal) | — | `4000147` | `disney-infinity/jack-o-lanterns-glider.png` | — |
-| Jasmine's Palace View | Power Disc (hexagonal) | — | `4000167` | `disney-infinity/jasmines-palace-view.png` | — |
-| Jim Hawkins' Solar Board | Power Disc (hexagonal) | — | `4000162` | `disney-infinity/jim-hawkins-solar-board.png` | — |
-| Le Maximum | Power Disc (hexagonal) | — | `4000136` | `disney-infinity/le-maximum.png` | — |
-| Lew Zealand's Boomerang Fish | Power Disc (hexagonal) | — | `4000157` | `disney-infinity/lew-zealands-boomerang-fish.png` | — |
-| Light Cycle | Power Disc (hexagonal) | — | `4000197` | `disney-infinity/light-cycle.png` | — |
-| Light Jet | Power Disc (hexagonal) | — | `4000198` | `disney-infinity/light-jet.png` | — |
-| Lola | Power Disc (hexagonal) | — | `4000193` | `disney-infinity/lola.png` | — |
-| Mabel's Kittens for Fists | Power Disc (hexagonal) | — | `4000161` | `disney-infinity/mabels-kittens-for-fists.png` | — |
-| Main Street Electrical Parade Float | Power Disc (hexagonal) | — | `4000134` | `disney-infinity/main-street-electrical-parade-float.png` | — |
-| Medusa's Swamp Mobile | Power Disc (hexagonal) | — | `4000139` | `disney-infinity/medusas-swamp-mobile.png` | — |
-| Mr. Toad's Motorcar | Power Disc (hexagonal) | — | `4000135` | `disney-infinity/mr-toads-motorcar.png` | — |
-| Mulan's Countryside | Power Disc (hexagonal) | — | `4000112` | `disney-infinity/mulans-countryside.png` | — |
-| Neverland | Power Disc (hexagonal) | — | `4000105` | `disney-infinity/neverland.png` | — |
-| Odin's Horse | Power Disc (hexagonal) | — | `4000151` | `disney-infinity/odins-horse.png` | — |
-| S.H.I.E.L.D. Containment Truck | Power Disc (hexagonal) | — | `4000133` | `disney-infinity/s-h-i-e-l-d-containment-truck.png` | — |
-| Second Star to the Right | Power Disc (hexagonal) | — | `4000121` | `disney-infinity/second-star-to-the-right.png` | — |
-| Sergeant Calhoun's Blaster | Power Disc (hexagonal) | — | `4000158` | `disney-infinity/sergeant-calhouns-blaster.png` | — |
-| Simba's Pridelands | Power Disc (hexagonal) | — | `4000106` | `disney-infinity/simbas-pridelands.png` | — |
-| Skies of the World | Power Disc (hexagonal) | — | `4000132` | `disney-infinity/skies-of-the-world.png` | — |
-| Spider-Buggy | Power Disc (hexagonal) | — | `4000148` | `disney-infinity/spider-buggy.png` | — |
-| Spider-Copter | Power Disc (hexagonal) | — | `4000145` | `disney-infinity/spider-copter.png` | — |
-| Spider-Cycle | Power Disc (hexagonal) | — | `4000194` | `disney-infinity/spider-cycle.png` | — |
-| Spider-Glider | Power Disc (hexagonal) | — | `4000196` | `disney-infinity/spider-glider.png` | — |
-| Spider-Sky | Power Disc (hexagonal) | — | `4000118` | `disney-infinity/spider-sky.png` | — |
-| Spider-Streets | Power Disc (hexagonal) | — | `4000102` | `disney-infinity/spider-streets.png` | — |
-| Star-Lord's Galaxy | Power Disc (hexagonal) | — | `4000109` | `disney-infinity/star-lords-galaxy.png` | — |
-| Stark Tech | Power Disc (hexagonal) | — | `4000101` | `disney-infinity/stark-tech.png` | — |
-| The Avenjet | Power Disc (hexagonal) | — | `4000195` | `disney-infinity/the-avenjet.png` | — |
-| The King's Domain | Power Disc (hexagonal) | — | `4000122` | `disney-infinity/the-kings-domain.png` | — |
-| The Middle Kingdom | Power Disc (hexagonal) | — | `4000128` | `disney-infinity/the-middle-kingdom.png` | — |
-| The Rip | Power Disc (hexagonal) | — | `4000125` | `disney-infinity/the-rip.png` | — |
-| The Sands of Agrabah | Power Disc (hexagonal) | — | `4000113` | `disney-infinity/the-sands-of-agrabah.png` | — |
-| The USS Swinetrek | Power Disc (hexagonal) | — | `4000143` | `disney-infinity/the-uss-swinetrek.png` | — |
-| View from the Suit | Power Disc (hexagonal) | — | `4000117` | `disney-infinity/view-from-the-suit.png` | — |
-| World War Hulk | Power Disc (hexagonal) | — | `4000103` | `disney-infinity/world-war-hulk.png` | — |
-| World War Hulk Sky | Power Disc (hexagonal) | — | `4000119` | `disney-infinity/world-war-hulk-sky.png` | — |
-
-### Disney Infinity 3.0 (90)
-
-| Name | Type | Franchise | Toy ID | Image filename | Image present |
-|---|---|---|---|---|---|
-| Ahsoka Tano | Figure | — | `1000203` | `disney-infinity/ahsoka-tano.png` | — |
-| Alice | Figure | — | `1000303` | `disney-infinity/alice.png` | — |
-| Anakin Skywalker | Figure | — | `1000200` | `disney-infinity/anakin-skywalker.png` | — |
-| Anakin Skywalker (Light FX) | Figure | — | `1000239` | `disney-infinity/anakin-skywalker-light-fx.png` | — |
-| Anger | Figure | — | `1000217` | `disney-infinity/anger.png` | — |
-| Ant-Man | Figure | — | `1000227` | `disney-infinity/ant-man.png` | — |
-| Baloo | Figure | — | `1000302` | `disney-infinity/baloo.png` | — |
-| Black Panther | Figure | — | `1000246` | `disney-infinity/black-panther.png` | — |
-| Boba Fett | Figure | — | `1000211` | `disney-infinity/boba-fett.png` | — |
-| Captain America - The First Avenger | Figure | — | `1000229` | `disney-infinity/captain-america-the-first-avenger.png` | — |
-| Chewbacca | Figure | — | `1000209` | `disney-infinity/chewbacca.png` | — |
-| Darth Maul | Figure | — | `1000204` | `disney-infinity/darth-maul.png` | — |
-| Darth Vader | Figure | — | `1000210` | `disney-infinity/darth-vader.png` | — |
-| Darth Vader (Light FX) | Figure | — | `1000243` | `disney-infinity/darth-vader-light-fx.png` | — |
-| Disgust | Figure | — | `1000220` | `disney-infinity/disgust.png` | — |
-| Dory | Figure | — | `1000301` | `disney-infinity/dory.png` | — |
-| Ezra Bridger | Figure | — | `1000212` | `disney-infinity/ezra-bridger.png` | — |
-| Fear | Figure | — | `1000218` | `disney-infinity/fear.png` | — |
-| Finn | Figure | — | `1000230` | `disney-infinity/finn.png` | — |
-| Han Solo | Figure | — | `1000207` | `disney-infinity/han-solo.png` | — |
-| Hulkbuster | Figure | — | `1000238` | `disney-infinity/hulkbuster.png` | — |
-| Joy | Figure | — | `1000216` | `disney-infinity/joy.png` | — |
-| Judy Hopps | Figure | — | `1000237` | `disney-infinity/judy-hopps.png` | — |
-| Kanan Jarrus | Figure | — | `1000213` | `disney-infinity/kanan-jarrus.png` | — |
-| Kanan Jarrus (Light FX) | Figure | — | `1000244` | `disney-infinity/kanan-jarrus-light-fx.png` | — |
-| Kylo Ren | Figure | — | `1000231` | `disney-infinity/kylo-ren.png` | — |
-| Kylo Ren (Light FX) | Figure | — | `1000245` | `disney-infinity/kylo-ren-light-fx.png` | — |
-| Luke Skywalker | Figure | — | `1000206` | `disney-infinity/luke-skywalker.png` | — |
-| Luke Skywalker (Light FX) | Figure | — | `1000242` | `disney-infinity/luke-skywalker-light-fx.png` | — |
-| Mad Hatter | Figure | — | `1000304` | `disney-infinity/mad-hatter.png` | — |
-| Mickey Mouse | Figure | — | `1000221` | `disney-infinity/mickey-mouse.png` | — |
-| Minnie Mouse | Figure | — | `1000222` | `disney-infinity/minnie-mouse.png` | — |
-| Mulan | Figure | — | `1000223` | `disney-infinity/mulan.png` | — |
-| Nemo | Figure | — | `1000300` | `disney-infinity/nemo.png` | — |
-| Nick Wilde | Figure | — | `1000236` | `disney-infinity/nick-wilde.png` | — |
-| Obi-Wan Kenobi | Figure | — | `1000201` | `disney-infinity/obi-wan-kenobi.png` | — |
-| Obi-Wan Kenobi (Light FX) | Figure | — | `1000240` | `disney-infinity/obi-wan-kenobi-light-fx.png` | — |
-| Olaf | Figure | — | `1000224` | `disney-infinity/olaf.png` | — |
-| Peter Pan | Figure | — | `1000306` | `disney-infinity/peter-pan.png` | — |
-| Poe Dameron | Figure | — | `1000232` | `disney-infinity/poe-dameron.png` | — |
-| Princess Leia | Figure | — | `1000208` | `disney-infinity/princess-leia.png` | — |
-| Quorra | Figure | — | `1000151` | `disney-infinity/quorra.png` | — |
-| Rey | Figure | — | `1000233` | `disney-infinity/rey.png` | — |
-| Sabine Wren | Figure | — | `1000214` | `disney-infinity/sabine-wren.png` | — |
-| Sadness | Figure | — | `1000219` | `disney-infinity/sadness.png` | — |
-| Sam Flynn | Figure | — | `1000150` | `disney-infinity/sam-flynn.png` | — |
-| Spot | Figure | — | `1000235` | `disney-infinity/spot.png` | — |
-| Time | Figure | — | `1000305` | `disney-infinity/time.png` | — |
-| Ultron | Figure | — | `1000226` | `disney-infinity/ultron.png` | — |
-| Vision | Figure | — | `1000225` | `disney-infinity/vision.png` | — |
-| Yoda | Figure | — | `1000202` | `disney-infinity/yoda.png` | — |
-| Yoda (Light FX) | Figure | — | `1000241` | `disney-infinity/yoda-light-fx.png` | — |
-| Zeb Orrelios | Figure | — | `1000215` | `disney-infinity/zeb-orrelios.png` | — |
-| Finding Dory Play Set | Play Set / Toy Box Game | — | `2000300` | `disney-infinity/finding-dory-play-set.png` | — |
-| Inside Out Play Set | Play Set / Toy Box Game | — | `2000200` | `disney-infinity/inside-out-play-set.png` | — |
-| Marvel Battlegrounds Play Set | Play Set / Toy Box Game | — | `2000204` | `disney-infinity/marvel-battlegrounds-play-set.png` | — |
-| Star Wars: Rise Against the Empire Play Set | Play Set / Toy Box Game | — | `2000202` | `disney-infinity/star-wars-rise-against-the-empire-play-set.png` | — |
-| Star Wars: The Force Awakens Play Set | Play Set / Toy Box Game | — | `2000203` | `disney-infinity/star-wars-the-force-awakens-play-set.png` | — |
-| Star Wars: Twilight of the Republic Play Set | Play Set / Toy Box Game | — | `2000201` | `disney-infinity/star-wars-twilight-of-the-republic-play-set.png` | — |
-| Toy Box Speedway | Play Set / Toy Box Game | — | `2000205` | `disney-infinity/toy-box-speedway.png` | — |
-| Toy Box Takeover | Play Set / Toy Box Game | — | `2000206` | `disney-infinity/toy-box-takeover.png` | — |
-| Cosmic Cube Blast | Power Disc (round) | — | `3000227` | `disney-infinity/cosmic-cube-blast.png` | — |
-| Darkhawk's Blast | Power Disc (round) | — | `3000226` | `disney-infinity/darkhawks-blast.png` | — |
-| Finn's Stormtrooper Costume | Power Disc (round) | — | `3000216` | `disney-infinity/finns-stormtrooper-costume.png` | — |
-| Galactic Team-Up: Mace Windu | Power Disc (round) | — | `3000206` | `disney-infinity/galactic-team-up-mace-windu.png` | — |
-| King Mickey | Power Disc (round) | — | `3000231` | `disney-infinity/king-mickey.png` | — |
-| Luke's Rebel Alliance Flight Suit Costume | Power Disc (round) | — | `3000209` | `disney-infinity/lukes-rebel-alliance-flight-suit-costume.png` | — |
-| Meter Maid Judy | Power Disc (round) | — | `3000223` | `disney-infinity/meter-maid-judy.png` | — |
-| Nova Corps Strike | Power Disc (round) | — | `3000230` | `disney-infinity/nova-corps-strike.png` | — |
-| Officer Nick Wilde | Power Disc (round) | — | `3000222` | `disney-infinity/officer-nick-wilde.png` | — |
-| Poe's Resistance Jacket | Power Disc (round) | — | `3000217` | `disney-infinity/poes-resistance-jacket.png` | — |
-| Princess Leia's Boushh Disguise | Power Disc (round) | — | `3000228` | `disney-infinity/princess-leias-boushh-disguise.png` | — |
-| Resistance Tactical Strike | Power Disc (round) | — | `3000218` | `disney-infinity/resistance-tactical-strike.png` | — |
-| Tomorrowland Time Bomb | Power Disc (round) | — | `3000200` | `disney-infinity/tomorrowland-time-bomb.png` | — |
-| Arlo | Power Disc (hexagonal) | — | `4000212` | `disney-infinity/arlo.png` | — |
-| Butch | Power Disc (hexagonal) | — | `4000214` | `disney-infinity/butch.png` | — |
-| Forests of Felucia | Power Disc (hexagonal) | — | `4000205` | `disney-infinity/forests-of-felucia.png` | — |
-| General Grievous' Wheel Bike | Power Disc (hexagonal) | — | `4000207` | `disney-infinity/general-grievous-wheel-bike.png` | — |
-| Ghost Rider's Motorcycle | Power Disc (hexagonal) | — | `4000224` | `disney-infinity/ghost-riders-motorcycle.png` | — |
-| Nash | Power Disc (hexagonal) | — | `4000213` | `disney-infinity/nash.png` | — |
-| Quad Jumper | Power Disc (hexagonal) | — | `4000229` | `disney-infinity/quad-jumper.png` | — |
-| Ramsey | Power Disc (hexagonal) | — | `4000215` | `disney-infinity/ramsey.png` | — |
-| Retro Ray Gun | Power Disc (hexagonal) | — | `4000201` | `disney-infinity/retro-ray-gun.png` | — |
-| Sahara Square Sands | Power Disc (hexagonal) | — | `4000221` | `disney-infinity/sahara-square-sands.png` | — |
-| Skies Over Felucia | Power Disc (hexagonal) | — | `4000204` | `disney-infinity/skies-over-felucia.png` | — |
-| Slave I Flyer | Power Disc (hexagonal) | — | `4000210` | `disney-infinity/slave-i-flyer.png` | — |
-| Stars Over Sahara Square | Power Disc (hexagonal) | — | `4000220` | `disney-infinity/stars-over-sahara-square.png` | — |
-| Tomorrowland Futurescape | Power Disc (hexagonal) | — | `4000202` | `disney-infinity/tomorrowland-futurescape.png` | — |
-| Tomorrowland Stratosphere | Power Disc (hexagonal) | — | `4000203` | `disney-infinity/tomorrowland-stratosphere.png` | — |
-| Y-Wing Fighter | Power Disc (hexagonal) | — | `4000211` | `disney-infinity/y-wing-fighter.png` | — |
+| DI3B001 | Inside Out Play Set Pack | Play Set Pack | Inside Out | — | — | `DI3B001-inside-out-play-set-pack.png` | — |
+| DI3B002 | Star Wars: Rise Against the Empire Play Set Pack | Play Set Pack | Star Wars | — | — | `DI3B002-star-wars-rise-against-the-empire-play-set-pack.png` | — |
+| DI3B003 | Star Wars: The Force Awakens Play Set Pack | Play Set Pack | Star Wars | — | — | `DI3B003-star-wars-the-force-awakens-play-set-pack.png` | — |
+| DI3B004 | Marvel Battlegrounds Play Set Pack | Play Set Pack | Marvel | — | — | `DI3B004-marvel-battlegrounds-play-set-pack.png` | — |
+| DI3B005 | Finding Dory Play Set Pack | Play Set Pack | Finding Nemo | — | — | `DI3B005-finding-dory-play-set-pack.png` | — |
+| DI3D001 | Tomorrowland Power Disc Pack | Power Disc Pack | Tomorrowland | — | — | `DI3D001-tomorrowland-power-disc-pack.png` | — |
+| DI3D002 | Twilight of the Republic Power Disc Pack | Power Disc Pack | Star Wars | — | — | `DI3D002-twilight-of-the-republic-power-disc-pack.png` | — |
+| DI3D003 | Rise Against the Empire Power Disc Pack | Power Disc Pack | Star Wars | — | — | `DI3D003-rise-against-the-empire-power-disc-pack.png` | — |
+| DI3D004 | The Good Dinosaur Power Disc Pack | Power Disc Pack | The Good Dinosaur | — | — | `DI3D004-the-good-dinosaur-power-disc-pack.png` | — |
+| DI3D005 | Star Wars: The Force Awakens Power Disc Pack | Power Disc Pack | Star Wars | — | — | `DI3D005-star-wars-the-force-awakens-power-disc-pack.png` | — |
+| DI3D006 | Marvel Battlegrounds Power Disc Pack | Power Disc Pack | Marvel | — | — | `DI3D006-marvel-battlegrounds-power-disc-pack.png` | — |
+| DI3D007 | Zootopia Power Disc Pack | Power Disc Pack | Zootopia | — | — | `DI3D007-zootopia-power-disc-pack.png` | — |
+| DI3F001 | Sam Flynn | Figure | TRON | `INF-1000150` | — | `DI3F001-sam-flynn.png` | ✓ |
+| DI3F002 | Quorra | Figure | TRON | `INF-1000151` | — | `DI3F002-quorra.png` | ✓ |
+| DI3F003 | Anakin Skywalker | Figure | Star Wars | `INF-1000200` | — | `DI3F003-anakin-skywalker.png` | ✓ |
+| DI3F004 | Obi-Wan Kenobi | Figure | Star Wars | `INF-1000201` | — | `DI3F004-obi-wan-kenobi.png` | ✓ |
+| DI3F005 | Yoda | Figure | Star Wars | `INF-1000202` | — | `DI3F005-yoda.png` | ✓ |
+| DI3F006 | Ahsoka Tano | Figure | Star Wars | `INF-1000203` | — | `DI3F006-ahsoka-tano.png` | ✓ |
+| DI3F007 | Darth Maul | Figure | Star Wars | `INF-1000204` | — | `DI3F007-darth-maul.png` | ✓ |
+| DI3F008 | Luke Skywalker | Figure | Star Wars | `INF-1000206` | — | `DI3F008-luke-skywalker.png` | ✓ |
+| DI3F009 | Han Solo | Figure | Star Wars | `INF-1000207` | — | `DI3F009-han-solo.png` | ✓ |
+| DI3F010 | Princess Leia | Figure | Star Wars | `INF-1000208` | — | `DI3F010-princess-leia.png` | ✓ |
+| DI3F011 | Chewbacca | Figure | Star Wars | `INF-1000209` | — | `DI3F011-chewbacca.png` | ✓ |
+| DI3F012 | Darth Vader | Figure | Star Wars | `INF-1000210` | — | `DI3F012-darth-vader.png` | ✓ |
+| DI3F013 | Boba Fett | Figure | Star Wars | `INF-1000211` | — | `DI3F013-boba-fett.png` | ✓ |
+| DI3F014 | Ezra Bridger | Figure | Star Wars | `INF-1000212` | — | `DI3F014-ezra-bridger.png` | ✓ |
+| DI3F015 | Kanan Jarrus | Figure | Star Wars | `INF-1000213` | — | `DI3F015-kanan-jarrus.png` | ✓ |
+| DI3F016 | Sabine Wren | Figure | Star Wars | `INF-1000214` | — | `DI3F016-sabine-wren.png` | ✓ |
+| DI3F017 | Zeb Orrelios | Figure | Star Wars | `INF-1000215` | — | `DI3F017-zeb-orrelios.png` | ✓ |
+| DI3F018 | Joy | Figure | Inside Out | `INF-1000216` | — | `DI3F018-joy.png` | ✓ |
+| DI3F019 | Anger | Figure | Inside Out | `INF-1000217` | — | `DI3F019-anger.png` | ✓ |
+| DI3F020 | Fear | Figure | Inside Out | `INF-1000218` | — | `DI3F020-fear.png` | ✓ |
+| DI3F021 | Sadness | Figure | Inside Out | `INF-1000219` | — | `DI3F021-sadness.png` | ✓ |
+| DI3F022 | Disgust | Figure | Inside Out | `INF-1000220` | — | `DI3F022-disgust.png` | ✓ |
+| DI3F023 | Mickey Mouse | Figure | Mickey Mouse | `INF-1000221` | — | `DI3F023-mickey-mouse.png` | ✓ |
+| DI3F024 | Minnie Mouse | Figure | Mickey Mouse | `INF-1000222` | — | `DI3F024-minnie-mouse.png` | ✓ |
+| DI3F025 | Mulan | Figure | Mulan | `INF-1000223` | — | `DI3F025-mulan.png` | ✓ |
+| DI3F026 | Olaf | Figure | Frozen | `INF-1000224` | — | `DI3F026-olaf.png` | ✓ |
+| DI3F027 | Vision | Figure | Marvel | `INF-1000225` | — | `DI3F027-vision.png` | ✓ |
+| DI3F028 | Ultron | Figure | Marvel | `INF-1000226` | — | `DI3F028-ultron.png` | ✓ |
+| DI3F029 | Ant-Man | Figure | Marvel | `INF-1000227` | — | `DI3F029-ant-man.png` | ✓ |
+| DI3F030 | Captain America - The First Avenger | Figure | Marvel | `INF-1000229` | — | `DI3F030-captain-america-the-first-avenger.png` | ✓ |
+| DI3F031 | Finn | Figure | Star Wars | `INF-1000230` | — | `DI3F031-finn.png` | ✓ |
+| DI3F032 | Kylo Ren | Figure | Star Wars | `INF-1000231` | — | `DI3F032-kylo-ren.png` | ✓ |
+| DI3F033 | Poe Dameron | Figure | Star Wars | `INF-1000232` | — | `DI3F033-poe-dameron.png` | ✓ |
+| DI3F034 | Rey | Figure | Star Wars | `INF-1000233` | — | `DI3F034-rey.png` | ✓ |
+| DI3F035 | Spot | Figure | The Good Dinosaur | `INF-1000235` | — | `DI3F035-spot.png` | ✓ |
+| DI3F036 | Nick Wilde | Figure | Zootopia | `INF-1000236` | — | `DI3F036-nick-wilde.png` | ✓ |
+| DI3F037 | Judy Hopps | Figure | Zootopia | `INF-1000237` | — | `DI3F037-judy-hopps.png` | ✓ |
+| DI3F038 | Hulkbuster | Figure | Marvel | `INF-1000238` | — | `DI3F038-hulkbuster.png` | ✓ |
+| DI3F039 | Black Panther | Figure | Marvel | `INF-1000246` | — | `DI3F039-black-panther.png` | ✓ |
+| DI3F040 | Nemo | Figure | Finding Nemo | `INF-1000300` | — | `DI3F040-nemo.png` | ✓ |
+| DI3F041 | Dory | Figure | Finding Nemo | `INF-1000301` | — | `DI3F041-dory.png` | ✓ |
+| DI3F042 | Baloo | Figure | The Jungle Book | `INF-1000302` | — | `DI3F042-baloo.png` | ✓ |
+| DI3F043 | Alice | Figure | Alice in Wonderland | `INF-1000303` | — | `DI3F043-alice.png` | ✓ |
+| DI3F044 | Mad Hatter | Figure | Alice in Wonderland | `INF-1000304` | — | `DI3F044-mad-hatter.png` | ✓ |
+| DI3F045 | Time | Figure | Alice in Wonderland | `INF-1000305` | — | `DI3F045-time.png` | ✓ |
+| DI3F046 | Peter Pan | Figure | Peter Pan | `INF-1000306` | — | `DI3F046-peter-pan.png` | ✓ |
+| DI3G001 | Marvel Battlegrounds | Toy Box Game | Marvel | `INF-2000204` | — | `DI3G001-marvel-battlegrounds.png` | ✓ |
+| DI3G002 | Toy Box Speedway | Toy Box Game | Disney Infinity | `INF-2000205` | — | `DI3G002-toy-box-speedway.png` | ✓ |
+| DI3G003 | Toy Box Takeover | Toy Box Game | Disney Infinity | `INF-2000206` | — | `DI3G003-toy-box-takeover.png` | ✓ |
+| DI3H001 | Retro Ray Gun | Power Disc (Hexagonal) | Tomorrowland | `INF-4000201` | — | `DI3H001-retro-ray-gun.png` | ✓ |
+| DI3H002 | Tomorrowland Futurescape | Power Disc (Hexagonal) | Tomorrowland | `INF-4000202` | — | `DI3H002-tomorrowland-futurescape.png` | ✓ |
+| DI3H003 | Tomorrowland Stratosphere | Power Disc (Hexagonal) | Tomorrowland | `INF-4000203` | — | `DI3H003-tomorrowland-stratosphere.png` | ✓ |
+| DI3H004 | Skies Over Felucia | Power Disc (Hexagonal) | Star Wars | `INF-4000204` | — | `DI3H004-skies-over-felucia.png` | ✓ |
+| DI3H005 | Forests of Felucia | Power Disc (Hexagonal) | Star Wars | `INF-4000205` | — | `DI3H005-forests-of-felucia.png` | ✓ |
+| DI3H006 | General Grievous' Wheel Bike | Power Disc (Hexagonal) | Star Wars | `INF-4000207` | — | `DI3H006-general-grievous-wheel-bike.png` | ✓ |
+| DI3H007 | Slave I Flyer | Power Disc (Hexagonal) | Star Wars | `INF-4000210` | — | `DI3H007-slave-i-flyer.png` | ✓ |
+| DI3H008 | Y-Wing Fighter | Power Disc (Hexagonal) | Star Wars | `INF-4000211` | — | `DI3H008-y-wing-fighter.png` | ✓ |
+| DI3H009 | Arlo | Power Disc (Hexagonal) | The Good Dinosaur | `INF-4000212` | — | `DI3H009-arlo.png` | ✓ |
+| DI3H010 | Nash | Power Disc (Hexagonal) | The Good Dinosaur | `INF-4000213` | — | `DI3H010-nash.png` | ✓ |
+| DI3H011 | Butch | Power Disc (Hexagonal) | The Good Dinosaur | `INF-4000214` | — | `DI3H011-butch.png` | ✓ |
+| DI3H012 | Ramsey | Power Disc (Hexagonal) | The Good Dinosaur | `INF-4000215` | — | `DI3H012-ramsey.png` | ✓ |
+| DI3H013 | Stars Over Sahara Square | Power Disc (Hexagonal) | Zootopia | `INF-4000220` | — | `DI3H013-stars-over-sahara-square.png` | ✓ |
+| DI3H014 | Sahara Square Sands | Power Disc (Hexagonal) | Zootopia | `INF-4000221` | — | `DI3H014-sahara-square-sands.png` | ✓ |
+| DI3H015 | Ghost Rider's Motorcycle | Power Disc (Hexagonal) | Marvel | `INF-4000224` | — | `DI3H015-ghost-rider-s-motorcycle.png` | ✓ |
+| DI3H016 | Quad Jumper | Power Disc (Hexagonal) | Star Wars | `INF-4000229` | — | `DI3H016-quad-jumper.png` | ✓ |
+| DI3K001 | Disney Infinity 3.0 Starter Pack: PlayStation 3 | Starter Pack | Star Wars | — | PlayStation 3 | `DI3K001-disney-infinity-3-0-starter-pack-playstation-3.png` | — |
+| DI3K002 | Disney Infinity 3.0 Starter Pack: PlayStation 4 | Starter Pack | Star Wars | — | PlayStation 4 | `DI3K002-disney-infinity-3-0-starter-pack-playstation-4.png` | — |
+| DI3K003 | Disney Infinity 3.0 Starter Pack: Xbox 360 | Starter Pack | Star Wars | — | Xbox 360 | `DI3K003-disney-infinity-3-0-starter-pack-xbox-360.png` | — |
+| DI3K004 | Disney Infinity 3.0 Starter Pack: Xbox One | Starter Pack | Star Wars | — | Xbox One | `DI3K004-disney-infinity-3-0-starter-pack-xbox-one.png` | — |
+| DI3K005 | Disney Infinity 3.0 Starter Pack: Wii U | Starter Pack | Star Wars | — | Wii U | `DI3K005-disney-infinity-3-0-starter-pack-wii-u.png` | — |
+| DI3K006 | Disney Infinity 3.0 Starter Pack: PC | Starter Pack | Star Wars | — | PC | `DI3K006-disney-infinity-3-0-starter-pack-pc.png` | — |
+| DI3K007 | Disney Infinity 3.0 Starter Pack: Apple TV | Starter Pack | Star Wars | — | Apple TV | `DI3K007-disney-infinity-3-0-starter-pack-apple-tv.png` | — |
+| DI3L001 | Light FX Anakin Skywalker | Light FX Figure | Star Wars | `INF-1000239` | — | `DI3L001-light-fx-anakin-skywalker.png` | ✓ |
+| DI3L002 | Light FX Obi-Wan Kenobi | Light FX Figure | Star Wars | `INF-1000240` | — | `DI3L002-light-fx-obi-wan-kenobi.png` | ✓ |
+| DI3L003 | Light FX Yoda | Light FX Figure | Star Wars | `INF-1000241` | — | `DI3L003-light-fx-yoda.png` | ✓ |
+| DI3L004 | Light FX Luke Skywalker | Light FX Figure | Star Wars | `INF-1000242` | — | `DI3L004-light-fx-luke-skywalker.png` | ✓ |
+| DI3L005 | Light FX Darth Vader | Light FX Figure | Star Wars | `INF-1000243` | — | `DI3L005-light-fx-darth-vader.png` | ✓ |
+| DI3L006 | Light FX Kanan Jarrus | Light FX Figure | Star Wars | `INF-1000244` | — | `DI3L006-light-fx-kanan-jarrus.png` | ✓ |
+| DI3L007 | Light FX Kylo Ren | Light FX Figure | Star Wars | `INF-1000245` | — | `DI3L007-light-fx-kylo-ren.png` | ✓ |
+| DI3P001 | Inside Out Play Set | Play Set | Inside Out | `INF-2000200` | — | `DI3P001-inside-out-play-set.png` | ✓ |
+| DI3P002 | Star Wars: Twilight of the Republic Play Set | Play Set | Star Wars | `INF-2000201` | — | `DI3P002-star-wars-twilight-of-the-republic-play-set.png` | ✓ |
+| DI3P003 | Star Wars: Rise Against the Empire Play Set | Play Set | Star Wars | `INF-2000202` | — | `DI3P003-star-wars-rise-against-the-empire-play-set.png` | ✓ |
+| DI3P004 | Star Wars: The Force Awakens Play Set | Play Set | Star Wars | `INF-2000203` | — | `DI3P004-star-wars-the-force-awakens-play-set.png` | ✓ |
+| DI3P005 | Finding Dory Play Set | Play Set | Finding Nemo | `INF-2000300` | — | `DI3P005-finding-dory-play-set.png` | ✓ |
+| DI3R001 | Tomorrowland Time Bomb | Power Disc (Round) | Tomorrowland | `INF-3000200` | — | `DI3R001-tomorrowland-time-bomb.png` | ✓ |
+| DI3R002 | Galactic Team-Up: Mace Windu | Power Disc (Round) | Star Wars | `INF-3000206` | — | `DI3R002-galactic-team-up-mace-windu.png` | ✓ |
+| DI3R003 | Luke's Rebel Alliance Flight Suit Costume | Power Disc (Round) | Star Wars | `INF-3000209` | — | `DI3R003-luke-s-rebel-alliance-flight-suit-costume.png` | ✓ |
+| DI3R004 | Finn's Stormtrooper Costume | Power Disc (Round) | Star Wars | `INF-3000216` | — | `DI3R004-finn-s-stormtrooper-costume.png` | ✓ |
+| DI3R005 | Poe's Resistance Jacket | Power Disc (Round) | Star Wars | `INF-3000217` | — | `DI3R005-poe-s-resistance-jacket.png` | ✓ |
+| DI3R006 | Resistance Tactical Strike | Power Disc (Round) | Star Wars | `INF-3000218` | — | `DI3R006-resistance-tactical-strike.png` | ✓ |
+| DI3R007 | Officer Nick Wilde | Power Disc (Round) | Zootopia | `INF-3000222` | — | `DI3R007-officer-nick-wilde.png` | ✓ |
+| DI3R008 | Meter Maid Judy | Power Disc (Round) | Zootopia | `INF-3000223` | — | `DI3R008-meter-maid-judy.png` | ✓ |
+| DI3R009 | Darkhawk's Blast | Power Disc (Round) | Marvel | `INF-3000226` | — | `DI3R009-darkhawk-s-blast.png` | ✓ |
+| DI3R010 | Cosmic Cube Blast | Power Disc (Round) | Marvel | `INF-3000227` | — | `DI3R010-cosmic-cube-blast.png` | ✓ |
+| DI3R011 | Princess Leia's Boushh Disguise | Power Disc (Round) | Star Wars | `INF-3000228` | — | `DI3R011-princess-leia-s-boushh-disguise.png` | ✓ |
+| DI3R012 | Nova Corps Strike | Power Disc (Round) | Marvel | `INF-3000230` | — | `DI3R012-nova-corps-strike.png` | ✓ |
+| DI3R013 | King Mickey | Power Disc (Round) | Kingdom Hearts | `INF-3000231` | — | `DI3R013-king-mickey.png` | ✓ |
 
 ## LEGO Dimensions (67)
 
-Tracked: seeded from `docs/data/toys_to_life/LEGO_Dimensions_Packs.csv`. Images go in `backend/static/toys-to-life/lego-dimensions/`.
-
-| Set number | Pack | Pack type | Franchise | Minifigures | Platform | IGDB ID | Image filename | Image present |
-|---|---|---|---|---|---|---|---|---|
-| 71170 | LEGO Dimensions Starter Pack: PS3 | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | PlayStation 3 | 11077 | `71170-lego-dimensions-starter-pack-ps3.png` | ✓ |
-| 71171 | LEGO Dimensions Starter Pack: PS4 | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | PlayStation 4 | 11077 | `71171-lego-dimensions-starter-pack-ps4.png` | ✓ |
-| 71172 | LEGO Dimensions Starter Pack: Xbox One | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | Xbox One | 11077 | `71172-lego-dimensions-starter-pack-xbox-one.png` | ✓ |
-| 71173 | LEGO Dimensions Starter Pack: Xbox 360 | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | Xbox 360 | 11077 | `71173-lego-dimensions-starter-pack-xbox-360.png` | ✓ |
-| 71174 | LEGO Dimensions Starter Pack: Wii U | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | Wii U | 11077 | `71174-lego-dimensions-starter-pack-wii-u.png` | ✓ |
-| 71201 | Back to the Future Level Pack | Level Pack | Back to the Future | Marty McFly | — | 172570 | `71201-back-to-the-future-level-pack.png` | ✓ |
-| 71202 | Simpsons Level Pack | Level Pack | The Simpsons | Homer | — | 172579 | `71202-simpsons-level-pack.png` | ✓ |
-| 71203 | Portal 2 Level Pack | Level Pack | Portal 2 | Chell | — | 172561 | `71203-portal-2-level-pack.png` | ✓ |
-| 71204 | Doctor Who Level Pack | Level Pack | Doctor Who | Twelfth Doctor | — | 172606 | `71204-doctor-who-level-pack.png` | ✓ |
-| 71205 | Jurassic World Team Pack | Team Pack | Jurassic World | Owen Grady, ACU | — | 172568 | `71205-jurassic-world-team-pack.png` | ✓ |
-| 71206 | Scooby-Doo Team Pack | Team Pack | Scooby-Doo | Shaggy, Scooby-Doo | — | 172584 | `71206-scooby-doo-team-pack.png` | ✓ |
-| 71207 | Ninjago Team Pack | Team Pack | Ninjago | Kai, Cole | — | 172612 | `71207-ninjago-team-pack.png` | ✓ |
-| 71209 | DC Wonder Woman Fun Pack | Fun Pack | DC Comics | Wonder Woman | — | 172626 | `71209-dc-wonder-woman-fun-pack.png` | ✓ |
-| 71210 | DC Cyborg Fun Pack | Fun Pack | DC Comics | Cyborg | — | 172628 | `71210-dc-cyborg-fun-pack.png` | ✓ |
-| 71211 | Simpsons Bart Fun Pack | Fun Pack | The Simpsons | Bart | — | 172617 | `71211-simpsons-bart-fun-pack.png` | ✓ |
-| 71212 | LEGO Movie Emmet Fun Pack | Fun Pack | The LEGO Movie | Emmet | — | 172629 | `71212-lego-movie-emmet-fun-pack.png` | ✓ |
-| 71213 | LEGO Movie Bad Cop Fun Pack | Fun Pack | The LEGO Movie | Bad Cop | — | 172616 | `71213-lego-movie-bad-cop-fun-pack.png` | ✓ |
-| 71214 | LEGO Movie Benny Fun Pack | Fun Pack | The LEGO Movie | Benny | — | 172630 | `71214-lego-movie-benny-fun-pack.png` | ✓ |
-| 71215 | Ninjago Jay Fun Pack | Fun Pack | Ninjago | Jay | — | 172640 | `71215-ninjago-jay-fun-pack.png` | ✓ |
-| 71216 | Ninjago Nya Fun Pack | Fun Pack | Ninjago | Nya | — | 172611 | `71216-ninjago-nya-fun-pack.png` | ✓ |
-| 71217 | Ninjago Zane Fun Pack | Fun Pack | Ninjago | Zane | — | 172610 | `71217-ninjago-zane-fun-pack.png` | ✓ |
-| 71218 | Lord of the Rings Gollum Fun Pack | Fun Pack | The Lord of the Rings | Gollum | — | 172605 | `71218-lord-of-the-rings-gollum-fun-pack.png` | ✓ |
-| 71219 | Lord of the Rings Legolas Fun Pack | Fun Pack | The Lord of the Rings | Legolas | — | 172604 | `71219-lord-of-the-rings-legolas-fun-pack.png` | ✓ |
-| 71220 | Lord of the Rings Gimli Fun Pack | Fun Pack | The Lord of the Rings | Gimli | — | 172637 | `71220-lord-of-the-rings-gimli-fun-pack.png` | ✓ |
-| 71221 | Wizard of Oz Wicked Witch Fun Pack | Fun Pack | The Wizard of Oz | Wicked Witch | — | 172638 | `71221-wizard-of-oz-wicked-witch-fun-pack.png` | ✓ |
-| 71222 | Legends of Chima Laval Fun Pack | Fun Pack | Legends of Chima | Laval | — | 172623 | `71222-legends-of-chima-laval-fun-pack.png` | ✓ |
-| 71223 | Legends of Chima Cragger Fun Pack | Fun Pack | Legends of Chima | Cragger | — | 172635 | `71223-legends-of-chima-cragger-fun-pack.png` | ✓ |
-| 71227 | Simpsons Krusty Fun Pack | Fun Pack | The Simpsons | Krusty | — | 172624 | `71227-simpsons-krusty-fun-pack.png` | ✓ |
-| 71228 | Ghostbusters Level Pack | Level Pack | Ghostbusters | Peter Venkman | — | 172573 | `71228-ghostbusters-level-pack.png` | ✓ |
-| 71229 | DC Comics Team Pack | Team Pack | DC Comics | The Joker, Harley Quinn | — | 172613 | `71229-dc-comics-team-pack.png` | ✓ |
-| 71230 | Back to the Future Doc Brown Fun Pack | Fun Pack | Back to the Future | Doc Brown | — | 172571 | `71230-back-to-the-future-doc-brown-fun-pack.png` | ✓ |
-| 71231 | LEGO Movie Unikitty Fun Pack | Fun Pack | The LEGO Movie | Unikitty | — | 172620 | `71231-lego-movie-unikitty-fun-pack.png` | ✓ |
-| 71232 | Legends of Chima Eris Fun Pack | Fun Pack | Legends of Chima | Eris | — | 172608 | `71232-legends-of-chima-eris-fun-pack.png` | ✓ |
-| 71233 | Ghostbusters Stay Puft Fun Pack | Fun Pack | Ghostbusters | Stay Puft | — | 23370 | `71233-ghostbusters-stay-puft-fun-pack.png` | ✓ |
-| 71234 | Ninjago Sensei Wu Fun Pack | Fun Pack | Ninjago | Sensei Wu | — | 172602 | `71234-ninjago-sensei-wu-fun-pack.png` | ✓ |
-| 71235 | Midway Arcade Level Pack | Level Pack | Midway Arcade | Gamer Kid | — | 172580 | `71235-midway-arcade-level-pack.png` | ✓ |
-| 71236 | DC Superman Fun Pack | Fun Pack | DC Comics | Superman | — | 23378 | `71236-dc-superman-fun-pack.png` | ✓ |
-| 71237 | DC Aquaman Fun Pack | Fun Pack | DC Comics | Aquaman | — | 172581 | `71237-dc-aquaman-fun-pack.png` | ✓ |
-| 71238 | Doctor Who Cyberman Fun Pack | Fun Pack | Doctor Who | Cyberman | — | 172633 | `71238-doctor-who-cyberman-fun-pack.png` | ✓ |
-| 71239 | Ninjago Lloyd Fun Pack | Fun Pack | Ninjago | Lloyd Garmadon | — | 172609 | `71239-ninjago-lloyd-fun-pack.png` | ✓ |
-| 71240 | DC Bane Fun Pack | Fun Pack | DC Comics | Bane | — | 172627 | `71240-dc-bane-fun-pack.png` | ✓ |
-| 71241 | Ghostbusters Slimer Fun Pack | Fun Pack | Ghostbusters | Slimer | — | 172574 | `71241-ghostbusters-slimer-fun-pack.png` | ✓ |
-| 71242 | Ghostbusters (2016) Story Pack | Story Pack | Ghostbusters (2016) | Abby Yates | — | 172572 | `71242-ghostbusters-2016-story-pack.png` | ✓ |
-| 71244 | Sonic the Hedgehog Level Pack | Level Pack | Sonic the Hedgehog | Sonic the Hedgehog | — | 172563 | `71244-sonic-the-hedgehog-level-pack.png` | ✓ |
-| 71245 | Adventure Time Level Pack | Level Pack | Adventure Time | Finn the Human | — | 172618 | `71245-adventure-time-level-pack.png` | ✓ |
-| 71246 | Adventure Time Team Pack | Team Pack | Adventure Time | Jake the Dog, Lumpy Space Princess | — | 172619 | `71246-adventure-time-team-pack.png` | ✓ |
-| 71247 | Harry Potter Team Pack | Team Pack | Harry Potter | Harry Potter, Lord Voldemort | — | 172615 | `71247-harry-potter-team-pack.png` | ✓ |
-| 71248 | Mission Impossible Level Pack | Level Pack | Mission: Impossible | Ethan Hunt | — | 172582 | `71248-mission-impossible-level-pack.png` | ✓ |
-| 71251 | The A-Team B.A. Baracus Fun Pack | Fun Pack | The A-Team | B.A. Baracus | — | 172577 | `71251-the-a-team-b-a-baracus-fun-pack.png` | ✓ |
-| 71253 | Fantastic Beasts and Where to Find Them Story Pack | Story Pack | Fantastic Beasts | Newt Scamander | — | 172578 | `71253-fantastic-beasts-and-where-to-find-them-story-pack.png` | ✓ |
-| 71255 | Teen Titans Go! Team Pack | Team Pack | Teen Titans Go! | Beast Boy, Raven | — | 172632 | `71255-teen-titans-go-team-pack.png` | ✓ |
-| 71256 | Gremlins Team Pack | Team Pack | Gremlins | Gizmo, Stripe | — | 172631 | `71256-gremlins-team-pack.png` | ✓ |
-| 71257 | Tina Goldstein Fun Pack | Fun Pack | Fantastic Beasts | Tina Goldstein | — | 172639 | `71257-tina-goldstein-fun-pack.png` | ✓ |
-| 71258 | E.T. The Extra-Terrestrial Fun Pack | Fun Pack | E.T. the Extra-Terrestrial | E.T. | — | 172569 | `71258-e-t-the-extra-terrestrial-fun-pack.png` | ✓ |
-| 71264 | The LEGO Batman Movie Story Pack | Story Pack | The LEGO Batman Movie | Batgirl, Robin | — | 172576 | `71264-the-lego-batman-movie-story-pack.png` | ✓ |
-| 71266 | LEGO City: Undercover Chase McCain Fun Pack | Fun Pack | LEGO City Undercover | Chase McCain | — | 172583 | `71266-lego-city-undercover-chase-mccain-fun-pack.png` | ✓ |
-| 71267 | The Goonies Level Pack | Level Pack | The Goonies | Sloth | — | 172564 | `71267-the-goonies-level-pack.png` | ✓ |
-| 71285 | Adventure Time Marceline Fun Pack | Fun Pack | Adventure Time | Marceline the Vampire Queen | — | 172614 | `71285-adventure-time-marceline-fun-pack.png` | ✓ |
-| 71286 | Knight Rider Michael Knight Fun Pack | Fun Pack | Knight Rider | Michael Knight | — | 172636 | `71286-knight-rider-michael-knight-fun-pack.png` | ✓ |
-| 71287 | Starfire Fun Pack | Fun Pack | Teen Titans Go! | Starfire | — | 172607 | `71287-starfire-fun-pack.png` | ✓ |
-| 71340 | DC Supergirl Polybag | Polybag / Promo | DC Comics | Supergirl | — | 172621 | `71340-dc-supergirl-polybag.png` | ✓ |
-| 71342 | DC Green Arrow Polybag | Polybag / Promo | DC Comics | Green Arrow | — | 172622 | `71342-dc-green-arrow-polybag.png` | ✓ |
-| 71343 | The Powerpuff Girls Buttercup Fun Pack | Fun Pack | The Powerpuff Girls | Buttercup | — | 172642 | `71343-the-powerpuff-girls-buttercup-fun-pack.png` | ✓ |
-| 71344 | The LEGO Batman Movie Fun Pack | Fun Pack | The LEGO Batman Movie | Excalibur Batman | — | 172625 | `71344-the-lego-batman-movie-fun-pack.png` | ✓ |
-| 71346 | The Powerpuff Girls Team Pack | Team Pack | The Powerpuff Girls | Blossom, Bubbles | — | 172641 | `71346-the-powerpuff-girls-team-pack.png` | ✓ |
-| 71348 | Hermione Fun Pack | Fun Pack | Harry Potter | Hermione Granger | — | 172634 | `71348-hermione-fun-pack.png` | ✓ |
-| 71349 | Beetlejuice Fun Pack | Fun Pack | Beetlejuice | Betelgeuse | — | 172585 | `71349-beetlejuice-fun-pack.png` | ✓ |
+| Set number | Pack | Pack type | Franchise | Minifigures | Platform | Image filename | Image present |
+|---|---|---|---|---|---|---|---|
+| 71170 | LEGO Dimensions Starter Pack: PS3 | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | PlayStation 3 | `71170-lego-dimensions-starter-pack-ps3.png` | ✓ |
+| 71171 | LEGO Dimensions Starter Pack: PS4 | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | PlayStation 4 | `71171-lego-dimensions-starter-pack-ps4.png` | ✓ |
+| 71172 | LEGO Dimensions Starter Pack: Xbox One | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | Xbox One | `71172-lego-dimensions-starter-pack-xbox-one.png` | ✓ |
+| 71173 | LEGO Dimensions Starter Pack: Xbox 360 | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | Xbox 360 | `71173-lego-dimensions-starter-pack-xbox-360.png` | ✓ |
+| 71174 | LEGO Dimensions Starter Pack: Wii U | Starter Pack | DC Comics, The LEGO Movie, The Lord of the Rings | Batman, Wyldstyle, Gandalf | Wii U | `71174-lego-dimensions-starter-pack-wii-u.png` | ✓ |
+| 71201 | Back to the Future Level Pack | Level Pack | Back to the Future | Marty McFly | — | `71201-back-to-the-future-level-pack.png` | ✓ |
+| 71202 | Simpsons Level Pack | Level Pack | The Simpsons | Homer | — | `71202-simpsons-level-pack.png` | ✓ |
+| 71203 | Portal 2 Level Pack | Level Pack | Portal 2 | Chell | — | `71203-portal-2-level-pack.png` | ✓ |
+| 71204 | Doctor Who Level Pack | Level Pack | Doctor Who | Twelfth Doctor | — | `71204-doctor-who-level-pack.png` | ✓ |
+| 71205 | Jurassic World Team Pack | Team Pack | Jurassic World | Owen Grady, ACU | — | `71205-jurassic-world-team-pack.png` | ✓ |
+| 71206 | Scooby-Doo Team Pack | Team Pack | Scooby-Doo | Shaggy, Scooby-Doo | — | `71206-scooby-doo-team-pack.png` | ✓ |
+| 71207 | Ninjago Team Pack | Team Pack | Ninjago | Kai, Cole | — | `71207-ninjago-team-pack.png` | ✓ |
+| 71209 | DC Wonder Woman Fun Pack | Fun Pack | DC Comics | Wonder Woman | — | `71209-dc-wonder-woman-fun-pack.png` | ✓ |
+| 71210 | DC Cyborg Fun Pack | Fun Pack | DC Comics | Cyborg | — | `71210-dc-cyborg-fun-pack.png` | ✓ |
+| 71211 | Simpsons Bart Fun Pack | Fun Pack | The Simpsons | Bart | — | `71211-simpsons-bart-fun-pack.png` | ✓ |
+| 71212 | LEGO Movie Emmet Fun Pack | Fun Pack | The LEGO Movie | Emmet | — | `71212-lego-movie-emmet-fun-pack.png` | ✓ |
+| 71213 | LEGO Movie Bad Cop Fun Pack | Fun Pack | The LEGO Movie | Bad Cop | — | `71213-lego-movie-bad-cop-fun-pack.png` | ✓ |
+| 71214 | LEGO Movie Benny Fun Pack | Fun Pack | The LEGO Movie | Benny | — | `71214-lego-movie-benny-fun-pack.png` | ✓ |
+| 71215 | Ninjago Jay Fun Pack | Fun Pack | Ninjago | Jay | — | `71215-ninjago-jay-fun-pack.png` | ✓ |
+| 71216 | Ninjago Nya Fun Pack | Fun Pack | Ninjago | Nya | — | `71216-ninjago-nya-fun-pack.png` | ✓ |
+| 71217 | Ninjago Zane Fun Pack | Fun Pack | Ninjago | Zane | — | `71217-ninjago-zane-fun-pack.png` | ✓ |
+| 71218 | Lord of the Rings Gollum Fun Pack | Fun Pack | The Lord of the Rings | Gollum | — | `71218-lord-of-the-rings-gollum-fun-pack.png` | ✓ |
+| 71219 | Lord of the Rings Legolas Fun Pack | Fun Pack | The Lord of the Rings | Legolas | — | `71219-lord-of-the-rings-legolas-fun-pack.png` | ✓ |
+| 71220 | Lord of the Rings Gimli Fun Pack | Fun Pack | The Lord of the Rings | Gimli | — | `71220-lord-of-the-rings-gimli-fun-pack.png` | ✓ |
+| 71221 | Wizard of Oz Wicked Witch Fun Pack | Fun Pack | The Wizard of Oz | Wicked Witch | — | `71221-wizard-of-oz-wicked-witch-fun-pack.png` | ✓ |
+| 71222 | Legends of Chima Laval Fun Pack | Fun Pack | Legends of Chima | Laval | — | `71222-legends-of-chima-laval-fun-pack.png` | ✓ |
+| 71223 | Legends of Chima Cragger Fun Pack | Fun Pack | Legends of Chima | Cragger | — | `71223-legends-of-chima-cragger-fun-pack.png` | ✓ |
+| 71227 | Simpsons Krusty Fun Pack | Fun Pack | The Simpsons | Krusty | — | `71227-simpsons-krusty-fun-pack.png` | ✓ |
+| 71228 | Ghostbusters Level Pack | Level Pack | Ghostbusters | Peter Venkman | — | `71228-ghostbusters-level-pack.png` | ✓ |
+| 71229 | DC Comics Team Pack | Team Pack | DC Comics | The Joker, Harley Quinn | — | `71229-dc-comics-team-pack.png` | ✓ |
+| 71230 | Back to the Future Doc Brown Fun Pack | Fun Pack | Back to the Future | Doc Brown | — | `71230-back-to-the-future-doc-brown-fun-pack.png` | ✓ |
+| 71231 | LEGO Movie Unikitty Fun Pack | Fun Pack | The LEGO Movie | Unikitty | — | `71231-lego-movie-unikitty-fun-pack.png` | ✓ |
+| 71232 | Legends of Chima Eris Fun Pack | Fun Pack | Legends of Chima | Eris | — | `71232-legends-of-chima-eris-fun-pack.png` | ✓ |
+| 71233 | Ghostbusters Stay Puft Fun Pack | Fun Pack | Ghostbusters | Stay Puft | — | `71233-ghostbusters-stay-puft-fun-pack.png` | ✓ |
+| 71234 | Ninjago Sensei Wu Fun Pack | Fun Pack | Ninjago | Sensei Wu | — | `71234-ninjago-sensei-wu-fun-pack.png` | ✓ |
+| 71235 | Midway Arcade Level Pack | Level Pack | Midway Arcade | Gamer Kid | — | `71235-midway-arcade-level-pack.png` | ✓ |
+| 71236 | DC Superman Fun Pack | Fun Pack | DC Comics | Superman | — | `71236-dc-superman-fun-pack.png` | ✓ |
+| 71237 | DC Aquaman Fun Pack | Fun Pack | DC Comics | Aquaman | — | `71237-dc-aquaman-fun-pack.png` | ✓ |
+| 71238 | Doctor Who Cyberman Fun Pack | Fun Pack | Doctor Who | Cyberman | — | `71238-doctor-who-cyberman-fun-pack.png` | ✓ |
+| 71239 | Ninjago Lloyd Fun Pack | Fun Pack | Ninjago | Lloyd Garmadon | — | `71239-ninjago-lloyd-fun-pack.png` | ✓ |
+| 71240 | DC Bane Fun Pack | Fun Pack | DC Comics | Bane | — | `71240-dc-bane-fun-pack.png` | ✓ |
+| 71241 | Ghostbusters Slimer Fun Pack | Fun Pack | Ghostbusters | Slimer | — | `71241-ghostbusters-slimer-fun-pack.png` | ✓ |
+| 71242 | Ghostbusters (2016) Story Pack | Story Pack | Ghostbusters (2016) | Abby Yates | — | `71242-ghostbusters-2016-story-pack.png` | ✓ |
+| 71244 | Sonic the Hedgehog Level Pack | Level Pack | Sonic the Hedgehog | Sonic the Hedgehog | — | `71244-sonic-the-hedgehog-level-pack.png` | ✓ |
+| 71245 | Adventure Time Level Pack | Level Pack | Adventure Time | Finn the Human | — | `71245-adventure-time-level-pack.png` | ✓ |
+| 71246 | Adventure Time Team Pack | Team Pack | Adventure Time | Jake the Dog, Lumpy Space Princess | — | `71246-adventure-time-team-pack.png` | ✓ |
+| 71247 | Harry Potter Team Pack | Team Pack | Harry Potter | Harry Potter, Lord Voldemort | — | `71247-harry-potter-team-pack.png` | ✓ |
+| 71248 | Mission Impossible Level Pack | Level Pack | Mission: Impossible | Ethan Hunt | — | `71248-mission-impossible-level-pack.png` | ✓ |
+| 71251 | The A-Team B.A. Baracus Fun Pack | Fun Pack | The A-Team | B.A. Baracus | — | `71251-the-a-team-b-a-baracus-fun-pack.png` | ✓ |
+| 71253 | Fantastic Beasts and Where to Find Them Story Pack | Story Pack | Fantastic Beasts | Newt Scamander | — | `71253-fantastic-beasts-and-where-to-find-them-story-pack.png` | ✓ |
+| 71255 | Teen Titans Go! Team Pack | Team Pack | Teen Titans Go! | Beast Boy, Raven | — | `71255-teen-titans-go-team-pack.png` | ✓ |
+| 71256 | Gremlins Team Pack | Team Pack | Gremlins | Gizmo, Stripe | — | `71256-gremlins-team-pack.png` | ✓ |
+| 71257 | Tina Goldstein Fun Pack | Fun Pack | Fantastic Beasts | Tina Goldstein | — | `71257-tina-goldstein-fun-pack.png` | ✓ |
+| 71258 | E.T. The Extra-Terrestrial Fun Pack | Fun Pack | E.T. the Extra-Terrestrial | E.T. | — | `71258-e-t-the-extra-terrestrial-fun-pack.png` | ✓ |
+| 71264 | The LEGO Batman Movie Story Pack | Story Pack | The LEGO Batman Movie | Batgirl, Robin | — | `71264-the-lego-batman-movie-story-pack.png` | ✓ |
+| 71266 | LEGO City: Undercover Chase McCain Fun Pack | Fun Pack | LEGO City Undercover | Chase McCain | — | `71266-lego-city-undercover-chase-mccain-fun-pack.png` | ✓ |
+| 71267 | The Goonies Level Pack | Level Pack | The Goonies | Sloth | — | `71267-the-goonies-level-pack.png` | ✓ |
+| 71285 | Adventure Time Marceline Fun Pack | Fun Pack | Adventure Time | Marceline the Vampire Queen | — | `71285-adventure-time-marceline-fun-pack.png` | ✓ |
+| 71286 | Knight Rider Michael Knight Fun Pack | Fun Pack | Knight Rider | Michael Knight | — | `71286-knight-rider-michael-knight-fun-pack.png` | ✓ |
+| 71287 | Starfire Fun Pack | Fun Pack | Teen Titans Go! | Starfire | — | `71287-starfire-fun-pack.png` | ✓ |
+| 71340 | DC Supergirl Polybag | Polybag / Promo | DC Comics | Supergirl | — | `71340-dc-supergirl-polybag.png` | ✓ |
+| 71342 | DC Green Arrow Polybag | Polybag / Promo | DC Comics | Green Arrow | — | `71342-dc-green-arrow-polybag.png` | ✓ |
+| 71343 | The Powerpuff Girls Buttercup Fun Pack | Fun Pack | The Powerpuff Girls | Buttercup | — | `71343-the-powerpuff-girls-buttercup-fun-pack.png` | ✓ |
+| 71344 | The LEGO Batman Movie Fun Pack | Fun Pack | The LEGO Batman Movie | Excalibur Batman | — | `71344-the-lego-batman-movie-fun-pack.png` | ✓ |
+| 71346 | The Powerpuff Girls Team Pack | Team Pack | The Powerpuff Girls | Blossom, Bubbles | — | `71346-the-powerpuff-girls-team-pack.png` | ✓ |
+| 71348 | Hermione Fun Pack | Fun Pack | Harry Potter | Hermione Granger | — | `71348-hermione-fun-pack.png` | ✓ |
+| 71349 | Beetlejuice Fun Pack | Fun Pack | Beetlejuice | Betelgeuse | — | `71349-beetlejuice-fun-pack.png` | ✓ |
