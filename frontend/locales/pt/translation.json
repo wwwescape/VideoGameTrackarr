@@ -55,6 +55,7 @@
     "platforms": "Plataformas",
     "toysToLife": "Toys to Life",
     "legoDimensions": "LEGO Dimensions",
+    "disneyInfinity": "Disney Infinity",
     "hardware": "Hardware",
     "addDevice": "Adicionar Dispositivo",
     "addAccessory": "Adicionar Acessório",
@@ -1930,6 +1931,7 @@
     "statusWishlist": "Na lista de desejos",
     "statusNotOwned": "Não tem",
     "filterPackType": "Tipo de pack",
+    "filterGame": "Jogo",
     "allPacks": "Todos os packs",
     "packTypes": {
       "starterPack": "Pack inicial",
@@ -1937,7 +1939,19 @@
       "teamPack": "Pack de equipe",
       "funPack": "Fun Pack",
       "storyPack": "Pack de história",
-      "polybag": "Polybag / Promoção"
+      "polybag": "Polybag / Promoção",
+      "playSetPack": "Pack de Play Set",
+      "toyBoxPack": "Pack de Toy Box",
+      "figurePack": "Pack de figuras",
+      "powerDiscPack": "Pack de Power Discs",
+      "playSet": "Play Set",
+      "toyBoxGame": "Jogo de Toy Box",
+      "figure": "Figura",
+      "crystalFigure": "Figura de cristal",
+      "lightFxFigure": "Figura Light FX",
+      "powerDiscRound": "Power Disc (redondo)",
+      "powerDiscHexagonal": "Power Disc (hexagonal)",
+      "exclusivePromo": "Exclusivo / Promoção"
     },
     "linesPage": {
       "emptyMessage": "Ainda não há linhas de Toys to Life.",
@@ -1949,7 +1963,7 @@
     "linePage": {
       "emptyMessage": "Ainda não há packs nesta linha.",
       "searchLabel": "Pesquisar packs",
-      "searchPlaceholder": "Nome, número do set ou minifigura"
+      "searchPlaceholder": "Nome, número do set ou figura"
     },
     "pack": {
       "toyOf": "Toy to Life de {{name}}",
@@ -1959,6 +1973,8 @@
       "packTypeLabel": "Tipo de pack",
       "franchiseLabel": "Franquia",
       "minifiguresLabel": "Minifiguras",
+      "contentsLabel": "Conteúdo",
+      "modelNumberLabel": "Número do modelo",
       "platformLabel": "Plataforma"
     },
     "collection": {
@@ -1980,6 +1996,9 @@
       "movedToast": "Movido para a sua {{phrase}}",
       "removedToast": "Removido da sua {{phrase}}",
       "saveErrorToast": "Não foi possível salvar. Tente novamente."
+    },
+    "notices": {
+      "disneyInfinity": "Disney Infinity e seus personagens são marcas registradas da Disney. Este aplicativo não é afiliado à Disney nem endossado por ela."
     }
   },
   "hardware": {

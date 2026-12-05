@@ -20,6 +20,7 @@ from app.schemas.toys_to_life import (
     copy_from_orm,
     item_detail_from_orm,
     item_summary_from_orm,
+    line_games_from,
     note_from_orm,
     parent_game_from,
 )
@@ -34,7 +35,8 @@ def list_lines(db: Session = Depends(get_db)) -> list[ToysToLifeLineResponse]:
         ToysToLifeLineResponse(
             slug=line.slug,
             name=line.name,
-            parent_game=parent_game_from(line, game),
+            parent_game=parent_game_from(line.games[0], game),
+            games=line_games_from(line),
             pack_count=packs,
             owned_count=owned,
             wishlist_count=wishlist,
@@ -63,7 +65,7 @@ def get_item(line: str, set_number: str, db: Session = Depends(get_db)) -> ToysT
 
 @router.get("/games/{game_id}", response_model=ToysToLifeGameSection | None)
 def get_game_section(game_id: int, db: Session = Depends(get_db)) -> ToysToLifeGameSection | None:
-    """The game page's Toys to Life section; null for a game that isn't a line's base game."""
+    """The game page's Toys to Life section; null for a game no Toys-to-Life line names."""
     section = toys_to_life_service.get_game_section(db, game_id)
     if section is None:
         return None

@@ -2,14 +2,43 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class ToysToLifeGame:
+    """One game a line's toys work with. `igdb_ids[0]` is the one items name in the CSV's
+    "Game IGDB ID" column; any others are IGDB's other entries for the same game (a second
+    listing, a handheld spin-off that takes the same toys), so the game page shows its toys
+    whichever of them you imported."""
+
+    name: str
+    igdb_ids: tuple[int, ...]
+
+    @property
+    def igdb_id(self) -> int:
+        return self.igdb_ids[0]
+
+
+@dataclass(frozen=True)
 class ToysToLifeLine:
     slug: str
     name: str
-    # The game the line's packs extend — what a pack's "Toy to Life of" chip points at, and
-    # whose game page lists the line's packs instead of IGDB's add-on rows for them.
-    parent_igdb_id: int
+    # The games the line's toys work with, oldest first. The first is the line's own game,
+    # shown on its card. A toy's "Toy to Life of" chip points at its game, and that game's
+    # page lists the line's toys for it instead of IGDB's add-on rows for them.
+    games: tuple[ToysToLifeGame, ...]
     # Seed file under docs/data/toys_to_life/.
     csv_filename: str
+
+    @property
+    def parent_igdb_id(self) -> int:
+        return self.games[0].igdb_id
+
+    def game_for(self, game_igdb_id: int | None) -> ToysToLifeGame:
+        """The game a toy belongs to: the one its game IGDB id names, else the line's first
+        (LEGO Dimensions' packs name none, there's only the one game)."""
+        return next((game for game in self.games if game_igdb_id in game.igdb_ids), self.games[0])
+
+    @property
+    def igdb_ids(self) -> set[int]:
+        return {igdb_id for game in self.games for igdb_id in game.igdb_ids}
 
 
 # Every Toys-to-Life line the app tracks, in nav order. Adding one is a new CSV, an entry
@@ -18,8 +47,20 @@ LINES: tuple[ToysToLifeLine, ...] = (
     ToysToLifeLine(
         slug="lego-dimensions",
         name="LEGO Dimensions",
-        parent_igdb_id=11077,
+        games=(ToysToLifeGame("LEGO Dimensions", (11077,)),),
         csv_filename="LEGO_Dimensions_Packs.csv",
+    ),
+    ToysToLifeLine(
+        slug="disney-infinity",
+        name="Disney Infinity",
+        games=(
+            # 44013 is the 3DS's Disney Infinity: Toy Box Challenge, which takes the 1.0 figures.
+            ToysToLifeGame("Disney Infinity", (2926, 44013)),
+            # IGDB lists 2.0 twice: "Disney Infinity: 2.0" and "...2.0: Marvel Super Heroes".
+            ToysToLifeGame("Disney Infinity: 2.0", (47764, 17818)),
+            ToysToLifeGame("Disney Infinity 3.0", (11083,)),
+        ),
+        csv_filename="Disney_Infinity.csv",
     ),
 )
 
@@ -30,5 +71,12 @@ def get_line(slug: str) -> ToysToLifeLine | None:
     return _BY_SLUG.get(slug)
 
 
-def line_for_parent_igdb_id(igdb_id: int | None) -> ToysToLifeLine | None:
-    return next((line for line in LINES if line.parent_igdb_id == igdb_id), None) if igdb_id else None
+def line_for_game_igdb_id(igdb_id: int | None) -> tuple[ToysToLifeLine, ToysToLifeGame] | None:
+    """The line and game a game page belongs to, by any of the game's IGDB ids."""
+    if not igdb_id:
+        return None
+    for line in LINES:
+        for game in line.games:
+            if igdb_id in game.igdb_ids:
+                return line, game
+    return None

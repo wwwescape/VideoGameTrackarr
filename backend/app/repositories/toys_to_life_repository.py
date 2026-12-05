@@ -39,6 +39,7 @@ def list_items(
                 ToysToLifeItem.set_number.ilike(pattern),
                 ToysToLifeItem.franchise.ilike(pattern),
                 ToysToLifeItem.minifigures.ilike(pattern),
+                ToysToLifeItem.model_number.ilike(pattern),
             )
         )
     if pack_types:

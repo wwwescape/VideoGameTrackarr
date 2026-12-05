@@ -55,6 +55,7 @@
     "platforms": "Platforms",
     "toysToLife": "Toys to Life",
     "legoDimensions": "LEGO Dimensions",
+    "disneyInfinity": "Disney Infinity",
     "hardware": "Hardware",
     "addDevice": "Add Device",
     "addAccessory": "Add Accessory",
@@ -1930,6 +1931,7 @@
     "statusWishlist": "Wishlisted",
     "statusNotOwned": "Not owned",
     "filterPackType": "Pack type",
+    "filterGame": "Game",
     "allPacks": "All packs",
     "packTypes": {
       "starterPack": "Starter Pack",
@@ -1937,7 +1939,19 @@
       "teamPack": "Team Pack",
       "funPack": "Fun Pack",
       "storyPack": "Story Pack",
-      "polybag": "Polybag / Promo"
+      "polybag": "Polybag / Promo",
+      "playSetPack": "Play Set Pack",
+      "toyBoxPack": "Toy Box Pack",
+      "figurePack": "Figure Pack",
+      "powerDiscPack": "Power Disc Pack",
+      "playSet": "Play Set",
+      "toyBoxGame": "Toy Box Game",
+      "figure": "Figure",
+      "crystalFigure": "Crystal Figure",
+      "lightFxFigure": "Light FX Figure",
+      "powerDiscRound": "Power Disc (Round)",
+      "powerDiscHexagonal": "Power Disc (Hexagonal)",
+      "exclusivePromo": "Exclusive / Promo"
     },
     "linesPage": {
       "emptyMessage": "No Toys to Life lines yet.",
@@ -1949,7 +1963,7 @@
     "linePage": {
       "emptyMessage": "No packs in this line yet.",
       "searchLabel": "Search packs",
-      "searchPlaceholder": "Name, set number or minifigure"
+      "searchPlaceholder": "Name, set number or figure"
     },
     "pack": {
       "toyOf": "Toy to Life of {{name}}",
@@ -1959,6 +1973,8 @@
       "packTypeLabel": "Pack type",
       "franchiseLabel": "Franchise",
       "minifiguresLabel": "Minifigures",
+      "contentsLabel": "Contents",
+      "modelNumberLabel": "Model number",
       "platformLabel": "Platform"
     },
     "collection": {
@@ -1980,6 +1996,9 @@
       "movedToast": "Moved to your {{phrase}}",
       "removedToast": "Removed from your {{phrase}}",
       "saveErrorToast": "Couldn't save that. Please try again."
+    },
+    "notices": {
+      "disneyInfinity": "Disney Infinity and its characters are trademarks of Disney. This app is not affiliated with or endorsed by Disney."
     }
   },
   "hardware": {

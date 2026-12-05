@@ -5,17 +5,23 @@ from app.models.library import LibraryStatus, Tag
 from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeNote
 from app.repositories import game_repository, tag_repository, toys_to_life_repository
 from app.services.exceptions import NotFoundError
-from app.services.toys_to_life_lines import LINES, ToysToLifeLine, get_line, line_for_parent_igdb_id
+from app.services.toys_to_life_lines import LINES, ToysToLifeGame, ToysToLifeLine, get_line, line_for_game_igdb_id
 
 
 def list_lines(db: Session) -> list[tuple[ToysToLifeLine, Game | None, tuple[int, int, int]]]:
-    """Every line with its parent game (when it's in your library) and its
+    """Every line with its first game (when it's in your library) and its
     (packs, owned, wishlisted) counts."""
     counts = toys_to_life_repository.line_counts(db)
-    return [
-        (line, game_repository.get_game_by_igdb_id(db, line.parent_igdb_id), counts.get(line.slug, (0, 0, 0)))
-        for line in LINES
-    ]
+    return [(line, library_game(db, line.games[0]), counts.get(line.slug, (0, 0, 0))) for line in LINES]
+
+
+def library_game(db: Session, game: ToysToLifeGame) -> Game | None:
+    """The game in your library under any of its IGDB ids, else None."""
+    for igdb_id in game.igdb_ids:
+        found = game_repository.get_game_by_igdb_id(db, igdb_id)
+        if found is not None:
+            return found
+    return None
 
 
 def list_items(
@@ -33,29 +39,36 @@ def list_items(
 def get_item_detail(
     db: Session, line_slug: str, set_number: str
 ) -> tuple[ToysToLifeItem, ToysToLifeLine, Game | None, list[Tag]]:
+    """The pack, its line, its game when that's in your library (the "Toy to Life of" chip),
+    and its tags."""
     line = require_line(line_slug)
     item = toys_to_life_repository.get_item_by_set_number(db, line.slug, set_number)
     if item is None:
         raise NotFoundError(f"{line.name} pack {set_number} not found")
-    parent = game_repository.get_game_by_igdb_id(db, line.parent_igdb_id)
+    parent = library_game(db, line.game_for(item.game_igdb_id))
     return item, line, parent, tag_repository.list_tags_for_toy(db, item.id)
 
 
 def get_game_section(db: Session, game_id: int) -> tuple[ToysToLifeLine, list[ToysToLifeItem]] | None:
-    """The game page's Toys to Life section: the packs of the line this game is the base of
-    (None for any other game). Starter kits are per platform, so only the ones for platforms
-    you own the game on are in it; the line's own page lists them all."""
+    """The game page's Toys to Life section: the line's packs for this game (None for a game
+    no line names). A line with several games (Disney Infinity 1.0, 2.0, 3.0) shows each
+    game only its own toys. Starter kits are per platform, so only the ones for platforms you
+    own the game on are in it; the line's own page lists them all."""
     game = game_repository.get_game(db, game_id)
     if game is None:
         raise NotFoundError(f"Game {game_id} not found")
-    line = line_for_parent_igdb_id(game.game.igdb_id)
-    if line is None:
+    found = line_for_game_igdb_id(game.game.igdb_id)
+    if found is None:
         return None
+    line, line_game = found
     platforms = toys_to_life_repository.owned_platform_igdb_ids(db, game_id)
     items = [
         item
         for item in toys_to_life_repository.list_items(db, line.slug)
-        if item.platform_igdb_id is None or item.platform_igdb_id in platforms
+        if line.game_for(item.game_igdb_id) == line_game
+        # A starter kit IGDB knows no platform id for (Disney Infinity's Apple TV one) is never
+        # one you own the game on.
+        and (item.platform_name is None or item.platform_igdb_id in platforms)
     ]
     return line, items
 

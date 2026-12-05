@@ -67,8 +67,16 @@ def adopt_library_state(db: Session) -> AdoptionResult:
     result = AdoptionResult()
     items = db.scalars(select(ToysToLifeItem).options(joinedload(ToysToLifeItem.copies))).unique().all()
     packs = {item.igdb_id: item for item in items if item.platform_igdb_id is None and item.igdb_id is not None}
-    starter_kits = {(item.igdb_id, item.platform_igdb_id): item for item in items if item.platform_igdb_id is not None}
-    line_games = {line.parent_igdb_id for line in LINES}
+    # A game can have more than one starter kit per platform (Disney Infinity 2.0's Marvel and
+    # Toy Box ones); owning the game gives the first, its main one, by set number.
+    starter_kits: dict[tuple[int | None, int | None], ToysToLifeItem] = {}
+    for item in sorted(items, key=lambda item: (item.line, item.set_number)):
+        if item.platform_igdb_id is not None:
+            starter_kits.setdefault((item.igdb_id, item.platform_igdb_id), item)
+    line_games = {igdb_id for line in LINES for igdb_id in line.igdb_ids}
+    # A game imported under another of its IGDB ids (Disney Infinity 2.0 is listed twice)
+    # gives the same kits as its first id.
+    first_id = {igdb_id: game.igdb_id for line in LINES for game in line.games for igdb_id in game.igdb_ids}
 
     for game in db.scalars(select(Game).where(Game.igdb_id.in_(packs.keys() - line_games))):
         pack = packs[game.igdb_id]
@@ -118,7 +126,9 @@ def adopt_library_state(db: Session) -> AdoptionResult:
     ).all()
     given: set[int] = set()
     for game_igdb_id, platform_igdb_id, status in base_copies:
-        kit = starter_kits.get((game_igdb_id, platform_igdb_id))
+        kit = starter_kits.get((game_igdb_id, platform_igdb_id)) or starter_kits.get(
+            (first_id.get(game_igdb_id), platform_igdb_id)
+        )
         if kit is None or kit.copies or kit.id in given:
             continue
         db.add(ToysToLifeCopy(item_id=kit.id, status=status))

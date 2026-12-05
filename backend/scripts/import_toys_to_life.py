@@ -45,7 +45,8 @@ def parse_csv(path: Path) -> list[dict]:
                 "name": row["Name"].strip(),
                 "pack_type": row["Pack Type"].strip(),
                 "franchise": _text(row["Franchise"]),
-                "minifigures": _text(row["Minifigures"]),
+                # LEGO Dimensions' CSV says Minifigures, Disney Infinity's Contents.
+                "minifigures": _text(row.get("Contents", row.get("Minifigures"))),
                 "platform_name": _text(row["Platform"]),
                 "platform_igdb_id": _int(row["Platform IGDB ID"]),
                 "release_date_na": _text(row["Release Date (North America)"]),
@@ -55,6 +56,9 @@ def parse_csv(path: Path) -> list[dict]:
                 "igdb_url": _text(row["IGDB URL"]),
                 "summary": _text(row["Summary"]),
                 "manual_url": document_files.reference_manual_url(row.get("Manual URL"), row["Set Number"].strip()),
+                # Only lines with several games (Disney Infinity) have these two columns.
+                "game_igdb_id": _int(row.get("Game IGDB ID")),
+                "model_number": _text(row.get("Model Number")),
             }
             for row in csv.DictReader(csv_file)
             if (row.get("Set Number") or "").strip()
