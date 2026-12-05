@@ -324,3 +324,73 @@ def test_adding_library_item_does_not_create_game_progress(auth_client, db_sessi
     auth_client.post(f"/api/games/{seed_game.id}/library", json={"status": "owned"})
 
     assert db_session.query(GameProgress).filter_by(game_id=seed_game.id).count() == 0
+
+
+def test_add_library_item_defaults_copy_fields_to_none(auth_client, seed_game):
+    body = auth_client.post(f"/api/games/{seed_game.id}/library", json={"status": "owned"}).json()
+
+    assert (body["purchasedFrom"], body["productCode"], body["location"]) == (None, None, None)
+
+
+def test_add_library_item_with_copy_fields(auth_client, seed_game):
+    response = auth_client.post(
+        f"/api/games/{seed_game.id}/library",
+        json={
+            "status": "owned",
+            "format": "physical",
+            "purchasedFrom": "Humble Bundle",
+            "productCode": "BLES-01234",
+            "location": "Shelf B",
+        },
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert (body["purchasedFrom"], body["productCode"], body["location"]) == ("Humble Bundle", "BLES-01234", "Shelf B")
+
+
+def test_copy_fields_are_trimmed_and_blank_is_stored_as_none(auth_client, db_session, seed_game):
+    from app.models.library import LibraryItem
+
+    created = auth_client.post(
+        f"/api/games/{seed_game.id}/library",
+        json={"status": "owned", "purchasedFrom": "  GAME  ", "productCode": "   ", "location": ""},
+    ).json()
+
+    assert (created["purchasedFrom"], created["productCode"], created["location"]) == ("GAME", None, None)
+    item = db_session.get(LibraryItem, created["id"])
+    assert (item.purchased_from, item.product_code, item.location) == ("GAME", None, None)
+
+
+def test_update_library_item_sets_and_clears_copy_fields(auth_client, seed_game):
+    created = auth_client.post(
+        f"/api/games/{seed_game.id}/library",
+        json={"status": "owned", "purchasedFrom": "eBay", "productCode": "SLES-50330", "location": "Box 3"},
+    ).json()
+
+    response = auth_client.put(f"/api/library/{created['id']}", json={"location": "Shelf A", "productCode": ""})
+
+    assert response.status_code == 200
+    body = response.json()
+    # Only what was sent changes; a blank value clears the field.
+    assert (body["purchasedFrom"], body["productCode"], body["location"]) == ("eBay", None, "Shelf A")
+
+
+def test_copy_fields_are_kept_when_a_copy_flips_to_wishlist(auth_client, seed_game):
+    created = auth_client.post(
+        f"/api/games/{seed_game.id}/library",
+        json={"status": "owned", "purchasedFrom": "GOG", "location": "Shelf C"},
+    ).json()
+
+    body = auth_client.put(f"/api/library/{created['id']}", json={"status": "wishlist"}).json()
+
+    assert (body["status"], body["purchasedFrom"], body["location"]) == ("wishlist", "GOG", "Shelf C")
+
+
+def test_copy_fields_reject_values_longer_than_their_columns(auth_client, seed_game):
+    url = f"/api/games/{seed_game.id}/library"
+
+    assert auth_client.post(url, json={"status": "owned", "purchasedFrom": "x" * 101}).status_code == 422
+    assert auth_client.post(url, json={"status": "owned", "productCode": "x" * 65}).status_code == 422
+    assert auth_client.post(url, json={"status": "owned", "location": "x" * 256}).status_code == 422
+    assert auth_client.post(url, json={"status": "owned", "location": "x" * 255}).status_code == 201

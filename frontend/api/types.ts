@@ -838,6 +838,11 @@ export interface LibraryItem {
   // How many discs, floppy disks or cassettes; only set for those contents.
   mediaCount: number | null;
   formatOther: string | null;
+  // Where it was bought, its product/serial code and where it's kept — owned copies only in
+  // the form, but kept when a copy flips to wishlist.
+  purchasedFrom: string | null;
+  productCode: string | null;
+  location: string | null;
   isOnSale: boolean;
   salePriceAmount: number | null;
   salePriceCurrency: string | null;
@@ -953,6 +958,9 @@ export interface LibraryItemInput {
   physicalContents?: PhysicalContents | null;
   mediaCount?: number | null;
   formatOther?: string | null;
+  purchasedFrom?: string | null;
+  productCode?: string | null;
+  location?: string | null;
 }
 
 // Step 3 of BulkAddDialog — a deliberate subset of LibraryItemInput (just Ownership/

@@ -594,3 +594,16 @@ def test_restoring_a_current_backup_leaves_addon_rows_alone(db_session, lego_dim
 
     assert _status(db_session, "71203") is None
     assert db_session.query(LibraryItem).count() == 6
+
+
+def test_adoption_note_keeps_a_copys_purchased_from_product_code_and_location():
+    from app.services.toys_to_life_adoption import copy_notes
+
+    copy = LibraryItem(
+        status=LibraryStatus.OWNED, purchased_from="eBay", product_code="BLES-02200", location="Shelf B", notes="Boxed"
+    )
+
+    assert copy_notes("LEGO Dimensions: Portal 2", copy, "PlayStation 3", None) == (
+        "Moved from the add-on “LEGO Dimensions: Portal 2”: PlayStation 3 · Purchased from eBay"
+        " · Product code BLES-02200 · Location Shelf B\nBoxed"
+    )

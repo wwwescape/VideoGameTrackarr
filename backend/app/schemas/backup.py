@@ -11,9 +11,10 @@ from app.schemas.base import CamelModel
 # 8 added the screensaver's What to show settings; 9 added a copy's Steelbook flag, physical
 # contents (e.g. code in the box, number of discs) and custom Other format text; 10 added manual
 # add-on links; 11 added a link's Included mark; 12 its pre-order bonus mark; 13 Manuals &
-# Documents on devices, accessories and Toys-to-Life packs, and the copy a game document is for.
+# Documents on devices, accessories and Toys-to-Life packs, and the copy a game document is for;
+# 14 a copy's Purchased from, Product code and Location.
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 13
+BACKUP_FORMAT_VERSION = 14
 
 
 class _BackupRow(BaseModel):
@@ -103,6 +104,10 @@ class BackupLibraryItem(_BackupRow):
     physical_contents: str | None = None
     media_count: int | None = None
     format_other: str | None = None
+    # Version 14+.
+    purchased_from: str | None = None
+    product_code: str | None = None
+    location: str | None = None
 
 
 class BackupGameProgress(_BackupRow):

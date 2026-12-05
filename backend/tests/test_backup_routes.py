@@ -62,7 +62,7 @@ def test_export_backup_contains_every_section(auth_client, db_session, seed_game
     # The backup file's internal keys are snake_case by design, not camelCase -
     # see schemas/backup.py's note on why this file format skips the API convention.
     body = response.json()
-    assert body["version"] == 13
+    assert body["version"] == 14
     assert len(body["games"]) == 1
     assert body["games"][0]["user_rating"] == 8
     assert body["game_progress"][0]["rating"] is None
@@ -370,3 +370,53 @@ def test_backup_round_trips_target_prices_ignored_lookups_and_settings(
     )
     assert user.game_filter_fields == [{"key": "format", "hidden": True}]
     assert user.saved_game_filters == [{"name": "Couch", "filters": {"localPlayersMin": 2}}]
+
+
+def test_backup_round_trips_a_copys_purchased_from_product_code_and_location(
+    auth_client, db_session, seed_game, seed_platform
+):
+    db_session.add(
+        LibraryItem(
+            game_id=seed_game.id,
+            platform_id=seed_platform.id,
+            status=LibraryStatus.OWNED,
+            purchased_from="Humble Bundle",
+            product_code="BLES-01234",
+            location="Shelf B",
+        )
+    )
+    db_session.commit()
+
+    body = auth_client.get("/api/export/backup").json()
+    row = body["library_items"][0]
+    assert (row["purchased_from"], row["product_code"], row["location"]) == ("Humble Bundle", "BLES-01234", "Shelf B")
+
+    db_session.query(LibraryItem).update({"purchased_from": None, "product_code": None, "location": None})
+    db_session.commit()
+
+    assert _upload_backup(auth_client, body).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    db_session.expire_all()
+    item = db_session.query(LibraryItem).one()
+    assert (item.purchased_from, item.product_code, item.location) == ("Humble Bundle", "BLES-01234", "Shelf B")
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_restore_of_a_backup_from_before_copy_fields_leaves_them_empty(auth_client, db_session):
+    payload = {
+        "version": 13,
+        "exported_at": "2026-12-01T00:00:00+00:00",
+        "games": [{"id": 100, "igdb_id": None, "name": "Old Backup Game", "category": "main_game"}],
+        "library_items": [{"id": 200, "game_id": 100, "status": "owned", "edition": "Standard"}],
+    }
+
+    assert _upload_backup(auth_client, payload).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    item = db_session.query(LibraryItem).filter_by(id=200).one()
+    assert item.edition == "Standard"
+    assert (item.purchased_from, item.product_code, item.location) == (None, None, None)
+    Path(result["result"]["safetySnapshotPath"]).unlink()

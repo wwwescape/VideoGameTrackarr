@@ -74,8 +74,19 @@ const formSchema = z.object({
     .optional(),
   mediaCount: z.number().int().min(1).max(99).optional(),
   formatOther: z.string().max(100).optional(),
+  // Owned copies only in the form; lengths match the library_items columns.
+  purchasedFrom: z.string().max(100).optional(),
+  productCode: z.string().max(64).optional(),
+  location: z.string().max(255).optional(),
   notes: z.string().optional(),
 });
+
+// The owned-only free-text fields shown after Price, in order, with their column lengths.
+const COPY_TEXT_FIELDS = [
+  { name: "purchasedFrom", labelKey: "purchasedFromLabel", helperKey: "purchasedFromHelperText", maxLength: 100 },
+  { name: "productCode", labelKey: "productCodeLabel", helperKey: "productCodeHelperText", maxLength: 64 },
+  { name: "location", labelKey: "locationLabel", helperKey: "locationHelperText", maxLength: 255 },
+] as const;
 
 export type LibraryItemFormValues = z.infer<typeof formSchema>;
 
@@ -417,6 +428,10 @@ const LibraryItemDialog = ({
         digitalStorefront: values.digitalStorefront || undefined,
         mediaCount: countedContents ? values.mediaCount : undefined,
         formatOther: values.formatOther?.trim() || undefined,
+        // Kept even while hidden (Wishlist), so switching back to Owned loses nothing.
+        purchasedFrom: values.purchasedFrom?.trim() || undefined,
+        productCode: values.productCode?.trim() || undefined,
+        location: values.location?.trim() || undefined,
       },
       changes
     );
@@ -904,6 +919,31 @@ const LibraryItemDialog = ({
             />
           </FormControl>
         ) : null}
+        {status === "owned"
+          ? COPY_TEXT_FIELDS.map(({ name, labelKey, helperKey, maxLength }) => (
+              <FormControl key={name} fullWidth sx={{ margin: "10px 0 20px 0" }}>
+                <Controller
+                  name={name}
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      fullWidth
+                      label={t(`dialogs.libraryItem.${labelKey}`)}
+                      error={Boolean(errors[name])}
+                      helperText={
+                        errors[name]
+                          ? t("dialogs.libraryItem.textTooLong", { max: maxLength })
+                          : t(`dialogs.libraryItem.${helperKey}`)
+                      }
+                      value={field.value ?? ""}
+                      onChange={(event) => field.onChange(event.target.value)}
+                      slotProps={{ htmlInput: { maxLength } }}
+                    />
+                  )}
+                />
+              </FormControl>
+            ))
+          : null}
         {status === "wishlist" && showTrackForSales ? (
           <FormControl fullWidth sx={{ margin: "10px 0 0 0" }}>
             <Controller

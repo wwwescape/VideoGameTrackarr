@@ -1,6 +1,7 @@
 from datetime import date
+from typing import Annotated
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field, StringConstraints
 from sqlalchemy.orm import object_session
 
 from app.models.itad import ItadPriceCache
@@ -58,6 +59,21 @@ def rom_summary_from_orm(rom: RomFile, ready_bios: frozenset[str] | None = None)
     )
 
 
+def _blank_to_none(value: object) -> object:
+    """Trims a text field; a blank one is stored as NULL (not set)."""
+    if isinstance(value, str):
+        return value.strip() or None
+    return value
+
+
+# Optional free-text copy fields (issue #71), trimmed, blank stored as NULL. Lengths match the
+# library_items columns; the limit sits on the str arm only, so a blank value trimmed to None
+# isn't length-checked.
+PurchasedFrom = Annotated[Annotated[str, StringConstraints(max_length=100)] | None, BeforeValidator(_blank_to_none)]
+ProductCode = Annotated[Annotated[str, StringConstraints(max_length=64)] | None, BeforeValidator(_blank_to_none)]
+CopyLocation = Annotated[Annotated[str, StringConstraints(max_length=255)] | None, BeforeValidator(_blank_to_none)]
+
+
 class LibraryItemResponse(CamelModel):
     id: int
     game_id: int
@@ -80,6 +96,9 @@ class LibraryItemResponse(CamelModel):
     physical_contents: PhysicalContents | None
     media_count: int | None
     format_other: str | None
+    purchased_from: str | None
+    product_code: str | None
+    location: str | None
     is_on_sale: bool
     sale_price_amount: float | None
     sale_price_currency: str | None
@@ -155,6 +174,9 @@ def library_item_from_orm(
         physical_contents=item.physical_contents,
         media_count=item.media_count,
         format_other=item.format_other,
+        purchased_from=item.purchased_from,
+        product_code=item.product_code,
+        location=item.location,
         is_on_sale=is_on_sale,
         sale_price_amount=sale_price_amount,
         sale_price_currency=sale_price_currency,
@@ -181,6 +203,9 @@ class LibraryItemCreateRequest(CamelModel):
     physical_contents: PhysicalContents | None = None
     media_count: int | None = Field(default=None, ge=1, le=99)
     format_other: str | None = Field(default=None, max_length=100)
+    purchased_from: PurchasedFrom = None
+    product_code: ProductCode = None
+    location: CopyLocation = None
 
 
 class LibraryItemUpdateRequest(CamelModel):
@@ -200,3 +225,6 @@ class LibraryItemUpdateRequest(CamelModel):
     physical_contents: PhysicalContents | None = None
     media_count: int | None = Field(default=None, ge=1, le=99)
     format_other: str | None = Field(default=None, max_length=100)
+    purchased_from: PurchasedFrom = None
+    product_code: ProductCode = None
+    location: CopyLocation = None

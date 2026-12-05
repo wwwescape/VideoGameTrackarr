@@ -216,6 +216,9 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 physical_contents=li.physical_contents.value if li.physical_contents else None,
                 media_count=li.media_count,
                 format_other=li.format_other,
+                purchased_from=li.purchased_from,
+                product_code=li.product_code,
+                location=li.location,
             )
             for li in db.scalars(select(LibraryItem))
         ],
@@ -920,6 +923,9 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 physical_contents=PhysicalContents(li.physical_contents) if li.physical_contents else None,
                 media_count=li.media_count,
                 format_other=li.format_other,
+                purchased_from=li.purchased_from,
+                product_code=li.product_code,
+                location=li.location,
             )
         )
     # platform_id is required now — a backup taken before per-platform Progress has no way

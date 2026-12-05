@@ -481,4 +481,79 @@ describe("LibraryItemDialog", () => {
 
     expect(screen.queryByText("Offline installers")).not.toBeInTheDocument();
   });
+
+  describe("Purchased from, Product code and Location", () => {
+    const baseProps = {
+      open: true,
+      title: "Update game in your collection",
+      platforms,
+      regions,
+      onClose: vi.fn(),
+      submitLabel: "Save",
+    };
+
+    it("shows the three fields for an owned copy, after Price", () => {
+      render(<LibraryItemDialog {...baseProps} status="owned" onSubmit={vi.fn()} />);
+
+      const labels = ["Purchase Price", "Purchased from", "Product code", "Location"];
+      const fields = labels.map((label) => screen.getByLabelText(label));
+      for (let i = 1; i < fields.length; i++) {
+        expect(fields[i - 1].compareDocumentPosition(fields[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      }
+      expect(screen.getByLabelText("Purchased from")).toHaveAttribute("maxlength", "100");
+      expect(screen.getByLabelText("Product code")).toHaveAttribute("maxlength", "64");
+      expect(screen.getByLabelText("Location")).toHaveAttribute("maxlength", "255");
+    });
+
+    it("hides them for a wishlist copy", () => {
+      render(<LibraryItemDialog {...baseProps} status="wishlist" onSubmit={vi.fn()} />);
+
+      expect(screen.queryByLabelText("Purchased from")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Product code")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Location")).not.toBeInTheDocument();
+    });
+
+    it("submits what was typed, trimmed, and leaves a blank one out", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(
+        <LibraryItemDialog
+          {...baseProps}
+          status="owned"
+          defaultValues={{ platformId: 2, format: "physical", productCode: "BLES-00001" }}
+          onSubmit={onSubmit}
+        />
+      );
+
+      await user.type(screen.getByLabelText("Purchased from"), " Humble Bundle ");
+      await user.clear(screen.getByLabelText("Product code"));
+      await user.type(screen.getByLabelText("Location"), "Shelf B");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ purchasedFrom: "Humble Bundle", productCode: undefined, location: "Shelf B" }),
+        noChanges
+      );
+    });
+
+    it("keeps a wishlist copy's saved values, though hidden", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(
+        <LibraryItemDialog
+          {...baseProps}
+          status="wishlist"
+          defaultValues={{ platformId: 2, format: "physical", purchasedFrom: "GAME", location: "Box 3" }}
+          onSubmit={onSubmit}
+        />
+      );
+
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ purchasedFrom: "GAME", location: "Box 3" }),
+        noChanges
+      );
+    });
+  });
 });

@@ -176,6 +176,9 @@ hardware).
 | price | float | |
 | acquired_at | date | |
 | notes | text | |
+| purchased_from | string(100), nullable | Where the copy was bought, e.g. Humble Bundle — separate from `digital_storefront` |
+| product_code | string(64), nullable | The copy's product or serial code, e.g. BLES-01234 |
+| location | string(255), nullable | Where the copy is kept, e.g. Shelf B |
 | created_at, updated_at | timestamp | |
 
 ### `game_progress`

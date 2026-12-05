@@ -181,6 +181,31 @@ const GameLibrarySection = ({
       : label;
   };
 
+  // "Humble Bundle · BLES-01234 · Shelf B": only what's set, each part named in a tooltip
+  // since a bare value can be ambiguous.
+  const renderCopyDetails = (item: LibraryItem) => {
+    const parts = [
+      { key: "purchasedFrom", value: item.purchasedFrom, label: t("games.library.purchasedFromLabel") },
+      { key: "productCode", value: item.productCode, label: t("games.library.productCodeLabel") },
+      { key: "location", value: item.location, label: t("games.library.locationLabel") },
+    ].filter((part) => part.value);
+    if (parts.length === 0) return null;
+    return (
+      <Box component="span" data-testid="copy-details" sx={{ display: "block" }}>
+        {parts.map((part, index) => (
+          <Fragment key={part.key}>
+            {index > 0 ? " · " : null}
+            <Tooltip title={part.label}>
+              <Box component="span" aria-label={`${part.label}: ${part.value}`}>
+                {part.value}
+              </Box>
+            </Tooltip>
+          </Fragment>
+        ))}
+      </Box>
+    );
+  };
+
   const romNames = (item: LibraryItem) =>
     item.roms.map((rom) => (rom.label ? `${rom.label} (${rom.originalFilename})` : rom.originalFilename)).join(", ");
 
@@ -310,6 +335,9 @@ const GameLibrarySection = ({
       physicalContents: formValues.physicalContents ?? null,
       mediaCount: formValues.mediaCount ?? null,
       formatOther: formValues.formatOther ?? null,
+      purchasedFrom: formValues.purchasedFrom ?? null,
+      productCode: formValues.productCode ?? null,
+      location: formValues.location ?? null,
     };
     let savedItem: LibraryItem;
     try {
@@ -442,6 +470,7 @@ const GameLibrarySection = ({
                         </Box>
                       ) : null}
                       {item.edition ? <Box component="span" sx={{ display: "block" }}>{item.edition}</Box> : null}
+                      {renderCopyDetails(item)}
                       {renderSaleLine(item)}
                     </>
                   }
@@ -508,6 +537,9 @@ const GameLibrarySection = ({
                   physicalContents: dialogItem.physicalContents ?? undefined,
                   mediaCount: dialogItem.mediaCount ?? undefined,
                   formatOther: dialogItem.formatOther ?? "",
+                  purchasedFrom: dialogItem.purchasedFrom ?? "",
+                  productCode: dialogItem.productCode ?? "",
+                  location: dialogItem.location ?? "",
                   notes: dialogItem.notes ?? "",
                 }
               : undefined

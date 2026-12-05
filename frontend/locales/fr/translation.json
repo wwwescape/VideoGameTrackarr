@@ -147,6 +147,13 @@
       "editionLabel": "Édition",
       "editionHelperText": "Facultatif, ex. « Édition Limitée »",
       "priceLabel": "Prix d'achat",
+      "purchasedFromLabel": "Acheté chez",
+      "purchasedFromHelperText": "Facultatif, ex. « Humble Bundle »",
+      "productCodeLabel": "Code produit",
+      "productCodeHelperText": "Facultatif, ex. « BLES-01234 », imprimé sur la tranche ou le disque",
+      "locationLabel": "Emplacement",
+      "locationHelperText": "Facultatif, ex. « Étagère B »",
+      "textTooLong": "{{max}} caractères maximum",
       "trackForSalesLabel": "Suivre les promotions",
       "targetPriceLabel": "Prix cible",
       "targetPriceHelperText": "Sera signalé sur la page En promotion dès que le prix descend à ce niveau ou en dessous.",
@@ -1275,6 +1282,9 @@
       "noImageAvailable": "Aucune image disponible"
     },
     "library": {
+      "purchasedFromLabel": "Acheté chez",
+      "productCodeLabel": "Code produit",
+      "locationLabel": "Emplacement",
       "formatPhysical": "Physique",
       "formatDigital": "Numérique",
       "formatIso": "ISO",

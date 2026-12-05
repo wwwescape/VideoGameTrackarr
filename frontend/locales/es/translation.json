@@ -147,6 +147,13 @@
       "editionLabel": "Edición",
       "editionHelperText": "Opcional, p. ej. \"Edición limitada\"",
       "priceLabel": "Precio de compra",
+      "purchasedFromLabel": "Comprado en",
+      "purchasedFromHelperText": "Opcional, p. ej. \"Humble Bundle\"",
+      "productCodeLabel": "Código de producto",
+      "productCodeHelperText": "Opcional, p. ej. \"BLES-01234\", impreso en el lomo o el disco",
+      "locationLabel": "Ubicación",
+      "locationHelperText": "Opcional, p. ej. \"Estante B\"",
+      "textTooLong": "Máximo {{max}} caracteres",
       "trackForSalesLabel": "Rastrear ofertas",
       "targetPriceLabel": "Precio objetivo",
       "targetPriceHelperText": "Se marcará en la página de Ofertas cuando el precio baje hasta este valor o menos.",
@@ -1275,6 +1282,9 @@
       "noImageAvailable": "Imagen no disponible"
     },
     "library": {
+      "purchasedFromLabel": "Comprado en",
+      "productCodeLabel": "Código de producto",
+      "locationLabel": "Ubicación",
       "formatPhysical": "Físico",
       "formatDigital": "Digital",
       "formatIso": "ISO",

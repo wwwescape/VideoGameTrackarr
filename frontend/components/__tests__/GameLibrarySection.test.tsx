@@ -29,9 +29,27 @@ vi.mock("../GogInstallersDialog", () => ({
   default: ({ gameName }: { gameName: string }) => <div role="dialog">Installers for {gameName}</div>,
 }));
 vi.mock("../UndoToast", () => ({ showUndoToast: (...args: unknown[]) => undoToast(...args) }));
-// The dialog has its own tests; here it only needs to say it opened, and for what.
+// The dialog has its own tests; here it only needs to say it opened, and for what, and to
+// submit whatever form values a test sets.
+let dialogValues: Record<string, unknown> = {};
 vi.mock("../LibraryItemDialog", () => ({
-  default: ({ open, title }: { open: boolean; title: string }) => (open ? <div role="dialog">{title}</div> : null),
+  default: ({
+    open,
+    title,
+    onSubmit,
+  }: {
+    open: boolean;
+    title: string;
+    onSubmit: (values: Record<string, unknown>, changes: unknown) => void;
+  }) =>
+    open ? (
+      <div role="dialog">
+        {title}
+        <button onClick={() => onSubmit(dialogValues, { added: [], replaced: [], relabelled: [], removed: [] })}>
+          Submit dialog
+        </button>
+      </div>
+    ) : null,
 }));
 
 const item = (overrides: Partial<LibraryItem>): LibraryItem =>
@@ -51,6 +69,9 @@ const item = (overrides: Partial<LibraryItem>): LibraryItem =>
     physicalContents: null,
     mediaCount: null,
     formatOther: null,
+    purchasedFrom: null,
+    productCode: null,
+    location: null,
     isOnSale: false,
     roms: [],
     ...overrides,
@@ -102,6 +123,37 @@ describe("GameLibrarySection", () => {
     expect(within(copy).getByText("Digital: PlayStation Store")).toBeInTheDocument();
     expect(copy).not.toHaveTextContent("Steelbook");
     expect(copy.textContent).not.toContain("Deluxe");
+  });
+
+  it("shows a copy's purchased from, product code and location on one line, only what's set", () => {
+    renderSection([
+      item({ id: 5, purchasedFrom: "Humble Bundle", productCode: "BLES-01234", location: "Shelf B" }),
+      item({ id: 6, platformId: 2, platformName: "PC (Microsoft Windows)", location: "Box 3" }),
+    ]);
+
+    const full = within(row("PlayStation 5")).getByTestId("copy-details");
+    expect(full).toHaveTextContent("Humble Bundle · BLES-01234 · Shelf B");
+    expect(within(full).getByLabelText("Product code: BLES-01234")).toBeInTheDocument();
+    expect(within(row("PC (Microsoft Windows)")).getByTestId("copy-details")).toHaveTextContent(/^Box 3$/);
+  });
+
+  it("shows no details line for a copy without any", () => {
+    renderSection([item({ id: 7 })]);
+
+    expect(within(row("PlayStation 5")).queryByTestId("copy-details")).not.toBeInTheDocument();
+  });
+
+  it("sends a cleared purchased from, product code or location as null so the update clears it", async () => {
+    const user = renderSection([item({ id: 8, purchasedFrom: "eBay", productCode: "SLES-50330", location: "Shelf A" })]);
+    dialogValues = { platformId: 1, format: "physical", productCode: "SLES-50330" };
+
+    await user.click(row("PlayStation 5"));
+    await user.click(screen.getByRole("button", { name: "Submit dialog" }));
+
+    expect(updateItem).toHaveBeenCalledWith({
+      itemId: 8,
+      input: expect.objectContaining({ purchasedFrom: null, productCode: "SLES-50330", location: null }),
+    });
   });
 
   it("spells out a wishlisted copy's sale on its own line", () => {

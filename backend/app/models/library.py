@@ -109,6 +109,15 @@ class LibraryItem(TimestampMixin, Base):
     format_other: Mapped[str | None] = mapped_column(
         String(100), comment="Only meaningful when format=other — the user's own name for the format"
     )
+    # Shown in the copy form for owned copies only, but kept when a copy flips to wishlist so
+    # nothing is lost by flipping it back.
+    purchased_from: Mapped[str | None] = mapped_column(
+        String(100), comment="Where this copy was bought (e.g. Humble Bundle) — separate from digital_storefront"
+    )
+    product_code: Mapped[str | None] = mapped_column(
+        String(64), comment="The copy's product or serial code, e.g. BLES-01234"
+    )
+    location: Mapped[str | None] = mapped_column(String(255), comment="Where the copy is kept, e.g. Shelf B")
 
     game: Mapped["Game"] = relationship()  # noqa: F821
     platform: Mapped["Platform | None"] = relationship()  # noqa: F821

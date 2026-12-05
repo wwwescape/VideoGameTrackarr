@@ -147,6 +147,13 @@
       "editionLabel": "Edition",
       "editionHelperText": "Optional, e.g. \"Limited Edition\"",
       "priceLabel": "Purchase Price",
+      "purchasedFromLabel": "Purchased from",
+      "purchasedFromHelperText": "Optional, e.g. \"Humble Bundle\"",
+      "productCodeLabel": "Product code",
+      "productCodeHelperText": "Optional, e.g. \"BLES-01234\", printed on the spine or disc",
+      "locationLabel": "Location",
+      "locationHelperText": "Optional, e.g. \"Shelf B\"",
+      "textTooLong": "At most {{max}} characters",
       "trackForSalesLabel": "Track for sales",
       "targetPriceLabel": "Target price",
       "targetPriceHelperText": "Get flagged on the On Sale page once the price drops to or below this.",
@@ -1275,6 +1282,9 @@
       "noImageAvailable": "No Image Available"
     },
     "library": {
+      "purchasedFromLabel": "Purchased from",
+      "productCodeLabel": "Product code",
+      "locationLabel": "Location",
       "formatPhysical": "Physical",
       "formatDigital": "Digital",
       "formatIso": "ISO",

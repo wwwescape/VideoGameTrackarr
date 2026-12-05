@@ -56,6 +56,9 @@ def copy_notes(game_name: str, copy: LibraryItem, platform_name: str | None, reg
         copy.edition,
         f"Acquired {copy.acquired_at.isoformat()}" if copy.acquired_at else None,
         "Steelbook" if copy.steelbook else None,
+        f"Purchased from {copy.purchased_from}" if copy.purchased_from else None,
+        f"Product code {copy.product_code}" if copy.product_code else None,
+        f"Location {copy.location}" if copy.location else None,
     ]
     details = " · ".join(part for part in parts if part)
     note = f"Moved from the add-on “{game_name}”" + (f": {details}" if details else "")
