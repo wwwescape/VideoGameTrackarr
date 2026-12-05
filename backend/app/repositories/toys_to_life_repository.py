@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models.catalog import Platform
 from app.models.library import LibraryItem, LibraryStatus, in_collection
-from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeNote
+from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeItemGame, ToysToLifeNote
 from app.services import toys_to_life_document_service
 
 # Repositories only add/flush — they never commit.
@@ -30,7 +30,11 @@ def list_items(
     pack_types: list[str] | None = None,
     status: LibraryStatus | None = None,
 ) -> list[ToysToLifeItem]:
-    stmt = select(ToysToLifeItem).options(selectinload(ToysToLifeItem.copies)).where(ToysToLifeItem.line == line)
+    stmt = (
+        select(ToysToLifeItem)
+        .options(selectinload(ToysToLifeItem.copies), selectinload(ToysToLifeItem.game_links))
+        .where(ToysToLifeItem.line == line)
+    )
     if search:
         pattern = f"%{search.strip()}%"
         stmt = stmt.where(
@@ -38,6 +42,7 @@ def list_items(
                 ToysToLifeItem.name.ilike(pattern),
                 ToysToLifeItem.set_number.ilike(pattern),
                 ToysToLifeItem.franchise.ilike(pattern),
+                ToysToLifeItem.series.ilike(pattern),
                 ToysToLifeItem.minifigures.ilike(pattern),
                 ToysToLifeItem.model_number.ilike(pattern),
             )
@@ -86,7 +91,7 @@ def get_item(db: Session, item_id: int) -> ToysToLifeItem | None:
 def get_item_by_set_number(db: Session, line: str, set_number: str) -> ToysToLifeItem | None:
     stmt = (
         select(ToysToLifeItem)
-        .options(selectinload(ToysToLifeItem.copies))
+        .options(selectinload(ToysToLifeItem.copies), selectinload(ToysToLifeItem.game_links))
         .where(ToysToLifeItem.line == line, ToysToLifeItem.set_number == set_number)
     )
     return db.scalars(stmt).first()
@@ -101,6 +106,51 @@ def line_counts(db: Session) -> dict[str, tuple[int, int, int]]:
         func.count(case((_WISHLISTED, 1))),
     ).group_by(ToysToLifeItem.line)
     return {line: (total, owned, wishlist) for line, total, owned, wishlist in db.execute(stmt)}
+
+
+def line_games(db: Session, line: str) -> list[tuple[int, str]]:
+    """(IGDB id, name) of every game a line's toys work with, by name, for a line whose toys
+    each work with many (amiibo). Games without an IGDB id are left out: nothing to filter by."""
+    stmt = (
+        select(ToysToLifeItemGame.game_igdb_id, func.min(ToysToLifeItemGame.game_name))
+        .join(ToysToLifeItem, ToysToLifeItem.id == ToysToLifeItemGame.item_id)
+        .where(ToysToLifeItem.line == line, ToysToLifeItemGame.game_igdb_id.is_not(None))
+        .group_by(ToysToLifeItemGame.game_igdb_id)
+    )
+    return sorted(((igdb_id, name) for igdb_id, name in db.execute(stmt)), key=lambda game: game[1].casefold())
+
+
+def items_working_with(db: Session, line: str, igdb_ids: set[int]) -> list[tuple[ToysToLifeItem, list[str]]]:
+    """A line's toys that work with any of a game's IGDB ids, each with what they do there
+    (one usage per platform that lists one, duplicates dropped), in the line's order."""
+    if not igdb_ids:
+        return []
+    links = db.execute(
+        select(ToysToLifeItemGame.item_id, ToysToLifeItemGame.usage)
+        .join(ToysToLifeItem, ToysToLifeItem.id == ToysToLifeItemGame.item_id)
+        .where(ToysToLifeItem.line == line, ToysToLifeItemGame.game_igdb_id.in_(igdb_ids))
+        .order_by(ToysToLifeItemGame.platform_igdb_id, ToysToLifeItemGame.id)
+    ).all()
+    usages: dict[int, list[str]] = {}
+    for item_id, usage in links:
+        found = usages.setdefault(item_id, [])
+        if usage and usage not in found:
+            found.append(usage)
+    if not usages:
+        return []
+    stmt = (
+        select(ToysToLifeItem)
+        .options(selectinload(ToysToLifeItem.copies), selectinload(ToysToLifeItem.game_links))
+        .where(ToysToLifeItem.id.in_(usages.keys()))
+        .order_by(*_ORDER)
+    )
+    return [(item, usages[item.id]) for item in db.scalars(stmt)]
+
+
+def replace_item_games(db: Session, item: ToysToLifeItem, games: list[dict]) -> None:
+    """Swaps a toy's games for `games` (toys_to_life_item_games columns minus item_id)."""
+    item.game_links = [ToysToLifeItemGame(**game) for game in games]
+    db.flush()
 
 
 def upsert_item(db: Session, *, line: str, set_number: str, **fields: object) -> ToysToLifeItem:

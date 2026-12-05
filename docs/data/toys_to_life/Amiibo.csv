@@ -1,0 +1,933 @@
+Set Number,Name,Pack Type,Franchise,Series,Contents,Platform,Platform IGDB ID,Release Date (North America),Release Date (Europe),Release Date (Japan),Release Date (Australia),Release Date (Worldwide),IGDB ID,IGDB URL,Summary,Manual URL,Game IGDB ID,Model Number
+AMF0001,Mario,Figure,Super Mario,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,00000000-00000002
+AMF0002,Peach,Figure,Super Mario,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,00020000-00010002
+AMF0003,Yoshi,Figure,Super Mario,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,00030000-00020002
+AMF0004,Donkey Kong,Figure,Super Mario,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,00080000-00030002
+AMF0005,Link,Figure,The Legend of Zelda,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,01000000-00040002
+AMF0006,Villager,Figure,Animal Crossing,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,01800000-00080002
+AMF0007,Fox,Figure,Star Fox,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,05800000-00050002
+AMF0008,Samus,Figure,Metroid,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,05C00000-00060002
+AMF0009,Wii Fit Trainer,Figure,Wii Fit,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,07000000-00070002
+AMF0010,Pikachu,Figure,Pokémon,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,19190000-00090002
+AMF0011,Kirby,Figure,Kirby,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,1F000000-000A0002
+AMF0012,Marth,Figure,Fire Emblem,Super Smash Bros.,,,,2014-11-21,2014-11-28,2014-12-06,2014-11-29,,,,,,,21000000-000B0002
+AMF0013,Luigi,Figure,Super Mario,Super Smash Bros.,,,,2014-12-14,2014-12-19,2014-12-06,2014-12-12,,,,,,,00010000-000C0002
+AMF0014,Diddy Kong,Figure,Super Mario,Super Smash Bros.,,,,2014-12-14,2014-12-19,2014-12-06,2014-12-12,,,,,,,00090000-000D0002
+AMF0015,Zelda,Figure,The Legend of Zelda,Super Smash Bros.,,,,2014-12-14,2014-12-19,2014-12-06,2014-12-12,,,,,,,01010000-000E0002
+AMF0016,Captain Falcon,Figure,F-Zero,Super Smash Bros.,,,,2014-12-14,2014-12-19,2014-12-06,2014-12-12,,,,,,,06000000-00120002
+AMF0017,Little Mac,Figure,Punch-Out!!,Super Smash Bros.,,,,2014-12-14,2014-12-19,2014-12-06,2014-12-12,,,,,,,06C00000-000F0002
+AMF0018,Pit,Figure,Kid Icarus,Super Smash Bros.,,,,2014-12-14,2014-12-19,2014-12-06,2014-12-12,,,,,,,07400000-00100002
+AMF0019,Rosalina & Luma,Figure,Super Mario,Super Smash Bros.,,,,2015-02-01,2015-01-23,2015-01-22,2015-01-29,,,,,,,00040100-00130002
+AMF0020,Bowser,Figure,Super Mario,Super Smash Bros.,,,,2015-02-01,2015-01-23,2015-01-22,2015-01-29,,,,,,,00050000-00140002
+AMF0021,Toon Link,Figure,The Legend of Zelda,Super Smash Bros.,,,,2015-02-01,2015-01-23,2015-01-22,2015-01-29,,,,,,,01000100-00160002
+AMF0022,Sheik,Figure,The Legend of Zelda,Super Smash Bros.,,,,2015-02-01,2015-01-23,2015-01-22,2015-01-29,,,,,,,01010100-00170002
+AMF0023,Lucario,Figure,Pokémon,Super Smash Bros.,,,,2015-02-01,2015-01-23,2015-01-22,2015-01-29,,,,,,,1AC00000-00110002
+AMF0024,Meta Knight,Figure,Kirby,Super Smash Bros.,,,,2015-02-01,2015-02-20,2015-01-22,2015-01-29,,,,,,,1F010000-00270002
+AMF0025,King Dedede,Figure,Kirby,Super Smash Bros.,,,,2015-02-01,2015-02-20,2015-01-22,2015-01-29,,,,,,,1F020000-00280002
+AMF0026,Ike,Figure,Fire Emblem,Super Smash Bros.,,,,2015-02-01,2015-01-23,2015-01-22,2015-01-29,,,,,,,21010000-00180002
+AMF0027,Shulk,Figure,Xenoblade Chronicles,Super Smash Bros.,,,,2015-02-01,2015-02-20,2015-01-22,2015-01-29,,,,,,,22400000-002B0002
+AMF0028,Sonic,Figure,Sonic the Hedgehog,Super Smash Bros.,,,,2015-02-01,2015-02-20,2015-01-22,2015-01-29,,,,,,,32000000-00300002
+AMF0029,Mega Man,Figure,Mega Man,Super Smash Bros.,,,,2015-02-01,2015-02-20,2015-01-22,2015-01-29,,,,,,,34800000-00310002
+AMF0030,Mario,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,2015-03-20,2015-03-12,2015-03-21,,,,,,,00000000-00340102
+AMF0031,Luigi,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,2015-03-20,2015-03-12,2015-03-21,,,,,,,00010000-00350102
+AMF0032,Peach,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,2015-03-20,2015-03-12,2015-03-21,,,,,,,00020000-00360102
+AMF0033,Yoshi,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,2015-03-20,2015-03-12,2015-03-21,,,,,,,00030000-00370102
+AMF0034,Bowser,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,2015-03-20,2015-03-12,2015-03-21,,,,,,,00050000-00390102
+AMF0035,Toad,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,2015-03-20,2015-03-12,2015-03-21,,,,,,,000A0000-00380102
+AMF0036,Mario - Gold Edition,Figure,Super Mario,Super Mario Bros.,,,,2015-03-20,,2015-12-17,2015-06-25,,,,,,,00000000-003C0102
+AMF0037,Wario,Figure,Super Mario,Super Smash Bros.,,,,2015-05-29,2015-04-24,2015-04-29,2015-04-25,,,,,,,00070000-001A0002
+AMF0038,Charizard,Figure,Pokémon,Super Smash Bros.,,,,2015-05-29,2015-04-24,2015-04-29,2015-04-25,,,,,,,19060000-00240002
+AMF0039,Lucina,Figure,Fire Emblem,Super Smash Bros.,,,,2015-05-29,2015-04-24,2015-04-29,2015-04-25,,,,,,,21020000-00290002
+AMF0040,Robin,Figure,Fire Emblem,Super Smash Bros.,,,,2015-05-29,2015-04-24,2015-04-29,2015-04-25,,,,,,,21030000-002A0002
+AMF0041,Ness,Figure,EarthBound,Super Smash Bros.,,,,2015-05-29,2015-04-24,2015-04-29,2015-04-25,,,,,,,22800000-002C0002
+AMF0042,Pac-Man,Figure,Pac-Man,Super Smash Bros.,,,,2015-05-29,2015-04-24,2015-04-29,2015-04-25,,,,,,,33400000-00320002
+AMF0043,Jigglypuff,Figure,Pokémon,Super Smash Bros.,,,,2015-05-29,2015-05-29,2015-04-29,2015-05-30,,,,,,,19270000-00260002
+AMF0044,Greninja,Figure,Pokémon,Super Smash Bros.,,,,2015-05-29,2015-05-29,2015-04-29,2015-05-30,,,,,,,1B920000-00250002
+AMF0045,Inkling Girl,Figure,Splatoon,Splatoon,,,,2015-05-29,2015-05-29,2015-05-28,2015-05-30,,,,,,,08000100-003E0402
+AMF0046,Inkling Boy,Figure,Splatoon,Splatoon,,,,2015-05-29,2015-05-29,2015-05-28,2015-05-30,,,,,,,08000200-003F0402
+AMF0047,Inkling Squid,Figure,Splatoon,Splatoon,,,,2015-05-29,2015-05-29,2015-05-28,2015-05-30,,,,,,,08000300-00400402
+AMF0048,Mario - Silver Edition,Figure,Super Mario,Super Mario Bros.,,,,2015-05-29,,,2015-05-30,,,,,,,00000000-003D0102
+AMF0049,Ganondorf,Figure,The Legend of Zelda,Super Smash Bros.,,,,2015-09-11,2015-06-26,2015-06-11,2015-07-04,,,,,,,01020100-001B0002
+AMF0050,Zero Suit Samus,Figure,Metroid,Super Smash Bros.,,,,2015-09-11,2015-06-26,2015-06-11,2015-07-04,,,,,,,05C00100-001D0002
+AMF0051,Dark Pit,Figure,Kid Icarus,Super Smash Bros.,,,,2015-07-31,2015-06-26,2015-06-11,2015-07-04,,,,,,,07410000-00200002
+AMF0052,Palutena,Figure,Kid Icarus,Super Smash Bros.,,,,2015-07-24,2015-06-26,2015-06-11,2015-07-04,,,,,,,07420000-001F0002
+AMF0053,Dr. Mario,Figure,Super Mario,Super Smash Bros.,,,,2015-09-11,2015-07-17,2015-07-17,2015-07-23,,,,,,,00000100-00190002
+AMF0054,Bowser Jr.,Figure,Super Mario,Super Smash Bros.,,,,2015-09-11,2015-07-17,2015-07-17,2015-07-23,,,,,,,00060000-00150002
+AMF0055,Olimar,Figure,Pikmin,Super Smash Bros.,,,,2015-09-11,2015-07-17,2015-07-17,2015-07-23,,,,,,,06400100-001E0002
+AMF0056,8-Bit Mario Classic Color,Figure,Super Mario,8-bit Mario,,,,2015-09-11,2015-11-09,2015-09-10,2015-09-12,,,,,,,00000000-02380602
+AMF0057,8-Bit Mario Modern Color,Figure,Super Mario,8-bit Mario,,,,2015-09-11,2015-10-23,2015-09-10,2015-10-24,,,,,,,00000000-02390602
+AMF0058,Mii Brawler,Figure,Mii,Super Smash Bros.,,,,2015-11-01,2015-09-25,2015-09-10,2015-09-26,,,,,,,07C00000-00210002
+AMF0059,Mii Swordfighter,Figure,Mii,Super Smash Bros.,,,,2015-11-01,2015-09-25,2015-09-10,2015-09-26,,,,,,,07C00100-00220002
+AMF0060,Mii Gunner,Figure,Mii,Super Smash Bros.,,,,2015-11-01,2015-09-25,2015-09-10,2015-09-26,,,,,,,07C00200-00230002
+AMF0061,Hammer Slam Bowser,Figure,Super Mario,Skylanders,,,,2015-09-20,2015-09-25,,2015-09-24,,,,,,,0005FF00-023A0702
+AMF0062,Turbo Charge Donkey Kong,Figure,Super Mario,Skylanders,,,,2015-09-20,2015-09-25,,2015-09-24,,,,,,,0008FF00-023B0702
+AMF0063,Mr. Game & Watch,Figure,Classic Nintendo,Super Smash Bros.,,,,2015-09-25,2015-09-25,2015-10-29,2015-09-26,,,,,,,07800000-002D0002
+AMF0064,R.O.B. - NES,Figure,Classic Nintendo,Super Smash Bros.,,,,2015-09-25,2015-09-25,,2015-09-26,,,,,,,07810000-00330002
+AMF0065,Duck Hunt,Figure,Classic Nintendo,Super Smash Bros.,,,,2015-09-25,2015-09-25,2015-10-29,2015-09-26,,,,,,,07820000-002F0002
+AMF0066,Chibi Robo,Figure,Chibi-Robo!,Chibi-Robo!,,,,2015-10-09,2015-11-06,2015-10-08,2015-11-07,,,,,,,22C00000-003A0202
+AMF0067,Mewtwo,Figure,Pokémon,Super Smash Bros.,,,,2015-11-13,2015-10-23,2015-10-29,2015-10-24,,,,,,,19960000-023D0002
+AMF0068,R.O.B. - Famicom,Figure,Classic Nintendo,Super Smash Bros.,,,,2016-03-18,2016-03-18,2015-10-29,2016-03-19,,,,,,,07810000-002E0002
+AMF0069,Falco,Figure,Star Fox,Super Smash Bros.,,,,2015-11-20,2015-11-20,2015-11-05,2015-11-21,,,,,,,05810000-001C0002
+AMF0070,Isabelle - Winter Outfit,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,01810100-023F0502
+AMF0071,K. K. Slider,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,01820000-02400502
+AMF0072,Tom Nook,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,01830000-02420502
+AMF0073,Mabel,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,01880000-02410502
+AMF0074,Reese,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,018A0000-02450502
+AMF0075,Cyrus,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,018B0000-02460502
+AMF0076,Digby,Figure,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,018C0000-02430502
+AMF0077,Lottie,Figure,Animal Crossing,Animal Crossing,,,,2015-11-22,2015-11-20,2015-11-21,2015-11-21,,,,,,,01C10000-02440502
+AMF0078,Shovel Knight,Figure,Shovel Knight,Shovel Knight,,,,2016-01-08,2016-01-08,2016-06-30,2015-12-11,,,,,,,35C00000-02500A02
+AMF0079,Resetti,Figure,Animal Crossing,Animal Crossing,,,,2016-01-22,2016-01-29,2015-12-17,2016-01-30,,,,,,,018E0000-02490502
+AMF0080,Blathers,Figure,Animal Crossing,Animal Crossing,,,,2016-01-22,2016-01-29,2015-12-17,2016-01-30,,,,,,,01920000-02470502
+AMF0081,Celeste,Figure,Animal Crossing,Animal Crossing,,,,2016-01-22,2016-01-29,2015-12-17,2016-01-30,,,,,,,01930000-02480502
+AMF0082,Kicks,Figure,Animal Crossing,Animal Crossing,,,,2016-01-22,2016-01-29,2015-12-17,2016-01-30,,,,,,,01940000-024A0502
+AMF0083,Lucas,Figure,EarthBound,Super Smash Bros.,,,,2016-01-30,2016-01-29,2015-12-17,2016-01-30,,,,,,,22810000-02510002
+AMF0084,Mega Man - Gold Edition,Figure,Mega Man,Super Smash Bros.,,,,2016-02-23,,,,,,,,,,34800000-02580002
+AMF0085,Midna & Wolf Link,Figure,The Legend of Zelda,The Legend of Zelda,,,,2016-03-04,2016-03-04,2016-03-10,2016-03-05,,,,,,,01030000-024F0902
+AMF0086,Isabelle - Summer Outfit,Figure,Animal Crossing,Animal Crossing,,,,2016-06-10,2016-03-18,2016-03-24,2016-03-19,,,,,,,01810000-024B0502
+AMF0087,Timmy & Tommy,Figure,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-03-24,2016-03-19,,,,,,,01840000-024D0502
+AMF0088,Rover,Figure,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-03-24,2016-03-19,,,,,,,018D0000-024C0502
+AMF0089,Kapp'n,Figure,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-03-24,2016-03-19,,,,,,,01960000-024E0502
+AMF0090,Roy,Figure,Fire Emblem,Super Smash Bros.,,,,2016-03-18,2016-03-18,2016-04-28,2016-03-19,,,,,,,21040000-02520002
+AMF0091,Ryu,Figure,Street Fighter,Super Smash Bros.,,,,2016-03-18,2016-03-18,2016-04-28,2016-03-19,,,,,,,34C00000-02530002
+AMF0092,Kirby,Figure,Kirby,Kirby,,,,2016-06-10,2016-06-10,2016-04-28,2016-06-11,,,,,,,1F000000-02540C02
+AMF0093,Meta Knight,Figure,Kirby,Kirby,,,,2016-06-10,2016-06-10,2016-04-28,2016-06-11,,,,,,,1F010000-02550C02
+AMF0094,King Dedede,Figure,Kirby,Kirby,,,,2016-06-10,2016-06-10,2016-04-28,2016-06-11,,,,,,,1F020000-02560C02
+AMF0095,Waddle Dee,Figure,Kirby,Kirby,,,,2016-06-10,2016-06-10,2016-04-28,2016-06-11,,,,,,,1F030000-02570C02
+AMF0096,Inkling Girl - Lime Green,Figure,Splatoon,Splatoon,,,,2016-07-08,2016-07-08,2016-07-07,2016-07-09,,,,,,,08000100-025F0402
+AMF0097,Inkling Boy - Purple,Figure,Splatoon,Splatoon,,,,2016-07-08,2016-07-08,2016-07-07,2016-07-09,,,,,,,08000200-02600402
+AMF0098,Inkling Squid - Orange,Figure,Splatoon,Splatoon,,,,2016-07-08,2016-07-08,2016-07-07,2016-07-09,,,,,,,08000300-02610402
+AMF0099,Callie,Figure,Splatoon,Splatoon,,,,2016-07-08,2016-07-08,2016-07-07,2016-07-09,,,,,,,08010000-025D0402
+AMF0100,Marie,Figure,Splatoon,Splatoon,,,,2016-07-08,2016-07-08,2016-07-07,2016-07-09,,,,,,,08020000-025E0402
+AMF0101,Rosalina,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-10-07,2016-10-20,2016-10-08,,,,,,,00040000-02620102
+AMF0102,Wario,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-10-07,2016-10-20,2016-10-08,,,,,,,00070000-02630102
+AMF0103,Donkey Kong,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-10-07,2016-10-20,2016-10-08,,,,,,,00080000-02640102
+AMF0104,Boo,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-10-07,2016-10-20,2016-10-08,,,,,,,00170000-02680102
+AMF0105,One-Eyed Rathalos and Rider - Male,Figure,Monster Hunter,Monster Hunter,,,,,,2016-10-08,,,,,,,,35000100-02E10F02
+AMF0106,One-Eyed Rathalos and Rider - Female,Figure,Monster Hunter,Monster Hunter,,,,,,2016-10-08,,,,,,,,35000200-02E20F02
+AMF0107,Nabiru,Figure,Monster Hunter,Monster Hunter,,,,,,2016-10-08,,,,,,,,35010000-02E30F02
+AMF0108,Diddy Kong,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-11-04,2016-10-20,2016-11-05,,,,,,,00090000-02650102
+AMF0109,Daisy,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-11-04,2016-10-20,2016-11-05,,,,,,,00130000-02660102
+AMF0110,Waluigi,Figure,Super Mario,Super Mario Bros.,,,,2016-11-04,2016-11-04,2016-10-20,2016-11-05,,,,,,,00140000-02670102
+AMF0111,Link - Ocarina of Time,Figure,The Legend of Zelda,The Legend of Zelda,,,,2016-12-02,2016-12-02,2016-12-01,2016-12-03,,,,,,,01000000-034B0902
+AMF0112,8-Bit Link,Figure,The Legend of Zelda,The Legend of Zelda,,,,2016-12-02,2016-12-02,2016-12-01,2016-12-03,,,,,,,01000000-034F0902
+AMF0113,Toon Link - The Wind Waker,Figure,The Legend of Zelda,The Legend of Zelda,,,,2016-12-02,2016-12-02,2016-12-01,2016-12-03,,,,,,,01000100-03500902
+AMF0114,Toon Zelda - The Wind Waker,Figure,The Legend of Zelda,The Legend of Zelda,,,,2016-12-02,2016-12-02,2016-12-01,2016-12-03,,,,,,,01010000-03520902
+AMF0115,Rathian and Cheval,Figure,Monster Hunter,Monster Hunter,,,,,,2016-12-08,,,,,,,,35020100-02E40F02
+AMF0116,Barioth and Ayuria,Figure,Monster Hunter,Monster Hunter,,,,,,2016-12-08,,,,,,,,35030100-02E50F02
+AMF0117,Qurupeco and Dan,Figure,Monster Hunter,Monster Hunter,,,,,,2016-12-08,,,,,,,,35040100-02E60F02
+AMF0118,Qbby,Figure,BoxBoy!,BoxBoy!,,,,,,2017-02-02,,,,,,,,1F400000-035E1002
+AMF0119,Link - Archer,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-03-03,2017-03-03,2017-03-03,2017-03-03,,,,,,,01000000-03530902
+AMF0120,Link - Rider,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-03-03,2017-03-03,2017-03-03,2017-03-03,,,,,,,01000000-03540902
+AMF0121,Zelda,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-03-03,2017-03-03,2017-03-03,2017-03-03,,,,,,,01010000-03560902
+AMF0122,Guardian,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-03-03,2017-03-03,2017-03-03,2017-03-03,,,,,,,01400000-03550902
+AMF0123,Bokoblin,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-03-03,2017-03-03,2017-03-03,2017-03-03,,,,,,,01410000-035C0902
+AMF0124,Alm,Figure,Fire Emblem,Fire Emblem,,,,2017-05-19,2017-05-19,2017-04-20,2017-05-20,,,,,,,21060000-03601202
+AMF0125,Celica,Figure,Fire Emblem,Fire Emblem,,,,2017-05-19,2017-05-19,2017-04-20,2017-05-20,,,,,,,21070000-03611202
+AMF0126,Link - Majora's Mask,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-06-23,2017-06-23,2017-06-23,2017-06-24,,,,,,,01000000-034C0902
+AMF0127,Link - Twilight Princess,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-06-23,2017-06-23,2017-06-23,2017-06-24,,,,,,,01000000-034D0902
+AMF0128,Link - Skyward Sword,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-06-23,2017-06-23,2017-06-23,2017-06-24,,,,,,,01000000-034E0902
+AMF0129,Pikmin,Figure,Pikmin,Pikmin,,,,2017-07-28,2017-07-28,2017-07-13,2017-07-29,,,,,,,06420000-035F1102
+AMF0130,Inkling Girl - Neon Pink,Figure,Splatoon,Splatoon,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-21,,,,,,,08000100-03690402
+AMF0131,Inkling Boy - Neon Green,Figure,Splatoon,Splatoon,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-21,,,,,,,08000200-036A0402
+AMF0132,Inkling Squid - Neon Purple,Figure,Splatoon,Splatoon,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-21,,,,,,,08000300-036B0402
+AMF0133,Corrin,Figure,Fire Emblem,Super Smash Bros.,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-22,,,,,,,21050000-025A0002
+AMF0134,Corrin - Player 2,Figure,Fire Emblem,Super Smash Bros.,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-22,,,,,,,21050100-03630002
+AMF0135,Bayonetta,Figure,Bayonetta,Super Smash Bros.,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-22,,,,,,,32400000-025B0002
+AMF0136,Bayonetta - Player 2,Figure,Bayonetta,Super Smash Bros.,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-22,,,,,,,32400100-03640002
+AMF0137,Cloud,Figure,Final Fantasy,Super Smash Bros.,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-22,,,,,,,36000000-02590002
+AMF0138,Cloud - Player 2,Figure,Final Fantasy,Super Smash Bros.,,,,2017-07-21,2017-07-21,2017-07-21,2017-07-22,,,,,,,36000100-03620002
+AMF0139,Samus Aran,Figure,Metroid,Metroid,,,,2017-09-15,2017-09-15,2017-09-15,2017-09-16,,,,,,,05C00000-03651302
+AMF0140,Metroid,Figure,Metroid,Metroid,,,,2017-09-15,2017-09-15,2017-09-15,2017-09-16,,,,,,,05C10000-03661302
+AMF0141,Chrom,Figure,Fire Emblem,Fire Emblem,,,,2017-10-20,2017-10-20,2017-09-28,2017-10-20,,,,,,,21080000-036F1202
+AMF0142,Tiki,Figure,Fire Emblem,Fire Emblem,,,,2017-10-20,2017-10-20,2017-09-28,2017-10-20,,,,,,,21090000-03701202
+AMF0143,Goomba,Figure,Super Mario,Super Mario Bros.,,,,2017-10-06,2017-10-06,2017-10-05,2017-10-07,,,,,,,00150000-03670102
+AMF0144,Koopa Troopa,Figure,Super Mario,Super Mario Bros.,,,,2017-10-06,2017-10-06,2017-10-05,2017-10-07,,,,,,,00230000-03680102
+AMF0145,Mario - Wedding,Figure,Super Mario,Super Mario Bros.,,,,2017-10-27,2017-10-27,2017-10-27,2017-10-27,,,,,,,00000000-03710102
+AMF0146,Peach - Wedding,Figure,Super Mario,Super Mario Bros.,,,,2017-10-27,2017-10-27,2017-10-27,2017-10-27,,,,,,,00020000-03720102
+AMF0147,Bowser - Wedding,Figure,Super Mario,Super Mario Bros.,,,,2017-10-27,2017-10-27,2017-10-27,2017-10-27,,,,,,,00050000-03730102
+AMF0148,Daruk,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-11-10,2017-11-10,2017-11-10,2017-11-10,,,,,,,01050000-03580902
+AMF0149,Urbosa,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-11-10,2017-11-10,2017-11-10,2017-11-10,,,,,,,01060000-03590902
+AMF0150,Mipha,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-11-10,2017-11-10,2017-11-10,2017-11-10,,,,,,,01070000-035A0902
+AMF0151,Revali,Figure,The Legend of Zelda,The Legend of Zelda,,,,2017-11-10,2017-11-10,2017-11-10,2017-11-10,,,,,,,01080000-035B0902
+AMF0152,Detective Pikachu,Figure,Pokémon,Pokémon,,,,2018-03-23,2018-03-23,2018-03-23,2018-03-24,,,,,,,1D010000-03750D02
+AMF0153,Pearl,Figure,Splatoon,Splatoon,,,,2018-07-13,2018-07-13,2018-07-13,2018-07-13,,,,,,,08030000-03760402
+AMF0154,Marina,Figure,Splatoon,Splatoon,,,,2018-07-13,2018-07-13,2018-07-13,2018-07-13,,,,,,,08040000-03770402
+AMF0155,Mega Man,Figure,Mega Man,Mega Man,,,,2018-10-02,,2018-10-04,,,,,,,,34800000-03791502
+AMF0156,Solaire of Astora,Figure,Dark Souls,Others,,,,2018-10-19,2018-10-19,2018-10-18,2018-10-19,,,,,,,33800000-03781402
+AMF0157,Octoling Girl,Figure,Splatoon,Splatoon,,,,2018-11-09,2018-11-09,2018-11-09,2018-11-11,,,,,,,08050100-038E0402
+AMF0158,Octoling Boy,Figure,Splatoon,Splatoon,,,,2018-11-09,2018-11-09,2018-11-09,2018-11-11,,,,,,,08050200-038F0402
+AMF0159,Octoling Octopus,Figure,Splatoon,Splatoon,,,,2018-11-09,2018-11-09,2018-11-09,2018-11-11,,,,,,,08050300-03900402
+AMF0160,Wolf,Figure,Star Fox,Super Smash Bros.,,,,2018-12-07,2018-12-07,2018-12-07,2018-12-07,,,,,,,05840000-037E0002
+AMF0161,Ridley,Figure,Metroid,Super Smash Bros.,,,,2018-12-07,2018-12-07,2018-12-07,2018-12-07,,,,,,,05C20000-037F0002
+AMF0162,Inkling,Figure,Splatoon,Super Smash Bros.,,,,2018-12-07,2018-12-07,2018-12-07,2018-12-07,,,,,,,08000100-03820002
+AMF0163,Loot Goblin,Figure,Diablo,Diablo,,,,2018-12-21,,,,,,,,,,38C00000-03911602
+AMF0164,Piranha Plant,Figure,Super Mario,Super Smash Bros.,,,,2019-02-15,2019-02-15,2019-02-15,2019-02-15,,,,,,,00240000-038D0002
+AMF0165,King K. Rool,Figure,Donkey Kong,Super Smash Bros.,,,,2019-02-15,2019-02-15,2019-02-15,2019-02-15,,,,,,,00C00000-037B0002
+AMF0166,Ice Climbers,Figure,Classic Nintendo,Super Smash Bros.,,,,2019-02-15,2019-02-15,2019-02-15,2019-02-15,,,,,,,078F0000-03810002
+AMF0167,Daisy,Figure,Super Mario,Super Smash Bros.,,,,2019-04-12,2019-04-12,2019-04-12,2019-04-12,,,,,,,00130000-037A0002
+AMF0168,Young Link,Figure,The Legend of Zelda,Super Smash Bros.,,,,2019-04-12,2019-04-12,2019-04-12,2019-04-12,,,,,,,01000000-037C0002
+AMF0169,Ken,Figure,Street Fighter,Super Smash Bros.,,,,2019-04-12,2019-04-12,2019-04-12,2019-04-12,,,,,,,34C10000-03890002
+AMF0170,Isabelle,Figure,Animal Crossing,Super Smash Bros.,,,,2019-07-26,2019-07-19,2019-07-19,2019-07-19,,,,,,,01810000-037D0002
+AMF0171,Pichu,Figure,Pokémon,Super Smash Bros.,,,,2019-07-19,2019-07-19,2019-07-19,2019-07-19,,,,,,,19AC0000-03850002
+AMF0172,Pokemon Trainer,Figure,Pokémon,Super Smash Bros.,,,,2019-07-26,2019-07-19,2019-07-19,2019-07-19,,,,,,,1D400000-03870002
+AMF0173,Link - Link's Awakening,Figure,The Legend of Zelda,The Legend of Zelda,,,,2019-09-20,2019-09-20,2019-09-20,2019-09-20,,,,,,,01000000-03990902
+AMF0174,Ivysaur,Figure,Pokémon,Super Smash Bros.,,,,2019-09-20,2019-09-20,2019-09-20,2019-09-20,,,,,,,19020000-03830002
+AMF0175,Squirtle,Figure,Pokémon,Super Smash Bros.,,,,2019-09-20,2019-09-20,2019-09-20,2019-09-20,,,,,,,19070000-03840002
+AMF0176,Snake,Figure,Metal Gear Solid,Super Smash Bros.,,,,2019-09-20,2019-09-20,2019-09-20,2019-09-20,,,,,,,37800000-038A0002
+AMF0177,Incineroar,Figure,Pokémon,Super Smash Bros.,,,,2019-11-15,2019-11-15,2019-11-08,2019-11-15,,,,,,,1BD70000-03860002
+AMF0178,Chrom,Figure,Fire Emblem,Super Smash Bros.,,,,2019-11-15,2019-11-15,2019-11-08,2019-11-15,,,,,,,21080000-03880002
+AMF0179,Simon,Figure,Castlevania,Super Smash Bros.,,,,2019-11-15,2019-11-15,2019-11-08,2019-11-15,,,,,,,37C00000-038B0002
+AMF0180,Shovel Knight - Gold Edition,Figure,Shovel Knight,Shovel Knight,,,,2019-12-10,2019-12-10,,,,,,,,,35C00000-03920A02
+AMF0181,Plague Knight,Figure,Shovel Knight,Shovel Knight,,,,2019-12-10,2019-12-10,,,,,,,,,35C10000-036C0A02
+AMF0182,Specter Knight,Figure,Shovel Knight,Shovel Knight,,,,2019-12-10,2019-12-10,,,,,,,,,35C20000-036D0A02
+AMF0183,King Knight,Figure,Shovel Knight,Shovel Knight,,,,2019-12-10,2019-12-10,,,,,,,,,35C30000-036E0A02
+AMF0184,Dark Samus,Figure,Metroid,Super Smash Bros.,,,,2020-01-17,2020-01-17,2020-01-17,2020-01-17,,,,,,,05C30000-03800002
+AMF0185,Richter,Figure,Castlevania,Super Smash Bros.,,,,2020-01-17,2020-01-17,2020-01-17,2020-01-17,,,,,,,37C10000-038C0002
+AMF0186,Hero,Figure,Dragon Quest,Super Smash Bros.,,,,2020-10-05,2020-09-25,2020-09-25,2020-09-25,,,,,,,36400000-03A20002
+AMF0187,Joker,Figure,Persona,Super Smash Bros.,,,,2020-10-02,2020-09-25,2020-09-25,2020-09-25,,,,,,,3A000000-03A10002
+AMF0188,Mario - Cat,Figure,Super Mario,Super Mario Bros.,,,,2021-02-12,2021-02-12,2021-02-12,2021-02-12,,,,,,,00000300-03A60102
+AMF0189,Peach - Cat,Figure,Super Mario,Super Mario Bros.,,,,2021-02-12,2021-02-12,2021-02-12,2021-02-12,,,,,,,00020100-03A70102
+AMF0190,Byleth,Figure,Fire Emblem,Super Smash Bros.,,,,2021-03-26,2021-03-26,2021-03-26,2021-03-26,,,,,,,210B0000-03A50002
+AMF0191,Magnamalo,Figure,Monster Hunter,Monster Hunter Rise,,,,2021-03-26,2021-03-26,2021-03-26,2021-03-26,,,,,,,35080000-040F1802
+AMF0192,Palico,Figure,Monster Hunter,Monster Hunter Rise,,,,2021-03-26,2021-03-26,2021-03-26,2021-03-26,,,,,,,35090000-04101802
+AMF0193,Palamute,Figure,Monster Hunter,Monster Hunter Rise,,,,2021-03-26,2021-03-26,2021-03-26,2021-03-26,,,,,,,350A0000-04111802
+AMF0194,Banjo & Kazooie,Figure,Banjo-Kazooie,Super Smash Bros.,,,,2021-03-26,2021-03-26,2021-03-26,2021-03-26,,,,,,,3B400000-03A30002
+AMF0195,Terry,Figure,Fatal Fury,Super Smash Bros.,,,,2021-03-26,2021-03-26,2021-03-26,2021-03-26,,,,,,,3C800000-03A40002
+AMF0196,Razewing Ratha,Figure,Monster Hunter,Monster Hunter,,,,2021-07-09,2021-07-09,2021-07-09,2021-07-09,,,,,,,35050000-040C0F02
+AMF0197,Ena,Figure,Monster Hunter,Monster Hunter,,,,2021-07-09,2021-07-09,2021-07-09,2021-07-09,,,,,,,35060000-040D0F02
+AMF0198,Tsukino,Figure,Monster Hunter,Monster Hunter,,,,2021-07-09,2021-07-09,2021-07-09,2021-07-09,,,,,,,35070000-040E0F02
+AMF0199,Zelda & Loftwing,Figure,The Legend of Zelda,The Legend of Zelda,,,,2021-07-16,2021-07-16,2021-07-16,2021-07-16,,,,,,,01010300-04140902
+AMF0200,Samus - Metroid Dread,Figure,Metroid,Metroid,,,,2021-10-08,2021-11-05,2021-10-08,2021-10-08,,,,,,,05C00000-04121302
+AMF0201,E.M.M.I.,Figure,Metroid,Metroid,,,,2021-10-08,2021-11-05,2021-10-08,2021-10-08,,,,,,,05C40000-04131302
+AMF0202,Min Min,Figure,ARMS,Super Smash Bros.,,,,2022-04-29,2022-04-29,2022-04-29,2022-04-29,,,,,,,0A400000-041D0002
+AMF0203,Palico (Sunbreak),Figure,Monster Hunter,Monster Hunter Rise,,,,2022-06-30,2022-06-30,2022-06-30,2022-06-30,,,,,,,35090100-042B1802
+AMF0204,Palamute (Sunbreak),Figure,Monster Hunter,Monster Hunter Rise,,,,2022-06-30,2022-06-30,2022-06-30,2022-06-30,,,,,,,350A0100-042C1802
+AMF0205,Malzeno,Figure,Monster Hunter,Monster Hunter Rise,,,,2022-06-30,2022-06-30,2022-06-30,2022-06-30,,,,,,,350B0000-042D1802
+AMF0206,Steve,Figure,Minecraft,Super Smash Bros.,,,,2022-09-09,2022-09-09,2022-09-09,2022-09-09,,,,,,,3DC00000-04220002
+AMF0207,Alex,Figure,Minecraft,Super Smash Bros.,,,,2022-09-09,2022-09-09,2022-09-09,2022-09-09,,,,,,,3DC10000-04230002
+AMF0208,Inkling - Yellow,Figure,Splatoon,Splatoon,,,,2022-11-11,2022-11-11,2022-11-11,2022-11-11,,,,,,,08000100-04150402
+AMF0209,Octoling - Blue,Figure,Splatoon,Splatoon,,,,2022-11-11,2022-11-11,2022-11-11,2022-11-11,,,,,,,08050200-041B0402
+AMF0210,Smallfry,Figure,Splatoon,Splatoon,,,,2022-11-11,2022-11-11,2022-11-11,2022-11-11,,,,,,,08060100-041C0402
+AMF0211,Kazuya,Figure,Tekken,Super Smash Bros.,,,,2023-01-13,2023-01-13,2023-01-13,2023-01-13,,,,,,,33C00000-04200002
+AMF0212,Sephiroth,Figure,Final Fantasy,Super Smash Bros.,,,,2023-01-13,2023-01-13,2023-01-13,2023-01-13,,,,,,,36010000-04210002
+AMF0213,Link - Tears of the Kingdom,Figure,The Legend of Zelda,The Legend of Zelda,,,,2023-05-12,2023-05-12,2023-05-12,2023-05-12,,,,,,,01000000-04180902
+AMF0214,Pyra,Figure,Xenoblade Chronicles,Super Smash Bros.,,,,2023-07-21,2023-07-21,2023-07-21,2023-07-21,,,,,,,22410000-041E0002
+AMF0215,Mythra,Figure,Xenoblade Chronicles,Super Smash Bros.,,,,2023-07-21,2023-07-21,2023-07-21,2023-07-21,,,,,,,22420000-041F0002
+AMF0216,Zelda - Tears of the Kingdom,Figure,The Legend of Zelda,The Legend of Zelda,,,,2023-11-03,2023-11-03,2023-11-03,2023-11-03,,,,,,,01010000-04190902
+AMF0217,Ganondorf - Tears of the Kingdom,Figure,The Legend of Zelda,The Legend of Zelda,,,,2023-11-03,2023-11-03,2023-11-03,2023-11-03,,,,,,,01020100-041A0902
+AMF0218,Shiver,Figure,Splatoon,Splatoon,,,,2023-11-17,2023-11-17,2023-11-17,2023-11-17,,,,,,,08070000-04330402
+AMF0219,Frye,Figure,Splatoon,Splatoon,,,,2023-11-17,2023-11-17,2023-11-17,2023-11-17,,,,,,,08080000-04340402
+AMF0220,Big Man,Figure,Splatoon,Splatoon,,,,2023-11-17,2023-11-17,2023-11-17,2023-11-17,,,,,,,08090000-04350402
+AMF0221,Noah,Figure,Xenoblade Chronicles,Xenoblade Chronicles 3,,,,2024-01-19,2024-01-19,2024-01-19,2024-01-19,,,,,,,22430000-043D1B02
+AMF0222,Mio,Figure,Xenoblade Chronicles,Xenoblade Chronicles 3,,,,2024-01-19,2024-01-19,2024-01-19,2024-01-19,,,,,,,22440000-043E1B02
+AMF0223,Sora,Figure,Kingdom Hearts,Super Smash Bros.,,,,2024-02-16,2024-02-16,2024-02-16,2024-02-16,,,,,,,3F000000-042E0002
+AMF0224,Callie - Alterna,Figure,Splatoon,Splatoon,,,,2024-09-05,2024-09-05,2024-09-05,2024-09-05,,,,,,,08010000-04360402
+AMF0225,Marie - Alterna,Figure,Splatoon,Splatoon,,,,2024-09-05,2024-09-05,2024-09-05,2024-09-05,,,,,,,08020000-04370402
+AMF0226,Pearl - Side Order,Figure,Splatoon,Splatoon,,,,2024-09-05,2024-09-05,2024-09-05,2024-09-05,,,,,,,08030000-04380402
+AMF0227,Marina - Side Order,Figure,Splatoon,Splatoon,,,,2024-09-05,2024-09-05,2024-09-05,2024-09-05,,,,,,,08040000-04390402
+AMF0228,Riju,Figure,The Legend of Zelda,The Legend of Zelda,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,01090000-04A30902
+AMF0229,Sidon,Figure,The Legend of Zelda,The Legend of Zelda,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,010A0000-04A40902
+AMF0230,Tulin,Figure,The Legend of Zelda,The Legend of Zelda,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,010B0000-04A50902
+AMF0231,Yunobo,Figure,The Legend of Zelda,The Legend of Zelda,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,010C0000-04A60902
+AMF0232,Luke,Figure,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C20000-04AA1D02
+AMF0233,Jamie,Figure,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C30000-04AC1D02
+AMF0234,Kimberly,Figure,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C40000-04AE1D02
+AMF0235,Donkey Kong & Pauline,Figure,Super Mario,Donkey Kong,,,,2025-07-17,2025-07-17,2025-07-17,2025-07-17,,,,,,,00080100-042F1A02
+AMF0236,Samus & Vi-O-La,Figure,Metroid,Metroid,,,,2025-11-06,2025-11-06,2025-11-06,2025-11-06,,,,,,,05C00000-043A1302
+AMF0237,Samus,Figure,Metroid,Metroid,,,,2025-11-06,2025-11-06,2025-11-06,2025-11-06,,,,,,,05C00000-043B1302
+AMF0238,Kirby,Figure,Kirby,Kirby Air Riders,,,,2025-11-20,2025-11-20,2025-11-20,2025-11-20,,,,,,,1F000000-04C41E03
+AMF0239,Bandana Waddle Dee,Figure,Kirby,Kirby Air Riders,,,,2025-11-20,2025-11-20,2025-11-20,2025-11-20,,,,,,,1F030100-04C91E03
+AMF0240,Sylux,Figure,Metroid,Metroid,,,,2025-12-04,2025-12-04,2025-12-04,2025-12-04,,,,,,,05C50000-043C1302
+AMC0001,Isabelle,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01810001-00440502
+AMC0002,DJ KK,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01820101-00460502
+AMC0003,Tom Nook,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01830001-00450502
+AMC0004,Timmy,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01850001-004B0502
+AMC0005,Sable,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01870001-00470502
+AMC0006,Digby,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,018C0001-004C0502
+AMC0007,Resetti,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,018E0001-00490502
+AMC0008,Harriet,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01910001-004E0502
+AMC0009,Kapp'n,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01960001-00480502
+AMC0010,Joan,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01A30001-004A0502
+AMC0011,Pascal,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01A40001-004D0502
+AMC0012,Saharah,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01A60001-00500502
+AMC0013,Redd,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01A80001-004F0502
+AMC0014,Lyle,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01AA0001-00530502
+AMC0015,Tortimer,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01B00001-00520502
+AMC0016,Luna,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01B50001-00510502
+AMC0017,Lottie,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,01C10001-00540502
+AMC0018,Cyrano,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02000001-00A10502
+AMC0019,Annalisa,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02080001-00960502
+AMC0020,Curt,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02160001-00570502
+AMC0021,Nate,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02190001-007E0502
+AMC0022,Tutu,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,021B0001-00800502
+AMC0023,Jitters,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02310001-006A0502
+AMC0024,Midge,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02350001-00840502
+AMC0025,T-Bone,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,024F0001-00810502
+AMC0026,Bob,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,025D0001-00550502
+AMC0027,Kiki,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02610001-00650502
+AMC0028,Punchy,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02630001-00750502
+AMC0029,Kabuki,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02660001-00680502
+AMC0030,Monique,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02680001-007D0502
+AMC0031,Bluebear,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,027D0001-00630502
+AMC0032,Pudge,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02800001-00830502
+AMC0033,Cheri,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02870001-005A0502
+AMC0034,Goose,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02990001-00950502
+AMC0035,Knox,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02A40001-00720502
+AMC0036,Patty,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02B10001-00690502
+AMC0037,Alli,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02C40001-00670502
+AMC0038,Fauna,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02D60001-00560502
+AMC0039,Lopez,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02DB0001-005E0502
+AMC0040,Diana,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02DE0001-009C0502
+AMC0041,Portia,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02EF0001-00580502
+AMC0042,Walker,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02F00001-00A70502
+AMC0043,Benjamin,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02FA0001-00970502
+AMC0044,Cherry,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,02FB0001-00900502
+AMC0045,Bill,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03070001-00640502
+AMC0046,Deena,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,030B0001-00790502
+AMC0047,Molly,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03170001-00A60502
+AMC0048,Quillson,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03180001-006C0502
+AMC0049,Opal,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03230001-00760502
+AMC0050,Axel,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03290001-009D0502
+AMC0051,Jeremiah,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,033F0001-008F0502
+AMC0052,Jambette,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03450001-005F0502
+AMC0053,Gigi,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03480001-006B0502
+AMC0054,Henry,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,034B0001-009F0502
+AMC0055,Gruff,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,035A0001-00850502
+AMC0056,Al,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03710001-005C0502
+AMC0057,Clay,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03830001-009B0502
+AMC0058,Flurry,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03840001-00860502
+AMC0059,Bertha,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03930001-00A00502
+AMC0060,Biff,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03940001-00890502
+AMC0061,Roscoe,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03A80001-00910502
+AMC0062,Winnie,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03A90001-00710502
+AMC0063,Clyde,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03AE0001-00870502
+AMC0064,Yuka,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03BC0001-008A0502
+AMC0065,Eugene,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03C60001-00930502
+AMC0066,Marcie,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03DB0001-006D0502
+AMC0067,Lionel,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,03EE0001-008B0502
+AMC0068,Shari,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04000001-006F0502
+AMC0069,Deli,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04010001-00660502
+AMC0070,Limberg,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,040D0001-00780502
+AMC0071,Bella,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,040E0001-00880502
+AMC0072,Samson,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04100001-007F0502
+AMC0073,Octavian,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04290001-00700502
+AMC0074,Phil,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,043D0001-007C0502
+AMC0075,Amelia,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,044C0001-008E0502
+AMC0076,Sterling,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04520001-00730502
+AMC0077,Roald,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04600001-00A50502
+AMC0078,Puck,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04650001-006E0502
+AMC0079,Flo,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,046C0001-008C0502
+AMC0080,Truffles,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04790001-00920502
+AMC0081,Rasher,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,047A0001-00600502
+AMC0082,Cobb,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04800001-008D0502
+AMC0083,Pancetti,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04880001-00980502
+AMC0084,Bunnie,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04940001-009A0502
+AMC0085,Snake,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04970001-007A0502
+AMC0086,Tiffany,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,049B0001-00610502
+AMC0087,Bonbon,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04A50001-00740502
+AMC0088,Cole,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04A60001-00A30502
+AMC0089,Renée,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04BA0001-005D0502
+AMC0090,Eunice,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04C70001-00940502
+AMC0091,Willow,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04CC0001-00A40502
+AMC0092,Muffy,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04D10001-009E0502
+AMC0093,Peanut,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04DD0001-00A20502
+AMC0094,Mint,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04E60001-00820502
+AMC0095,Poppy,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04EC0001-00770502
+AMC0096,Sheldon,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04ED0001-00620502
+AMC0097,Bangle,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04FD0001-007B0502
+AMC0098,Leonardo,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,04FE0001-00590502
+AMC0099,Chief,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,050B0001-00990502
+AMC0100,Kyle,Card,Animal Crossing,Animal Crossing,,,,2015-09-25,2015-10-02,2015-07-30,2015-10-03,,,,,,,05150001-005B0502
+AMC0101,Isabelle - Character Parfait,Card,Animal Crossing,Animal Crossing,,,,,,2015-08-01,,,,,,,,01810001-01D40502
+AMC0102,Isabelle - Winter,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01810101-00B40502
+AMC0103,K.K. Slider,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01820001-00A80502
+AMC0104,Tommy - Uniform,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01860101-00AF0502
+AMC0105,Labelle,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01890001-00AB0502
+AMC0106,Reese,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,018A0001-00A90502
+AMC0107,Don Resetti,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,018F0001-00B30502
+AMC0108,Kicks,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01940001-00AA0502
+AMC0109,Porter,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01950001-00B00502
+AMC0110,Leila,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01980001-00B10502
+AMC0111,Chip,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,019A0001-00B70502
+AMC0112,Nat,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,019B0001-00B60502
+AMC0113,Copper,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,019D0001-00AC0502
+AMC0114,Booker,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,019E0001-00AD0502
+AMC0115,Jack,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01AD0001-00B80502
+AMC0116,Shrunk,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01B10001-00B20502
+AMC0117,Blanca,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01B30001-00B50502
+AMC0118,Katie,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,01B60001-00AE0502
+AMC0119,Pango,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02020001-01030502
+AMC0120,Teddy,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02140001-00E40502
+AMC0121,Groucho,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,021A0001-00DA0502
+AMC0122,Charlise,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02200001-00FD0502
+AMC0123,Jay,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,022D0001-00F20502
+AMC0124,Lucha,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,023C0001-00BD0502
+AMC0125,Peck,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,023E0001-00D10502
+AMC0126,Coach,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02510001-00C10502
+AMC0127,Vic,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02520001-00FE0502
+AMC0128,Olivia,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02600001-00D20502
+AMC0129,Kid Cat,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02670001-01080502
+AMC0130,Kitty,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,026B0001-00E90502
+AMC0131,Tom,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,026C0001-00C30502
+AMC0132,Felicity,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,026E0001-00BA0502
+AMC0133,Ankha,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02700001-00FF0502
+AMC0134,Poncho,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,027F0001-00B90502
+AMC0135,Vladimir,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02830001-00C70502
+AMC0136,Pekoe,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,028B0001-00E30502
+AMC0137,Benedict,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,029A0001-00EE0502
+AMC0138,Egbert,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,029B0001-00CB0502
+AMC0139,Tipper,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02B20001-00C40502
+AMC0140,Alfonso,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02C30001-00DC0502
+AMC0141,Sly,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02C90001-00CD0502
+AMC0142,Zell,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02D80001-00E20502
+AMC0143,Fuchsia,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02DC0001-00BE0502
+AMC0144,Beau,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02DD0001-00EA0502
+AMC0145,Butch,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02EB0001-00DE0502
+AMC0146,Cookie,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02F20001-00CC0502
+AMC0147,Marcel,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,02F90001-01020502
+AMC0148,Pate,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03090001-00C60502
+AMC0149,Drake,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03100001-00F80502
+AMC0150,Scoot,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03110001-00D60502
+AMC0151,Big Top,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03250001-010A0502
+AMC0152,Tia,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,032D0001-00BC0502
+AMC0153,Camofrog,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,033B0001-00FA0502
+AMC0154,Drift,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,033C0001-01000502
+AMC0155,Prince,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03440001-00C50502
+AMC0156,Nan,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03570001-00EB0502
+AMC0157,Kidd,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,035D0001-00C90502
+AMC0158,Cesar,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03690001-00D30502
+AMC0159,Rocket,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03720001-010B0502
+AMC0160,Rodney,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03810001-00D50502
+AMC0161,Hamphrey,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03850001-01060502
+AMC0162,Harry,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03980001-00BF0502
+AMC0163,Savannah,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03A60001-00C80502
+AMC0164,Ed,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03AA0001-00E60502
+AMC0165,Julian,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03B10001-00F00502
+AMC0166,Alice,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03BD0001-00F90502
+AMC0167,Ozzie,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03C10001-00BB0502
+AMC0168,Kitt,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03D10001-00C20502
+AMC0169,Mathilda,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03D20001-00E50502
+AMC0170,Bud,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03E60001-00EC0502
+AMC0171,Nana,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03FA0001-00D00502
+AMC0172,Flip,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,03FF0001-00F40502
+AMC0173,Anicotti,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04160001-00FB0502
+AMC0174,Broccolo,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04180001-00D80502
+AMC0175,Moose,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,041A0001-00E00502
+AMC0176,Bettina,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,041B0001-00F10502
+AMC0177,Gladys,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04370001-01050502
+AMC0178,Phoebe,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04400001-00CA0502
+AMC0179,Avery,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04500001-00CF0502
+AMC0180,Keaton,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04530001-01040502
+AMC0181,Hopper,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04620001-00F60502
+AMC0182,Gwen,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04640001-00C00502
+AMC0183,Sprinkle,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,046D0001-00F30502
+AMC0184,Hugh,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,047B0001-00F50502
+AMC0185,Chops,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04860001-00FC0502
+AMC0186,Agnes,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04890001-00EF0502
+AMC0187,Coco,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04960001-00D90502
+AMC0188,Gabi,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04990001-00DF0502
+AMC0189,Ruby,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,049D0001-00ED0502
+AMC0190,Carmen,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04A40001-00D40502
+AMC0191,Rhonda,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04B30001-00DD0502
+AMC0192,Vesta,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04C50001-01010502
+AMC0193,Wendy,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04CE0001-00DB0502
+AMC0194,Timbra,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04CF0001-00E10502
+AMC0195,Blaire,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04DE0001-00CE0502
+AMC0196,Filbert,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04DF0001-00E80502
+AMC0197,Pecan,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04E00001-00F70502
+AMC0198,Agent S,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,04E20001-01090502
+AMC0199,Bianca,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,05000001-00E70502
+AMC0200,Whitney,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,050E0001-00D70502
+AMC0201,Freya,Card,Animal Crossing,Animal Crossing,,,,2016-01-22,2015-11-20,2015-10-29,2015-11-21,,,,,,,05100001-01070502
+AMC0202,Rosie - Amiibo Festival,Card,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,025F0001-01D70502
+AMC0203,Stitches - Amiibo Festival,Card,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,02820001-01D60502
+AMC0204,Goldie - Amiibo Festival,Card,Animal Crossing,Animal Crossing,,,,2015-11-13,2015-11-20,2015-11-21,2015-11-21,,,,,,,02EA0001-01D50502
+AMC0205,Isabelle - Kimono,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01810201-011A0502
+AMC0206,Tom Nook - Jacket,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01830101-010E0502
+AMC0207,Timmy - Full Apron,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01850201-01170502
+AMC0208,Mabel,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01880001-01120502
+AMC0209,Cyrus,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,018B0001-01150502
+AMC0210,Digby - Raincoat,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,018C0101-01180502
+AMC0211,Rover,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,018D0001-010C0502
+AMC0212,Don Resetti - Without Hat,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,018F0101-01190502
+AMC0213,Blathers,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01920001-010D0502
+AMC0214,Grams,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01990001-01160502
+AMC0215,Pete,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,019F0001-01110502
+AMC0216,Pelly,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01A00001-010F0502
+AMC0217,Phyllis,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01A10001-01100502
+AMC0218,Wendell,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01A70001-01140502
+AMC0219,Franklin,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01AE0001-011B0502
+AMC0220,Jingle,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01AF0001-011C0502
+AMC0221,Leif,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,01B40001-01130502
+AMC0222,Antonio,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02010001-016A0502
+AMC0223,Paula,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,021E0001-01230502
+AMC0224,Beardo,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02210001-013C0502
+AMC0225,Klaus,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02220001-01440502
+AMC0226,Anchovy,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,022F0001-011E0502
+AMC0227,Sparro,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,023F0001-01660502
+AMC0228,Rodeo,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,024B0001-01260502
+AMC0229,Mitzi,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,025E0001-01250502
+AMC0230,Tangy,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02620001-01370502
+AMC0231,Moe,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02650001-01540502
+AMC0232,Tabby,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02690001-011F0502
+AMC0233,Stinky,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,026A0001-01460502
+AMC0234,Merry,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,026D0001-013F0502
+AMC0235,Maple,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,027E0001-01690502
+AMC0236,Kody,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02810001-01200502
+AMC0237,Chester,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,028C0001-013E0502
+AMC0238,Ava,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,029E0001-013D0502
+AMC0239,Ken,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02A60001-01240502
+AMC0240,Del,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02C70001-01220502
+AMC0241,Drago,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02CB0001-01360502
+AMC0242,Bam,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02D70001-01300502
+AMC0243,Deirdre,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02DA0001-01330502
+AMC0244,Biskit,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02ED0001-015A0502
+AMC0245,Daisy,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02F10001-01450502
+AMC0246,Mac,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,02F80001-01380502
+AMC0247,Joey,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03080001-014D0502
+AMC0248,Freckles,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,030E0001-012F0502
+AMC0249,Derwin,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,030F0001-016D0502
+AMC0250,Miranda,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03130001-01210502
+AMC0251,Eloise,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03260001-01390502
+AMC0252,Tucker,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,032C0001-01480502
+AMC0253,Lily,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03380001-011D0502
+AMC0254,Wart Jr.,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,033D0001-013A0502
+AMC0255,Cousteau,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03420001-01280502
+AMC0256,Diva,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,034A0001-01430502
+AMC0257,Chevre,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03560001-01350502
+AMC0258,Velma,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,035C0001-01290502
+AMC0259,Violet,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03700001-015D0502
+AMC0260,Hans,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03730001-01340502
+AMC0261,Hamlet,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,037E0001-01560502
+AMC0262,Soleil,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03820001-016B0502
+AMC0263,Bubbles,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03920001-01270502
+AMC0264,Buck,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03A40001-014F0502
+AMC0265,Victoria,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03A50001-015B0502
+AMC0266,Colton,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03AF0001-012C0502
+AMC0267,Canberra,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03C40001-012B0502
+AMC0268,Lyman,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03C50001-015C0502
+AMC0269,Astrid,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03D60001-01570502
+AMC0270,Rooney,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03DA0001-01510502
+AMC0271,Elvis,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03E70001-012A0502
+AMC0272,Tammi,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03FC0001-01470502
+AMC0273,Monty,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,03FD0001-01580502
+AMC0274,Dora,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,040C0001-01590502
+AMC0275,Bree,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,040F0001-01500502
+AMC0276,Greta,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,041C0001-01410502
+AMC0277,Chadder,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,041E0001-015F0502
+AMC0278,Marina,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,042A0001-012D0502
+AMC0279,Blanche,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,043E0001-01490502
+AMC0280,Flora,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,043F0001-01550502
+AMC0281,Apollo,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,044B0001-016C0502
+AMC0282,Frank,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04510001-015E0502
+AMC0283,Cube,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04610001-01610502
+AMC0284,Friga,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04630001-01310502
+AMC0285,Boomer,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04690001-01640502
+AMC0286,Curly,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04780001-01630502
+AMC0287,Spork/Crackle,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,047D0001-012E0502
+AMC0288,Gala,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04850001-014C0502
+AMC0289,Gaston,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04980001-014A0502
+AMC0290,Pippy,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,049A0001-014E0502
+AMC0291,Genji,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,049C0001-01400502
+AMC0292,Francine,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04A00001-016E0502
+AMC0293,Chrissy,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04A10001-016F0502
+AMC0294,Merengue,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04B90001-01600502
+AMC0295,Baabara,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04C60001-01670502
+AMC0296,Curlos,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04CD0001-01520502
+AMC0297,Caroline,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04E30001-01650502
+AMC0298,Ricky,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04E70001-01320502
+AMC0299,Marshal,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04EE0001-014B0502
+AMC0300,Hazel,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04EF0001-013B0502
+AMC0301,Rolf,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04FA0001-01680502
+AMC0302,Claudia,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,04FF0001-01620502
+AMC0303,Wolfgang,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,050D0001-01420502
+AMC0304,Skye,Card,Animal Crossing,Animal Crossing,,,,2016-03-18,2016-03-18,2016-01-14,2016-03-19,,,,,,,05140001-01530502
+AMC0305,K. K. Slider - Pikopuri,Card,Animal Crossing,Animal Crossing,,,,,,2016-03-15,,,,,,,,01820001-01D80502
+AMC0306,Shadow Mewtwo,Card,Pokémon,Pokémon,,,,2016-03-18,2016-03-18,2016-03-18,2016-03-19,,,,,,,1D000001-025C0D02
+AMC0307,Isabelle - Dress,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,2016-06-17,2016-03-24,2016-06-18,,,,,,,01810301-01700502
+AMC0308,Timmy - Suit,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01850401-01790502
+AMC0309,Tommy - Suit,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01860301-01750502
+AMC0310,Resetti - Without Hat,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,018E0101-01780502
+AMC0311,Brewster,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01900001-01710502
+AMC0312,Celeste,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01930001-01740502
+AMC0313,Leilani,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01970001-01770502
+AMC0314,Phineas,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,019C0001-01730502
+AMC0315,Gulliver,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01A20001-017D0502
+AMC0316,Katrina,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01A50001-01720502
+AMC0317,Redd - Shirt,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01A80101-017E0502
+AMC0318,Gracie,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01A90001-01760502
+AMC0319,Pave,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01AB0001-017C0502
+AMC0320,Zipper,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01AC0001-017F0502
+AMC0321,Shrunk - Loud Jacket,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01B10101-017B0502
+AMC0322,Lottie - Black Skirt And Bow,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,01C10101-017A0502
+AMC0323,Anabelle,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02030001-019A0502
+AMC0324,Olaf,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02090001-019F0502
+AMC0325,Pinky,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02150001-01820502
+AMC0326,Chow,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02170001-01B30502
+AMC0327,Grizzly,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,021D0001-01CD0502
+AMC0328,Robin,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,022E0001-01D30502
+AMC0329,Twiggy,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02300001-01D20502
+AMC0330,Jacques,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,023D0001-01B50502
+AMC0331,Angus,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,024A0001-01D10502
+AMC0332,Rosie,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,025F0001-01C50502
+AMC0333,Purrl,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02640001-01AC0502
+AMC0334,Lolly,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,026F0001-01900502
+AMC0335,Rudy,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02710001-019B0502
+AMC0336,Katt,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02720001-01860502
+AMC0337,Stitches,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02820001-01810502
+AMC0338,Barold,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,028D0001-01BD0502
+AMC0339,Tammy,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,028E0001-019E0502
+AMC0340,Becky,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02A20001-01BA0502
+AMC0341,Broffina,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02A50001-018C0502
+AMC0342,Naomi,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02B80001-019C0502
+AMC0343,Gayle,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02CA0001-01CA0502
+AMC0344,Bruce,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02D90001-01C80502
+AMC0345,Erik,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02DF0001-01910502
+AMC0346,Goldie,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02EA0001-01800502
+AMC0347,Lucky,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02EC0001-01C40502
+AMC0348,Bones,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02EE0001-01990502
+AMC0349,Shep,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,02FC0001-018F0502
+AMC0350,Maelle,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,030A0001-01C70502
+AMC0351,Pompom,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,030C0001-01B80502
+AMC0352,Mallary,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,030D0001-01840502
+AMC0353,Gloria,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03160001-01C00502
+AMC0354,Dizzy,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03240001-01890502
+AMC0355,Margie,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03270001-01C30502
+AMC0356,Ribbot,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03390001-01B10502
+AMC0357,Frobert,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,033A0001-01CC0502
+AMC0358,Puddles,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,033E0001-01A20502
+AMC0359,Croque,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03490001-018D0502
+AMC0360,Pashmina,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,035E0001-018E0502
+AMC0361,Peewee,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,036A0001-019D0502
+AMC0362,Boone,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,036B0001-018B0502
+AMC0363,Apple,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,037F0001-01AA0502
+AMC0364,Graham,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03800001-01870502
+AMC0365,Rocco,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03900001-01850502
+AMC0366,Hippeux,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03990001-01C20502
+AMC0367,Elmer,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03A70001-01A10502
+AMC0368,Peaches,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03AC0001-01880502
+AMC0369,Annalise,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03AD0001-01B20502
+AMC0370,Papi,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03B00001-01A90502
+AMC0371,Melba,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03BE0001-01980502
+AMC0372,Sydney,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03BF0001-01BC0502
+AMC0373,Sylvia,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03D70001-01B40502
+AMC0374,Walt,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03D90001-01A50502
+AMC0375,Mott,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03EC0001-01830502
+AMC0376,Rory,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03ED0001-01A30502
+AMC0377,Simon,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03FB0001-01CF0502
+AMC0378,Elise,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,03FE0001-01A40502
+AMC0379,Rod,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04110001-01AB0502
+AMC0380,Rizzo,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04150001-01BB0502
+AMC0381,Penelope,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,041D0001-018A0502
+AMC0382,Zucker,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,042B0001-01AF0502
+AMC0383,Queenie,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04360001-01940502
+AMC0384,Cranston,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,043C0001-01CB0502
+AMC0385,Pierce,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,044D0001-01930502
+AMC0386,Celia,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04540001-01AE0502
+AMC0387,Aurora,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,045F0001-01A80502
+AMC0388,Iggly,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,046A0001-01D00502
+AMC0389,Tex,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,046B0001-01970502
+AMC0390,Lucy,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,047C0001-01A00502
+AMC0391,Peggy,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04830001-01B00502
+AMC0392,Kevin,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04870001-01BF0502
+AMC0393,Dotty,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04950001-01920502
+AMC0394,Doc,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,049E0001-01B70502
+AMC0395,OHare,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04A30001-01C90502
+AMC0396,Mira,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04A70001-01A60502
+AMC0397,Tank,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04B20001-01B90502
+AMC0398,Frita,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04D00001-01960502
+AMC0399,Pietro,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04D20001-01A70502
+AMC0400,Nibbles,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04E10001-01BE0502
+AMC0401,Sally,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04E40001-01B60502
+AMC0402,Static,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04E50001-01AD0502
+AMC0403,Cally,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04E80001-01CE0502
+AMC0404,Rowan,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,04FB0001-01C60502
+AMC0405,Lobo,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,050C0001-01C10502
+AMC0406,Fang,Card,Animal Crossing,Animal Crossing,,,,2016-06-10,,2016-03-24,2016-06-18,,,,,,,05110001-01950502
+AMC0407,Snooty,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02060001-03120502
+AMC0408,Ursala,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,021C0001-02F70502
+AMC0409,Ike,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,021F0001-03170502
+AMC0410,Piper,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02320001-02EA0502
+AMC0411,Admiral,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02330001-03060502
+AMC0412,Jacob,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02380001-02F80502
+AMC0413,Stu,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,024D0001-02F60502
+AMC0414,Murphy,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02840001-02FE0502
+AMC0415,Olive,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02860001-03130502
+AMC0416,June,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,028A0001-02E90502
+AMC0417,Marty,Card,Animal Crossing,Animal Crossing,,,,,2016-11-25,2016-11-03,,,,,,,,028F0101-031A0502
+AMC0418,Plucky,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02A30001-02FF0502
+AMC0419,Norma,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02B70001-030F0502
+AMC0420,Boots,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02C50001-03080502
+AMC0421,Chelsea,Card,Animal Crossing,Animal Crossing,,,,,2016-11-25,2016-11-03,,,,,,,,02E00101-031D0502
+AMC0422,Maddie,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02F30001-02F90502
+AMC0423,Bea,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,02F40001-03050502
+AMC0424,Weber,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03120001-03090502
+AMC0425,Ketchup,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03140001-02F40502
+AMC0426,Paolo,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03280001-02EB0502
+AMC0427,Ellie,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,032A0001-03070502
+AMC0428,Chai,Card,Animal Crossing,Animal Crossing,,,,,2016-11-25,2016-11-03,,,,,,,,032E0101-031C0502
+AMC0429,Tad,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03410001-030E0502
+AMC0430,Huck,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03430001-02EF0502
+AMC0431,Raddle,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03470001-03020502
+AMC0432,Billy,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03580001-02FA0502
+AMC0433,Louie,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,036D0001-03040502
+AMC0434,Boyd,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,036E0001-02FB0502
+AMC0435,Rilla,Card,Animal Crossing,Animal Crossing,,,,,2016-11-25,2016-11-03,,,,,,,,03740101-03190502
+AMC0436,Bitty,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03950001-02FC0502
+AMC0437,Cleo,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03AB0001-03160502
+AMC0438,Gonzo,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03C00001-03100502
+AMC0439,Carrie,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03D30001-02F30502
+AMC0440,Rex,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03E80001-02F50502
+AMC0441,Leopold,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,03EA0001-030B0502
+AMC0442,Candi,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04140001-030A0502
+AMC0443,Sandy,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04380001-03000502
+AMC0444,Sprocket,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04390001-03110502
+AMC0445,Julia,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,043B0001-03030502
+AMC0446,Buzz,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,044E0001-03150502
+AMC0447,Wade,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04680001-02F20502
+AMC0448,Boris,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04810001-02F10502
+AMC0449,Maggie,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04820001-02FD0502
+AMC0450,Claude,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,049F0001-03010502
+AMC0451,Hopkins,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04A20001-02E80502
+AMC0452,Toby,Card,Animal Crossing,Animal Crossing,,,,,2016-11-25,2016-11-03,,,,,,,,04A80101-031E0502
+AMC0453,Spike,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04B40001-030C0502
+AMC0454,Hornsby,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04B60001-02EC0502
+AMC0455,Stella,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04C80001-02ED0502
+AMC0456,Cashmere,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04C90001-030D0502
+AMC0457,Étoile,Card,Animal Crossing,Animal Crossing,,,,,2016-11-25,2016-11-03,,,,,,,,04D30101-031B0502
+AMC0458,Tasha,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04EA0001-03180502
+AMC0459,Sylvana,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04EB0001-02F00502
+AMC0460,Tybalt,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,04FC0001-02EE0502
+AMC0461,Dobie,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,050F0001-03140502
+AMC0462,Vivian,Card,Animal Crossing,Animal Crossing,,,,2016-12-02,2016-11-11,2016-11-03,2016-11-10,,,,,,,05130001-02E70502
+AMC0463,Mario - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C00101-02690E02
+AMC0464,Mario - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C00201-026A0E02
+AMC0465,Mario - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C00301-026B0E02
+AMC0466,Mario - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C00401-026C0E02
+AMC0467,Mario - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C00501-026D0E02
+AMC0468,Luigi - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C10101-026E0E02
+AMC0469,Luigi - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C10201-026F0E02
+AMC0470,Luigi - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C10301-02700E02
+AMC0471,Luigi - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C10401-02710E02
+AMC0472,Luigi - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C10501-02720E02
+AMC0473,Peach - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C20101-02730E02
+AMC0474,Peach - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C20201-02740E02
+AMC0475,Peach - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C20301-02750E02
+AMC0476,Peach - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C20401-02760E02
+AMC0477,Peach - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C20501-02770E02
+AMC0478,Daisy - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C30101-02780E02
+AMC0479,Daisy - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C30201-02790E02
+AMC0480,Daisy - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C30301-027A0E02
+AMC0481,Daisy - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C30401-027B0E02
+AMC0482,Daisy - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C30501-027C0E02
+AMC0483,Yoshi - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C40101-027D0E02
+AMC0484,Yoshi - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C40201-027E0E02
+AMC0485,Yoshi - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C40301-027F0E02
+AMC0486,Yoshi - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C40401-02800E02
+AMC0487,Yoshi - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C40501-02810E02
+AMC0488,Wario - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C50101-02820E02
+AMC0489,Wario - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C50201-02830E02
+AMC0490,Wario - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C50301-02840E02
+AMC0491,Wario - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C50401-02850E02
+AMC0492,Wario - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C50501-02860E02
+AMC0493,Waluigi - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C60101-02870E02
+AMC0494,Waluigi - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C60201-02880E02
+AMC0495,Waluigi - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C60301-02890E02
+AMC0496,Waluigi - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C60401-028A0E02
+AMC0497,Waluigi - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C60501-028B0E02
+AMC0498,Donkey Kong - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C70101-028C0E02
+AMC0499,Donkey Kong - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C70201-028D0E02
+AMC0500,Donkey Kong - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C70301-028E0E02
+AMC0501,Donkey Kong - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C70401-028F0E02
+AMC0502,Donkey Kong - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C70501-02900E02
+AMC0503,Diddy Kong - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C80101-02910E02
+AMC0504,Diddy Kong - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C80201-02920E02
+AMC0505,Diddy Kong - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C80301-02930E02
+AMC0506,Diddy Kong - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C80401-02940E02
+AMC0507,Diddy Kong - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C80501-02950E02
+AMC0508,Bowser - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C90101-02960E02
+AMC0509,Bowser - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C90201-02970E02
+AMC0510,Bowser - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C90301-02980E02
+AMC0511,Bowser - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C90401-02990E02
+AMC0512,Bowser - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09C90501-029A0E02
+AMC0513,Bowser Jr. - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CA0101-029B0E02
+AMC0514,Bowser Jr. - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CA0201-029C0E02
+AMC0515,Bowser Jr. - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CA0301-029D0E02
+AMC0516,Bowser Jr. - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CA0401-029E0E02
+AMC0517,Bowser Jr. - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CA0501-029F0E02
+AMC0518,Boo - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CB0101-02A00E02
+AMC0519,Boo - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CB0201-02A10E02
+AMC0520,Boo - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CB0301-02A20E02
+AMC0521,Boo - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CB0401-02A30E02
+AMC0522,Boo - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CB0501-02A40E02
+AMC0523,Baby Mario - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CC0101-02A50E02
+AMC0524,Baby Mario - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CC0201-02A60E02
+AMC0525,Baby Mario - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CC0301-02A70E02
+AMC0526,Baby Mario - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CC0401-02A80E02
+AMC0527,Baby Mario - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CC0501-02A90E02
+AMC0528,Baby Luigi - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CD0101-02AA0E02
+AMC0529,Baby Luigi - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CD0201-02AB0E02
+AMC0530,Baby Luigi - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CD0301-02AC0E02
+AMC0531,Baby Luigi - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CD0401-02AD0E02
+AMC0532,Baby Luigi - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CD0501-02AE0E02
+AMC0533,Birdo - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CE0101-02AF0E02
+AMC0534,Birdo - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CE0201-02B00E02
+AMC0535,Birdo - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CE0301-02B10E02
+AMC0536,Birdo - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CE0401-02B20E02
+AMC0537,Birdo - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CE0501-02B30E02
+AMC0538,Rosalina - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CF0101-02B40E02
+AMC0539,Rosalina - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CF0201-02B50E02
+AMC0540,Rosalina - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CF0301-02B60E02
+AMC0541,Rosalina - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CF0401-02B70E02
+AMC0542,Rosalina - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09CF0501-02B80E02
+AMC0543,Metal Mario - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D00101-02B90E02
+AMC0544,Metal Mario - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D00201-02BA0E02
+AMC0545,Metal Mario - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D00301-02BB0E02
+AMC0546,Metal Mario - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D00401-02BC0E02
+AMC0547,Metal Mario - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D00501-02BD0E02
+AMC0548,Pink Gold Peach - Soccer,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D10101-02BE0E02
+AMC0549,Pink Gold Peach - Baseball,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D10201-02BF0E02
+AMC0550,Pink Gold Peach - Tennis,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D10301-02C00E02
+AMC0551,Pink Gold Peach - Golf,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D10401-02C10E02
+AMC0552,Pink Gold Peach - Horse Racing,Card,Mario Sports Superstars,Mario Sports Superstars,,,,2017-03-24,2017-03-10,2017-03-30,2017-03-11,,,,,,,09D10501-02C20E02
+AMC0553,Super Mario Cereal,Card,Super Mario,Others,,,,2017-12-11,,,,,,,,,,37400001-03741402
+AMC0554,Pawapuro,Card,Power Pros,Power Pros,,,,,,2019-06-27,,,,,,,,38000001-03931702
+AMC0555,Ikari,Card,Power Pros,Power Pros,,,,,,2019-06-27,,,,,,,,38010001-03941702
+AMC0556,Yabe,Card,Power Pros,Power Pros,,,,,,2019-06-27,,,,,,,,38020001-03951702
+AMC0557,Hayakawa,Card,Power Pros,Power Pros,,,,,,2019-06-27,,,,,,,,38030001-03961702
+AMC0558,Ganda,Card,Power Pros,Power Pros,,,,,,2019-06-27,,,,,,,,38040001-03971702
+AMC0559,Daijobu,Card,Power Pros,Power Pros,,,,,,2019-06-27,,,,,,,,38050001-03981702
+AMC0560,Yuga Ohdo,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38400001-04241902
+AMC0561,Tatsuhisa “Luke” Kamijō,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38410001-04251902
+AMC0562,Gakuto Sōgetsu,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38420001-04261902
+AMC0563,Romin Kirishima,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38430001-04271902
+AMC0564,Roa Kirishima,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38440001-04281902
+AMC0565,Nail Saionji,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38450001-04291902
+AMC0566,Asana Mutsuba,Card,Yu-Gi-Oh!,Yu-Gi-Oh!,,,,2021-08-12,,,,,,,,,,38460001-042A1902
+AMC0567,Timmy & Tommy,Card,Animal Crossing,Animal Crossing,,,,2021-10-05,2021-10-05,2021-10-05,2021-10-05,,,,,,,01840501-03A90502
+AMC0568,Isabelle (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01810401-03AA0502
+AMC0569,Isabelle - Sweater,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01810501-03BF0502
+AMC0570,K.K. Slider (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01820001-03B20502
+AMC0571,Tom Nook (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01830201-03A80502
+AMC0572,Tom Nook - Coat,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01830301-03BE0502
+AMC0573,Sable (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01870001-03B00502
+AMC0574,Mabel (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01880001-03AF0502
+AMC0575,Label,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01890101-03B10502
+AMC0576,Blathers (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01920001-03AD0502
+AMC0577,Celeste (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01930001-03AE0502
+AMC0578,Kicks (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01940001-03B60502
+AMC0579,Gulliver (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01A20001-03B90502
+AMC0580,Saharah (Series 5),Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01A60001-03B70502
+AMC0581,Lottie - Island,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,01C10201-03BB0502
+AMC0582,Orville,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A000001-03AB0502
+AMC0583,Wilbur,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A010001-03AC0502
+AMC0584,C.J.,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A020001-03B30502
+AMC0585,Flick,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A030001-03B40502
+AMC0586,Daisy Mae,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A040001-03B50502
+AMC0587,Harvey,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A050001-03B80502
+AMC0588,Wisp,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A060001-03BA0502
+AMC0589,Niko,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A070001-03BC0502
+AMC0590,Wardell,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A080001-03BD0502
+AMC0591,Sherb,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A090001-03C00502
+AMC0592,Megan,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A0A0001-03C10502
+AMC0593,Dom,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A0B0001-03C20502
+AMC0594,Audie,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A0C0001-03C30502
+AMC0595,Cyd,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A0D0001-03C40502
+AMC0596,Judy,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A0E0001-03C50502
+AMC0597,Raymond,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A0F0001-03C60502
+AMC0598,Reneigh,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A100001-03C70502
+AMC0599,Sasha,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A110001-03C80502
+AMC0600,Ione,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A120001-03C90502
+AMC0601,Tiansheng,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A130001-03CA0502
+AMC0602,Shino,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A140001-03CB0502
+AMC0603,Marlo,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A150001-03CC0502
+AMC0604,Petri,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A160001-03CD0502
+AMC0605,Cephalobot,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A170001-03CE0502
+AMC0606,Quinn,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A180001-03CF0502
+AMC0607,Chabwick,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A190001-03D00502
+AMC0608,Zoe,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A1A0001-03D10502
+AMC0609,Ace,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A1B0001-03D20502
+AMC0610,Rio,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A1C0001-03D30502
+AMC0611,Frett,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A1D0001-03D40502
+AMC0612,Azalea,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A1E0001-03D50502
+AMC0613,Roswell,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A1F0001-03D60502
+AMC0614,Faith,Card,Animal Crossing,Animal Crossing,,,,2021-11-05,2021-11-05,2021-11-05,2021-11-05,,,,,,,0A200001-03D70502
+AMC0615,Ryu (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C00001-04A81D02
+AMC0616,Ken (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C10001-04A91D02
+AMC0617,Luke (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C20001-04AB1D02
+AMC0618,Jamie (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C30001-04AD1D02
+AMC0619,Kimberly (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C40001-04AF1D02
+AMC0620,Chun-Li (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C50001-04B01D02
+AMC0621,Guile (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C60001-04B11D02
+AMC0622,Juri (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C70001-04B21D02
+AMC0623,Blanka (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C80001-04B31D02
+AMC0624,Dhalsim (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34C90001-04B41D02
+AMC0625,E. Honda (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34CA0001-04B51D02
+AMC0626,Dee Jay (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34CB0001-04B61D02
+AMC0627,Manon (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34CC0001-04B71D02
+AMC0628,Marisa (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34CD0001-04B81D02
+AMC0629,JP (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34CE0001-04B91D02
+AMC0630,Zangief (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34CF0001-04BA1D02
+AMC0631,Lily (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34D00001-04BB1D02
+AMC0632,Cammy (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34D10001-04BC1D02
+AMC0633,Rashid (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34D20001-04BD1D02
+AMC0634,A.K.I (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34D30001-04BE1D02
+AMC0635,Ed (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34D40001-04BF1D02
+AMC0636,Akuma (Series 1),Card,Street Fighter,Street Fighter 6,,,,2025-06-05,2025-06-05,2025-06-05,2025-06-05,,,,,,,34D50001-04C01D02
+AMC0637,Ryu (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C00001-04CB1D02
+AMC0638,Ken (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C10001-04CC1D02
+AMC0639,Luke (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C20001-04CD1D02
+AMC0640,Jamie (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C30001-04CE1D02
+AMC0641,Kimberly (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C40001-04CF1D02
+AMC0642,Chun-Li (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C50001-04D01D02
+AMC0643,Guile (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C60001-04D11D02
+AMC0644,Juri (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C70001-04D21D02
+AMC0645,Blanka (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C80001-04D31D02
+AMC0646,Dhalsim (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34C90001-04D41D02
+AMC0647,E. Honda (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34CA0001-04D51D02
+AMC0648,Dee Jay (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34CB0001-04D61D02
+AMC0649,Manon (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34CC0001-04D71D02
+AMC0650,Marisa (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34CD0001-04D81D02
+AMC0651,JP (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34CE0001-04D91D02
+AMC0652,Zangief (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34CF0001-04DA1D02
+AMC0653,Lily (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D00001-04DB1D02
+AMC0654,Cammy (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D10001-04DC1D02
+AMC0655,Rashid (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D20001-04DD1D02
+AMC0656,A.K.I (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D30001-04DE1D02
+AMC0657,Ed (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D40001-04DF1D02
+AMC0658,Akuma (Series 2),Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D50001-04E01D02
+AMC0659,"M. Bison (Series 2, Card 1)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D60001-04E11D02
+AMC0660,"M. Bison (Series 2, Card 2)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D60001-04EB1D02
+AMC0661,"Elena (Series 2, Card 1)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D80001-04E31D02
+AMC0662,"Elena (Series 2, Card 2)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D80001-04EC1D02
+AMC0663,"Sagat (Series 2, Card 1)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D90001-04E41D02
+AMC0664,"Sagat (Series 2, Card 2)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34D90001-04ED1D02
+AMC0665,"C. Viper (Series 2, Card 1)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34DA0001-04E51D02
+AMC0666,"C. Viper (Series 2, Card 2)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34DA0001-04EE1D02
+AMC0667,"Alex (Series 2, Card 1)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34DB0001-04E61D02
+AMC0668,"Alex (Series 2, Card 2)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34DB0001-04EF1D02
+AMC0669,"Ingrid (Series 2, Card 1)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34DC0001-04E71D02
+AMC0670,"Ingrid (Series 2, Card 2)",Card,Street Fighter,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,34DC0001-04F01D02
+AMC0671,"Terry (Series 2, Card 1)",Card,Fatal Fury,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,3C800001-04E81D02
+AMC0672,"Terry (Series 2, Card 2)",Card,Fatal Fury,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,3C800001-04F11D02
+AMC0673,"Mai (Series 2, Card 1)",Card,Fatal Fury,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,3C810001-04F21D02
+AMC0674,"Mai (Series 2, Card 2)",Card,Fatal Fury,Street Fighter 6,,,,2025-09-30,2025-09-30,2025-09-30,2025-09-30,,,,,,,3C810001-04F31D02
+AMY0001,Green Yarn Yoshi,Yarn,Super Mario,Yoshi's Woolly World,,,,2015-10-16,2015-06-26,2015-07-16,2015-06-25,,,,,,,00030102-00410302
+AMY0002,Pink Yarn Yoshi,Yarn,Super Mario,Yoshi's Woolly World,,,,2015-10-16,2015-06-26,2015-07-16,2015-06-25,,,,,,,00030102-00420302
+AMY0003,Light Blue Yarn Yoshi,Yarn,Super Mario,Yoshi's Woolly World,,,,2015-10-16,2015-06-26,2015-07-16,2015-06-25,,,,,,,00030102-00430302
+AMY0004,Mega Yarn Yoshi,Yarn,Super Mario,Yoshi's Woolly World,,,,2015-11-15,2015-11-27,2015-12-10,2015-11-28,,,,,,,00030102-023E0302
+AMY0005,Poochy,Yarn,Yoshi's Woolly World,Yoshi's Woolly World,,,,2017-02-03,2017-02-03,2017-01-19,2017-02-04,,,,,,,00800102-035D0302
+AMB0001,Mario - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2021-02-04,,,,,,,,00000003-039BFF02
+AMB0002,Luigi - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2021-02-04,,,,,,,,00010003-039CFF02
+AMB0003,Peach - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2021-02-04,,,,,,,,00020003-039DFF02
+AMB0004,Yoshi - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2021-02-04,,,,,,,,00030003-039FFF02
+AMB0005,Toad - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2021-02-04,,,,,,,,000A0003-03A0FF02
+AMB0006,Daisy - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2021-02-04,,,,,,,,00130003-039EFF02
+AMB0007,Golden - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2023-03-18,,,,,,,,00000003-0430FF02
+AMB0008,Donkey Kong - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2024-12-11,,,,,,,,00080003-0431FF02
+AMB0009,Diddy Kong - Power Up Band,Band,Super Mario,Super Nintendo World,,,,,,2024-12-11,,,,,,,,00090003-0432FF02
+AMK0001,Mario - My Mario Wooden Blocks,Block,Super Mario,My Mario Wooden Blocks,,,,,,2025-08-26,,,,,,,,00000004-043F1C02
+AMK0002,Luigi - My Mario Wooden Blocks,Block,Super Mario,My Mario Wooden Blocks,,,,,,2025-08-26,,,,,,,,00010004-04401C02
+AMK0003,Peach - My Mario Wooden Blocks,Block,Super Mario,My Mario Wooden Blocks,,,,,,2025-08-26,,,,,,,,00020004-04411C02
+AMK0004,Yoshi - My Mario Wooden Blocks,Block,Super Mario,My Mario Wooden Blocks,,,,,,2025-08-26,,,,,,,,00030004-04421C02

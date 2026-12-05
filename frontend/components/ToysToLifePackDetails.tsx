@@ -22,7 +22,14 @@ import {
 } from "../hooks/useToysToLife";
 import { copyOptions } from "../utils/guides";
 import { useCanonicalAddress, useDetailBack } from "../utils/navState";
-import { contentsLabel, packTypeLabel, parentGamePath, setNumberFromIdentifier, toyPath } from "../utils/toysToLife";
+import {
+  contentsLabel,
+  modelNumberLabel,
+  packTypeLabel,
+  parentGamePath,
+  setNumberFromIdentifier,
+  toyPath,
+} from "../utils/toysToLife";
 import { DetailColumns, EmptyLine, Facts, Pill, Section } from "./Detail";
 import ExpandableText from "./ExpandableText";
 import { HardwareHero } from "./HardwareDetailParts";
@@ -32,11 +39,14 @@ import NotFoundPage from "./NotFoundPage";
 import Page, { ToolbarButton, useRouteCrumbs } from "./Page";
 import TagsSection from "./TagsSection";
 import ToysToLifeCollectionSection from "./ToysToLifeCollectionSection";
+import ToysToLifeWorksWith from "./ToysToLifeWorksWith";
 import { RatingSection } from "./YourRatingSection";
 
 const REGION_KEYS: Record<ToysToLifeReleaseRegion, string> = {
   north_america: "games.about.regionNorthAmerica",
   europe: "games.about.regionEurope",
+  japan: "games.about.regionJapan",
+  australia: "games.about.regionAustralia",
   worldwide: "games.about.regionWorldwide",
 };
 
@@ -57,7 +67,8 @@ const earliestYear = (dates: ToysToLifeReleaseDate[]) =>
 
 // A Toys-to-Life pack's page, laid out like an add-on's: the pack in the hero with its
 // ownership, platform (starter kits) and the game it's for, its IGDB page on a row of its own;
-// About and Release Dates; then your rating, your copies (Your Collection), tags and notes.
+// About and Release Dates (and an amiibo's Works with, in place of the game it's for); then
+// your rating, your copies (Your Collection), tags and notes.
 const ToysToLifePackDetails = () => {
   const { t, i18n } = useTranslation();
   const { line, pack } = useParams<{ line: string; pack: string }>();
@@ -114,7 +125,12 @@ const ToysToLifePackDetails = () => {
           owned={owned}
           wishlisted={wishlisted}
           crumbs={routeCrumbs.slice(0, -1)}
-          subline={[item.setNumber, packTypeLabel(item.packType, t), item.franchise, earliestYear(item.releaseDates)]}
+          subline={[
+            item.setNumber,
+            packTypeLabel(item.packType, t),
+            item.series ?? item.franchise,
+            earliestYear(item.releaseDates),
+          ]}
           pills={
             <>
               {owned ? (
@@ -128,9 +144,11 @@ const ToysToLifePackDetails = () => {
                 </Pill>
               ) : null}
               {item.platformName ? <Pill icon={<VideogameAssetIcon />}>{item.platformName}</Pill> : null}
-              <Pill icon={<ToysIcon />} to={parentGamePath(item.parentGame)}>
-                {t("toysToLife.pack.toyOf", { name: item.parentGame.name })}
-              </Pill>
+              {item.parentGame ? (
+                <Pill icon={<ToysIcon />} to={parentGamePath(item.parentGame)}>
+                  {t("toysToLife.pack.toyOf", { name: item.parentGame.name })}
+                </Pill>
+              ) : null}
             </>
           }
           links={
@@ -157,8 +175,9 @@ const ToysToLifePackDetails = () => {
                   [t("toysToLife.pack.setNumberLabel"), item.setNumber],
                   [t("toysToLife.pack.packTypeLabel"), packTypeLabel(item.packType, t)],
                   [t("toysToLife.pack.franchiseLabel"), item.franchise],
+                  [t("toysToLife.pack.seriesLabel"), item.series],
                   [contentsLabel(item.line, t), item.minifigures],
-                  [t("toysToLife.pack.modelNumberLabel"), item.modelNumber],
+                  [modelNumberLabel(item.line, t), item.modelNumber],
                   [t("toysToLife.pack.platformLabel"), item.platformName],
                 ]}
               />
@@ -203,6 +222,7 @@ const ToysToLifePackDetails = () => {
                 </Box>
               )}
             </Section>
+            {item.parentGame === null ? <ToysToLifeWorksWith games={item.worksWith} /> : null}
           </>
         }
         side={

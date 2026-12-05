@@ -34,6 +34,7 @@ import GamesIcon from "@mui/icons-material/Games";
 import EpicIcon from "../icons/EpicIcon";
 import GogIcon from "../icons/GogIcon";
 import IgdbIcon from "../icons/IgdbIcon";
+import AmiiboIcon from "../icons/AmiiboIcon";
 import DisneyInfinityIcon from "../icons/DisneyInfinityIcon";
 import LegoDimensionsIcon from "../icons/LegoDimensionsIcon";
 import SteamIcon from "../icons/SteamIcon";
@@ -112,6 +113,11 @@ export const navGroups: NavGroup[] = [
             to: "/toys-to-life/disney-infinity",
             labelKey: "nav.disneyInfinity",
             icon: <DisneyInfinityIcon />,
+          },
+          {
+            to: "/toys-to-life/amiibo",
+            labelKey: "nav.amiibo",
+            icon: <AmiiboIcon />,
           },
         ],
       },

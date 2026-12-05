@@ -5,7 +5,7 @@ from pydantic import Field
 
 from app.models.catalog import Game
 from app.models.library import LibraryStatus
-from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeNote
+from app.models.toys_to_life import ToysToLifeCopy, ToysToLifeItem, ToysToLifeItemGame, ToysToLifeNote
 from app.schemas.base import CamelModel
 from app.schemas.tag import TagResponse
 from app.services.toys_to_life_image_service import resolve_image_url
@@ -32,10 +32,11 @@ class ToysToLifeLineGame(CamelModel):
 class ToysToLifeLineResponse(CamelModel):
     slug: str
     name: str
-    # The line's first game.
-    parent_game: ToysToLifeParentGame
-    # Every game the line's packs work with, oldest first (one for LEGO Dimensions, three for
-    # Disney Infinity), for the line page's Game filter.
+    # The line's first game; null for amiibo, which has no one game.
+    parent_game: ToysToLifeParentGame | None
+    # Every game the line's packs work with, for the line page's Game filter: oldest first for
+    # a line's own games (one for LEGO Dimensions, three for Disney Infinity), by name for the
+    # games amiibo work with.
     games: list[ToysToLifeLineGame]
     pack_count: int
     owned_count: int
@@ -50,12 +51,18 @@ class ToysToLifeItemSummary(CamelModel):
     name: str
     pack_type: str
     franchise: str | None
+    # amiibo's series (Super Smash Bros., Animal Crossing, ...).
+    series: str | None
     minifigures: str | None
     platform_name: str | None
     platform_igdb_id: int | None
     igdb_id: int | None
-    # The game the pack works with (one of its line's games' igdbId).
-    game_igdb_id: int
+    # The game the pack works with (one of its line's games' igdbId); null for amiibo, which
+    # work with many (works_with_igdb_ids).
+    game_igdb_id: int | None
+    # The IGDB ids of every game an amiibo works with, for the Game filter; empty for the
+    # other lines.
+    works_with_igdb_ids: list[int]
     # The maker's model number on the toy (Disney Infinity's INF-1000001), if known.
     model_number: str | None
     image_url: str | None
@@ -74,9 +81,36 @@ class ToysToLifeGameSection(CamelModel):
 
 
 class ToysToLifeReleaseDate(CamelModel):
-    region: Literal["north_america", "europe", "worldwide"]
+    region: Literal["north_america", "europe", "japan", "australia", "worldwide"]
     # ISO date, or just a year when that's all that's known.
     date: str
+
+
+class ToysToLifeWorksWithGame(CamelModel):
+    """A game an amiibo works with on one platform, and what it does there. `slug`/`uuid` are
+    set when the game is in your library, so it links to its page (else to IGDB, or nowhere
+    when IGDB has no entry for it)."""
+
+    name: str
+    igdb_id: int | None
+    platform_name: str
+    platform_igdb_id: int
+    usage: str | None
+    slug: str | None
+    uuid: str | None
+
+
+class ToysToLifeWorksWithItem(ToysToLifeItemSummary):
+    # What it does in the game (one per platform that says something different).
+    usages: list[str]
+
+
+class ToysToLifeWorksWithSection(CamelModel):
+    """A game page's section for a line whose toys each work with many games (amiibo)."""
+
+    line: str
+    line_name: str
+    items: list[ToysToLifeWorksWithItem]
 
 
 class ToysToLifeCopyResponse(CamelModel):
@@ -99,7 +133,10 @@ class ToysToLifeItemDetail(ToysToLifeItemSummary):
     manual_url: str | None
     release_dates: list[ToysToLifeReleaseDate]
     line_name: str
-    parent_game: ToysToLifeParentGame
+    # Null for amiibo, which work with many games (works_with instead).
+    parent_game: ToysToLifeParentGame | None
+    # The games an amiibo works with, by platform; empty for the other lines.
+    works_with: list[ToysToLifeWorksWithGame]
     tags: list[TagResponse]
 
 
@@ -114,13 +151,16 @@ def parent_game_from(line_game: ToysToLifeGame, game: Game | None) -> ToysToLife
     )
 
 
-def line_games_from(line: ToysToLifeLine) -> list[ToysToLifeLineGame]:
-    return [ToysToLifeLineGame(name=game.name, igdb_id=game.igdb_id) for game in line.games]
+def line_games_from(games: list[tuple[int, str]]) -> list[ToysToLifeLineGame]:
+    return [ToysToLifeLineGame(name=name, igdb_id=igdb_id) for igdb_id, name in games]
 
 
-def _game_igdb_id(item: ToysToLifeItem) -> int:
+def _game_igdb_id(item: ToysToLifeItem) -> int | None:
     line = get_line(item.line)
-    return line.game_for(item.game_igdb_id).igdb_id if line else item.game_igdb_id or 0
+    if line is None:
+        return item.game_igdb_id
+    game = line.game_for(item.game_igdb_id)
+    return game.igdb_id if game else None
 
 
 def _summary_fields(item: ToysToLifeItem) -> dict:
@@ -132,11 +172,13 @@ def _summary_fields(item: ToysToLifeItem) -> dict:
         "name": item.name,
         "pack_type": item.pack_type,
         "franchise": item.franchise,
+        "series": item.series,
         "minifigures": item.minifigures,
         "platform_name": item.platform_name,
         "platform_igdb_id": item.platform_igdb_id,
         "igdb_id": item.igdb_id,
         "game_igdb_id": _game_igdb_id(item),
+        "works_with_igdb_ids": sorted({link.game_igdb_id for link in item.game_links if link.game_igdb_id}),
         "model_number": item.model_number,
         "image_url": resolve_image_url(item),
         "owned": item.owned,
@@ -149,18 +191,44 @@ def item_summary_from_orm(item: ToysToLifeItem) -> ToysToLifeItemSummary:
     return ToysToLifeItemSummary(**_summary_fields(item))
 
 
+def works_with_item_from_orm(item: ToysToLifeItem, usages: list[str]) -> ToysToLifeWorksWithItem:
+    return ToysToLifeWorksWithItem(**_summary_fields(item), usages=usages)
+
+
+def _works_with_game(link: ToysToLifeItemGame, library: dict[int, Game]) -> ToysToLifeWorksWithGame:
+    game = library.get(link.game_igdb_id) if link.game_igdb_id else None
+    return ToysToLifeWorksWithGame(
+        name=link.game_name,
+        igdb_id=link.game_igdb_id,
+        platform_name=link.platform_name,
+        platform_igdb_id=link.platform_igdb_id,
+        usage=link.usage,
+        slug=game.slug if game else None,
+        uuid=game.uuid if game else None,
+    )
+
+
 def item_detail_from_orm(
-    item: ToysToLifeItem, line: ToysToLifeLine, parent: Game | None, tags: list[TagResponse]
+    item: ToysToLifeItem,
+    line: ToysToLifeLine,
+    parent: Game | None,
+    tags: list[TagResponse],
+    library_games: dict[int, Game] | None = None,
 ) -> ToysToLifeItemDetail:
+    """`library_games` are the games in your library by IGDB id, for an amiibo's Works with
+    links (toys_to_life_service.library_games_by_igdb_id)."""
     release_dates = [
         ToysToLifeReleaseDate(region=region, date=value)
         for region, value in (
             ("north_america", item.release_date_na),
             ("europe", item.release_date_eu),
+            ("japan", item.release_date_jp),
+            ("australia", item.release_date_au),
             ("worldwide", item.release_date_ww),
         )
         if value
     ]
+    game = line.game_for(item.game_igdb_id)
     return ToysToLifeItemDetail(
         **_summary_fields(item),
         copies=[copy_from_orm(copy) for copy in item.copies],
@@ -169,7 +237,8 @@ def item_detail_from_orm(
         manual_url=item.manual_url,
         release_dates=release_dates,
         line_name=line.name,
-        parent_game=parent_game_from(line.game_for(item.game_igdb_id), parent),
+        parent_game=parent_game_from(game, parent) if game else None,
+        works_with=[_works_with_game(link, library_games or {}) for link in item.game_links],
         tags=tags,
     )
 

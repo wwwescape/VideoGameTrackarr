@@ -28,6 +28,9 @@ class ToysToLifeItem(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     pack_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     franchise: Mapped[str | None] = mapped_column(String(255))
+    # The product series within the line, from the CSV's "Series" column: amiibo's Super Smash
+    # Bros., Animal Crossing, Splatoon, ... (amiibo's franchise is the game series).
+    series: Mapped[str | None] = mapped_column(String(255))
     # What's in the box: LEGO Dimensions' minifigures, a Disney Infinity pack's figures and
     # discs. The CSV column is "Minifigures" or "Contents".
     minifigures: Mapped[str | None] = mapped_column(String(255))
@@ -40,6 +43,9 @@ class ToysToLifeItem(TimestampMixin, Base):
     release_date_na: Mapped[str | None] = mapped_column(String(10))
     release_date_eu: Mapped[str | None] = mapped_column(String(10))
     release_date_ww: Mapped[str | None] = mapped_column(String(10))
+    # Only amiibo's source has these two.
+    release_date_jp: Mapped[str | None] = mapped_column(String(10))
+    release_date_au: Mapped[str | None] = mapped_column(String(10))
 
     # Not unique: every starter kit shares its base game's IGDB entry.
     igdb_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
@@ -60,6 +66,13 @@ class ToysToLifeItem(TimestampMixin, Base):
     copies: Mapped[list["ToysToLifeCopy"]] = relationship(
         back_populates="item", cascade="all, delete-orphan", order_by="ToysToLifeCopy.id"
     )
+    # The games it works with, for a line whose toys each work with many (amiibo); empty for
+    # the others, whose toys belong to one game (game_igdb_id).
+    game_links: Mapped[list["ToysToLifeItemGame"]] = relationship(
+        back_populates="item",
+        cascade="all, delete-orphan",
+        order_by="(ToysToLifeItemGame.platform_igdb_id, ToysToLifeItemGame.game_name, ToysToLifeItemGame.id)",
+    )
 
     # Like a game: owned with any owned copy, wishlisted with any wishlisted one (both at once
     # when you own one copy and want another).
@@ -78,6 +91,26 @@ class ToysToLifeItem(TimestampMixin, Base):
         if LibraryStatus.OWNED in statuses:
             return LibraryStatus.OWNED
         return LibraryStatus.WISHLIST if statuses else None
+
+
+class ToysToLifeItemGame(Base):
+    """One game a toy works with on one platform, and what it does there ("Unlock a
+    character-themed Mii racing suit"). Reference data like the item's catalog columns,
+    seeded from the line's games CSV (ToysToLifeLine.games_csv_filename) and replaced
+    wholesale by a re-import; nothing of yours is kept on it, so backups leave it out."""
+
+    __tablename__ = "toys_to_life_item_games"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("toys_to_life_items.id"), nullable=False, index=True)
+    game_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    # Null when IGDB has no entry for it (it's still listed, without a link).
+    game_igdb_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
+    platform_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    platform_igdb_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    usage: Mapped[str | None] = mapped_column(Text)
+
+    item: Mapped["ToysToLifeItem"] = relationship(back_populates="game_links")
 
 
 class ToysToLifeCopy(TimestampMixin, Base):

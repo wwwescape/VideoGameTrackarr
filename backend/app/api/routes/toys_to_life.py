@@ -17,12 +17,14 @@ from app.schemas.toys_to_life import (
     ToysToLifeNoteUpdateRequest,
     ToysToLifeRatingRequest,
     ToysToLifeRatingResponse,
+    ToysToLifeWorksWithSection,
     copy_from_orm,
     item_detail_from_orm,
     item_summary_from_orm,
     line_games_from,
     note_from_orm,
     parent_game_from,
+    works_with_item_from_orm,
 )
 from app.services import toys_to_life_service
 
@@ -35,8 +37,8 @@ def list_lines(db: Session = Depends(get_db)) -> list[ToysToLifeLineResponse]:
         ToysToLifeLineResponse(
             slug=line.slug,
             name=line.name,
-            parent_game=parent_game_from(line.games[0], game),
-            games=line_games_from(line),
+            parent_game=parent_game_from(line.games[0], game) if line.games else None,
+            games=line_games_from(toys_to_life_service.line_games(db, line)),
             pack_count=packs,
             owned_count=owned,
             wishlist_count=wishlist,
@@ -60,7 +62,8 @@ def list_items(
 @router.get("/lines/{line}/items/{set_number}", response_model=ToysToLifeItemDetail)
 def get_item(line: str, set_number: str, db: Session = Depends(get_db)) -> ToysToLifeItemDetail:
     item, toy_line, parent, tags = toys_to_life_service.get_item_detail(db, line, set_number)
-    return item_detail_from_orm(item, toy_line, parent, [tag_from_orm(tag) for tag in tags])
+    library_games = toys_to_life_service.library_games_by_igdb_id(db, item)
+    return item_detail_from_orm(item, toy_line, parent, [tag_from_orm(tag) for tag in tags], library_games)
 
 
 @router.get("/games/{game_id}", response_model=ToysToLifeGameSection | None)
@@ -73,6 +76,20 @@ def get_game_section(game_id: int, db: Session = Depends(get_db)) -> ToysToLifeG
     return ToysToLifeGameSection(
         line=line.slug, line_name=line.name, items=[item_summary_from_orm(item) for item in items]
     )
+
+
+@router.get("/games/{game_id}/works-with", response_model=list[ToysToLifeWorksWithSection])
+def get_works_with_sections(game_id: int, db: Session = Depends(get_db)) -> list[ToysToLifeWorksWithSection]:
+    """The game page's amiibo section: the amiibo that work with this game, with what they
+    do in it. Empty when none do."""
+    return [
+        ToysToLifeWorksWithSection(
+            line=line.slug,
+            line_name=line.name,
+            items=[works_with_item_from_orm(item, usages) for item, usages in items],
+        )
+        for line, items in toys_to_life_service.get_works_with_sections(db, game_id)
+    ]
 
 
 @router.post("/items/{item_id}/copies", response_model=ToysToLifeCopyResponse, status_code=status.HTTP_201_CREATED)

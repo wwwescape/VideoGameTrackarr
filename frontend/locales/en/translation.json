@@ -78,6 +78,7 @@
     "toysToLife": "Toys to Life",
     "legoDimensions": "LEGO Dimensions",
     "disneyInfinity": "Disney Infinity",
+    "amiibo": "amiibo",
     "hardware": "Hardware",
     "addDevice": "Add Device",
     "addAccessory": "Add Accessory",
@@ -1996,13 +1997,18 @@
     "columnSetNumber": "Set number",
     "columnPackType": "Pack type",
     "columnFranchise": "Franchise",
+    "columnSeries": "Series",
     "columnStatus": "Status",
     "statusOwned": "Owned",
     "statusWishlist": "Wishlisted",
     "statusNotOwned": "Not owned",
     "filterPackType": "Pack type",
     "filterGame": "Game",
+    "filterSeries": "Series",
     "allPacks": "All packs",
+    "allOfLine": "All {{line}}",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
     "packTypes": {
       "starterPack": "Starter Pack",
       "levelPack": "Level Pack",
@@ -2021,7 +2027,11 @@
       "lightFxFigure": "Light FX Figure",
       "powerDiscRound": "Power Disc (Round)",
       "powerDiscHexagonal": "Power Disc (Hexagonal)",
-      "exclusivePromo": "Exclusive / Promo"
+      "exclusivePromo": "Exclusive / Promo",
+      "card": "Card",
+      "yarn": "Yarn",
+      "band": "Band",
+      "block": "Block"
     },
     "linesPage": {
       "emptyMessage": "No Toys to Life lines yet.",
@@ -2040,12 +2050,16 @@
       "releaseDatesTitle": "Release Dates",
       "noReleaseDates": "No release date known.",
       "setNumberLabel": "Set number",
+      "seriesLabel": "Series",
       "packTypeLabel": "Pack type",
       "franchiseLabel": "Franchise",
       "minifiguresLabel": "Minifigures",
       "contentsLabel": "Contents",
       "modelNumberLabel": "Model number",
-      "platformLabel": "Platform"
+      "amiiboIdLabel": "amiibo ID",
+      "platformLabel": "Platform",
+      "worksWithTitle": "Works with",
+      "worksWithEmpty": "No games known for this amiibo."
     },
     "collection": {
       "title": "Your Collection",
@@ -2068,7 +2082,8 @@
       "saveErrorToast": "Couldn't save that. Please try again."
     },
     "notices": {
-      "disneyInfinity": "Disney Infinity and its characters are trademarks of Disney. This app is not affiliated with or endorsed by Disney."
+      "disneyInfinity": "Disney Infinity and its characters are trademarks of Disney. This app is not affiliated with or endorsed by Disney.",
+      "amiibo": "amiibo and the characters shown are trademarks of Nintendo and their respective owners. This app is not affiliated with or endorsed by Nintendo."
     }
   },
   "hardware": {
