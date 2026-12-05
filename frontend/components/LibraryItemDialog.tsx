@@ -62,22 +62,26 @@ import { TOAST_OPTIONS } from "../utils/toastOptions";
 
 const formSchema = z.object({
   platformId: z.number({ message: "Platform is required" }),
-  regionId: z.number().optional(),
+  // Clearable fields hold null once cleared: react-hook-form shows a field's default value
+  // again when it is set to undefined, so picking None on a copy being edited would snap back.
+  regionId: z.number().nullable().optional(),
   format: z.enum(["physical", "digital", "iso", "rom", "abandonware", "other"]),
   digitalStorefront: z.string().optional(),
   ratingBoard: z
     .enum(["esrb", "pegi", "cero", "usk", "grac", "classind", "acb", "iarc"])
+    .nullable()
     .optional(),
   edition: z.string().optional(),
   price: z.number().optional(),
   targetPrice: z.number().optional(),
   trackForSales: z.boolean().optional(),
   caseType: z.enum(["standard", "steelbook", "standard_and_steelbook"]).optional(),
-  condition: z.enum(["sealed", "mint", "like_new", "very_good", "good", "fair", "poor", "damaged"]).optional(),
+  condition: z.enum(["sealed", "mint", "like_new", "very_good", "good", "fair", "poor", "damaged"]).nullable().optional(),
   physicalContents: z
     .enum(["disc", "cartridge", "floppy_disk", "cassette", "game_key_card", "code_in_box"])
+    .nullable()
     .optional(),
-  mediaCount: z.number().int().min(1).max(99).optional(),
+  mediaCount: z.number().int().min(1).max(99).nullable().optional(),
   formatOther: z.string().max(100).optional(),
   // Owned copies only in the form; lengths match the library_items columns.
   purchasedFrom: z.string().max(100).optional(),
@@ -366,8 +370,8 @@ const LibraryItemDialog = ({
   useEffect(() => {
     if (watchedFormat !== "physical") {
       setValue("caseType", "standard");
-      setValue("condition", undefined);
-      setValue("physicalContents", undefined);
+      setValue("condition", null);
+      setValue("physicalContents", null);
     }
     if (watchedFormat !== "other") {
       setValue("formatOther", "");
@@ -382,7 +386,7 @@ const LibraryItemDialog = ({
       ? watchedContents
       : null;
   useEffect(() => {
-    if (!countedContents) setValue("mediaCount", undefined);
+    if (!countedContents) setValue("mediaCount", null);
   }, [countedContents, setValue]);
 
   // The "" digitalStorefront sentinel above (see that effect) is purely a workaround for
@@ -465,7 +469,7 @@ const LibraryItemDialog = ({
       {
         ...values,
         digitalStorefront: values.digitalStorefront || undefined,
-        mediaCount: countedContents ? values.mediaCount : undefined,
+        mediaCount: countedContents ? values.mediaCount : null,
         formatOther: values.formatOther?.trim() || undefined,
         // Kept even while hidden (Wishlist), so switching back to Owned loses nothing.
         purchasedFrom: values.purchasedFrom?.trim() || undefined,
@@ -534,7 +538,7 @@ const LibraryItemDialog = ({
                 getOptionLabel={(option) => option.label}
                 isOptionEqualToValue={(option, value) => option.value === value.value}
                 value={platformOptions.find((option) => option.value === field.value) ?? null}
-                onChange={(_event, option) => field.onChange(option?.value)}
+                onChange={(_event, option) => field.onChange(option?.value ?? null)}
                 renderInput={(params: AutocompleteRenderInputParams) => (
                   <TextField
                     {...params}
@@ -605,7 +609,7 @@ const LibraryItemDialog = ({
                   helperText={t("dialogs.libraryItem.contentsHelperText")}
                   value={field.value ?? ""}
                   onChange={(event) =>
-                    field.onChange(event.target.value === "" ? undefined : (event.target.value as PhysicalContents))
+                    field.onChange(event.target.value === "" ? null : (event.target.value as PhysicalContents))
                   }
                 >
                   <MenuItem value="">
@@ -634,7 +638,7 @@ const LibraryItemDialog = ({
                   value={field.value ?? ""}
                   onChange={(event) => {
                     const digits = event.target.value.replace(/\D/g, "");
-                    field.onChange(digits === "" ? undefined : Number(digits));
+                    field.onChange(digits === "" ? null : Number(digits));
                   }}
                   error={Boolean(errors.mediaCount)}
                   helperText={
@@ -685,7 +689,7 @@ const LibraryItemDialog = ({
                   helperText={t("dialogs.libraryItem.conditionHelperText")}
                   value={field.value ?? ""}
                   onChange={(event) =>
-                    field.onChange(event.target.value === "" ? undefined : (event.target.value as CopyCondition))
+                    field.onChange(event.target.value === "" ? null : (event.target.value as CopyCondition))
                   }
                   // Show "None" when unset, rather than an empty box under the label.
                   slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
@@ -1116,7 +1120,7 @@ const LibraryItemDialog = ({
                 getOptionLabel={(option) => option.label}
                 isOptionEqualToValue={(option, value) => option.value === value.value}
                 value={regionOptions.find((option) => option.value === field.value) ?? noneOption}
-                onChange={(_event, option) => field.onChange(option?.value)}
+                onChange={(_event, option) => field.onChange(option?.value ?? null)}
                 renderInput={(params: AutocompleteRenderInputParams) => (
                   <TextField {...params} label={t("dialogs.libraryItem.regionLabel")} />
                 )}
@@ -1137,7 +1141,7 @@ const LibraryItemDialog = ({
                   ratingBoardOptions.find((option) => option.value === field.value) ??
                   ratingBoardOptions[0]
                 }
-                onChange={(_event, option) => field.onChange(option?.value)}
+                onChange={(_event, option) => field.onChange(option?.value ?? null)}
                 renderInput={(params: AutocompleteRenderInputParams) => (
                   <TextField {...params} label={t("dialogs.libraryItem.ratingBoardLabel")} />
                 )}
