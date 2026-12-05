@@ -68,7 +68,13 @@ def test_selling_a_copy_keeps_who_when_and_for_how_much(auth_client, seed_game):
 def test_changing_whereabouts_clears_the_extras_that_no_longer_apply(auth_client, seed_game):
     item_id = auth_client.post(
         f"/api/games/{seed_game.id}/library",
-        json={"status": "owned", "whereabouts": "sold", "whereaboutsTo": "CEX", "whereaboutsDate": "2026-12-03", "soldPrice": 12},
+        json={
+            "status": "owned",
+            "whereabouts": "sold",
+            "whereaboutsTo": "CEX",
+            "whereaboutsDate": "2026-12-03",
+            "soldPrice": 12,
+        },
     ).json()["id"]
 
     # Lost: no one to give it to, no price; the date stays.
@@ -309,7 +315,10 @@ def test_copy_values_suggest_names_used_on_copies_and_hardware(
             _copy(seed_game.id, seed_platform.id, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam"),
             _copy(seed_game.id, seed_platform.id, whereabouts=Whereabouts.SOLD, whereabouts_to="CEX"),
             UserDevice(
-                device_id=seed_device.id, status=LibraryStatus.OWNED, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam"
+                device_id=seed_device.id,
+                status=LibraryStatus.OWNED,
+                whereabouts=Whereabouts.LOANED,
+                whereabouts_to="Sam",
             ),
             UserAccessory(
                 accessory_id=seed_accessory.id,

@@ -496,7 +496,9 @@ def test_backup_round_trips_whereabouts_on_copies_and_hardware(
         )
     )
     db_session.add(
-        UserDevice(device_id=seed_device.id, status=LibraryStatus.OWNED, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam")
+        UserDevice(
+            device_id=seed_device.id, status=LibraryStatus.OWNED, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam"
+        )
     )
     db_session.commit()
 

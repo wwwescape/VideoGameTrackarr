@@ -5,7 +5,16 @@ from pydantic import BeforeValidator, Field, StringConstraints
 from sqlalchemy.orm import object_session
 
 from app.models.itad import ItadPriceCache
-from app.models.library import CaseType, CopyCondition, LibraryItem, LibraryStatus, MediaFormat, PhysicalContents, RatingBoard, RomFile
+from app.models.library import (
+    CaseType,
+    CopyCondition,
+    LibraryItem,
+    LibraryStatus,
+    MediaFormat,
+    PhysicalContents,
+    RatingBoard,
+    RomFile,
+)
 from app.models.platprices import PlatPricesCache
 from app.schemas.base import CamelModel
 from app.schemas.whereabouts import (

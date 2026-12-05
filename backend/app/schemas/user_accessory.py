@@ -1,6 +1,5 @@
 from app.models.hardware import UserAccessory
 from app.models.library import CopyCondition, LibraryStatus
-from app.schemas.base import CamelModel
 from app.schemas.whereabouts import (
     WhereaboutsCreateFields,
     WhereaboutsResponseFields,

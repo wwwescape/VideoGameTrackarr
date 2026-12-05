@@ -18,7 +18,13 @@ def _seed(db_session):
         db_session.add(game)
         db_session.flush()
         db_session.add(
-            LibraryItem(game_id=game.id, platform_id=ps5.id, status=LibraryStatus.OWNED, format=fmt, case_type=CaseType.STEELBOOK)
+            LibraryItem(
+                game_id=game.id,
+                platform_id=ps5.id,
+                status=LibraryStatus.OWNED,
+                format=fmt,
+                case_type=CaseType.STEELBOOK,
+            )
         )
         games[name] = game
     digital = Game(name="Digital", category=GameCategory.MAIN_GAME)

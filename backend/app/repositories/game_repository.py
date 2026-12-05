@@ -825,7 +825,12 @@ def _game_filters(
             storefront_exclude,
         )
     if purchased_from:
-        filters.values(_copy_text_clause(LibraryItem.purchased_from), purchased_from, purchased_from_match_all, purchased_from_exclude)
+        filters.values(
+            _copy_text_clause(LibraryItem.purchased_from),
+            purchased_from,
+            purchased_from_match_all,
+            purchased_from_exclude,
+        )
     if locations:
         filters.values(_copy_text_clause(LibraryItem.location), locations, location_match_all, location_exclude)
     if play_statuses:

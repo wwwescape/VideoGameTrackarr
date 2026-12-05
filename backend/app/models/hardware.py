@@ -1,4 +1,3 @@
-import enum
 import uuid
 
 from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint

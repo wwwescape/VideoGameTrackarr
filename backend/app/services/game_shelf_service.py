@@ -5,8 +5,9 @@ platforms with a shown standard case (game_cases, Settings > Game Cases) are on 
 copies, nothing wishlisted, no cartridge-only systems.
 
 Game-level filters (search, tags, collections, series, type, play status, source) pick the
-games exactly as on the Games list. The platform, Steelbook, Contents, Condition and Whereabouts filters also pick which of
-a game's copies become cases, so filtering by PS5 shows a game's PS5 case and not its PS4 one
+games exactly as on the Games list. The platform, Steelbook, Contents, Condition and Whereabouts
+filters also pick which of a game's copies become cases, so filtering by PS5 shows a game's PS5
+case and not its PS4 one
 (whether the filter came as a plain platform id or as a Platforms-page card).
 Format and storefront filters don't apply: everything here is physical.
 """
