@@ -67,7 +67,7 @@ def test_export_backup_contains_every_section(auth_client, db_session, seed_game
     # The backup file's internal keys are snake_case by design, not camelCase -
     # see schemas/backup.py's note on why this file format skips the API convention.
     body = response.json()
-    assert body["version"] == 15
+    assert body["version"] == 16
     assert len(body["games"]) == 1
     assert body["games"][0]["user_rating"] == 8
     assert body["game_progress"][0]["rating"] is None
@@ -557,4 +557,119 @@ def test_restore_of_old_hardware_condition_new_becomes_mint(auth_client, db_sess
     user_device = db_session.query(UserDevice).filter_by(id=60).one()
     assert user_device.condition == CopyCondition.MINT
     assert user_device.whereabouts == Whereabouts.IN_COLLECTION
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_backup_round_trips_hardware_links_tags_and_notes(auth_client, db_session, seed_device):
+    from app.models.hardware import (
+        Accessory,
+        AccessoryAccessoryLink,
+        AccessoryDeviceLink,
+        AccessoryNote,
+        AccessoryTag,
+        DeviceNote,
+        DeviceTag,
+    )
+    from app.models.library import RatingBoard
+
+    tag_id = auth_client.post("/api/tags", json={"name": "Launch", "color": None}).json()["id"]
+    pad_id = auth_client.post(
+        "/api/accessories",
+        json={
+            "manufacturer": "Sony",
+            "accessoryType": "Controller",
+            "officialName": "DualSense",
+            "revision": "v2",
+            "edition": "Astro Bot",
+            "summary": "The pad from the box.",
+            "ratingBoard": "pegi",
+            "deviceIds": [seed_device.id],
+            "bundledDeviceIds": [seed_device.id],
+            "tagIds": [tag_id],
+        },
+    ).json()["id"]
+    auth_client.post(
+        "/api/accessories",
+        json={"manufacturer": "Sony", "accessoryType": "Case", "officialName": "Pad Case", "accessoryIds": [pad_id]},
+    )
+    db_session.add_all(
+        [
+            DeviceTag(device_id=seed_device.id, tag_id=tag_id),
+            DeviceNote(device_id=seed_device.id, body="Day-one console."),
+            AccessoryNote(accessory_id=pad_id, body="Stick drift."),
+        ]
+    )
+    db_session.commit()
+
+    body = auth_client.get("/api/export/backup").json()
+    assert body["accessory_device_links"] == [{"accessory_id": pad_id, "device_id": seed_device.id, "bundled": True}]
+    assert len(body["accessory_links"]) == 1
+
+    # Changes after the backup, which the restore should undo.
+    db_session.query(AccessoryDeviceLink).update({"bundled": False})
+    db_session.query(AccessoryNote).delete()
+    db_session.commit()
+
+    assert _upload_backup(auth_client, body).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    db_session.expire_all()
+    link = db_session.query(AccessoryDeviceLink).one()
+    assert (link.accessory_id, link.device_id, link.bundled) == (pad_id, seed_device.id, True)
+    case_link = db_session.query(AccessoryAccessoryLink).one()
+    assert case_link.linked_accessory_id == pad_id
+    assert [(t.accessory_id, t.tag_id) for t in db_session.query(AccessoryTag)] == [(pad_id, tag_id)]
+    assert [(t.device_id, t.tag_id) for t in db_session.query(DeviceTag)] == [(seed_device.id, tag_id)]
+    assert [n.body for n in db_session.query(DeviceNote)] == ["Day-one console."]
+    assert [n.body for n in db_session.query(AccessoryNote)] == ["Stick drift."]
+    pad = db_session.get(Accessory, pad_id)
+    assert (pad.revision, pad.edition, pad.summary, pad.rating_board) == (
+        "v2",
+        "Astro Bot",
+        "The pad from the box.",
+        RatingBoard.PEGI,
+    )
+    Path(result["result"]["safetySnapshotPath"]).unlink()
+
+
+def test_restore_clears_hardware_links_tags_and_notes_a_backup_lacks(auth_client, db_session, seed_device):
+    from app.models.hardware import AccessoryDeviceLink, AccessoryTag, DeviceNote, DeviceTag
+
+    body = auth_client.get("/api/export/backup").json()
+    # A version-15 file: no link, tag or note sections at all.
+    for key in (
+        "accessory_device_links",
+        "accessory_links",
+        "device_tags",
+        "accessory_tags",
+        "device_notes",
+        "accessory_notes",
+    ):
+        body.pop(key)
+    body["version"] = 15
+
+    tag_id = auth_client.post("/api/tags", json={"name": "Launch", "color": None}).json()["id"]
+    auth_client.post(
+        "/api/accessories",
+        json={
+            "manufacturer": "Sony",
+            "accessoryType": "Controller",
+            "officialName": "DualSense",
+            "deviceIds": [seed_device.id],
+            "tagIds": [tag_id],
+        },
+    )
+    db_session.add_all(
+        [DeviceTag(device_id=seed_device.id, tag_id=tag_id), DeviceNote(device_id=seed_device.id, body="x")]
+    )
+    db_session.commit()
+
+    assert _upload_backup(auth_client, body).status_code == 202
+    result = _wait_for_restore_completion(auth_client)
+    assert result["status"] == "completed"
+
+    db_session.expire_all()
+    for model in (AccessoryDeviceLink, AccessoryTag, DeviceTag, DeviceNote):
+        assert db_session.query(model).count() == 0
     Path(result["result"]["safetySnapshotPath"]).unlink()

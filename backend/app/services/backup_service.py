@@ -34,13 +34,20 @@ from app.models.game_cases import GameCase
 from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.hardware import (
     Accessory,
+    AccessoryAccessoryLink,
     AccessoryCompatibility,
+    AccessoryDeviceLink,
+    AccessoryNote,
+    AccessoryTag,
     AccessoryType,
     Color,
     Device,
+    DeviceNote,
+    DeviceTag,
     DeviceType,
     HardwareDocument,
     HardwarePlatform,
+    HardwareReferenceEntry,
     Manufacturer,
     StorageVariant,
     UserAccessory,
@@ -83,10 +90,16 @@ from app.schemas.backup import (
     BACKUP_FORMAT_VERSION,
     BackupAccessory,
     BackupAccessoryCompatibility,
+    BackupAccessoryDeviceLink,
+    BackupAccessoryLink,
+    BackupAccessoryNote,
+    BackupAccessoryTag,
     BackupAccessoryType,
     BackupAddonLink,
     BackupBiosFile,
     BackupColor,
+    BackupDeviceNote,
+    BackupDeviceTag,
     BackupGame,
     BackupGameCaseChoice,
     BackupGameProgress,
@@ -317,6 +330,8 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 color_id=d.color_id,
                 external_source=d.external_source,
                 external_id=d.external_id,
+                rating_board=d.rating_board.value if d.rating_board else None,
+                hardware_reference_entry_id=d.hardware_reference_entry_id,
             )
             for d in db.scalars(select(Device))
         ],
@@ -333,12 +348,40 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 image_url=a.image_url,
                 external_source=a.external_source,
                 external_id=a.external_id,
+                revision=a.revision,
+                edition=a.edition,
+                summary=a.summary,
+                rating_board=a.rating_board.value if a.rating_board else None,
+                hardware_reference_entry_id=a.hardware_reference_entry_id,
             )
             for a in db.scalars(select(Accessory))
         ],
         accessory_compatibility=[
             BackupAccessoryCompatibility(accessory_id=c.accessory_id, hardware_platform_id=c.hardware_platform_id)
             for c in db.scalars(select(AccessoryCompatibility))
+        ],
+        accessory_device_links=[
+            BackupAccessoryDeviceLink(accessory_id=link.accessory_id, device_id=link.device_id, bundled=link.bundled)
+            for link in db.scalars(select(AccessoryDeviceLink))
+        ],
+        accessory_links=[
+            BackupAccessoryLink(accessory_id=link.accessory_id, linked_accessory_id=link.linked_accessory_id)
+            for link in db.scalars(select(AccessoryAccessoryLink))
+        ],
+        device_tags=[
+            BackupDeviceTag(device_id=dt.device_id, tag_id=dt.tag_id) for dt in db.scalars(select(DeviceTag))
+        ],
+        accessory_tags=[
+            BackupAccessoryTag(accessory_id=at.accessory_id, tag_id=at.tag_id)
+            for at in db.scalars(select(AccessoryTag))
+        ],
+        device_notes=[
+            BackupDeviceNote(id=n.id, device_id=n.device_id, body=n.body)
+            for n in db.scalars(select(DeviceNote).order_by(DeviceNote.id))
+        ],
+        accessory_notes=[
+            BackupAccessoryNote(id=n.id, accessory_id=n.accessory_id, body=n.body)
+            for n in db.scalars(select(AccessoryNote).order_by(AccessoryNote.id))
         ],
         user_hardware=[
             BackupUserHardware(
@@ -828,6 +871,14 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
     db.execute(delete(UserDevice))
     db.execute(delete(UserAccessory))
     db.execute(delete(AccessoryCompatibility))
+    # Foreign keys aren't enforced, so these would otherwise outlive their device or accessory
+    # and attach to whichever restored row reuses its id.
+    db.execute(delete(AccessoryDeviceLink))
+    db.execute(delete(AccessoryAccessoryLink))
+    db.execute(delete(DeviceTag))
+    db.execute(delete(AccessoryTag))
+    db.execute(delete(DeviceNote))
+    db.execute(delete(AccessoryNote))
     db.execute(delete(Device))
     db.execute(delete(Accessory))
     db.execute(delete(Manufacturer))
@@ -1042,6 +1093,7 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
         db.add(Color(id=c.id, name=c.name))
     db.flush()
 
+    reference_ids = set(db.scalars(select(HardwareReferenceEntry.id)))
     for h in payload.hardware:
         db.add(
             Device(
@@ -1057,6 +1109,8 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 color_id=h.color_id,
                 external_source=h.external_source,
                 external_id=h.external_id,
+                rating_board=RatingBoard(h.rating_board) if h.rating_board else None,
+                hardware_reference_entry_id=_known_reference_entry(h.hardware_reference_entry_id, reference_ids),
             )
         )
     for a in payload.accessories:
@@ -1073,12 +1127,18 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 image_url=a.image_url,
                 external_source=a.external_source,
                 external_id=a.external_id,
+                revision=a.revision,
+                edition=a.edition,
+                summary=a.summary,
+                rating_board=RatingBoard(a.rating_board) if a.rating_board else None,
+                hardware_reference_entry_id=_known_reference_entry(a.hardware_reference_entry_id, reference_ids),
             )
         )
     db.flush()
 
     for c in payload.accessory_compatibility:
         db.add(AccessoryCompatibility(accessory_id=c.accessory_id, hardware_platform_id=c.hardware_platform_id))
+    _restore_hardware_links_tags_notes(db, payload)
     db.flush()
 
     for uh in payload.user_hardware:
@@ -1322,6 +1382,53 @@ def _restore_guide_rows(db: Session, payload: BackupPayload, restored_game_ids: 
         db.add(guide)
         guides.append(guide)
     return guides
+
+
+def _known_reference_entry(entry_id: int | None, reference_ids: set[int]) -> int | None:
+    """A backed-up reference entry id, if that curated entry is still here (it isn't wiped)."""
+    return entry_id if entry_id in reference_ids else None
+
+
+def _restore_hardware_links_tags_notes(db: Session, payload: BackupPayload) -> None:
+    """Accessory links, device/accessory tags and notes (version 16+). Rows pointing at a device,
+    accessory or tag the backup doesn't have are skipped, and a repeated pair is kept once."""
+    device_ids = {h.id for h in payload.hardware}
+    accessory_ids = {a.id for a in payload.accessories}
+    tag_ids = {t.id for t in payload.tags}
+
+    seen_device_links: set[tuple[int, int]] = set()
+    for link in payload.accessory_device_links:
+        pair = (link.accessory_id, link.device_id)
+        if pair in seen_device_links or link.accessory_id not in accessory_ids or link.device_id not in device_ids:
+            continue
+        seen_device_links.add(pair)
+        db.add(AccessoryDeviceLink(accessory_id=link.accessory_id, device_id=link.device_id, bundled=link.bundled))
+
+    seen_accessory_links: set[tuple[int, int]] = set()
+    for link in payload.accessory_links:
+        pair = (link.accessory_id, link.linked_accessory_id)
+        if (
+            pair in seen_accessory_links
+            or link.accessory_id == link.linked_accessory_id
+            or not {link.accessory_id, link.linked_accessory_id} <= accessory_ids
+        ):
+            continue
+        seen_accessory_links.add(pair)
+        db.add(AccessoryAccessoryLink(accessory_id=link.accessory_id, linked_accessory_id=link.linked_accessory_id))
+
+    for pair in {(dt.device_id, dt.tag_id) for dt in payload.device_tags}:
+        if pair[0] in device_ids and pair[1] in tag_ids:
+            db.add(DeviceTag(device_id=pair[0], tag_id=pair[1]))
+    for pair in {(at.accessory_id, at.tag_id) for at in payload.accessory_tags}:
+        if pair[0] in accessory_ids and pair[1] in tag_ids:
+            db.add(AccessoryTag(accessory_id=pair[0], tag_id=pair[1]))
+
+    for n in payload.device_notes:
+        if n.device_id in device_ids:
+            db.add(DeviceNote(id=n.id, device_id=n.device_id, body=n.body))
+    for n in payload.accessory_notes:
+        if n.accessory_id in accessory_ids:
+            db.add(AccessoryNote(id=n.id, accessory_id=n.accessory_id, body=n.body))
 
 
 def _restore_hardware_documents(db: Session, payload: BackupPayload) -> list[HardwareDocument]:

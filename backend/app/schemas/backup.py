@@ -15,9 +15,12 @@ from app.schemas.base import CamelModel
 # 14 a copy's Purchased from, Product code and Location; 15 a copy's case type (standard,
 # Steelbook, or both), replacing the Steelbook flag, which older files still restore from,
 # its condition (one scale with hardware, whose old "new" restores as Mint), and the
-# Whereabouts of game copies, devices and accessories.
+# Whereabouts of game copies, devices and accessories; 16 hardware links (accessory to device,
+# with the Bundled mark, and accessory to accessory), device and accessory tags and notes, a
+# device's and an accessory's rating board and reference catalog entry, and an accessory's
+# revision, edition and summary.
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 15
+BACKUP_FORMAT_VERSION = 16
 
 
 class _BackupRow(BaseModel):
@@ -286,6 +289,10 @@ class BackupHardware(_BackupRow):
     color_id: int | None = None
     external_source: str | None = None
     external_id: str | None = None
+    # Version 16+. The reference entry is curated data a restore doesn't touch, so its id
+    # still means the same entry (dropped if it's gone).
+    rating_board: str | None = None
+    hardware_reference_entry_id: int | None = None
 
 
 class BackupAccessory(_BackupRow):
@@ -300,11 +307,55 @@ class BackupAccessory(_BackupRow):
     image_url: str | None = None
     external_source: str | None = None
     external_id: str | None = None
+    # Version 16+.
+    revision: str | None = None
+    edition: str | None = None
+    summary: str | None = None
+    rating_board: str | None = None
+    hardware_reference_entry_id: int | None = None
 
 
 class BackupAccessoryCompatibility(_BackupRow):
     accessory_id: int
     hardware_platform_id: int
+
+
+class BackupAccessoryDeviceLink(_BackupRow):
+    """An accessory linked to a specific device (version 16+)."""
+
+    accessory_id: int
+    device_id: int
+    # It came bundled with that device.
+    bundled: bool = False
+
+
+class BackupAccessoryLink(_BackupRow):
+    """An accessory linked to another accessory, from the first one's side (version 16+)."""
+
+    accessory_id: int
+    linked_accessory_id: int
+
+
+class BackupDeviceTag(_BackupRow):
+    device_id: int
+    tag_id: int
+
+
+class BackupAccessoryTag(_BackupRow):
+    accessory_id: int
+    tag_id: int
+
+
+class BackupDeviceNote(_BackupRow):
+    id: int
+    device_id: int
+    body: str
+
+
+class BackupAccessoryNote(_BackupRow):
+    id: int
+    accessory_id: int
+    body: str
 
 
 class BackupUserHardware(_BackupRow):
@@ -444,6 +495,14 @@ class BackupPayload(_BackupRow):
     hardware: list[BackupHardware] = []
     accessories: list[BackupAccessory] = []
     accessory_compatibility: list[BackupAccessoryCompatibility] = []
+    # Version 16+. Restoring an older backup leaves devices and accessories without links,
+    # tags or notes, as that backup had them.
+    accessory_device_links: list[BackupAccessoryDeviceLink] = []
+    accessory_links: list[BackupAccessoryLink] = []
+    device_tags: list[BackupDeviceTag] = []
+    accessory_tags: list[BackupAccessoryTag] = []
+    device_notes: list[BackupDeviceNote] = []
+    accessory_notes: list[BackupAccessoryNote] = []
     user_hardware: list[BackupUserHardware] = []
     user_accessories: list[BackupUserAccessory] = []
     sales_ignored: list[BackupSalesIgnored] = []
