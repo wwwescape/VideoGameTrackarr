@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ToysToLifeItemSummary } from "../api/types";
 import { useToysToLifeItems, useToysToLifeLines } from "../hooks/useToysToLife";
-import { LINE_NOTICE_KEYS, PACK_TYPE_ORDER, packTypeLabel, statusLabel, toyPath } from "../utils/toysToLife";
+import { ELEMENT_ORDER, LINE_NOTICE_KEYS, PACK_TYPE_ORDER, packTypeLabel, statusLabel, toyPath } from "../utils/toysToLife";
 import CatalogIndexGrid, { type CatalogIndexColumn } from "./CatalogIndexGrid";
 import HardwareCard from "./HardwareCard";
 import NotFoundPage from "./NotFoundPage";
@@ -41,6 +41,25 @@ const ToysToLifeLinePage = () => {
       ),
     [items]
   );
+  // Skylanders' elements, in the games' order, and variants (Legendary, Series 2, ...), A-Z;
+  // none for the other lines.
+  const elements = useMemo(() => {
+    const present = new Set(items?.flatMap((item) => (item.element ? [item.element] : [])));
+    return [
+      ...ELEMENT_ORDER.filter((element) => present.has(element)),
+      ...[...present].filter((element) => !ELEMENT_ORDER.includes(element)).sort(),
+    ];
+  }, [items]);
+  const variants = useMemo(
+    () =>
+      [...new Set(items?.flatMap((item) => (item.variant ? [item.variant] : [])))].sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" })
+      ),
+    [items]
+  );
+  // A Franchise column only says something when the line has more than one (every
+  // Skylanders toy is "Skylanders").
+  const severalFranchises = new Set(items?.map((item) => item.franchise)).size > 1;
   // An amiibo works with many games (worksWithIgdbIds); a pack of the other lines with one.
   const worksWithMany = Boolean(items?.some((item) => item.worksWithIgdbIds.length > 0));
 
@@ -64,7 +83,26 @@ const ToysToLifeLinePage = () => {
       defaultDirection: "asc",
     },
     { key: "packType", label: t("toysToLife.columnPackType"), render: (item) => packTypeLabel(item.packType, t) },
-    { key: "franchise", label: t("toysToLife.columnFranchise"), render: (item) => item.franchise, hideOnPhone: true },
+    ...(severalFranchises
+      ? [
+          {
+            key: "franchise",
+            label: t("toysToLife.columnFranchise"),
+            render: (item: ToysToLifeItemSummary) => item.franchise,
+            hideOnPhone: true,
+          },
+        ]
+      : []),
+    ...(elements.length
+      ? [
+          {
+            key: "element",
+            label: t("toysToLife.columnElement"),
+            render: (item: ToysToLifeItemSummary) => item.element,
+            hideOnPhone: true,
+          },
+        ]
+      : []),
     ...(series.length
       ? [
           {
@@ -89,7 +127,7 @@ const ToysToLifeLinePage = () => {
       isLoading={isLoading}
       getHref={toyPath}
       getSearchText={(item) =>
-        [item.name, item.setNumber, item.franchise, item.series, item.minifigures, item.modelNumber]
+        [item.name, item.setNumber, item.franchise, item.series, item.element, item.variant, item.minifigures, item.modelNumber]
           .filter(Boolean)
           .join(" ")
       }
@@ -97,8 +135,9 @@ const ToysToLifeLinePage = () => {
       renderCard={(item, onClick) => (
         <HardwareCard
           name={item.name}
-          // amiibo show their series, which tells the many Marios apart; packs their set number.
-          subtitle={`${packTypeLabel(item.packType, t)} · ${item.series ?? item.setNumber}`}
+          // amiibo show their series, which tells the many Marios apart, Skylanders their
+          // element; packs their set number.
+          subtitle={`${packTypeLabel(item.packType, t)} · ${item.series ?? item.element ?? item.setNumber}`}
           imageUrl={item.imageUrl}
           owned={item.owned}
           wishlisted={item.wishlisted}
@@ -135,6 +174,41 @@ const ToysToLifeLinePage = () => {
                   label: value,
                   matches: (item: ToysToLifeItemSummary) => item.series === value,
                 })),
+              },
+            ]
+          : []),
+        ...(elements.length
+          ? [
+              {
+                key: "element",
+                label: t("toysToLife.filterElement"),
+                choices: elements.map((value) => ({
+                  value,
+                  label: value,
+                  matches: (item: ToysToLifeItemSummary) => item.element === value,
+                })),
+              },
+            ]
+          : []),
+        ...(variants.length
+          ? [
+              {
+                key: "variant",
+                label: t("toysToLife.filterVariant"),
+                searchable: true,
+                // The standard figures first, then each variant.
+                choices: [
+                  {
+                    value: "standard",
+                    label: t("toysToLife.variantStandard"),
+                    matches: (item: ToysToLifeItemSummary) => item.variant === null,
+                  },
+                  ...variants.map((value) => ({
+                    value,
+                    label: value,
+                    matches: (item: ToysToLifeItemSummary) => item.variant === value,
+                  })),
+                ],
               },
             ]
           : []),

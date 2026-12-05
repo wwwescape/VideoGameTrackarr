@@ -79,6 +79,7 @@
     "legoDimensions": "LEGO Dimensions",
     "disneyInfinity": "Disney Infinity",
     "amiibo": "amiibo",
+    "skylanders": "Skylanders",
     "hardware": "Matériel",
     "addDevice": "Ajouter un appareil",
     "addAccessory": "Ajouter un accessoire",
@@ -1998,6 +1999,7 @@
     "columnPackType": "Type de pack",
     "columnFranchise": "Franchise",
     "columnSeries": "Série",
+    "columnElement": "Élément",
     "columnStatus": "Statut",
     "statusOwned": "Possédé",
     "statusWishlist": "En liste de souhaits",
@@ -2005,6 +2007,9 @@
     "filterPackType": "Type de pack",
     "filterGame": "Jeu",
     "filterSeries": "Série",
+    "filterElement": "Élément",
+    "filterVariant": "Variante",
+    "variantStandard": "Standard (sans variante)",
     "allPacks": "Tous les packs",
     "allOfLine": "Tous les {{line}}",
     "showAll": "Afficher les {{count}}",
@@ -2031,7 +2036,22 @@
       "card": "Carte",
       "yarn": "Laine",
       "band": "Bracelet",
-      "block": "Bloc"
+      "block": "Bloc",
+      "adventurePack": "Pack d'aventure",
+      "battlePack": "Pack de combat",
+      "skylander": "Skylander",
+      "giant": "Géant",
+      "swapper": "Swapper",
+      "lightCore": "LightCore",
+      "trapMaster": "Trap Master",
+      "trap": "Piège",
+      "superCharger": "SuperCharger",
+      "vehicle": "Véhicule",
+      "sensei": "Sensei",
+      "creationCrystal": "Cristal de création",
+      "magicItem": "Objet magique",
+      "mini": "Mini",
+      "trophy": "Trophée"
     },
     "linesPage": {
       "emptyMessage": "Aucune gamme Toys to Life pour l'instant.",
@@ -2051,12 +2071,15 @@
       "noReleaseDates": "Date de sortie inconnue.",
       "setNumberLabel": "Numéro de set",
       "seriesLabel": "Série",
+      "elementLabel": "Élément",
+      "variantLabel": "Variante",
       "packTypeLabel": "Type de pack",
       "franchiseLabel": "Franchise",
       "minifiguresLabel": "Minifigurines",
       "contentsLabel": "Contenu",
       "modelNumberLabel": "Numéro de modèle",
       "amiiboIdLabel": "ID amiibo",
+      "toyIdLabel": "ID du jouet",
       "platformLabel": "Plateforme",
       "worksWithTitle": "Compatible avec",
       "worksWithEmpty": "Aucun jeu connu pour cet amiibo."
@@ -2083,7 +2106,8 @@
     },
     "notices": {
       "disneyInfinity": "Disney Infinity et ses personnages sont des marques de Disney. Cette application n'est ni affiliée à Disney ni approuvée par Disney.",
-      "amiibo": "amiibo et les personnages représentés sont des marques de Nintendo et de leurs propriétaires respectifs. Cette application n'est ni affiliée à Nintendo ni approuvée par Nintendo."
+      "amiibo": "amiibo et les personnages représentés sont des marques de Nintendo et de leurs propriétaires respectifs. Cette application n'est ni affiliée à Nintendo ni approuvée par Nintendo.",
+      "skylanders": "Skylanders et ses personnages sont des marques d'Activision Publishing, Inc. Cette application n'est ni affiliée à Activision ni approuvée par Activision."
     }
   },
   "hardware": {

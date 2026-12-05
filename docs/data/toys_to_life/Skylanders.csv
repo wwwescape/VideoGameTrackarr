@@ -1,0 +1,664 @@
+Set Number,Name,Pack Type,Franchise,Element,Variant,Contents,Platform,Platform IGDB ID,Release Date (North America),Release Date (Europe),Release Date (Worldwide),IGDB ID,IGDB URL,Summary,Manual URL,Game IGDB ID,Model Number
+SL1A001,Darklight Crypt Adventure Pack,Adventure Pack,Skylanders,,,"Ghost Roaster, Darklight Crypt, Healing Elixir, Time Twister Hourglass",,,,,2011,,,Unlocks the Darklight Crypt level; Ghost Roaster came only in this pack.,,1585,
+SL1A002,Dragon's Peak Adventure Pack,Adventure Pack,Skylanders,,,"Sunburn, Dragon's Peak, Sparx the Dragonfly, Winged Boots",,,,,2011,,,Unlocks the Dragon's Peak level.,,1585,
+SL1A003,Empire of Ice Adventure Pack,Adventure Pack,Skylanders,,,"Slam Bam, Empire of Ice, Anvil Rain, Sky-Iron Shield",,,,,2011,340392,,Unlocks the Empire of Ice level.,,1585,
+SL1A004,Pirate Seas Adventure Pack,Adventure Pack,Skylanders,,,"Terrafin, Pirate Seas, Ghost Pirate Swords, Hidden Treasure",,,,,2011,,,Unlocks the Pirate Seas level.,,1585,
+SL1I001,Anvil Rain,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,200:0000
+SL1I002,Darklight Crypt,Magic Item,Skylanders,,,,,,,,2011,,,"The location piece of an Adventure Pack, which unlocks its level.",,1585,303:0000
+SL1I003,Dragon's Peak,Magic Item,Skylanders,,,,,,,,2011,,,"The location piece of an Adventure Pack, which unlocks its level.",,1585,300:0000
+SL1I004,Empire of Ice,Magic Item,Skylanders,,,,,,,,2011,,,"The location piece of an Adventure Pack, which unlocks its level.",,1585,301:0000
+SL1I005,Ghost Pirate Swords,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,203:0000
+SL1I006,Healing Elixir,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,202:0000
+SL1I007,Hidden Treasure,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,201:0000
+SL1I008,Pirate Seas,Magic Item,Skylanders,,,,,,,,2011,,,"The location piece of an Adventure Pack, which unlocks its level.",,1585,302:0000
+SL1I009,Sky-Iron Shield,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,205:0000
+SL1I010,Sparx the Dragonfly,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,207:0000
+SL1I011,Time Twister Hourglass,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,204:0000
+SL1I012,Volcanic Vault,Magic Item,Skylanders,,,,,,,,2011,,,Pre-order bonus; unlocks the Volcanic Vault battle arena.,,1585,304:0000
+SL1I013,Winged Boots,Magic Item,Skylanders,,,,,,,,2011,,,,,1585,206:0000
+SL1K001,Skylanders: Spyro's Adventure Starter Pack: Wii,Starter Pack,Skylanders,,,"Spyro, Gill Grunt, Trigger Happy",Wii,5,2011-10-16,2011-10-14,,1585,,"The game, a Portal of Power and three figures.",,1585,
+SL1K002,Skylanders: Spyro's Adventure Starter Pack: PlayStation 3,Starter Pack,Skylanders,,,"Spyro, Gill Grunt, Trigger Happy",PlayStation 3,9,2011-10-16,2011-10-14,,1585,,"The game, a Portal of Power and three figures.",,1585,
+SL1K003,Skylanders: Spyro's Adventure Starter Pack: Xbox 360,Starter Pack,Skylanders,,,"Spyro, Gill Grunt, Trigger Happy",Xbox 360,12,2011-10-16,2011-10-14,,1585,,"The game, a Portal of Power and three figures.",,1585,
+SL1K004,Skylanders: Spyro's Adventure Starter Pack: Nintendo 3DS,Starter Pack,Skylanders,,,"Dark Spyro, Ignitor, Stealth Elf",Nintendo 3DS,37,2011-10-16,2011-10-14,,1585,,"The game, a Portal of Power and three figures.",,1585,
+SL1K005,Skylanders: Spyro's Adventure Starter Pack: PC,Starter Pack,Skylanders,,,"Spyro, Gill Grunt, Trigger Happy",PC,6,2011-10-16,2011-10-14,,1585,,"The game, a Portal of Power and three figures.",,1585,
+SL1N001,Gill Runt (Sidekick),Mini,Skylanders,Water,Sidekick,,,,,,,,,,,1585,514:0000
+SL1N002,Terrabite (Sidekick),Mini,Skylanders,Earth,Sidekick,,,,,,,,,,,1585,505:0000
+SL1N003,Trigger Snappy (Sidekick),Mini,Skylanders,Tech,Sidekick,,,,,,,,,,,1585,519:0000
+SL1N004,Whisper Elf (Sidekick),Mini,Skylanders,Life,Sidekick,,,,,,,,,,,1585,526:0000
+SL1S001,Bash,Skylander,Skylanders,Earth,,,,,,,2011,,,,,1585,4:0000
+SL1S002,Legendary Bash,Skylander,Skylanders,Earth,Legendary,,,,,,,,,,,1585,404:0000
+SL1S003,Translucent Blue Bash,Skylander,Skylanders,Earth,Translucent Blue,,,,,,,,,Toys-R-Us exclusive.,,1585,4:0000
+SL1S004,Boomer,Skylander,Skylanders,Tech,,,,,,,2011,,,,,1585,22:0000
+SL1S005,Silver Boomer,Skylander,Skylanders,Tech,Silver,,,,,,,,,Chase variant.,,1585,22:0000
+SL1S006,Camo,Skylander,Skylanders,Life,,,,,,,2011,,,,,1585,24:0000
+SL1S007,Translucent Red Camo,Skylander,Skylanders,Life,Translucent Red,,,,,,,,,Chase variant.,,1585,24:0000
+SL1S008,Chop Chop,Skylander,Skylanders,Undead,,,,,,,2011,,,,,1585,30:0000
+SL1S009,Legendary Chop Chop,Skylander,Skylanders,Undead,Legendary,,,,,,,,,,,1585,430:0000
+SL1S010,Gold Chop Chop,Skylander,Skylanders,Undead,Gold,,,,,,,,,Chase variant.,,1585,30:0000
+SL1S011,Cynder,Skylander,Skylanders,Undead,,,,,,,2011,,,,,1585,32:0000
+SL1S012,Crystal Cynder,Skylander,Skylanders,Undead,Crystal,,,,,,,,,Chase variant.,,1585,32:0000
+SL1S013,Metallic Purple Cynder,Skylander,Skylanders,Undead,Metallic Purple,,,,,,,,,New York Toy Fair 2012 exclusive.,,1585,32:0000
+SL1S014,Dino-Rang,Skylander,Skylanders,Earth,,,,,,,2011,,,,,1585,6:0000
+SL1S015,Silver Dino-Rang,Skylander,Skylanders,Earth,Silver,,,,,,,,,Chase variant.,,1585,6:0000
+SL1S016,Double Trouble,Skylander,Skylanders,Magic,,,,,,,2011,,,,,1585,18:0000
+SL1S017,Drill Sergeant,Skylander,Skylanders,Tech,,,,,,,2011,,,,,1585,21:0000
+SL1S018,Gold Drill Sergeant,Skylander,Skylanders,Tech,Gold,,,,,,,,,Chase variant.,,1585,21:0000
+SL1S019,Translucent Red Drill Sergeant,Skylander,Skylanders,Tech,Translucent Red,,,,,,,,,Walmart exclusive.,,1585,21:0000
+SL1S020,Drobot,Skylander,Skylanders,Tech,,,,,,,2011,,,,,1585,20:0000
+SL1S021,Eruptor,Skylander,Skylanders,Fire,,,,,,,2011,,,,,1585,9:0000
+SL1S022,Silver Eruptor,Skylander,Skylanders,Fire,Silver,,,,,,,,,Chase variant.,,1585,9:0000
+SL1S023,Flameslinger,Skylander,Skylanders,Fire,,,,,,,2011,,,,,1585,11:0000
+SL1S024,Gold Flameslinger,Skylander,Skylanders,Fire,Gold,,,,,,,,,Chase variant.,,1585,11:0000
+SL1S025,Ghost Roaster,Skylander,Skylanders,Undead,,,,,,,2011,,,,,1585,31:0000
+SL1S026,Gill Grunt,Skylander,Skylanders,Water,,,,,,,2011,,,,,1585,14:0000
+SL1S027,Green Armor Gill Grunt,Skylander,Skylanders,Water,Green Armor,,,,,,,,,Exclusive to the Xbox 360 bundle.,,1585,14:0000
+SL1S028,Hex,Skylander,Skylanders,Undead,,,,,,,2011,,,,,1585,29:0000
+SL1S029,Pearl Hex,Skylander,Skylanders,Undead,Pearl,,,,,,,,,Nuremberg Toy Fair 2012 Exclusive.,,1585,29:0000
+SL1S030,Ignitor,Skylander,Skylanders,Fire,,,,,,,2011,,,,,1585,10:0000
+SL1S031,Lightning Rod,Skylander,Skylanders,Air,,,,,,,2011,,,,,1585,3:0000
+SL1S032,Prism Break,Skylander,Skylanders,Earth,,,,,,,2011,,,,,1585,7:0000
+SL1S033,Slam Bam,Skylander,Skylanders,Water,,,,,,,2011,,,,,1585,15:0000
+SL1S034,Sonic Boom,Skylander,Skylanders,Air,,,,,,,2011,,,,,1585,1:0000
+SL1S035,Spyro,Skylander,Skylanders,Magic,,,,,,,2011,,,,,1585,16:0000
+SL1S036,Dark Spyro,Skylander,Skylanders,Magic,Dark,,,,,,,,,,,1585,28:0000
+SL1S037,Legendary Spyro,Skylander,Skylanders,Magic,Legendary,,,,,,,,,,,1585,416:0000
+SL1S038,Chrome Spyro,Skylander,Skylanders,Magic,Chrome,,,,,,,,,E3 2012 exclusive.,,1585,16:0000
+SL1S039,Stealth Elf,Skylander,Skylanders,Life,,,,,,,2011,,,,,1585,26:0000
+SL1S040,Crystal Stealth Elf,Skylander,Skylanders,Life,Crystal,,,,,,,,,Chase variant.,,1585,26:0000
+SL1S041,Stump Smash,Skylander,Skylanders,Life,,,,,,,2011,,,,,1585,27:0000
+SL1S042,Flocked Stump Smash,Skylander,Skylanders,Life,Flocked,,,,,,,,,Frito-Lay Promotion.,,1585,27:0000
+SL1S043,Sunburn,Skylander,Skylanders,Fire,,,,,,,2011,,,,,1585,8:0000
+SL1S044,Terrafin,Skylander,Skylanders,Earth,,,,,,,2011,,,,,1585,5:0000
+SL1S045,Trigger Happy,Skylander,Skylanders,Tech,,,,,,,2011,,,,,1585,19:0000
+SL1S046,Legendary Trigger Happy,Skylander,Skylanders,Tech,Legendary,,,,,,,,,,,1585,419:0000
+SL1S047,Voodood,Skylander,Skylanders,Magic,,,,,,,2011,,,,,1585,17:0000
+SL1S048,Warnado,Skylander,Skylanders,Air,,,,,,,2011,,,,,1585,2:0000
+SL1S049,Glow-in-the-Dark Warnado,Skylander,Skylanders,Air,Glow-in-the-Dark,,,,,,,,,Chase variant.,,1585,2:0000
+SL1S050,Wham-Shell,Skylander,Skylanders,Water,,,,,,,2011,,,,,1585,13:0000
+SL1S051,Crystal Wham-Shell,Skylander,Skylanders,Water,Crystal,,,,,,,,,Chase variant.,,1585,13:0000
+SL1S052,Whirlwind,Skylander,Skylanders,Air,,,,,,,2011,,,,,1585,0:0000
+SL1S053,Crystal Whirlwind,Skylander,Skylanders,Air,Crystal,,,,,,,,,Chase variant.,,1585,0:0000
+SL1S054,Wrecking Ball,Skylander,Skylanders,Magic,,,,,,,2011,,,,,1585,23:0000
+SL1S055,Glow-in-the-Dark Wrecking Ball,Skylander,Skylanders,Magic,Glow-in-the-Dark,,,,,,,,,Chase variant.,,1585,23:0000
+SL1S056,Zap,Skylander,Skylanders,Water,,,,,,,2011,,,,,1585,12:0000
+SL1S057,Glow-in-the-Dark Zap,Skylander,Skylanders,Water,Glow-in-the-Dark,,,,,,,,,Chase variant.,,1585,12:0000
+SL1S058,Zook,Skylander,Skylanders,Life,,,,,,,2011,,,,,1585,25:0000
+SL2B001,Dragonfire Cannon Battle Pack,Battle Pack,Skylanders,,,"Dragonfire Cannon, Shroomboom, Chop Chop (Series 2)",,,,,2012,,,Unlocks the Docks of Doom and Frost Fight battle arenas.,,1586,
+SL2B002,Golden Dragonfire Cannon Battle Pack,Battle Pack,Skylanders,,,"Golden Dragonfire Cannon, Shroomboom, Chop Chop (Series 2)",,,,,,,,The Dragonfire Cannon pack with a golden cannon.,,1586,
+SL2B003,Scorpion Striker Battle Pack,Battle Pack,Skylanders,,,"Scorpion Striker, Hot Dog, Zap (Series 2)",,,,,2012,,,Unlocks the Metal Hive and Cliff Dive Crag battle arenas.,,1586,
+SL2G001,Bouncer,Giant,Skylanders,Tech,,,,,,,2012,,,,,1586,110:1206
+SL2G002,Legendary Bouncer,Giant,Skylanders,Tech,Legendary,,,,,,,,,,,1586,110:1603
+SL2G003,Crusher,Giant,Skylanders,Earth,,,,,,,2012,,,,,1586,102:1206
+SL2G004,Granite Crusher,Giant,Skylanders,Earth,Granite,,,,,,,,,,,1586,102:1602
+SL2G005,Eye-Brawl,Giant,Skylanders,Undead,,,,,,,2012,,,,,1586,114:1206
+SL2G006,Iridescent Eye-Brawl,Giant,Skylanders,Undead,Iridescent,,,,,,,,,,,1586,114:1214
+SL2G007,Pumpkin Eye-Brawl,Giant,Skylanders,Undead,Pumpkin,,,,,,,,,,,1586,114:1215
+SL2G008,Hot Head,Giant,Skylanders,Fire,,,,,,,2012,,,,,1586,104:1206
+SL2G009,Sparkle Hot Head,Giant,Skylanders,Fire,Sparkle,,,,,,,,,,,1586,104:1213
+SL2G010,Ninjini,Giant,Skylanders,Magic,,,,,,,2012,,,,,1586,109:1206
+SL2G011,Scarlet Ninjini,Giant,Skylanders,Magic,Scarlet,,,,,,,,,,,1586,109:1602
+SL2G012,Swarm,Giant,Skylanders,Air,,,,,,,2012,,,,,1586,101:1206
+SL2G013,Thumpback,Giant,Skylanders,Water,,,,,,,2012,,,,,1586,107:1206
+SL2G014,Tree Rex,Giant,Skylanders,Life,,,,,,,2012,,,,,1586,112:1206
+SL2G015,Gnarly Tree Rex,Giant,Skylanders,Life,Gnarly,,,,,,,,,,,1586,112:1602
+SL2I001,Dragonfire Cannon,Magic Item,Skylanders,,,,,,,,2012,,,The magic item of a Battle Pack.,,1586,208:1206
+SL2I002,Golden Dragonfire Cannon,Magic Item,Skylanders,,,,,,,,2012,,,The magic item of a Battle Pack.,,1586,208:1602
+SL2I003,Platinum Treasure Chest,Magic Item,Skylanders,,Platinum,,,,,,,,,,,1586,201:0002
+SL2I004,Scorpion Striker,Magic Item,Skylanders,,,,,,,,2012,,,The magic item of a Battle Pack.,,1586,209:1206
+SL2K001,Skylanders: Giants Starter Pack: Wii,Starter Pack,Skylanders,,,"Tree Rex, Jet-Vac, Cynder (Series 2)",Wii,5,2012-10-21,2012-10-19,,1586,,"The game, a Portal of Power and three figures.",,1586,
+SL2K002,Skylanders: Giants Starter Pack: Wii U,Starter Pack,Skylanders,,,"Tree Rex, Jet-Vac, Cynder (Series 2)",Wii U,41,2012-11-18,2012-11-30,,1586,,"The game, a Portal of Power and three figures.",,1586,
+SL2K003,Skylanders: Giants Starter Pack: PlayStation 3,Starter Pack,Skylanders,,,"Tree Rex, Jet-Vac, Cynder (Series 2)",PlayStation 3,9,2012-10-21,2012-10-19,,1586,,"The game, a Portal of Power and three figures.",,1586,
+SL2K004,Skylanders: Giants Starter Pack: Xbox 360,Starter Pack,Skylanders,,,"Tree Rex, Jet-Vac, Cynder (Series 2)",Xbox 360,12,2012-10-17,2012-10-17,,1586,,"The game, a Portal of Power and three figures.",,1586,
+SL2K005,Skylanders: Giants Starter Pack: Nintendo 3DS,Starter Pack,Skylanders,,,"Tree Rex, Punch Pop Fizz, Cynder (Series 2)",Nintendo 3DS,37,2012-10-17,2012-10-17,,1586,,"The game, a Portal of Power and three figures.",,1586,
+SL2K006,Skylanders: Giants Portal Owners Pack: Wii,Starter Pack,Skylanders,,,Tree Rex,Wii,5,2012-10-21,2012-10-19,,1586,,"The game and Tree Rex, without a Portal of Power.",,1586,
+SL2K007,Skylanders: Giants Portal Owners Pack: PlayStation 3,Starter Pack,Skylanders,,,Tree Rex,PlayStation 3,9,2012-10-21,2012-10-19,,1586,,"The game and Tree Rex, without a Portal of Power.",,1586,
+SL2K008,Skylanders: Giants Portal Owners Pack: Xbox 360,Starter Pack,Skylanders,,,Tree Rex,Xbox 360,12,2012-10-17,2012-10-17,,1586,,"The game and Tree Rex, without a Portal of Power.",,1586,
+SL2K009,Skylanders: Giants Portal Owners Pack: Nintendo 3DS,Starter Pack,Skylanders,,,Tree Rex,Nintendo 3DS,37,2012-10-17,2012-10-17,,1586,,"The game and Tree Rex, without a Portal of Power.",,1586,
+SL2L001,LightCore Chill,LightCore,Skylanders,Water,,,,,,,2012,,,,,1586,106:1206
+SL2L002,Legendary Chill,LightCore,Skylanders,Water,Legendary,,,,,,,,,,,1586,106:1603
+SL2L003,LightCore Drobot,LightCore,Skylanders,Tech,,,,,,,2012,,,,,1586,20:1206
+SL2L004,LightCore Eruptor,LightCore,Skylanders,Fire,,,,,,,2012,,,,,1586,9:1206
+SL2L005,LightCore Hex,LightCore,Skylanders,Undead,,,,,,,2012,,,,,1586,29:1206
+SL2L006,LightCore Jet-Vac,LightCore,Skylanders,Air,,,,,,,2012,,,,,1586,100:1206
+SL2L007,LightCore Pop Fizz,LightCore,Skylanders,Magic,,,,,,,2012,,,,,1586,108:1206
+SL2L008,LightCore Prism Break,LightCore,Skylanders,Earth,,,,,,,2012,,,,,1586,7:1206
+SL2L009,Snow Flocked Prism Break,LightCore,Skylanders,Earth,Snow Flocked,,,,,,,,,,,1586,7:1214
+SL2L010,LightCore Shroomboom,LightCore,Skylanders,Life,,,,,,,2012,,,,,1586,113:1206
+SL2N001,Barkley (Sidekick),Mini,Skylanders,Life,Sidekick,,,,,,,,,,,1586,540:1000
+SL2N002,Eye-Small (Sidekick),Mini,Skylanders,Undead,Sidekick,,,,,,,,,,,1586,543:1000
+SL2N003,Mini-Jini (Sidekick),Mini,Skylanders,Magic,Sidekick,,,,,,,,,,,1586,542:1000
+SL2N004,Thumpling (Sidekick),Mini,Skylanders,Water,Sidekick,,,,,,,,,,,1586,541:1000
+SL2S001,Bash (Series 2),Skylander,Skylanders,Earth,Series 2,,,,,,2012,,,,,1586,4:1801
+SL2S002,Chill,Skylander,Skylanders,Water,,,,,,,2012,,,,,1586,106:1000
+SL2S003,Chop Chop (Series 2),Skylander,Skylanders,Undead,Series 2,,,,,,2012,,,,,1586,30:1801
+SL2S004,Metallic Blue Chop Chop,Skylander,Skylanders,Undead,Metallic Blue,,,,,,,,,,,1586,30:1804
+SL2S005,Cynder (Series 2),Skylander,Skylanders,Undead,Series 2,,,,,,2012,,,,,1586,32:1801
+SL2S006,Glow-in-the-Dark Cynder,Skylander,Skylanders,Undead,Glow-in-the-Dark,,,,,,,,,Exclusive to the Glow-In-The-Dark edition Skylander Giants Starter Pack.,,1586,32:1811
+SL2S007,Double Trouble (Series 2),Skylander,Skylanders,Magic,Series 2,,,,,,2012,,,,,1586,18:1801
+SL2S008,Royal Double Trouble,Skylander,Skylanders,Magic,Royal,,,,,,,,,Exclusive to the Skylanders: Battlegrounds Starter Pack.,,1586,18:1C02
+SL2S009,Drill Sergeant (Series 2),Skylander,Skylanders,Tech,Series 2,,,,,,2012,,,,,1586,21:1801
+SL2S010,Drobot (Series 2),Skylander,Skylanders,Tech,Series 2,,,,,,2012,,,,,1586,20:1801
+SL2S011,Eruptor (Series 2),Skylander,Skylanders,Fire,Series 2,,,,,,2012,,,,,1586,9:1801
+SL2S012,Snow Flocked Eruptor,Skylander,Skylanders,Fire,Snow Flocked,,,,,,,,,,,1586,9:1814
+SL2S013,Flameslinger (Series 2),Skylander,Skylanders,Fire,Series 2,,,,,,2012,,,,,1586,11:1801
+SL2S014,Golden Flameslinger,Skylander,Skylanders,Fire,Golden,,,,,,,,,Amazon exclusive.,,1586,11:1802
+SL2S015,Flashwing,Skylander,Skylanders,Earth,,,,,,,2012,,,,,1586,103:1000
+SL2S016,Jade Flashwing,Skylander,Skylanders,Earth,Jade,,,,,,,,,,,1586,103:1402
+SL2S017,Fright Rider,Skylander,Skylanders,Undead,,,,,,,2012,,,,,1586,115:1000
+SL2S018,Glow-in-the-Dark Fright Rider,Skylander,Skylanders,Undead,Glow-in-the-Dark,,,,,,,,,Store exclusive.,,1586,115:1011
+SL2S019,Halloween Fright Rider,Skylander,Skylanders,Undead,Halloween,,,,,,,,,Frito-Lay promotion.,,1586,115:1015
+SL2S020,Gill Grunt (Series 2),Skylander,Skylanders,Water,Series 2,,,,,,2012,,,,,1586,14:1801
+SL2S021,Color-Shift Gill Grunt,Skylander,Skylanders,Water,Color-Shift,,,,,,,,,,,1586,14:1817
+SL2S022,Hex (Series 2),Skylander,Skylanders,Undead,Series 2,,,,,,2012,,,,,1586,29:1801
+SL2S023,Hot Dog,Skylander,Skylanders,Fire,,,,,,,2012,,,,,1586,105:1000
+SL2S024,Bronze Hot Dog,Skylander,Skylanders,Fire,Bronze,,,,,,,,,E3 2013 exclusive.,,1586,105:1015
+SL2S025,Molten Hot Dog,Skylander,Skylanders,Fire,Molten,,,,,,,,,,,1586,105:1402
+SL2S026,Ignitor (Series 2),Skylander,Skylanders,Fire,Series 2,,,,,,2012,,,,,1586,10:1801
+SL2S027,Legendary Ignitor,Skylander,Skylanders,Fire,Legendary,,,,,,,,,,,1586,10:1C03
+SL2S028,Jet-Vac,Skylander,Skylanders,Air,,,,,,,2012,,,,,1586,100:1000
+SL2S029,Legendary Jet-Vac,Skylander,Skylanders,Air,Legendary,,,,,,,,,,,1586,100:1403
+SL2S030,Lightning Rod (Series 2),Skylander,Skylanders,Air,Series 2,,,,,,2012,,,,,1586,3:1801
+SL2S031,Iridescent Lightning Rod,Skylander,Skylanders,Air,Iridescent,,,,,,,,,,,1586,3:1814
+SL2S032,Pop Fizz,Skylander,Skylanders,Magic,,,,,,,2012,,,,,1586,108:1000
+SL2S033,Punch Pop Fizz,Skylander,Skylanders,Magic,Punch,,,,,,2012,,,,,1586,108:1402
+SL2S034,Prism Break (Series 2),Skylander,Skylanders,Earth,Series 2,,,,,,2012,,,,,1586,7:1801
+SL2S035,Employee Edition Prism Break,Skylander,Skylanders,Earth,Employee Edition,,,,,,,,,Golden and partially snow flocked.,,1586,
+SL2S036,Shroomboom,Skylander,Skylanders,Life,,,,,,,2012,,,,,1586,113:1000
+SL2S037,Color-Shift Shroomboom,Skylander,Skylanders,Life,Color-Shift,,,,,,,,,Gamestop exclusive.,,1586,113:1017
+SL2S038,Slam Bam (Series 2),Skylander,Skylanders,Water,Series 2,,,,,,2012,,,,,1586,15:1801
+SL2S039,Legendary Slam Bam,Skylander,Skylanders,Water,Legendary,,,,,,,,,,,1586,15:1C03
+SL2S040,Sonic Boom (Series 2),Skylander,Skylanders,Air,Series 2,,,,,,2012,,,,,1586,1:1801
+SL2S041,Glow-in-the-Dark Sonic Boom,Skylander,Skylanders,Air,Glow-in-the-Dark,,,,,,,,,Walmart exclusive.,,1586,1:1811
+SL2S042,Sparkle Sonic Boom,Skylander,Skylanders,Air,Sparkle,,,,,,,,,,,1586,1:1813
+SL2S043,Sprocket,Skylander,Skylanders,Tech,,,,,,,2012,,,,,1586,111:1000
+SL2S044,Sparkle Sprocket,Skylander,Skylanders,Tech,Sparkle,,,,,,,,,,,1586,111:1013
+SL2S045,Spyro (Series 2),Skylander,Skylanders,Magic,Series 2,,,,,,2012,,,,,1586,16:1801
+SL2S046,Stealth Elf (Series 2),Skylander,Skylanders,Life,Series 2,,,,,,2012,,,,,1586,26:1801
+SL2S047,Legendary Stealth Elf,Skylander,Skylanders,Life,Legendary,,,,,,,,,,,1586,26:1C03
+SL2S048,Stump Smash (Series 2),Skylander,Skylanders,Life,Series 2,,,,,,2012,,,,,1586,27:1801
+SL2S049,Snow Flocked Stump Smash,Skylander,Skylanders,Life,Snow Flocked,,,,,,,,,,,1586,27:1814
+SL2S050,Terrafin (Series 2),Skylander,Skylanders,Earth,Series 2,,,,,,2012,,,,,1586,5:1801
+SL2S051,Trigger Happy (Series 2),Skylander,Skylanders,Tech,Series 2,,,,,,2012,,,,,1586,19:1801
+SL2S052,Whirlwind (Series 2),Skylander,Skylanders,Air,Series 2,,,,,,2012,,,,,1586,0:1801
+SL2S053,Stone Whirlwind,Skylander,Skylanders,Air,Stone,,,,,,,,,,,1586,0:1812
+SL2S054,Polar Whirlwind,Skylander,Skylanders,Air,Polar,,,,,,,,,,,1586,0:1C02
+SL2S055,Wrecking Ball (Series 2),Skylander,Skylanders,Magic,Series 2,,,,,,2012,,,,,1586,23:1801
+SL2S056,Iridescent Wrecking Ball,Skylander,Skylanders,Magic,Iridescent,,,,,,,,,,,1586,23:1814
+SL2S057,Zap (Series 2),Skylander,Skylanders,Water,Series 2,,,,,,2012,,,,,1586,12:1801
+SL2S058,Zook (Series 2),Skylander,Skylanders,Life,Series 2,,,,,,2012,,,,,1586,25:1801
+SL2S059,Stone Zook,Skylander,Skylanders,Life,Stone,,,,,,,,,,,1586,25:1812
+SL3A001,Sheep Wreck Island Adventure Pack,Adventure Pack,Skylanders,,,"Wind-Up, Sheep Wreck Island, Platinum Sheep, Groove Machine",,,,,2013,,,Unlocks the Sheep Wreck Island level.,,5159,
+SL3A002,Tower of Time Adventure Pack,Adventure Pack,Skylanders,,,"Pop Thorn, Tower of Time, Battle Hammer, Sky Diamond",,,,,2013,,,Unlocks the Tower of Time level.,,5159,
+SL3B001,Arkeyan Crossbow Battle Pack,Battle Pack,Skylanders,,,"Arkeyan Crossbow, Grim Creeper, Thorn Horn Camo",,,,,2013,,,Unlocks the Treacherous Beach battle arena.,,5159,
+SL3B002,Fiery Forge Battle Pack,Battle Pack,Skylanders,,,"Fiery Forge, Bumble Blast, Knockout Terrafin",,,,,2013,,,Unlocks the Fiery Forge battle arena.,,5159,
+SL3I001,Arkeyan Crossbow,Magic Item,Skylanders,,,,,,,,2013,,,The magic item of a Battle Pack.,,5159,3303:2206
+SL3I002,Battle Hammer,Magic Item,Skylanders,,,,,,,,2013,,,,,5159,3200:2000
+SL3I003,Fiery Forge,Magic Item,Skylanders,,,,,,,,2013,,,The magic item of a Battle Pack.,,5159,3302:2206
+SL3I004,Groove Machine,Magic Item,Skylanders,,,,,,,,2013,,,,,5159,3203:2000
+SL3I005,Platinum Sheep,Magic Item,Skylanders,,,,,,,,2013,,,,,5159,3202:2000
+SL3I006,Sheep Wreck Island,Magic Item,Skylanders,,,,,,,,2013,,,"The location piece of an Adventure Pack, which unlocks its level.",,5159,3300:2000
+SL3I007,Sky Diamond,Magic Item,Skylanders,,,,,,,,2013,,,,,5159,3201:2000
+SL3I008,Tower of Time,Magic Item,Skylanders,,,,,,,,2013,,,"The location piece of an Adventure Pack, which unlocks its level.",,5159,3301:2000
+SL3I009,UFO Hat,Magic Item,Skylanders,,,,,,,,2013,,,Pre-order bonus.,,5159,3204:2000
+SL3K001,Skylanders: Swap Force Starter Pack: Wii,Starter Pack,Skylanders,,,"Wash Buckler, Blast Zone, Ninja Stealth Elf",Wii,5,2013-10-13,2013-10-18,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K002,Skylanders: Swap Force Starter Pack: Wii U,Starter Pack,Skylanders,,,"Wash Buckler, Blast Zone, Ninja Stealth Elf",Wii U,41,2013-10-13,2013-10-18,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K003,Skylanders: Swap Force Starter Pack: PlayStation 3,Starter Pack,Skylanders,,,"Wash Buckler, Blast Zone, Ninja Stealth Elf",PlayStation 3,9,2013-10-13,2013-10-18,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K004,Skylanders: Swap Force Starter Pack: PlayStation 4,Starter Pack,Skylanders,,,"Wash Buckler, Blast Zone, Ninja Stealth Elf",PlayStation 4,48,2013-11-15,2013-11-29,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K005,Skylanders: Swap Force Starter Pack: Xbox 360,Starter Pack,Skylanders,,,"Wash Buckler, Blast Zone, Ninja Stealth Elf",Xbox 360,12,2013-10-13,2013-10-18,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K006,Skylanders: Swap Force Starter Pack: Xbox One,Starter Pack,Skylanders,,,"Wash Buckler, Blast Zone, Ninja Stealth Elf",Xbox One,49,2013-11-22,2013-11-22,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K007,Skylanders: Swap Force Starter Pack: Nintendo 3DS,Starter Pack,Skylanders,,,"Rattle Shake, Free Ranger, Volcanic Eruptor",Nintendo 3DS,37,,2013-10-18,,5159,,"The game, a Portal of Power and three figures.",,5159,
+SL3K008,Skylanders: Swap Force Dark Edition Starter Pack,Starter Pack,Skylanders,,,"Dark Wash Buckler, Dark Blast Zone, Dark Stealth Elf, Dark Mega Ram Spyro, Dark Slobber Tooth",,,,,2013,5159,,GameStop (US) and GAME (UK) exclusive.,,5159,
+SL3L001,LightCore Bumble Blast,LightCore,Skylanders,Life,,,,,,,2013,,,,,5159,3006:2206
+SL3L002,LightCore Countdown,LightCore,Skylanders,Tech,,,,,,,2013,,,,,5159,3010:2206
+SL3L003,LightCore Flashwing,LightCore,Skylanders,Earth,,,,,,,2013,,,,,5159,103:2206
+SL3L004,LightCore Grim Creeper,LightCore,Skylanders,Undead,,,,,,,2013,,,,,5159,3013:2206
+SL3L005,Legendary Grim Creeper,LightCore,Skylanders,Undead,Legendary,,,,,,,,,,,5159,3013:2603
+SL3L006,LightCore Smolderdash,LightCore,Skylanders,Fire,,,,,,,2013,,,,,5159,3005:2206
+SL3L007,LightCore Snowderdash,LightCore,Skylanders,Fire,,,,,,,2013,,,,,5159,3005:2219
+SL3L008,LightCore Star Strike,LightCore,Skylanders,Magic,,,,,,,2013,,,,,5159,3009:2206
+SL3L009,Enchanted Star Strike,LightCore,Skylanders,Magic,Enchanted,,,,,,,,,,,5159,3009:2602
+SL3L010,LightCore Warnado,LightCore,Skylanders,Air,,,,,,,2013,,,,,5159,2:2206
+SL3L011,LightCore Wham-Shell,LightCore,Skylanders,Water,,,,,,,2013,,,,,5159,13:2206
+SL3S001,Bumble Blast,Skylander,Skylanders,Life,,,,,,,2013,,,,,5159,3006:2000
+SL3S002,Jolly Bumble Blast,Skylander,Skylanders,Life,Jolly,,,,,,,,,,,5159,3006:2402
+SL3S003,Thorn Horn Camo,Skylander,Skylanders,Life,Thorn Horn,,,,,,2013,,,,,5159,24:2805
+SL3S004,Blizzard Chill,Skylander,Skylanders,Water,Blizzard,,,,,,2013,,,,,5159,106:2805
+SL3S005,Twin Blade Chop Chop,Skylander,Skylanders,Undead,Twin Blade,,,,,,2013,,,,,5159,30:2805
+SL3S006,Translucent Green Chop Chop,Skylander,Skylanders,Undead,Translucent Green Twin Blade,,,,,,,,,,,5159,30:2816
+SL3S007,Countdown,Skylander,Skylanders,Tech,,,,,,,2013,,,,,5159,3010:2000
+SL3S008,Kickoff Countdown,Skylander,Skylanders,Tech,Kickoff,,,,,,,,,,,5159,3010:2402
+SL3S009,Phantom Cynder,Skylander,Skylanders,Undead,Phantom,,,,,,2013,,,,,5159,32:2805
+SL3S010,Dune Bug,Skylander,Skylanders,Magic,,,,,,,2013,,,,,5159,3008:2000
+SL3S011,Metallic Red Dune Bug,Skylander,Skylanders,Magic,Metallic Red,,,,,,,,,New York Toy Fair 2014 exclusive.,,5159,3008:2004
+SL3S012,Lava Barf Eruptor,Skylander,Skylanders,Fire,Lava Barf,,,,,,2013,,,,,5159,9:2805
+SL3S013,Volcanic Eruptor,Skylander,Skylanders,Fire,Volcanic Lava Barf,,,,,,2013,,,,,5159,9:2C02
+SL3S014,Fryno,Skylander,Skylanders,Fire,,,,,,,2013,,,,,5159,3004:2000
+SL3S015,Anchors Away Gill Grunt,Skylander,Skylanders,Water,Anchors Away,,,,,,2013,,,,,5159,14:2805
+SL3S016,Grim Creeper,Skylander,Skylanders,Undead,,,,,,,2013,,,,,5159,3013:2000
+SL3S017,Fire Bone Hot Dog,Skylander,Skylanders,Fire,Fire Bone,,,,,,2013,,,,,5159,105:2805
+SL3S018,Red Flame Frito-Lay Fire Bone Hot Dog,Skylander,Skylanders,Fire,Red Flame Frito-Lay Fire Bone,,,,,,,,,,,5159,105:281A
+SL3S019,Green Flame Frito-Lay Fire Bone Hot Dog,Skylander,Skylanders,Fire,Green Flame Frito-Lay Fire Bone,,,,,,,,,,,5159,105:281B
+SL3S020,Purple Flame Frito-Lay Fire Bone Hot Dog,Skylander,Skylanders,Fire,Purple Flame Frito-Lay Fire Bone,,,,,,,,,,,5159,105:281C
+SL3S021,Turbo Jet-Vac,Skylander,Skylanders,Air,Turbo,,,,,,2013,,,,,5159,100:2805
+SL3S022,Super Gulp Pop Fizz,Skylander,Skylanders,Magic,Super Gulp,,,,,,2013,,,,,5159,108:2805
+SL3S023,Pop Thorn,Skylander,Skylanders,Air,,,,,,,2013,,,,,5159,3001:2000
+SL3S024,Hyper Beam Prism Break,Skylander,Skylanders,Earth,Hyper Beam,,,,,,2013,,,,,5159,7:2805
+SL3S025,Punk Shock,Skylander,Skylanders,Water,,,,,,,2013,,,,,5159,3015:2000
+SL3S026,Rip Tide,Skylander,Skylanders,Water,,,,,,,2013,,,,,5159,3014:2000
+SL3S027,Translucent Green Rip Tide,Skylander,Skylanders,Water,Translucent Green,,,,,,,,,,,5159,3014:2016
+SL3S028,Roller Brawl,Skylander,Skylanders,Undead,,,,,,,2013,,,,,5159,3012:2000
+SL3S029,Scorp,Skylander,Skylanders,Earth,,,,,,,2013,,,,,5159,3003:2000
+SL3S030,Translucent Green Scorp,Skylander,Skylanders,Earth,Translucent Green,,,,,,,,,,,5159,3003:2016
+SL3S031,Scratch,Skylander,Skylanders,Air,,,,,,,2013,,,,,5159,3000:2000
+SL3S032,Slobber Tooth,Skylander,Skylanders,Earth,,,,,,,2013,,,,,5159,3002:2000
+SL3S033,Dark Slobber Tooth,Skylander,Skylanders,Earth,Dark,,,,,,,,,,,5159,3002:2402
+SL3S034,Smolderdash,Skylander,Skylanders,Fire,,,,,,,2013,,,,,5159,3005:2000
+SL3S035,Heavy Duty Sprocket,Skylander,Skylanders,Tech,Heavy Duty,,,,,,2013,,,,,5159,111:2805
+SL3S036,Heavy Metal Sprocket,Skylander,Skylanders,Tech,Heavy Metal Heavy Duty,,,,,,,,,Best Buy exclusive.,,5159,111:2819
+SL3S037,Mega Ram Spyro,Skylander,Skylanders,Magic,Mega Ram,,,,,,2013,,,,,5159,16:2805
+SL3S038,Dark Mega Ram Spyro,Skylander,Skylanders,Magic,Dark Mega Ram,,,,,,,,,,,5159,16:2C02
+SL3S039,Star Strike,Skylander,Skylanders,Magic,,,,,,,2013,,,,,5159,3009:2000
+SL3S040,Ninja Stealth Elf,Skylander,Skylanders,Life,Ninja,,,,,,2013,,,,,5159,26:2805
+SL3S041,Dark Stealth Elf,Skylander,Skylanders,Life,Dark Ninja,,,,,,,,,,,5159,26:2C02
+SL3S042,Knockout Terrafin,Skylander,Skylanders,Earth,Knockout,,,,,,2013,,,,,5159,5:2805
+SL3S043,Big Bang Trigger Happy,Skylander,Skylanders,Tech,Big Bang,,,,,,2013,,,,,5159,19:2805
+SL3S044,Springtime Trigger Happy,Skylander,Skylanders,Tech,Springtime,,,,,,,,,Target exclusive.,,5159,19:2C02
+SL3S045,Horn Blast Whirlwind,Skylander,Skylanders,Air,Horn Blast,,,,,,2013,,,,,5159,0:2805
+SL3S046,Wind-Up,Skylander,Skylanders,Tech,,,,,,,2013,,,,,5159,3011:2000
+SL3S047,Gear Head Vicarious Visions Wind-Up,Skylander,Skylanders,Tech,Gear Head Vicarious Visions,,,,,,,,,,,5159,3011:2404
+SL3S048,Zoo Lou,Skylander,Skylanders,Life,,,,,,,2013,,,,,5159,3007:2000
+SL3S049,Legendary Zoo Lou,Skylander,Skylanders,Life,Legendary,,,,,,,,,,,5159,3007:2403
+SL3W001,Blast Zone,Swapper,Skylanders,Fire,,,,,,,2013,,,,,5159,2004:2000 / 1004:2000
+SL3W002,Dark Blast Zone,Swapper,Skylanders,Fire,Dark,,,,,,,,,,,5159,2004:2402 / 1004:2402
+SL3W003,Boom Jet,Swapper,Skylanders,Air,,,,,,,2013,,,,,5159,2000:2000 / 1000:2000
+SL3W004,Doom Stone,Swapper,Skylanders,Earth,,,,,,,2013,,,,,5159,2003:2000 / 1003:2000
+SL3W005,Gold/Copper Doom Stone,Swapper,Skylanders,Earth,Gold/Copper,,,,,,,,,,,5159,2003:2016 / 1003:2016
+SL3W006,Fire Kraken,Swapper,Skylanders,Fire,,,,,,,2013,,,,,5159,2005:2000 / 1005:2000
+SL3W007,Chrome Gold Fire Kraken,Swapper,Skylanders,Fire,Chrome Gold,,,,,,,,,Dev Team 2013 exclusive.,,5159,2005:2004 / 1005:2004
+SL3W008,Jade Fire Kraken,Swapper,Skylanders,Fire,Jade,,,,,,,,,,,5159,2005:2402 / 1005:2402
+SL3W009,Free Ranger,Swapper,Skylanders,Air,,,,,,,2013,,,,,5159,2001:2000 / 1001:2000
+SL3W010,Legendary Free Ranger,Swapper,Skylanders,Air,Legendary,,,,,,,,,,,5159,2001:2403 / 1001:2403
+SL3W011,Freeze Blade,Swapper,Skylanders,Water,,,,,,,2013,,,,,5159,2014:2000 / 1014:2000
+SL3W012,Nitro Freeze Blade,Swapper,Skylanders,Water,Nitro,,,,,,,,,,,5159,2014:2402 / 1014:2402
+SL3W013,Grilla Drilla,Swapper,Skylanders,Life,,,,,,,2013,,,,,5159,2007:2000 / 1007:2000
+SL3W014,Hoot Loop,Swapper,Skylanders,Magic,,,,,,,2013,,,,,5159,2008:2000 / 1008:2000
+SL3W015,Enchanted Hoot Loop,Swapper,Skylanders,Magic,Enchanted,,,,,,,,,,,5159,2008:2402 / 1008:2402
+SL3W016,Magna Charge,Swapper,Skylanders,Tech,,,,,,,2013,,,,,5159,2010:2000 / 1010:2000
+SL3W017,Nitro Magna Charge,Swapper,Skylanders,Tech,Nitro,,,,,,,,,,,5159,2010:2402 / 1010:2402
+SL3W018,Night Shift,Swapper,Skylanders,Undead,,,,,,,2013,,,,,5159,2012:2000 / 1012:2000
+SL3W019,Legendary Night Shift,Swapper,Skylanders,Undead,Legendary,,,,,,,,,,,5159,2012:2403 / 1012:2403
+SL3W020,Rattle Shake,Swapper,Skylanders,Undead,,,,,,,2013,,,,,5159,2013:2000 / 1013:2000
+SL3W021,Quickdraw Rattle Shake,Swapper,Skylanders,Undead,Quickdraw,,,,,,2013,,,,,5159,2013:2402 / 1013:2402
+SL3W022,Rubble Rouser,Swapper,Skylanders,Earth,,,,,,,2013,,,,,5159,2002:2000 / 1002:2000
+SL3W023,Spy Rise,Swapper,Skylanders,Tech,,,,,,,2013,,,,,5159,2011:2000 / 1011:2000
+SL3W024,Stink Bomb,Swapper,Skylanders,Life,,,,,,,2013,,,,,5159,2006:2000 / 1006:2000
+SL3W025,Silver/Gold Stink Bomb,Swapper,Skylanders,Life,Silver/Gold,,,,,,,,,,,5159,2006:2016 / 1006:2016
+SL3W026,Trap Shadow,Swapper,Skylanders,Magic,,,,,,,2013,,,,,5159,2009:2000 / 1009:2000
+SL3W027,Copper/Silver Trap Shadow,Swapper,Skylanders,Magic,Copper/Silver,,,,,,,,,,,5159,2009:2016 / 1009:2016
+SL3W028,Wash Buckler,Swapper,Skylanders,Water,,,,,,,2013,,,,,5159,2015:2000 / 1015:2000
+SL3W029,Color-Shift Wash Buckler,Swapper,Skylanders,Water,Color-Shift,,,,,,,,,Exclusive to the Wii U Bundle.,,5159,2015:2018 / 1015:2018
+SL3W030,Dark Wash Buckler,Swapper,Skylanders,Water,Dark,,,,,,,,,,,5159,2015:2402 / 1015:2402
+SL4A001,Legendary Nightmare Express Adventure Pack,Adventure Pack,Skylanders,,,"Legendary Blades, Nightmare Express, Piggy Bank, Legendary Hand of Fate",,,,,,,,The Nightmare Express pack with Legendary figures.,,8509,
+SL4A002,Midnight Museum Expansion Pack,Adventure Pack,Skylanders,,,"Knight Mare, Midnight Museum, a Dark trap",,,,,2014,,,Unlocks the Midnight Museum level and the Dark element.,,8509,
+SL4A003,Mirror of Mystery Adventure Pack,Adventure Pack,Skylanders,,,"Déjà Vu, Mirror of Mystery, Rocket Ram, Tiki Speaky",,,,,2014,,,Unlocks the Mirror of Mystery level.,,8509,
+SL4A004,Nightmare Express Adventure Pack,Adventure Pack,Skylanders,,,"Blades, Nightmare Express, Piggy Bank, Hand of Fate",,,,,2014,,,Unlocks the Nightmare Express level.,,8509,
+SL4A005,Sunscraper Spire Expansion Pack,Adventure Pack,Skylanders,,,"Knight Light, Sunscraper Spire, a Light trap",,,,,2014,,,Unlocks the Sunscraper Spire level and the Light element.,,8509,
+SL4I001,Hand of Fate,Magic Item,Skylanders,,,,,,,,2014,,,,,8509,230:3000
+SL4I002,Legendary Hand of Fate,Magic Item,Skylanders,,Legendary,,,,,,,,,,,8509,230:3403
+SL4I003,Midnight Museum,Magic Item,Skylanders,,,,,,,,2014,,,"The location piece of an Adventure Pack, which unlocks its level.",,8509,308:3206
+SL4I004,Mirror of Mystery,Magic Item,Skylanders,,,,,,,,2014,,,"The location piece of an Adventure Pack, which unlocks its level.",,8509,305:3000
+SL4I005,Nightmare Express,Magic Item,Skylanders,,,,,,,,2014,,,"The location piece of an Adventure Pack, which unlocks its level.",,8509,306:3000
+SL4I006,Piggy Bank,Magic Item,Skylanders,,,,,,,,2014,,,,,8509,231:3000
+SL4I007,Rocket Ram,Magic Item,Skylanders,,,,,,,,2014,,,,,8509,232:3000
+SL4I008,Sunscraper Spire,Magic Item,Skylanders,,,,,,,,2014,,,"The location piece of an Adventure Pack, which unlocks its level.",,8509,307:3206
+SL4I009,Tiki Speaky,Magic Item,Skylanders,,,,,,,,2014,,,,,8509,233:3000
+SL4K001,Skylanders: Trap Team Starter Pack: Wii,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",Wii,5,2014-10-05,2014-10-10,,8509,,"The game, a Traptanium Portal, two figures and two traps.",,8509,
+SL4K002,Skylanders: Trap Team Starter Pack: Wii U,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",Wii U,41,2014-10-05,2014-10-10,,8509,,"The game, a Traptanium Portal, two figures and two traps.",,8509,
+SL4K003,Skylanders: Trap Team Starter Pack: PlayStation 3,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",PlayStation 3,9,2014-10-05,2014-10-10,,8509,,"The game, a Traptanium Portal, two figures and two traps.",,8509,
+SL4K004,Skylanders: Trap Team Starter Pack: PlayStation 4,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",PlayStation 4,48,2014-10-05,2014-10-10,,8509,,"The game, a Traptanium Portal, two figures and two traps.",,8509,
+SL4K005,Skylanders: Trap Team Starter Pack: Xbox 360,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",Xbox 360,12,2014-10-05,2014-10-10,,8509,,"The game, a Traptanium Portal, two figures and two traps.",,8509,
+SL4K006,Skylanders: Trap Team Starter Pack: Xbox One,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",Xbox One,49,2014-10-05,2014-10-10,,8509,,"The game, a Traptanium Portal, two figures and two traps.",,8509,
+SL4K007,Skylanders: Trap Team Starter Pack: Nintendo 3DS,Starter Pack,Skylanders,,,"Gusto, Barkley",Nintendo 3DS,37,2014-10-05,2014-10-10,,8509,,"The game, a Portal of Power and two figures.",,8509,
+SL4K008,Skylanders: Trap Team Starter Pack: iOS,Starter Pack,Skylanders,,,"Snap Shot, Food Fight, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",iOS,39,2014-10-04,2014-10-04,,8509,,"The tablet edition: a Bluetooth Traptanium Portal with a controller, two figures and two traps.",,8509,
+SL4K009,Skylanders: Trap Team Dark Edition Starter Pack,Starter Pack,Skylanders,,,"Dark Snap Shot, Dark Food Fight, Dark Wildfire, Ultimate Kaos Trap, Tidal Tiki (Water Tiki), Weed Whacker (Life Hammer)",,,,,2014,8509,,,,8509,
+SL4M001,Blastermind,Trap Master,Skylanders,Magic,,,,,,,2014,,,,,8509,466:3000
+SL4M002,Bushwhack,Trap Master,Skylanders,Life,,,,,,,2014,,,,,8509,474:3000
+SL4M003,Legendary Bushwhack,Trap Master,Skylanders,Life,Legendary,,,,,,,,,,,8509,474:3403
+SL4M004,Enigma,Trap Master,Skylanders,Magic,,,,,,,2014,,,,,8509,467:3000
+SL4M005,Gearshift,Trap Master,Skylanders,Tech,,,,,,,2014,,,,,8509,471:3000
+SL4M006,Gusto,Trap Master,Skylanders,Air,,,,,,,2014,,,,,8509,450:3000
+SL4M007,Head Rush,Trap Master,Skylanders,Earth,,,,,,,2014,,,,,8509,455:3000
+SL4M008,Nitro Head Rush,Trap Master,Skylanders,Earth,Nitro,,,,,,,,,,,8509,455:3402
+SL4M009,Jawbreaker,Trap Master,Skylanders,Tech,,,,,,,2014,,,,,8509,470:3000
+SL4M010,Legendary Jawbreaker,Trap Master,Skylanders,Tech,Legendary,,,,,,,,,,,8509,470:3403
+SL4M011,Ka-Boom,Trap Master,Skylanders,Fire,,,,,,,2014,,,,,8509,459:3000
+SL4M012,Knight Light,Trap Master,Skylanders,Light,,,,,,,2014,,,,,8509,482:3000
+SL4M013,Knight Mare,Trap Master,Skylanders,Dark,,,,,,,2014,,,,,8509,484:3000
+SL4M014,Krypt King,Trap Master,Skylanders,Undead,,,,,,,2014,,,,,8509,478:3000
+SL4M015,Nitro Krypt King,Trap Master,Skylanders,Undead,Nitro,,,,,,,,,,,8509,478:3402
+SL4M016,Lob-Star,Trap Master,Skylanders,Water,,,,,,,2014,,,,,8509,463:3000
+SL4M017,Winterfest Lob-Star,Trap Master,Skylanders,Water,Winterfest,,,,,,,,,,,8509,463:3402
+SL4M018,Short Cut,Trap Master,Skylanders,Undead,,,,,,,2014,,,,,8509,479:3000
+SL4M019,Crystal Short Cut,Trap Master,Skylanders,Undead,Crystal,,,,,,,,,,,8509,479:301D
+SL4M020,Snap Shot,Trap Master,Skylanders,Water,,,,,,,2014,,,,,8509,462:3000
+SL4M021,Dark Snap Shot,Trap Master,Skylanders,Water,Dark,,,,,,,,,,,8509,462:3402
+SL4M022,Thunderbolt,Trap Master,Skylanders,Air,,,,,,,2014,,,,,8509,451:3000
+SL4M023,Crystal Thunderbolt,Trap Master,Skylanders,Air,Crystal,,,,,,,,,,,8509,451:301D
+SL4M024,Tuff Luck,Trap Master,Skylanders,Life,,,,,,,2014,,,,,8509,475:3000
+SL4M025,Crystal Tuff Luck,Trap Master,Skylanders,Life,Crystal,,,,,,,,,,,8509,475:301D
+SL4M026,Wallop,Trap Master,Skylanders,Earth,,,,,,,2014,,,,,8509,454:3000
+SL4M027,Wildfire,Trap Master,Skylanders,Fire,,,,,,,2014,,,,,8509,458:3000
+SL4M028,Dark Wildfire,Trap Master,Skylanders,Fire,Dark,,,,,,,,,,,8509,458:3402
+SL4N001,Barkley,Mini,Skylanders,Life,,,,,,,2014,,,,,8509,540:3000
+SL4N002,Gnarly Barkley,Mini,Skylanders,Life,Gnarly,,,,,,,,,,,8509,540:3402
+SL4N003,Bop,Mini,Skylanders,Earth,,,,,,,2014,,,,,8509,502:3000
+SL4N004,Breeze,Mini,Skylanders,Air,,,,,,,2014,,,,,8509,506:3000
+SL4N005,Drobit,Mini,Skylanders,Tech,,,,,,,2014,,,,,8509,510:3000
+SL4N006,Eye-Small,Mini,Skylanders,Undead,,,,,,,2014,,,,,8509,543:3000
+SL4N007,Gill Runt,Mini,Skylanders,Water,,,,,,,2014,,,,,8509,514:3000
+SL4N008,Hijinx,Mini,Skylanders,Undead,,,,,,,2014,,,,,8509,504:3000
+SL4N009,Mini-Jini,Mini,Skylanders,Magic,,,,,,,2014,,,,,8509,542:3000
+SL4N010,Pet-Vac,Mini,Skylanders,Air,,,,,,,2014,,,,,8509,508:3000
+SL4N011,Power Punch Pet-Vac,Mini,Skylanders,Air,Power Punch,,,,,,2014,,,,,8509,508:3402
+SL4N012,Small Fry,Mini,Skylanders,Fire,,,,,,,2014,,,,,8509,509:3000
+SL4N013,Spry,Mini,Skylanders,Magic,,,,,,,2014,,,,,8509,503:3000
+SL4N014,Terrabite,Mini,Skylanders,Earth,,,,,,,2014,,,,,8509,505:3000
+SL4N015,Thumpling,Mini,Skylanders,Water,,,,,,,2014,,,,,8509,541:3000
+SL4N016,Trigger Snappy,Mini,Skylanders,Tech,,,,,,,2014,,,,,8509,519:3000
+SL4N017,Weeruptor,Mini,Skylanders,Fire,,,,,,,2014,,,,,8509,507:3000
+SL4N018,Eggsellent Weeruptor,Mini,Skylanders,Fire,Eggsellent,,,,,,,,,,,8509,507:3402
+SL4N019,Whisper Elf,Mini,Skylanders,Life,,,,,,,2014,,,,,8509,526:3000
+SL4S001,Bat Spin,Skylander,Skylanders,Undead,,,,,,,2014,,,,,8509,480:3000
+SL4S002,Blackout,Skylander,Skylanders,Dark,,,,,,,2014,,,,,8509,485:3000
+SL4S003,Blades,Skylander,Skylanders,Air,,,,,,,2014,,,,,8509,453:3000
+SL4S004,Legendary Blades,Skylander,Skylanders,Air,Legendary,,,,,,,,,,,8509,453:3403
+SL4S005,Eon's Elite Chop Chop,Skylander,Skylanders,Undead,Eon's Elite,,,,,,,,,,,8509,30:3810
+SL4S006,Chopper,Skylander,Skylanders,Tech,,,,,,,2014,,,,,8509,472:3000
+SL4S007,Cobra Cadabra,Skylander,Skylanders,Magic,,,,,,,2014,,,,,8509,469:3000
+SL4S008,King Cobra Cadabra,Skylander,Skylanders,Magic,King,,,,,,,,,,,8509,469:3402
+SL4S009,Déjà Vu,Skylander,Skylanders,Magic,,,,,,,2014,,,,,8509,468:3000
+SL4S010,Legendary Déjà Vu,Skylander,Skylanders,Magic,Legendary,,,,,,,,,,,8509,468:3403
+SL4S011,Echo,Skylander,Skylanders,Water,,,,,,,2014,,,,,8509,465:3000
+SL4S012,Eon's Elite Eruptor,Skylander,Skylanders,Fire,Eon's Elite,,,,,,,,,,,8509,9:3810
+SL4S013,Fist Bump,Skylander,Skylanders,Earth,,,,,,,2014,,,,,8509,456:3000
+SL4S014,Fling Kong,Skylander,Skylanders,Air,,,,,,,2014,,,,,8509,452:3000
+SL4S015,Flip Wreck,Skylander,Skylanders,Water,,,,,,,2014,,,,,8509,464:3000
+SL4S016,Food Fight,Skylander,Skylanders,Life,,,,,,,2014,,,,,8509,476:3000
+SL4S017,Dark Food Fight,Skylander,Skylanders,Life,Dark,,,,,,,,,,,8509,476:3402
+SL4S018,Hog Wild Fryno,Skylander,Skylanders,Fire,Hog Wild,,,,,,2014,,,,,8509,3004:3801
+SL4S019,Funny Bone,Skylander,Skylanders,Undead,,,,,,,2014,,,,,8509,481:3000
+SL4S020,Tidal Wave Gill Grunt,Skylander,Skylanders,Water,Tidal Wave,,,,,,2014,,,,,8509,14:3809
+SL4S021,Eon's Elite Gill Grunt,Skylander,Skylanders,Water,Eon's Elite,,,,,,,,,,,8509,14:3810
+SL4S022,High Five,Skylander,Skylanders,Life,,,,,,,2014,,,,,8509,477:3000
+SL4S023,Full Blast Jet-Vac,Skylander,Skylanders,Air,Full Blast,,,,,,2014,,,,,8509,100:3805
+SL4S024,Fizzy Frenzy Pop Fizz,Skylander,Skylanders,Magic,Fizzy Frenzy,,,,,,2014,,,,,8509,108:3805
+SL4S025,Love Potion Pop Fizz,Skylander,Skylanders,Magic,Love Potion Fizzy Frenzy,,,,,,,,,,,8509,108:3C02
+SL4S026,Rocky Roll,Skylander,Skylanders,Earth,,,,,,,2014,,,,,8509,457:3000
+SL4S027,Sure Shot Shroomboom,Skylander,Skylanders,Life,Sure Shot,,,,,,2014,,,,,8509,113:3801
+SL4S028,Spotlight,Skylander,Skylanders,Light,,,,,,,2014,,,,,8509,483:3000
+SL4S029,Eon's Elite Spyro,Skylander,Skylanders,Magic,Eon's Elite,,,,,,,,,,,8509,16:3810
+SL4S030,Eon's Elite Stealth Elf,Skylander,Skylanders,Life,Eon's Elite,,,,,,,,,,,8509,26:3810
+SL4S031,Eon's Elite Terrafin,Skylander,Skylanders,Earth,Eon's Elite,,,,,,,,,,,8509,5:3810
+SL4S032,Torch,Skylander,Skylanders,Fire,,,,,,,2014,,,,,8509,461:3000
+SL4S033,Trail Blazer,Skylander,Skylanders,Fire,,,,,,,2014,,,,,8509,460:3000
+SL4S034,Tread Head,Skylander,Skylanders,Tech,,,,,,,2014,,,,,8509,473:3000
+SL4S035,Eon's Elite Trigger Happy,Skylander,Skylanders,Tech,Eon's Elite,,,,,,,,,,,8509,19:3810
+SL4S036,Eon's Elite Whirlwind,Skylander,Skylanders,Air,Eon's Elite,,,,,,,,,,,8509,0:3810
+SL4T001,Tempest Timer (Air Hourglass),Trap,Skylanders,Air,,,,,,,2014,,,,,8509,212:300E
+SL4T002,Drafty Decanter (Air Jughead),Trap,Skylanders,Air,,,,,,,2014,,,,,8509,212:3006
+SL4T003,Storm Warning (Air Screamer),Trap,Skylanders,Air,,,,,,,2014,,,,,8509,212:3011
+SL4T004,Cloudy Cobra (Air Snake),Trap,Skylanders,Air,,,,,,,2014,,,,,8509,212:3010
+SL4T005,Cyclone Sabre (Air Sword),Trap,Skylanders,Air,,,,,,,2014,,,,,8509,212:3018
+SL4T006,Breezy Bird (Air Toucan),Trap,Skylanders,Air,,,,,,,2014,,,,,8509,212:3003
+SL4T007,Ghastly Grimace (Dark Handstand),Trap,Skylanders,Dark,,,,,,,2014,,,,,8509,218:301A
+SL4T008,Shadow Spider (Dark Spider),Trap,Skylanders,Dark,,,,,,,2014,,,,,8509,218:3014
+SL4T009,Dark Dagger (Dark Sword),Trap,Skylanders,Dark,,,,,,,2014,,,,,8509,218:3018
+SL4T010,Slag Hammer (Earth Hammer),Trap,Skylanders,Earth,,,,,,,2014,,,,,8509,216:300A
+SL4T011,Rubble Trouble (Earth Handstand),Trap,Skylanders,Earth,,,,,,,2014,,,,,8509,216:301A
+SL4T012,Easter Rubble Trouble (Earth Handstand),Trap,Skylanders,Earth,Easter,,,,,,,,,Easter edition; shows as a normal Earth Handstand trap in the game.,,8509,
+SL4T013,Dust of Time (Earth Hourglass),Trap,Skylanders,Earth,,,,,,,2014,,,,,8509,216:300E
+SL4T014,Banded Boulder (Earth Orb),Trap,Skylanders,Earth,,,,,,,2014,,,,,8509,216:3004
+SL4T015,Spinning Sandstorm (Earth Totem),Trap,Skylanders,Earth,,,,,,,2014,,,,,8509,216:3012
+SL4T016,Rock Hawk (Earth Toucan),Trap,Skylanders,Earth,,,,,,,2014,,,,,8509,216:3003
+SL4T017,Spark Spear (Fire Captain's Hat),Trap,Skylanders,Fire,,,,,,,2014,,,,,8509,215:3017
+SL4T018,Fire Flower (Fire Scepter),Trap,Skylanders,Fire,,,,,,,2014,,,,,8509,215:3009
+SL4T019,Scorching Stopper (Fire Screamer),Trap,Skylanders,Fire,,,,,,,2014,,,,,8509,215:3011
+SL4T020,Eternal Flame (Fire Torch),Trap,Skylanders,Fire,,,,,,,2014,,,,,8509,215:3005
+SL4T021,Searing Spinner (Fire Totem),Trap,Skylanders,Fire,,,,,,,2014,,,,,8509,215:3012
+SL4T022,Blazing Belch (Fire Yawn),Trap,Skylanders,Fire,,,,,,,2014,,,Released only in Australia.,,8509,215:301B
+SL4T023,The Kaos Trap,Trap,Skylanders,Kaos,,,,,,,2014,,,,,8509,220:301E
+SL4T024,Ultimate Kaos Trap,Trap,Skylanders,Kaos,Ultimate,,,,,,,,,Only in the Trap Team Dark Edition Starter Pack.,,8509,220:351F
+SL4T025,Weed Whacker (Life Hammer),Trap,Skylanders,Life,,,,,,,2014,,,,,8509,217:300A
+SL4T026,Seed Serpent (Life Snake),Trap,Skylanders,Life,,,,,,,2014,,,,,8509,217:3010
+SL4T027,Jade Blade (Life Sword),Trap,Skylanders,Life,,,,,,,2014,,,,,8509,217:3018
+SL4T028,Emerald Energy (Life Torch),Trap,Skylanders,Life,,,,,,,2014,,,,,8509,217:3005
+SL4T029,Oak Eagle (Life Toucan),Trap,Skylanders,Life,,,,,,,2014,,,,,8509,217:3001
+SL4T030,Shrub Shrieker (Life Yawn),Trap,Skylanders,Life,,,,,,,2014,,,Released only in Australia.,,8509,217:301B
+SL4T031,Heavenly Hawk (Light Owl),Trap,Skylanders,Light,,,,,,,2014,,,,,8509,219:300F
+SL4T032,Shining Ship (Light Rocket),Trap,Skylanders,Light,,,,,,,2014,,,,,8509,219:3015
+SL4T033,Beam Scream (Light Yawn),Trap,Skylanders,Light,,,,,,,2014,,,Released only in Australia.,,8509,219:301B
+SL4T034,Axe of Illusion (Magic Axe),Trap,Skylanders,Magic,,,,,,,2014,,,,,8509,210:300B
+SL4T035,Arcane Hourglass (Magic Hourglass),Trap,Skylanders,Magic,,,,,,,2014,,,,,8509,210:300E
+SL4T036,Biter's Bane (Magic Log Holder),Trap,Skylanders,Magic,,,,,,,2014,,,,,8509,210:3002
+SL4T037,Rune Rocket (Magic Rocket),Trap,Skylanders,Magic,,,,,,,2014,,,,,8509,210:3015
+SL4T038,Sorcerous Skull (Magic Skull),Trap,Skylanders,Magic,,,,,,,2014,,,,,8509,210:3008
+SL4T039,Spell Slapper (Magic Totem),Trap,Skylanders,Magic,,,,,,,2014,,,,,8509,210:3012
+SL4T040,Automatic Angel (Tech Angel),Trap,Skylanders,Tech,,,,,,,2014,,,,,8509,214:3007
+SL4T041,Makers Mana (Tech Flying Helmet),Trap,Skylanders,Tech,,,,,,,2014,,,,,8509,214:3016
+SL4T042,Grabbing Gadget (Tech Hand),Trap,Skylanders,Tech,,,,,,,2014,,,,,8509,214:300C
+SL4T043,Topsy Techy (Tech Handstand),Trap,Skylanders,Tech,,,,,,,2014,,,,,8509,214:301A
+SL4T044,Factory Flower (Tech Scepter),Trap,Skylanders,Tech,,,,,,,2014,,,,,8509,214:3009
+SL4T045,Tech Totem (Tech Tiki),Trap,Skylanders,Tech,,,,,,,2014,,,,,8509,214:3001
+SL4T046,Haunted Hatchet (Undead Axe),Trap,Skylanders,Undead,,,,,,,2014,,,,,8509,213:300B
+SL4T047,Dream Piercer (Undead Captain's Hat),Trap,Skylanders,Undead,,,,,,,2014,,,,,8509,213:3017
+SL4T048,Grim Gripper (Undead Hand),Trap,Skylanders,Undead,,,,,,,2014,,,,,8509,213:300C
+SL4T049,Spirit Sphere (Undead Orb),Trap,Skylanders,Undead,,,,,,,2014,,,,,8509,213:3004
+SL4T050,Legendary Spirit Sphere (Undead Orb),Trap,Skylanders,Undead,Legendary,,,,,,,,,Came in a Micro Comic Fun Pack.,,8509,213:3404
+SL4T051,Spectral Skull (Undead Skull),Trap,Skylanders,Undead,,,,,,,2014,,,,,8509,213:3008
+SL4T052,Legendary Spectral Skull (Undead Skull),Trap,Skylanders,Undead,Legendary,,,,,,,,,Came in a Micro Comic Fun Pack.,,8509,213:3408
+SL4T053,Spooky Snake (Undead Snake),Trap,Skylanders,Undead,,,,,,,2014,,,,,8509,213:3010
+SL4T054,Soaking Staff (Water Angel),Trap,Skylanders,Water,,,,,,,2014,,,,,8509,211:3007
+SL4T055,Aqua Axe (Water Axe),Trap,Skylanders,Water,,,,,,,2014,,,,,8509,211:300B
+SL4T056,Frost Helm (Water Flying Helmet),Trap,Skylanders,Water,,,,,,,2014,,,,,8509,211:3016
+SL4T057,Flood Flask (Water Jughead),Trap,Skylanders,Water,,,,,,,2014,,,,,8509,211:3006
+SL4T058,Legendary Flood Flask (Water Jughead),Trap,Skylanders,Water,Legendary,,,,,,,,,Came in a Micro Comic Fun Pack.,,8509,211:3406
+SL4T059,Wet Walter (Water Log Holder),Trap,Skylanders,Water,,,,,,,2014,,,,,8509,211:3002
+SL4T060,Tidal Tiki (Water Tiki),Trap,Skylanders,Water,,,,,,,2014,,,,,8509,211:3001
+SL5C001,Astroblast,SuperCharger,Skylanders,Tech,,,,,,,2015,,,,,11058,3426:4100
+SL5C002,Legendary Astroblast,SuperCharger,Skylanders,Light,Legendary,,,,,,,,,,,11058,3426:4503
+SL5C003,Hammer Slam Bowser,SuperCharger,Skylanders,Fire,Hammer Slam,,,,,,2015,,,,,11058,3424:4100
+SL5C004,Dark Hammer Slam Bowser,SuperCharger,Skylanders,Fire,Dark Hammer Slam,,,,,,,,,,,11058,3424:4502
+SL5C005,Dive-Clops,SuperCharger,Skylanders,Water,,,,,,,2015,,,,,11058,3425:4100
+SL5C006,Missile-Tow Dive-Clops,SuperCharger,Skylanders,Water,Missile-Tow,,,,,,2015,,,,,11058,3425:450E
+SL5C007,Turbo Charge Donkey Kong,SuperCharger,Skylanders,Life,Turbo Charge,,,,,,2015,,,,,11058,3423:4100
+SL5C008,Dark Turbo Charge Donkey Kong,SuperCharger,Skylanders,Life,Dark Turbo Charge,,,,,,,,,,,11058,3423:4502
+SL5C009,Lava Lance Eruptor,SuperCharger,Skylanders,Fire,Lava Lance,,,,,,2015,,,,,11058,3421:4100
+SL5C010,Patina Lava Lance Eruptor,SuperCharger,Skylanders,Fire,Patina Lava Lance,,,,,,,,,,,11058,3421:411E
+SL5C011,Fiesta,SuperCharger,Skylanders,Undead,,,,,,,2015,,,,,11058,3400:4100
+SL5C012,Frightful Fiesta,SuperCharger,Skylanders,Undead,Frightful,,,,,,,,,,,11058,3400:4515
+SL5C013,Deep Dive Gill Grunt,SuperCharger,Skylanders,Water,Deep Dive,,,,,,2015,,,,,11058,3422:4100
+SL5C014,High Volt,SuperCharger,Skylanders,Tech,,,,,,,2015,,,,,11058,3401:4100
+SL5C015,Patina High Volt,SuperCharger,Skylanders,Tech,Patina,,,,,,,,,,,11058,3401:411E
+SL5C016,Hurricane Jet-Vac,SuperCharger,Skylanders,Air,Hurricane,,,,,,2015,,,,,11058,3413:4100
+SL5C017,Legendary Hurricane Jet-Vac,SuperCharger,Skylanders,Air,Legendary Hurricane,,,,,,,,,,,11058,3413:4503
+SL5C018,Nightfall,SuperCharger,Skylanders,Dark,,,,,,,2015,,,,,11058,3427:4100
+SL5C019,Big Bubble Pop Fizz,SuperCharger,Skylanders,Magic,Big Bubble,,,,,,2015,,,,,11058,3420:4100
+SL5C020,Birthday Bash Big Bubble Pop Fizz,SuperCharger,Skylanders,Magic,Birthday Bash Big Bubble,,,,,,,,,,,11058,3420:450E
+SL5C021,Bone Bash Roller Brawl,SuperCharger,Skylanders,Undead,Bone Bash,,,,,,2015,,,,,11058,3417:4100
+SL5C022,Dark Bronze Bone Bash Roller Brawl,SuperCharger,Skylanders,Undead,Dark Bronze Bone Bash,,,,,,,,,,,11058,3417:411E
+SL5C023,Legendary Bone Bash Roller Brawl,SuperCharger,Skylanders,Undead,Legendary Bone Bash,,,,,,,,,,,11058,3417:4503
+SL5C024,Smash Hit,SuperCharger,Skylanders,Earth,,,,,,,2015,,,,,11058,3411:4100
+SL5C025,Steel Plated Smash Hit,SuperCharger,Skylanders,Earth,Steel Plated,,,,,,,,,,,11058,3411:4502
+SL5C026,Spitfire,SuperCharger,Skylanders,Fire,,,,,,,2015,,,,,11058,3412:4100
+SL5C027,Dark Spitfire,SuperCharger,Skylanders,Fire,Dark,,,,,,,,,,,11058,3412:4502
+SL5C028,Splat,SuperCharger,Skylanders,Magic,,,,,,,2015,,,,,11058,3402:4100
+SL5C029,Power Blue Splat,SuperCharger,Skylanders,Magic,Power Blue,,,,,,,,,,,11058,3402:4502
+SL5C030,Super Shot Stealth Elf,SuperCharger,Skylanders,Life,Super Shot,,,,,,2015,,,,,11058,3415:4100
+SL5C031,Dark Super Shot Stealth Elf,SuperCharger,Skylanders,Life,Dark Super Shot,,,,,,,,,,,11058,3415:4502
+SL5C032,Stormblade,SuperCharger,Skylanders,Air,,,,,,,2015,,,,,11058,3406:4100
+SL5C033,Snow-Brite Stormblade,SuperCharger,Skylanders,Air,Snow-Brite,,,,,,,,,Holiday 2015 Employee Edition.,,11058,3406:410E
+SL5C034,Shark Shooter Terrafin,SuperCharger,Skylanders,Earth,Shark Shooter,,,,,,2015,,,,,11058,3416:4100
+SL5C035,Thrillipede,SuperCharger,Skylanders,Life,,,,,,,2015,,,,,11058,3428:4100
+SL5C036,Eggcited Thrillipede,SuperCharger,Skylanders,Life,Eggcited,,,,,,,,,,,11058,3428:450D
+SL5C037,Double Dare Trigger Happy,SuperCharger,Skylanders,Tech,Double Dare,,,,,,2015,,,,,11058,3414:4100
+SL5C038,Power Blue Trigger Happy,SuperCharger,Skylanders,Tech,Power Blue Double Dare,,,,,,,,,,,11058,3414:4502
+SL5K001,Skylanders: SuperChargers Starter Pack: Wii U,Starter Pack,Skylanders,,,"Turbo Charge Donkey Kong, Super Shot Stealth Elf, Barrel Blaster",Wii U,41,2015-09-20,2015-09-25,,11058,,"The game, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K002,Skylanders: SuperChargers Starter Pack: PlayStation 3,Starter Pack,Skylanders,,,"Spitfire, Super Shot Stealth Elf, Hot Streak",PlayStation 3,9,2015-09-20,2015-09-25,,11058,,"The game, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K003,Skylanders: SuperChargers Starter Pack: PlayStation 4,Starter Pack,Skylanders,,,"Spitfire, Super Shot Stealth Elf, Hot Streak",PlayStation 4,48,2015-09-20,2015-09-25,,11058,,"The game, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K004,Skylanders: SuperChargers Starter Pack: Xbox 360,Starter Pack,Skylanders,,,"Spitfire, Super Shot Stealth Elf, Hot Streak",Xbox 360,12,2015-09-20,2015-09-25,,11058,,"The game, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K005,Skylanders: SuperChargers Starter Pack: Xbox One,Starter Pack,Skylanders,,,"Spitfire, Super Shot Stealth Elf, Hot Streak",Xbox One,49,2015-09-20,2015-09-25,,11058,,"The game, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K006,Skylanders: SuperChargers Starter Pack: iOS,Starter Pack,Skylanders,,,"Spitfire, Super Shot Stealth Elf, Mobile Edition Hot Streak",iOS,39,,,,11058,,"The tablet edition: a Bluetooth Portal of Power with a controller, two SuperChargers and a vehicle.",,11058,
+SL5K007,Skylanders: SuperChargers Racing Starter Pack: Wii,Starter Pack,Skylanders,,,"Hammer Slam Bowser, Super Shot Stealth Elf, Clown Cruiser",Wii,5,2015-09-20,2015-09-25,,85572,,"Skylanders: SuperChargers Racing, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K008,Skylanders: SuperChargers Racing Starter Pack: Nintendo 3DS,Starter Pack,Skylanders,,,"Hammer Slam Bowser, Super Shot Stealth Elf, Clown Cruiser",Nintendo 3DS,37,2015-09-20,2015-09-25,,85572,,"Skylanders: SuperChargers Racing, a Portal of Power, two SuperChargers and a vehicle.",,11058,
+SL5K009,Skylanders: SuperChargers Dark Edition Starter Pack,Starter Pack,Skylanders,,,"Dark Spitfire, Dark Hot Streak, Kaos Trophy, Dark Super Shot Stealth Elf, Dark Sea Shadow",,,,,2015,166979,,The PlayStation and Xbox edition.,,11058,
+SL5K010,Skylanders: SuperChargers Dark Edition Starter Pack (Wii U),Starter Pack,Skylanders,,,"Dark Spitfire, Dark Hot Streak, Kaos Trophy, Dark Turbo Charge Donkey Kong, Dark Barrel Blaster",,,,,2015,11058,,,,11058,
+SL5K011,Skylanders: SuperChargers Racing Dark Edition Starter Pack,Starter Pack,Skylanders,,,"Dark Spitfire, Dark Hot Streak, Kaos Trophy, Dark Hammer Slam Bowser, Dark Clown Cruiser",,,,,2015,11058,,For Wii.,,11058,
+SL5R001,Kaos Trophy,Trophy,Skylanders,Kaos,,,,,,,2015,,,,,11058,3503:4000
+SL5R002,Land Trophy,Trophy,Skylanders,Earth,,,,,,,2015,,,,,11058,3501:4000
+SL5R003,Sea Trophy,Trophy,Skylanders,Water,,,,,,,2015,,,,,11058,3502:4000
+SL5R004,Sky Trophy,Trophy,Skylanders,Air,,,,,,,2015,,,,,11058,3500:4000
+SL5S001,Eon's Elite Boomer,Skylander,Skylanders,Tech,Eon's Elite,,,,,,,,,,,11058,22:4810
+SL5S002,Eon's Elite Dino-Rang,Skylander,Skylanders,Earth,Eon's Elite,,,,,,,,,,,11058,6:4810
+SL5S003,Eon's Elite Ghost Roaster,Skylander,Skylanders,Undead,Eon's Elite,,,,,,,,,,,11058,31:4810
+SL5S004,Eon's Elite Slam Bam,Skylander,Skylanders,Water,Eon's Elite,,,,,,,,,,,11058,15:3810
+SL5S005,Eon's Elite Voodood,Skylander,Skylanders,Magic,Eon's Elite,,,,,,,,,,,11058,17:3810
+SL5S006,Eon's Elite Zook,Skylander,Skylanders,Life,Eon's Elite,,,,,,,,,,,11058,25:3810
+SL5V001,Barrel Blaster,Vehicle,Skylanders,Tech,,,,,,,2015,,,,,11058,3240:4000
+SL5V002,Dark Barrel Blaster,Vehicle,Skylanders,Tech,Dark,,,,,,,,,,,11058,3240:4402
+SL5V003,Burn-Cycle,Vehicle,Skylanders,Fire,,,,,,,2015,,,,,11058,3223:4000
+SL5V004,Patina Burn-Cycle,Vehicle,Skylanders,Fire,Patina,,,,,,,,,,,11058,3223:401E
+SL5V005,Buzz Wing,Vehicle,Skylanders,Life,,,,,,,2015,,,,,11058,3241:4000
+SL5V006,Clown Cruiser,Vehicle,Skylanders,Air,,,,,,,2015,,,,,11058,3233:4000
+SL5V007,Dark Clown Cruiser,Vehicle,Skylanders,Air,Dark,,,,,,,,,,,11058,3233:4402
+SL5V008,Crypt Crusher,Vehicle,Skylanders,Undead,,,,,,,2015,,,,,11058,3227:4000
+SL5V009,Dive Bomber,Vehicle,Skylanders,Water,,,,,,,2015,,,,,11058,3231:4000
+SL5V010,Spring Ahead Dive Bomber,Vehicle,Skylanders,Water,Spring Ahead,,,,,,,,,,,11058,3231:4402
+SL5V011,Gold Rusher,Vehicle,Skylanders,Tech,,,,,,,2015,,,,,11058,3234:4000
+SL5V012,Power Blue Gold Rusher,Vehicle,Skylanders,Tech,Power Blue,,,,,,,,,,,11058,3234:4402
+SL5V013,Hot Streak,Vehicle,Skylanders,Fire,,,,,,,2015,,,,,11058,3224:4000
+SL5V014,Exclusive Event Edition Hot Streak,Vehicle,Skylanders,Fire,Exclusive Event Edition,,,,,,,,,,,11058,3224:4004
+SL5V015,Mobile Edition Hot Streak,Vehicle,Skylanders,Fire,Mobile Edition,,,,,,,,,Exclusive to iPad Starter Pack editions.,,11058,3224:411F
+SL5V016,Dark Hot Streak,Vehicle,Skylanders,Fire,Dark,,,,,,,,,,,11058,3224:4402
+SL5V017,Golden Hot Streak,Vehicle,Skylanders,Fire,Golden,,,,,,,,,,,11058,3224:441E
+SL5V018,Jet Stream,Vehicle,Skylanders,Air,,,,,,,2015,,,,,11058,3220:4000
+SL5V019,Reef Ripper,Vehicle,Skylanders,Water,,,,,,,2015,,,,,11058,3222:4000
+SL5V020,Sea Shadow,Vehicle,Skylanders,Dark,,,,,,,2015,,,,,11058,3237:4000
+SL5V021,Dark Sea Shadow,Vehicle,Skylanders,Dark,Dark,,,,,,,,,,,11058,3237:4402
+SL5V022,Shark Tank,Vehicle,Skylanders,Earth,,,,,,,2015,,,,,11058,3225:4000
+SL5V023,Shield Striker,Vehicle,Skylanders,Tech,,,,,,,2015,,,,,11058,3235:4000
+SL5V024,Patina Shield Striker,Vehicle,Skylanders,Tech,Patina,,,,,,,,,,,11058,3235:401E
+SL5V025,Sky Slicer,Vehicle,Skylanders,Air,,,,,,,2015,,,,,11058,3232:4000
+SL5V026,Soda Skimmer,Vehicle,Skylanders,Magic,,,,,,,2015,,,,,11058,3239:4000
+SL5V027,Nitro Soda Skimmer,Vehicle,Skylanders,Magic,Nitro,,,,,,,,,,,11058,3239:4402
+SL5V028,Splatter Splasher,Vehicle,Skylanders,Magic,,,,,,,2015,,,,,11058,3238:4000
+SL5V029,Power Blue Splatter Splasher,Vehicle,Skylanders,Magic,Power Blue,,,,,,,,,,,11058,3238:4402
+SL5V030,Stealth Stinger,Vehicle,Skylanders,Life,,,,,,,2015,,,,,11058,3228:4000
+SL5V031,Nitro Stealth Stinger,Vehicle,Skylanders,Life,Nitro,,,,,,,,,,,11058,3228:4402
+SL5V032,Sun Runner,Vehicle,Skylanders,Light,,,,,,,2015,,,,,11058,3236:4000
+SL5V033,Legendary Sun Runner,Vehicle,Skylanders,Light,Legendary,,,,,,,,,,,11058,3236:4403
+SL5V034,Thump Truck,Vehicle,Skylanders,Earth,,,,,,,2015,,,,,11058,3226:4000
+SL5V035,Tomb Buggy,Vehicle,Skylanders,Undead,,,,,,,2015,,,,,11058,3221:4000
+SL5V036,Dark Bronze Tomb Buggy,Vehicle,Skylanders,Undead,Dark Bronze,,,,,,,,,,,11058,3221:401E
+SL6A001,Cursed Tiki Temple Level Pack,Adventure Pack,Skylanders,,,"Wild Storm, a Life Creation Crystal, Cursed Tiki Temple Imaginite Mystery Chest",,,,,2016,,,Unlocks the Cursed Tiki Temple level and 80 Imaginator parts.,,19576,
+SL6A002,Enchanted Elven Forest Adventure Pack,Adventure Pack,Skylanders,,,"Boom Bloom, Enchanted Elven Forest, an Air Creation Crystal",,,,,2016,,,Unlocks the Enchanted Elven Forest level.,,19576,
+SL6A003,Gryphon Park Observatory Adventure Pack,Adventure Pack,Skylanders,,,"Air Strike, Gryphon Park Observatory, an Earth Creation Crystal",,,,,2016,,,Unlocks the Gryphon Park Observatory level.,,19576,
+SL6A004,Lost Imaginite Mines Level Pack,Adventure Pack,Skylanders,,,"Ro-Bow, a Magic Creation Crystal, Lost Imaginite Mines Imaginite Mystery Chest",,,,,2016,,,Unlocks the Lost Imaginite Mines level and 80 Imaginator parts.,,19576,
+SL6A005,Thumpin' Wumpa Islands Adventure Pack,Adventure Pack,Skylanders,,,"Crash Bandicoot, Dr. Neo Cortex",,,,,2016,,,Unlocks the Thumpin' Wumpa Islands level.,,19576,
+SL6E001,Air Strike,Sensei,Skylanders,Air,,,,,,,2016,,,,,19576,607:5000
+SL6E002,Egg Bomber Air Strike,Sensei,Skylanders,Air,Egg Bomber,,,,,,,,,,,19576,607:540D
+SL6E003,Ambush,Sensei,Skylanders,Life,,,,,,,2016,,,,,19576,609:5000
+SL6E004,Aurora,Sensei,Skylanders,Light,,,,,,,2016,,,,,19576,619:5000
+SL6E005,Solar Flare Aurora,Sensei,Skylanders,Light,Solar Flare,,,,,,,,,,,19576,619:5402
+SL6E006,Bad Juju,Sensei,Skylanders,Air,,,,,,,2016,,,Villain Sensei.,,19576,622:5000
+SL6E007,Mystical Bad Juju,Sensei,Skylanders,Air,Mystical,,,,,,,,,Villain Sensei.,,19576,622:5402
+SL6E008,Barbella,Sensei,Skylanders,Earth,,,,,,,2016,,,,,19576,606:5000
+SL6E009,Pink Barbella,Sensei,Skylanders,Earth,Pink,,,,,,,,,,,19576,606:5021
+SL6E010,Blaster-Tron,Sensei,Skylanders,Light,,,,,,,2016,,,Villain Sensei.,,19576,624:5000
+SL6E011,Boom Bloom,Sensei,Skylanders,Life,,,,,,,2016,,,,,19576,604:5000
+SL6E012,Buckshot,Sensei,Skylanders,Magic,,,,,,,2016,,,,,19576,618:5000
+SL6E013,Chain Reaction,Sensei,Skylanders,Tech,,,,,,,2016,,,,,19576,626:5000
+SL6E014,Orange Chain Reaction,Sensei,Skylanders,Tech,Orange,,,,,,,,,,,19576,626:5021
+SL6E015,Chompy Mage,Sensei,Skylanders,Life,,,,,,,2016,,,Villain Sensei.,,19576,621:5000
+SL6E016,Jingle Bell Chompy Mage,Sensei,Skylanders,Life,Jingle Bell,,,,,,,,,Villain Sensei.,,19576,621:540E
+SL6E017,Chopscotch,Sensei,Skylanders,Undead,,,,,,,2016,,,,,19576,603:5000
+SL6E018,Candy-Coated Chopscotch,Sensei,Skylanders,Undead,Candy-Coated,,,,,,,,,,,19576,603:5415
+SL6E019,Crash Bandicoot,Sensei,Skylanders,Life,,,,,,,2016,,,,,19576,630:5000
+SL6E020,Dr. Krankcase,Sensei,Skylanders,Tech,,,,,,,2016,,,Villain Sensei.,,19576,610:5000
+SL6E021,Dr. Neo Cortex,Sensei,Skylanders,Tech,,,,,,,2016,,,,,19576,631:5000
+SL6E022,Ember,Sensei,Skylanders,Fire,,,,,,,2016,,,,,19576,608:5000
+SL6E023,Dec-Ember,Sensei,Skylanders,Fire,Employee Edition,,,,,,,,,Holiday 2016 Employee Edition.,,19576,608:5004
+SL6E024,Flare Wolf,Sensei,Skylanders,Fire,,,,,,,2016,,,,,19576,620:5000
+SL6E025,Hard-Boiled Flare Wolf,Sensei,Skylanders,Fire,Hard-Boiled,,,,,,,,,,,19576,620:540D
+SL6E026,Golden Queen,Sensei,Skylanders,Earth,,,,,,,2016,,,Villain Sensei.,,19576,613:5000
+SL6E027,Dark Golden Queen,Sensei,Skylanders,Earth,Dark,,,,,,,,,Villain Sensei.,,19576,613:5402
+SL6E028,Grave Clobber,Sensei,Skylanders,Water,,,,,,,2016,,,Villain Sensei.,,19576,623:5000
+SL6E029,Hood Sickle,Sensei,Skylanders,Dark,,,,,,,2016,,,Villain Sensei.,,19576,611:5000
+SL6E030,Steel Plated Hood Sickle,Sensei,Skylanders,Dark,Steel Plated,,,,,,,,,Villain Sensei.,,19576,611:5402
+SL6E031,Kaos,Sensei,Skylanders,Kaos,,,,,,,2016,,,Villain Sensei.,,19576,627:5000
+SL6E032,King Pen,Sensei,Skylanders,Water,,,,,,,2016,,,,,19576,601:5000
+SL6E033,Dark King Pen,Sensei,Skylanders,Water,Dark,,,,,,,,,,,19576,601:5402
+SL6E034,Mysticat,Sensei,Skylanders,Magic,,,,,,,2016,,,,,19576,616:5000
+SL6E035,Pain-Yatta,Sensei,Skylanders,Magic,,,,,,,2016,,,Villain Sensei.,,19576,615:5000
+SL6E036,Rock Candy Pain-Yatta,Sensei,Skylanders,Magic,Rock Candy,,,,,,,,,Villain Sensei.,,19576,615:5021
+SL6E037,Pit Boss,Sensei,Skylanders,Undead,,,,,,,2016,,,,,19576,605:5000
+SL6E038,Legendary Pit Boss,Sensei,Skylanders,Undead,Legendary,,,,,,,,,,,19576,605:5403
+SL6E039,Ro-Bow,Sensei,Skylanders,Tech,,,,,,,2016,,,,,19576,625:5000
+SL6E040,Starcast,Sensei,Skylanders,Dark,,,,,,,2016,,,,,19576,617:5000
+SL6E041,Clear Starcast,Sensei,Skylanders,Dark,Clear,,,,,,,,,,,19576,617:5021
+SL6E042,Happy Birthday Ben! Starcast,Sensei,Skylanders,Dark,Happy Birthday Ben!,,,,,,,,,Chase variant.,,19576,
+SL6E043,Tae Kwon Crow,Sensei,Skylanders,Fire,,,,,,,2016,,,Villain Sensei.,,19576,612:5000
+SL6E044,Mystical Tae Kwon Crow,Sensei,Skylanders,Fire,Mystical,,,,,,,,,Villain Sensei.,,19576,612:5402
+SL6E045,Tidepool,Sensei,Skylanders,Water,,,,,,,2016,,,,,19576,629:5000
+SL6E046,Tri-Tip,Sensei,Skylanders,Earth,,,,,,,2016,,,,,19576,602:5000
+SL6E047,Legendary Tri-Tip,Sensei,Skylanders,Earth,Legendary,,,,,,,,,,,19576,602:5403
+SL6E048,Wild Storm,Sensei,Skylanders,Air,,,,,,,2016,,,,,19576,628:5000
+SL6E049,Wolfgang,Sensei,Skylanders,Undead,,,,,,,2016,,,Villain Sensei.,,19576,614:5000
+SL6E050,Dark Wolfgang,Sensei,Skylanders,Undead,Dark,,,,,,,,,Villain Sensei.,,19576,614:5402
+SL6I001,Bronze Imaginite Mystery Chest,Magic Item,Skylanders,,,,,,,,2016,,,,,19576,235:5001
+SL6I002,Cursed Tiki Temple Imaginite Mystery Chest,Magic Item,Skylanders,,,,,,,,2016,,,,,19576,235:5017
+SL6I003,Enchanted Elven Forest,Magic Item,Skylanders,,,,,,,,2016,,,"The location piece of an Adventure Pack, which unlocks its level.",,19576,311:5000
+SL6I004,Gold Imaginite Mystery Chest,Magic Item,Skylanders,,,,,,,,2016,,,,,19576,235:5003
+SL6I005,Gryphon Park Observatory,Magic Item,Skylanders,,,,,,,,2016,,,"The location piece of an Adventure Pack, which unlocks its level.",,19576,310:5000
+SL6I006,Lost Imaginite Mines Imaginite Mystery Chest,Magic Item,Skylanders,,,,,,,,2016,,,,,19576,235:5019
+SL6I007,Silver Imaginite Mystery Chest,Magic Item,Skylanders,,,,,,,,2016,,,,,19576,235:5002
+SL6K001,Skylanders: Imaginators Starter Pack: Wii U,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal",Wii U,41,2016-10-16,2016-10-14,,19576,,"The game, a Portal of Power, two Senseis and a Creation Crystal.",,19576,
+SL6K002,Skylanders: Imaginators Starter Pack: PlayStation 3,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal",PlayStation 3,9,2016-10-16,2016-10-14,,19576,,"The game, a Portal of Power, two Senseis and a Creation Crystal.",,19576,
+SL6K003,Skylanders: Imaginators Starter Pack: PlayStation 4,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal",PlayStation 4,48,2016-10-16,2016-10-14,,19576,,"The game, a Portal of Power, two Senseis and a Creation Crystal.",,19576,
+SL6K004,Skylanders: Imaginators Starter Pack: Xbox 360,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal",Xbox 360,12,2016-10-16,2016-10-14,,19576,,"The game, a Portal of Power, two Senseis and a Creation Crystal.",,19576,
+SL6K005,Skylanders: Imaginators Starter Pack: Xbox One,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal",Xbox One,49,2016-10-16,2016-10-14,,19576,,"The game, a Portal of Power, two Senseis and a Creation Crystal.",,19576,
+SL6K006,Skylanders: Imaginators Starter Pack: Nintendo Switch,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal",Nintendo Switch,130,2017-03-03,2017-03-03,,19576,,"The game, two Senseis and a Creation Crystal; the Joy-Con reads the figures, so no portal.",,19576,
+SL6K007,Skylanders: Imaginators Portal Owners Pack: Wii U,Starter Pack,Skylanders,,,a Fire Creation Crystal,Wii U,41,2016-10-16,2016-10-14,,19576,,"The game and a Creation Crystal, without a Portal of Power.",,19576,
+SL6K008,Skylanders: Imaginators Portal Owners Pack: PlayStation 4,Starter Pack,Skylanders,,,a Fire Creation Crystal,PlayStation 4,48,2016-10-16,2016-10-14,,19576,,"The game and a Creation Crystal, without a Portal of Power.",,19576,
+SL6K009,Skylanders: Imaginators Portal Owners Pack: Xbox 360,Starter Pack,Skylanders,,,a Fire Creation Crystal,Xbox 360,12,2016-10-16,2016-10-14,,19576,,"The game and a Creation Crystal, without a Portal of Power.",,19576,
+SL6K010,Skylanders: Imaginators Portal Owners Pack: Xbox One,Starter Pack,Skylanders,,,a Fire Creation Crystal,Xbox One,49,2016-10-16,2016-10-14,,19576,,"The game and a Creation Crystal, without a Portal of Power.",,19576,
+SL6K011,Skylanders: Imaginators Crash Edition Starter Pack,Starter Pack,Skylanders,,,"King Pen, Golden Queen, a Fire Creation Crystal, Crash Bandicoot, Dr. Neo Cortex",,,,,2016,19576,,,,19576,
+SL6K012,Skylanders: Imaginators Dark Edition Starter Pack,Starter Pack,Skylanders,,,"Dark King Pen, Dark Golden Queen, Dark Wolfgang, Gold Imaginite Mystery Chest, a Fire Creation Crystal, a Life Creation Crystal, a Dark Creation Crystal",,,,,2016,19576,,Not released for PlayStation 3.,,19576,
+SL6Y001,Air Creation Crystal (Angel),Creation Crystal,Skylanders,Air,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,682:5202
+SL6Y002,Air Creation Crystal (Lantern),Creation Crystal,Skylanders,Air,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,682:5207
+SL6Y003,Dark Creation Crystal (Pyramid),Creation Crystal,Skylanders,Dark,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,688:5206
+SL6Y004,Dark Creation Crystal (Rune),Creation Crystal,Skylanders,Dark,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,688:520A
+SL6Y005,Dark Creation Crystal (Reactor),Creation Crystal,Skylanders,Dark,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,688:520E
+SL6Y006,Earth Creation Crystal (Armor),Creation Crystal,Skylanders,Earth,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,686:5213
+SL6Y007,Earth Creation Crystal (Rocket),Creation Crystal,Skylanders,Earth,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,686:521D
+SL6Y008,Fire Creation Crystal (Reactor),Creation Crystal,Skylanders,Fire,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,685:520F
+SL6Y009,Fire Creation Crystal (Acorn),Creation Crystal,Skylanders,Fire,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,685:5211
+SL6Y010,Life Creation Crystal (Acorn),Creation Crystal,Skylanders,Life,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,687:5210
+SL6Y011,Life Creation Crystal (Claw),Creation Crystal,Skylanders,Life,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,687:521A
+SL6Y012,Life Creation Crystal (Rocket),Creation Crystal,Skylanders,Life,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,687:521E
+SL6Y013,Life Creation Crystal (Rune),Creation Crystal,Skylanders,Life,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,687:521F
+SL6Y014,Legendary Life Creation Crystal (Acorn),Creation Crystal,Skylanders,Life,Legendary,,,,,,,,,Shapes are fans' names; the crystals have no official ones.,,19576,687:5610
+SL6Y015,Light Creation Crystal (Rune),Creation Crystal,Skylanders,Light,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,689:520B
+SL6Y016,Light Creation Crystal (Fanged),Creation Crystal,Skylanders,Light,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,689:5216
+SL6Y017,Legendary Light Creation Crystal (Fanged),Creation Crystal,Skylanders,Light,Legendary,,,,,,,,,Shapes are fans' names; the crystals have no official ones.,,19576,689:5616
+SL6Y018,Magic Creation Crystal (Pyramid),Creation Crystal,Skylanders,Magic,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,680:5204
+SL6Y019,Magic Creation Crystal (Lantern),Creation Crystal,Skylanders,Magic,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,680:5208
+SL6Y020,Magic Creation Crystal (Claw),Creation Crystal,Skylanders,Magic,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,680:521B
+SL6Y021,Legendary Magic Creation Crystal (Lantern),Creation Crystal,Skylanders,Magic,Legendary,,,,,,,,,Shapes are fans' names; the crystals have no official ones.,,19576,680:5608
+SL6Y022,Tech Creation Crystal (Reactor),Creation Crystal,Skylanders,Tech,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,684:520D
+SL6Y023,Tech Creation Crystal (Armor),Creation Crystal,Skylanders,Tech,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,684:5215
+SL6Y024,Undead Creation Crystal (Lantern),Creation Crystal,Skylanders,Undead,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,683:5209
+SL6Y025,Undead Creation Crystal (Fanged),Creation Crystal,Skylanders,Undead,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,683:5217
+SL6Y026,Undead Creation Crystal (Claw),Creation Crystal,Skylanders,Undead,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,683:5219
+SL6Y027,Water Creation Crystal (Armor),Creation Crystal,Skylanders,Water,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,681:5214
+SL6Y028,Water Creation Crystal (Fanged),Creation Crystal,Skylanders,Water,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,681:5218
+SL6Y029,Water Creation Crystal (Rocket),Creation Crystal,Skylanders,Water,,,,,,,2016,,,Shapes are fans' names; the crystals have no official ones.,,19576,681:521C

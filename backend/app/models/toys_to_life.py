@@ -31,6 +31,13 @@ class ToysToLifeItem(TimestampMixin, Base):
     # The product series within the line, from the CSV's "Series" column: amiibo's Super Smash
     # Bros., Animal Crossing, Splatoon, ... (amiibo's franchise is the game series).
     series: Mapped[str | None] = mapped_column(String(255))
+    # Skylanders' element (Air, Earth, Fire, Water, Life, Undead, Magic, Tech, Light, Dark, and
+    # Kaos for villains), from the CSV's "Element" column.
+    element: Mapped[str | None] = mapped_column(String(20), index=True)
+    # The variant a toy is of its standard figure (Legendary, Series 2, Dark, a chase
+    # variant's deco, ...), blank for the standard one; from "Variant". Only Skylanders' CSV
+    # has it.
+    variant: Mapped[str | None] = mapped_column(String(64))
     # What's in the box: LEGO Dimensions' minifigures, a Disney Infinity pack's figures and
     # discs. The CSV column is "Minifigures" or "Contents".
     minifigures: Mapped[str | None] = mapped_column(String(255))
@@ -52,8 +59,10 @@ class ToysToLifeItem(TimestampMixin, Base):
     # Which of the line's games the toy works with (ToysToLifeLine.game_for), from the CSV's
     # "Game IGDB ID" column. Null means the line's first game, which is all LEGO Dimensions has.
     game_igdb_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
-    # The maker's model number on the toy (Disney Infinity's INF-1000001), from "Model Number".
-    model_number: Mapped[str | None] = mapped_column(String(20))
+    # The maker's model number on the toy (Disney Infinity's INF-1000001), from "Model Number";
+    # for amiibo and Skylanders, the ID the toy reports to the game (a Skylanders swapper's
+    # two halves each have one: "2004:2000 / 1004:2000").
+    model_number: Mapped[str | None] = mapped_column(String(32))
     igdb_url: Mapped[str | None] = mapped_column(String(1024))
     summary: Mapped[str | None] = mapped_column(Text)
     # The official building instructions, from the CSV's "Manual URL" column; offered as a

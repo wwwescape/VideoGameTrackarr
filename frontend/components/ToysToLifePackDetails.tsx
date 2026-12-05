@@ -128,7 +128,7 @@ const ToysToLifePackDetails = () => {
           subline={[
             item.setNumber,
             packTypeLabel(item.packType, t),
-            item.series ?? item.franchise,
+            item.series ?? item.element ?? item.franchise,
             earliestYear(item.releaseDates),
           ]}
           pills={
@@ -176,6 +176,8 @@ const ToysToLifePackDetails = () => {
                   [t("toysToLife.pack.packTypeLabel"), packTypeLabel(item.packType, t)],
                   [t("toysToLife.pack.franchiseLabel"), item.franchise],
                   [t("toysToLife.pack.seriesLabel"), item.series],
+                  [t("toysToLife.pack.elementLabel"), item.element],
+                  [t("toysToLife.pack.variantLabel"), item.variant],
                   [contentsLabel(item.line, t), item.minifigures],
                   [modelNumberLabel(item.line, t), item.modelNumber],
                   [t("toysToLife.pack.platformLabel"), item.platformName],

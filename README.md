@@ -81,8 +81,9 @@
 - **What's New** — after an upgrade, the release notes of every version you haven't seen
   yet, shown once per account.
 - **Toys to Life** — every LEGO Dimensions pack, every Disney Infinity figure, Power Disc,
-  play set and retail pack across 1.0, 2.0 and 3.0, and every amiibo (figures, cards, yarn,
-  bands and blocks), each with its own page for your copies (owned or wishlisted, with a price
+  play set and retail pack across 1.0, 2.0 and 3.0, every amiibo (figures, cards, yarn, bands
+  and blocks), and every Skylanders figure, trap, vehicle, crystal and pack from Spyro's
+  Adventure to Imaginators, with its element and variant, each with its own page for your copies (owned or wishlisted, with a price
   and notes), your rating, tags, and notes; each game's page lists its own toys in place of its
   add-ons, and the amiibo that work with it. Each amiibo lists the games it works with and what
   it does in each.
@@ -279,8 +280,9 @@ See [docs/developer-guide.md](docs/developer-guide.md) for conventions, and
 GPL-3.0 — see [LICENSE](LICENSE).
 
 LEGO and LEGO Dimensions are trademarks of the LEGO Group, Disney Infinity and its characters
-are trademarks of Disney, and amiibo is a trademark of Nintendo. VideoGameTrackarr is not
-affiliated with or endorsed by any of them.
+are trademarks of Disney, amiibo is a trademark of Nintendo, and Skylanders and its characters
+are trademarks of Activision Publishing, Inc. VideoGameTrackarr is not affiliated with or
+endorsed by any of them.
 
 ## Support
 

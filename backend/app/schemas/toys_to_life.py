@@ -53,6 +53,10 @@ class ToysToLifeItemSummary(CamelModel):
     franchise: str | None
     # amiibo's series (Super Smash Bros., Animal Crossing, ...).
     series: str | None
+    # Skylanders' element (Fire, Water, ..., Kaos) and variant (Legendary, Series 2, ...;
+    # null for the standard figure).
+    element: str | None
+    variant: str | None
     minifigures: str | None
     platform_name: str | None
     platform_igdb_id: int | None
@@ -173,6 +177,8 @@ def _summary_fields(item: ToysToLifeItem) -> dict:
         "pack_type": item.pack_type,
         "franchise": item.franchise,
         "series": item.series,
+        "element": item.element,
+        "variant": item.variant,
         "minifigures": item.minifigures,
         "platform_name": item.platform_name,
         "platform_igdb_id": item.platform_igdb_id,

@@ -230,7 +230,8 @@ def test_migration_seeds_amiibo_and_their_games(alembic_db):
         ).one()
         assert tuple(row) == ("Mario", "Super Smash Bros.", "2014-12-06", "2014-11-29", "00000000-00000002")
         # The other lines are untouched.
-        assert conn.execute(text("SELECT count(*) FROM toys_to_life_items WHERE line != 'amiibo'")).scalar() == 435
+        others = "SELECT count(*) FROM toys_to_life_items WHERE line IN ('lego-dimensions', 'disney-infinity')"
+        assert conn.execute(text(others)).scalar() == 435
 
     command.downgrade(config, BEFORE)
     with engine.connect() as conn:

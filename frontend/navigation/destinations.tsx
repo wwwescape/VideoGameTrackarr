@@ -37,6 +37,7 @@ import IgdbIcon from "../icons/IgdbIcon";
 import AmiiboIcon from "../icons/AmiiboIcon";
 import DisneyInfinityIcon from "../icons/DisneyInfinityIcon";
 import LegoDimensionsIcon from "../icons/LegoDimensionsIcon";
+import SkylandersIcon from "../icons/SkylandersIcon";
 import SteamIcon from "../icons/SteamIcon";
 
 export interface NavSubDestination {
@@ -118,6 +119,11 @@ export const navGroups: NavGroup[] = [
             to: "/toys-to-life/amiibo",
             labelKey: "nav.amiibo",
             icon: <AmiiboIcon />,
+          },
+          {
+            to: "/toys-to-life/skylanders",
+            labelKey: "nav.skylanders",
+            icon: <SkylandersIcon />,
           },
         ],
       },

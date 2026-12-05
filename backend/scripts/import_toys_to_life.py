@@ -47,6 +47,9 @@ def parse_csv(path: Path) -> list[dict]:
                 "franchise": _text(row["Franchise"]),
                 # Only amiibo's CSV has Series and the Japan/Australia dates.
                 "series": _text(row.get("Series")),
+                # Only Skylanders' CSV has Element and Variant.
+                "element": _text(row.get("Element")),
+                "variant": _text(row.get("Variant")),
                 # LEGO Dimensions' CSV says Minifigures, Disney Infinity's Contents.
                 "minifigures": _text(row.get("Contents", row.get("Minifigures"))),
                 "platform_name": _text(row["Platform"]),

@@ -118,7 +118,7 @@ def test_list_items_starter_kits_first_and_filters(auth_client, db_session, lego
 
 
 def test_unknown_line_and_pack_404(auth_client, lego_dimensions):
-    assert auth_client.get("/api/toys-to-life/lines/skylanders/items").status_code == 404
+    assert auth_client.get("/api/toys-to-life/lines/no-such-line/items").status_code == 404
     assert auth_client.get(f"/api/toys-to-life/lines/{LINE}/items/99999").status_code == 404
 
 
