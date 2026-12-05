@@ -335,10 +335,13 @@ const GameLibrarySection = ({
   };
 
   const handleDialogSubmit = async (formValues: LibraryItemFormValues, romChanges: RomChanges) => {
-    // null, not undefined: an update leaves out undefined fields, so clearing Contents, the
-    // count, the condition or the Other text would otherwise never reach the server.
+    // null, not undefined: an update leaves out undefined fields, so clearing the region, the
+    // rating board, Contents, the count, the condition or the Other text would otherwise never
+    // reach the server.
     const values = {
       ...formValues,
+      regionId: formValues.regionId ?? null,
+      ratingBoard: formValues.ratingBoard ?? null,
       physicalContents: formValues.physicalContents ?? null,
       condition: formValues.condition ?? null,
       mediaCount: formValues.mediaCount ?? null,

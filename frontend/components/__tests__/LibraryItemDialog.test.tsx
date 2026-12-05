@@ -187,6 +187,42 @@ describe("LibraryItemDialog", () => {
     expect(condition()).toHaveTextContent("None");
   });
 
+  it("clears a saved Contents and Condition back to None, and submits them as null", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <LibraryItemDialog
+        open
+        title="Update game in your collection"
+        status="owned"
+        platforms={platforms}
+        regions={regions}
+        defaultValues={{ platformId: 2, format: "physical", physicalContents: "disc", mediaCount: 2, condition: "good" }}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+        submitLabel="Update"
+      />
+    );
+
+    const condition = () => screen.getByRole("combobox", { name: "Condition" });
+    expect(condition()).toHaveTextContent("Good");
+    await user.click(condition());
+    await user.click(screen.getByRole("option", { name: "None" }));
+    // It stays None rather than snapping back to the saved Good.
+    expect(condition()).toHaveTextContent("None");
+
+    const contents = () => screen.getByRole("combobox", { name: "Contents" });
+    await user.click(contents());
+    await user.click(screen.getByRole("option", { name: "None" }));
+    expect(contents()).not.toHaveTextContent("Disc");
+
+    await user.click(screen.getByRole("button", { name: "Update" }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ condition: null, physicalContents: null, mediaCount: null }),
+      noChanges
+    );
+  });
+
   it("always shows Edition and Notes fields", () => {
     render(
       <LibraryItemDialog
