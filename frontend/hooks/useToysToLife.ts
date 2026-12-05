@@ -8,6 +8,7 @@ import {
   detachTagFromToy,
   getToysToLifeGameSection,
   getToysToLifeItem,
+  getToysToLifeWorksWith,
   listToysToLifeItems,
   listToysToLifeLines,
   listToysToLifeNotes,
@@ -49,6 +50,16 @@ export function useToysToLifeGameSection(gameId: number) {
   return useQuery({
     queryKey: ["library", gameId, TOYS_TO_LIFE],
     queryFn: () => getToysToLifeGameSection(gameId),
+    enabled: Number.isFinite(gameId),
+  });
+}
+
+// The game page's amiibo section. Under the game's library key like the section above, so a
+// pack's status change refreshes it (useInvalidateToysToLife).
+export function useToysToLifeWorksWith(gameId: number) {
+  return useQuery({
+    queryKey: ["library", gameId, TOYS_TO_LIFE, "worksWith"],
+    queryFn: () => getToysToLifeWorksWith(gameId),
     enabled: Number.isFinite(gameId),
   });
 }

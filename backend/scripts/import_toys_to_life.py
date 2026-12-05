@@ -45,6 +45,8 @@ def parse_csv(path: Path) -> list[dict]:
                 "name": row["Name"].strip(),
                 "pack_type": row["Pack Type"].strip(),
                 "franchise": _text(row["Franchise"]),
+                # Only amiibo's CSV has Series and the Japan/Australia dates.
+                "series": _text(row.get("Series")),
                 # LEGO Dimensions' CSV says Minifigures, Disney Infinity's Contents.
                 "minifigures": _text(row.get("Contents", row.get("Minifigures"))),
                 "platform_name": _text(row["Platform"]),
@@ -52,6 +54,8 @@ def parse_csv(path: Path) -> list[dict]:
                 "release_date_na": _text(row["Release Date (North America)"]),
                 "release_date_eu": _text(row["Release Date (Europe)"]),
                 "release_date_ww": _text(row["Release Date (Worldwide)"]),
+                "release_date_jp": _text(row.get("Release Date (Japan)")),
+                "release_date_au": _text(row.get("Release Date (Australia)")),
                 "igdb_id": _int(row["IGDB ID"]),
                 "igdb_url": _text(row["IGDB URL"]),
                 "summary": _text(row["Summary"]),
@@ -65,10 +69,34 @@ def parse_csv(path: Path) -> list[dict]:
         ]
 
 
+def parse_games_csv(path: Path) -> dict[str, list[dict]]:
+    """{set number: the games it works with}, keyed by toys_to_life_item_games column (minus
+    `item_id`), from a line's games CSV (ToysToLifeLine.games_csv_filename)."""
+    games: dict[str, list[dict]] = {}
+    with path.open(newline="", encoding="utf-8-sig") as csv_file:
+        for row in csv.DictReader(csv_file):
+            set_number = (row.get("Set Number") or "").strip()
+            if not set_number:
+                continue
+            games.setdefault(set_number, []).append(
+                {
+                    "game_name": row["Game Name"].strip(),
+                    "game_igdb_id": _int(row["Game IGDB ID"]),
+                    "platform_name": row["Platform"].strip(),
+                    "platform_igdb_id": int(row["Platform IGDB ID"]),
+                    "usage": _text(row.get("Usage")),
+                }
+            )
+    return games
+
+
 def import_line(session: Session, line: ToysToLifeLine, directory: Path = DATA_DIR) -> int:
     rows = parse_csv(directory / line.csv_filename)
+    games = parse_games_csv(directory / line.games_csv_filename) if line.games_csv_filename else None
     for row in rows:
-        toys_to_life_repository.upsert_item(session, line=line.slug, **row)
+        item = toys_to_life_repository.upsert_item(session, line=line.slug, **row)
+        if games is not None:
+            toys_to_life_repository.replace_item_games(session, item, games.get(row["set_number"], []))
     print(f"{line.name}: upserted {len(rows)} row(s)")
     return len(rows)
 

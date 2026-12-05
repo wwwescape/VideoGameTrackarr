@@ -8,6 +8,7 @@ import type {
   ToysToLifeItemSummary,
   ToysToLifeLine,
   ToysToLifeNote,
+  ToysToLifeWorksWithSection,
 } from "./types";
 
 export async function listToysToLifeLines(): Promise<ToysToLifeLine[]> {
@@ -28,6 +29,12 @@ export async function getToysToLifeItem(line: string, setNumber: string): Promis
 // null for a game that isn't a line's base game.
 export async function getToysToLifeGameSection(gameId: number): Promise<ToysToLifeGameSection | null> {
   const response = await apiClient.get<ToysToLifeGameSection | null>(`/api/toys-to-life/games/${gameId}`);
+  return response.data;
+}
+
+// The amiibo (and any other line whose toys work with many games) that work with a game.
+export async function getToysToLifeWorksWith(gameId: number): Promise<ToysToLifeWorksWithSection[]> {
+  const response = await apiClient.get<ToysToLifeWorksWithSection[]>(`/api/toys-to-life/games/${gameId}/works-with`);
   return response.data;
 }
 
