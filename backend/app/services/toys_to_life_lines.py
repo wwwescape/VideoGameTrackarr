@@ -22,19 +22,30 @@ class ToysToLifeLine:
     name: str
     # The games the line's toys work with, oldest first. The first is the line's own game,
     # shown on its card. A toy's "Toy to Life of" chip points at its game, and that game's
-    # page lists the line's toys for it instead of IGDB's add-on rows for them.
+    # page lists the line's toys for it instead of IGDB's add-on rows for them. Empty for a
+    # line whose toys each work with many games (amiibo): see games_csv_filename.
     games: tuple[ToysToLifeGame, ...]
     # Seed file under docs/data/toys_to_life/.
     csv_filename: str
+    # For a line whose toys work with many games: a second seed file with one row per toy x
+    # game x platform (toys_to_life_item_games), behind each toy's "Works with" list and the
+    # amiibo section of those games' pages.
+    games_csv_filename: str | None = None
 
     @property
-    def parent_igdb_id(self) -> int:
-        return self.games[0].igdb_id
+    def works_with_many(self) -> bool:
+        return self.games_csv_filename is not None
 
-    def game_for(self, game_igdb_id: int | None) -> ToysToLifeGame:
+    @property
+    def parent_igdb_id(self) -> int | None:
+        return self.games[0].igdb_id if self.games else None
+
+    def game_for(self, game_igdb_id: int | None) -> ToysToLifeGame | None:
         """The game a toy belongs to: the one its game IGDB id names, else the line's first
-        (LEGO Dimensions' packs name none, there's only the one game)."""
-        return next((game for game in self.games if game_igdb_id in game.igdb_ids), self.games[0])
+        (LEGO Dimensions' packs name none, there's only the one game). None for a line with no
+        single game (amiibo)."""
+        first = self.games[0] if self.games else None
+        return next((game for game in self.games if game_igdb_id in game.igdb_ids), first)
 
     @property
     def igdb_ids(self) -> set[int]:
@@ -61,6 +72,15 @@ LINES: tuple[ToysToLifeLine, ...] = (
             ToysToLifeGame("Disney Infinity 3.0", (11083,)),
         ),
         csv_filename="Disney_Infinity.csv",
+    ),
+    ToysToLifeLine(
+        slug="amiibo",
+        name="amiibo",
+        # Each amiibo works with many games (over a hundred across 3DS, Wii U, Switch and
+        # Switch 2), listed in Amiibo_Games.csv rather than here.
+        games=(),
+        csv_filename="Amiibo.csv",
+        games_csv_filename="Amiibo_Games.csv",
     ),
 )
 

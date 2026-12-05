@@ -78,6 +78,7 @@
     "toysToLife": "Toys to Life",
     "legoDimensions": "LEGO Dimensions",
     "disneyInfinity": "Disney Infinity",
+    "amiibo": "amiibo",
     "hardware": "Hardware",
     "addDevice": "Adicionar Dispositivo",
     "addAccessory": "Adicionar Acessório",
@@ -1996,13 +1997,18 @@
     "columnSetNumber": "Número do set",
     "columnPackType": "Tipo de pack",
     "columnFranchise": "Franquia",
+    "columnSeries": "Série",
     "columnStatus": "Estado",
     "statusOwned": "Na coleção",
     "statusWishlist": "Na lista de desejos",
     "statusNotOwned": "Não tem",
     "filterPackType": "Tipo de pack",
     "filterGame": "Jogo",
+    "filterSeries": "Série",
     "allPacks": "Todos os packs",
+    "allOfLine": "Todos os {{line}}",
+    "showAll": "Mostrar todos os {{count}}",
+    "showFewer": "Mostrar menos",
     "packTypes": {
       "starterPack": "Pack inicial",
       "levelPack": "Pack de nível",
@@ -2021,7 +2027,11 @@
       "lightFxFigure": "Figura Light FX",
       "powerDiscRound": "Power Disc (redondo)",
       "powerDiscHexagonal": "Power Disc (hexagonal)",
-      "exclusivePromo": "Exclusivo / Promoção"
+      "exclusivePromo": "Exclusivo / Promoção",
+      "card": "Cartão",
+      "yarn": "Lã",
+      "band": "Pulseira",
+      "block": "Bloco"
     },
     "linesPage": {
       "emptyMessage": "Ainda não há linhas de Toys to Life.",
@@ -2040,12 +2050,16 @@
       "releaseDatesTitle": "Datas de lançamento",
       "noReleaseDates": "Data de lançamento desconhecida.",
       "setNumberLabel": "Número do set",
+      "seriesLabel": "Série",
       "packTypeLabel": "Tipo de pack",
       "franchiseLabel": "Franquia",
       "minifiguresLabel": "Minifiguras",
       "contentsLabel": "Conteúdo",
       "modelNumberLabel": "Número do modelo",
-      "platformLabel": "Plataforma"
+      "amiiboIdLabel": "ID do amiibo",
+      "platformLabel": "Plataforma",
+      "worksWithTitle": "Compatível com",
+      "worksWithEmpty": "Nenhum jogo conhecido para este amiibo."
     },
     "collection": {
       "title": "Sua coleção",
@@ -2068,7 +2082,8 @@
       "saveErrorToast": "Não foi possível salvar. Tente novamente."
     },
     "notices": {
-      "disneyInfinity": "Disney Infinity e seus personagens são marcas registradas da Disney. Este aplicativo não é afiliado à Disney nem endossado por ela."
+      "disneyInfinity": "Disney Infinity e seus personagens são marcas registradas da Disney. Este aplicativo não é afiliado à Disney nem endossado por ela.",
+      "amiibo": "amiibo e os personagens mostrados são marcas registradas da Nintendo e de seus respectivos proprietários. Este aplicativo não é afiliado à Nintendo nem endossado por ela."
     }
   },
   "hardware": {

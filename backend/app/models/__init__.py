@@ -72,6 +72,7 @@ from app.models.toys_to_life import (  # noqa: F401
     ToysToLifeCopy,
     ToysToLifeDocument,
     ToysToLifeItem,
+    ToysToLifeItemGame,
     ToysToLifeNote,
     ToysToLifeTag,
 )

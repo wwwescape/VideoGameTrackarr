@@ -9,10 +9,21 @@ from app.services.toys_to_life_lines import LINES, ToysToLifeGame, ToysToLifeLin
 
 
 def list_lines(db: Session) -> list[tuple[ToysToLifeLine, Game | None, tuple[int, int, int]]]:
-    """Every line with its first game (when it's in your library) and its
-    (packs, owned, wishlisted) counts."""
+    """Every line with its first game (when it's in your library; none for amiibo, which has
+    no one game) and its (packs, owned, wishlisted) counts."""
     counts = toys_to_life_repository.line_counts(db)
-    return [(line, library_game(db, line.games[0]), counts.get(line.slug, (0, 0, 0))) for line in LINES]
+    return [
+        (line, library_game(db, line.games[0]) if line.games else None, counts.get(line.slug, (0, 0, 0)))
+        for line in LINES
+    ]
+
+
+def line_games(db: Session, line: ToysToLifeLine) -> list[tuple[int, str]]:
+    """(IGDB id, name) of the games a line's toys work with, for its Game filter: its own games,
+    or for amiibo every game an amiibo works with."""
+    if line.works_with_many:
+        return toys_to_life_repository.line_games(db, line.slug)
+    return [(game.igdb_id, game.name) for game in line.games]
 
 
 def library_game(db: Session, game: ToysToLifeGame) -> Game | None:
@@ -45,8 +56,16 @@ def get_item_detail(
     item = toys_to_life_repository.get_item_by_set_number(db, line.slug, set_number)
     if item is None:
         raise NotFoundError(f"{line.name} pack {set_number} not found")
-    parent = library_game(db, line.game_for(item.game_igdb_id))
+    game = line.game_for(item.game_igdb_id)
+    parent = library_game(db, game) if game else None
     return item, line, parent, tag_repository.list_tags_for_toy(db, item.id)
+
+
+def library_games_by_igdb_id(db: Session, item: ToysToLifeItem) -> dict[int, Game]:
+    """The games an amiibo works with that are in your library, by IGDB id, so its Works with
+    list can link to them (and to IGDB for the rest)."""
+    igdb_ids = sorted({link.game_igdb_id for link in item.game_links if link.game_igdb_id})
+    return game_repository.games_by_igdb_ids(db, igdb_ids)
 
 
 def get_game_section(db: Session, game_id: int) -> tuple[ToysToLifeLine, list[ToysToLifeItem]] | None:
@@ -71,6 +90,26 @@ def get_game_section(db: Session, game_id: int) -> tuple[ToysToLifeLine, list[To
         and (item.platform_name is None or item.platform_igdb_id in platforms)
     ]
     return line, items
+
+
+def get_works_with_sections(
+    db: Session, game_id: int
+) -> list[tuple[ToysToLifeLine, list[tuple[ToysToLifeItem, list[str]]]]]:
+    """The game page's sections for lines whose toys each work with many games (amiibo): the
+    toys that work with this game, under any IGDB id it has, with what they do in it. Lines
+    with none for this game are left out; LEGO Dimensions and Disney Infinity are in
+    get_game_section instead."""
+    game = game_repository.get_game(db, game_id)
+    if game is None:
+        raise NotFoundError(f"Game {game_id} not found")
+    igdb_ids = {game.game.igdb_id} if game.game.igdb_id else set()
+    sections = []
+    for line in LINES:
+        if line.works_with_many:
+            items = toys_to_life_repository.items_working_with(db, line.slug, igdb_ids)
+            if items:
+                sections.append((line, items))
+    return sections
 
 
 def create_copy(

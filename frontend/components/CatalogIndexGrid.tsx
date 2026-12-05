@@ -18,6 +18,7 @@ import { useListSort } from "../hooks/useListSort";
 import { useLocalPreference } from "../hooks/useLocalPreference";
 import { useSessionState } from "../hooks/useSessionState";
 import { sortRows, type SortField, type SortValue } from "../utils/listSort";
+import AutocompleteSelect from "./AutocompleteSelect";
 import CatalogRefCard from "./CatalogRefCard";
 import { CARD_SIZE_DEFAULT } from "./GameListViews";
 import { CardSizeSlider, ChoiceMenu, ListSearchField, SortHeaderCell, SortMenu, type MenuChoice } from "./ListControls";
@@ -55,6 +56,9 @@ export interface CatalogIndexFilter<T> {
 // A filter beside statusFilter (a toy's pack type), remembered under its own key.
 export interface CatalogIndexExtraFilter<T> extends CatalogIndexFilter<T> {
   key: string;
+  // A type-to-find picker instead of a row of buttons, for long lists (the 100+ games amiibo
+  // work with).
+  searchable?: boolean;
 }
 
 interface CatalogIndexGridProps<T extends CatalogIndexEntry> {
@@ -332,19 +336,33 @@ const CatalogIndexGrid = <T extends CatalogIndexEntry>({
           onClear={clearFilters}
           activeCount={activeChoices.length}
         >
-          {filters.map((filter) => (
-            <ToggleFilter
-              key={filter.key}
-              id={`${stateKey}-${filter.key}`}
-              label={filter.label}
-              value={filter.active ? filter.value : "all"}
-              onChange={filter.setValue}
-              options={[
-                { value: "all", label: t("games.listToolbar.allOption") },
-                ...filter.choices.map(({ value, label }) => ({ value, label })),
-              ]}
-            />
-          ))}
+          {filters.map((filter) =>
+            "searchable" in filter && filter.searchable ? (
+              <AutocompleteSelect
+                key={filter.key}
+                label={filter.label}
+                options={filter.choices}
+                value={filter.active ?? null}
+                onChange={(choice) => filter.setValue(choice?.value ?? "all")}
+                getOptionLabel={(choice) => choice.label}
+                isOptionEqualToValue={(option, value) => option.value === value.value}
+                placeholder={t("games.listToolbar.allOption")}
+                fullWidth
+              />
+            ) : (
+              <ToggleFilter
+                key={filter.key}
+                id={`${stateKey}-${filter.key}`}
+                label={filter.label}
+                value={filter.active ? filter.value : "all"}
+                onChange={filter.setValue}
+                options={[
+                  { value: "all", label: t("games.listToolbar.allOption") },
+                  ...filter.choices.map(({ value, label }) => ({ value, label })),
+                ]}
+              />
+            )
+          )}
         </FilterDialog>
       ) : null}
     </Page>

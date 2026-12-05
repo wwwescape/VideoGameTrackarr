@@ -1470,9 +1470,10 @@ export interface ToysToLifeLineGame {
 export interface ToysToLifeLine {
   slug: string;
   name: string;
-  // The line's first game.
-  parentGame: ToysToLifeParentGame;
-  // Every game its packs work with, oldest first (Disney Infinity 1.0, 2.0, 3.0).
+  // The line's first game; null for amiibo, which has no one game.
+  parentGame: ToysToLifeParentGame | null;
+  // Every game its packs work with: the line's own, oldest first (Disney Infinity 1.0, 2.0,
+  // 3.0), or for amiibo every game one works with, by name.
   games: ToysToLifeLineGame[];
   packCount: number;
   ownedCount: number;
@@ -1487,14 +1488,18 @@ export interface ToysToLifeItemSummary {
   name: string;
   packType: string;
   franchise: string | null;
+  // amiibo's series (Super Smash Bros., Animal Crossing, ...).
+  series: string | null;
   minifigures: string | null;
   // Only starter kits are tied to a platform.
   platformName: string | null;
   platformIgdbId: number | null;
   igdbId: number | null;
-  // The game the pack works with: one of its line's games' igdbId.
-  gameIgdbId: number;
-  // The maker's model number on the toy (Disney Infinity's INF-1000001), if known.
+  // The game the pack works with: one of its line's games' igdbId; null for amiibo.
+  gameIgdbId: number | null;
+  // The IGDB ids of every game an amiibo works with; empty for the other lines.
+  worksWithIgdbIds: number[];
+  // The maker's model number on the toy (Disney Infinity's INF-1000001), or an amiibo's ID.
   modelNumber: string | null;
   imageUrl: string | null;
   // Like a game: both are true when you own one copy and want another.
@@ -1503,7 +1508,12 @@ export interface ToysToLifeItemSummary {
   rating: number | null;
 }
 
-export type ToysToLifeReleaseRegion = "north_america" | "europe" | "worldwide";
+export type ToysToLifeReleaseRegion =
+  | "north_america"
+  | "europe"
+  | "japan"
+  | "australia"
+  | "worldwide";
 
 export interface ToysToLifeReleaseDate {
   region: ToysToLifeReleaseRegion;
@@ -1529,8 +1539,35 @@ export interface ToysToLifeItemDetail extends ToysToLifeItemSummary {
   manualUrl: string | null;
   releaseDates: ToysToLifeReleaseDate[];
   lineName: string;
-  parentGame: ToysToLifeParentGame;
+  // Null for amiibo, which work with many games (worksWith).
+  parentGame: ToysToLifeParentGame | null;
+  // The games an amiibo works with, by platform; empty for the other lines.
+  worksWith: ToysToLifeWorksWithGame[];
   tags: Tag[];
+}
+
+// A game an amiibo works with on one platform, and what it does there. slug/uuid are set when
+// the game is in your library; igdbId is null when IGDB has no entry for it.
+export interface ToysToLifeWorksWithGame {
+  name: string;
+  igdbId: number | null;
+  platformName: string;
+  platformIgdbId: number;
+  usage: string | null;
+  slug: string | null;
+  uuid: string | null;
+}
+
+export interface ToysToLifeWorksWithItem extends ToysToLifeItemSummary {
+  // What it does in the game (one per platform that says something different).
+  usages: string[];
+}
+
+// The game page's section for a line whose toys each work with many games (amiibo).
+export interface ToysToLifeWorksWithSection {
+  line: string;
+  lineName: string;
+  items: ToysToLifeWorksWithItem[];
 }
 
 // The game page's Toys to Life section: its line's packs, with only the starter kits for the
