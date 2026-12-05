@@ -74,6 +74,13 @@ ProductCode = Annotated[Annotated[str, StringConstraints(max_length=64)] | None,
 CopyLocation = Annotated[Annotated[str, StringConstraints(max_length=255)] | None, BeforeValidator(_blank_to_none)]
 
 
+class CopyValuesResponse(CamelModel):
+    """The Purchased from and Location values in use on owned copies."""
+
+    purchased_from: list[str]
+    locations: list[str]
+
+
 class LibraryItemResponse(CamelModel):
     id: int
     game_id: int

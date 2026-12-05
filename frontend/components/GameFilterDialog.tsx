@@ -322,6 +322,18 @@ export interface GameFilterFieldsProps {
   onContentsChange?: (value: PhysicalContents[]) => void;
   contentsExclude?: boolean;
   onContentsExcludeChange?: (value: boolean) => void;
+  // Optional, passed by the same pages as contents: where an owned copy was bought and where
+  // it's kept. Free text, so the options are the values in use (GET /api/copy-values).
+  purchasedFromOptions?: string[];
+  purchasedFrom?: string[];
+  onPurchasedFromChange?: (value: string[]) => void;
+  purchasedFromExclude?: boolean;
+  onPurchasedFromExcludeChange?: (value: boolean) => void;
+  locationOptions?: string[];
+  locations?: string[];
+  onLocationsChange?: (value: string[]) => void;
+  locationExclude?: boolean;
+  onLocationExcludeChange?: (value: boolean) => void;
   // Optional, same "only rendered when provided" pattern as steelbookOnly — only the Games
   // page passes these. IGDB-imported vs manually-added (custom) games.
   sources?: GameSource[];
@@ -392,6 +404,8 @@ export function countActiveFilters(fields: {
   sources?: unknown[];
   steelbookOnly?: boolean;
   contents?: unknown[];
+  purchasedFrom?: unknown[];
+  locations?: unknown[];
   screensaverFilter?: ScreensaverFilter | null;
   includeAddons?: boolean;
   genreIds?: unknown[];
@@ -418,6 +432,8 @@ export function countActiveFilters(fields: {
     (fields.sources?.length ?? 0) +
     (fields.steelbookOnly ? 1 : 0) +
     (fields.contents?.length ?? 0) +
+    (fields.purchasedFrom?.length ?? 0) +
+    (fields.locations?.length ?? 0) +
     (fields.screensaverFilter ? 1 : 0) +
     (fields.includeAddons ? 1 : 0) +
     (fields.genreIds?.length ?? 0) +
@@ -484,6 +500,16 @@ const GameFilterDialog = ({
   onContentsChange,
   contentsExclude = false,
   onContentsExcludeChange,
+  purchasedFromOptions = [],
+  purchasedFrom = [],
+  onPurchasedFromChange,
+  purchasedFromExclude = false,
+  onPurchasedFromExcludeChange,
+  locationOptions = [],
+  locations = [],
+  onLocationsChange,
+  locationExclude = false,
+  onLocationExcludeChange,
   sources = [],
   onSourcesChange,
   sourceExclude = false,
@@ -570,6 +596,8 @@ const GameFilterDialog = ({
       sources,
       steelbookOnly,
       contents,
+      purchasedFrom,
+      locations,
       screensaverFilter,
       includeAddons,
       genreIds,
@@ -623,6 +651,10 @@ const GameFilterDialog = ({
     onSteelbookOnlyChange?.(false);
     onContentsChange?.([]);
     onContentsExcludeChange?.(false);
+    onPurchasedFromChange?.([]);
+    onPurchasedFromExcludeChange?.(false);
+    onLocationsChange?.([]);
+    onLocationExcludeChange?.(false);
     onSourcesChange?.([]);
     onSourceExcludeChange?.(false);
     onScreensaverFilterChange?.(null);
@@ -831,6 +863,50 @@ const GameFilterDialog = ({
                   exclude={contentsExclude}
                   onExcludeChange={onContentsExcludeChange}
                   {...matchAllProps("contents")}
+                />
+              </Stack>
+            </Grid>
+          ) : null}
+          {onPurchasedFromChange && onPurchasedFromExcludeChange && shown("purchasedFrom") ? (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Stack spacing={0.5}>
+                <AutocompleteMultiSelect<string>
+                  label={t("games.listToolbar.purchasedFromLabel")}
+                  options={purchasedFromOptions}
+                  value={purchasedFrom}
+                  onChange={onPurchasedFromChange}
+                  getOptionLabel={(option) => option}
+                  isOptionEqualToValue={(option, val) => option === val}
+                  placeholder={allPlaceholder}
+                  fullWidth
+                />
+                <FilterFieldOptions
+                  selectedCount={purchasedFrom.length}
+                  exclude={purchasedFromExclude}
+                  onExcludeChange={onPurchasedFromExcludeChange}
+                  {...matchAllProps("purchasedFrom")}
+                />
+              </Stack>
+            </Grid>
+          ) : null}
+          {onLocationsChange && onLocationExcludeChange && shown("location") ? (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Stack spacing={0.5}>
+                <AutocompleteMultiSelect<string>
+                  label={t("games.listToolbar.locationLabel")}
+                  options={locationOptions}
+                  value={locations}
+                  onChange={onLocationsChange}
+                  getOptionLabel={(option) => option}
+                  isOptionEqualToValue={(option, val) => option === val}
+                  placeholder={allPlaceholder}
+                  fullWidth
+                />
+                <FilterFieldOptions
+                  selectedCount={locations.length}
+                  exclude={locationExclude}
+                  onExcludeChange={onLocationExcludeChange}
+                  {...matchAllProps("location")}
                 />
               </Stack>
             </Grid>

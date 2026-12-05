@@ -10,6 +10,18 @@ import type {
   SaveState,
 } from "./types";
 
+// The Purchased from and Location values on owned copies: the Games list's filter options and
+// the copy form's suggestions.
+export interface CopyValues {
+  purchasedFrom: string[];
+  locations: string[];
+}
+
+export async function listCopyValues(): Promise<CopyValues> {
+  const response = await apiClient.get<CopyValues>("/api/copy-values");
+  return response.data;
+}
+
 export async function listLibraryItems(gameId: number, status?: LibraryStatus): Promise<LibraryItem[]> {
   const response = await apiClient.get<LibraryItem[]>(`/api/games/${gameId}/library`, {
     params: status ? { status } : undefined,

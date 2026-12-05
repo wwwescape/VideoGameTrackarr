@@ -29,6 +29,8 @@ export type MatchAllField =
   | "format"
   | "contents"
   | "storefront"
+  | "purchasedFrom"
+  | "location"
   | "playStatus"
   | "genre";
 export type MatchAllFilters = Partial<Record<MatchAllField, boolean>>;
@@ -49,6 +51,11 @@ export interface GameListFilters {
   formatExclude?: boolean;
   storefronts?: string[];
   storefrontExclude?: boolean;
+  // Where an owned copy was bought and where it's kept (free text). Only owned copies count.
+  purchasedFrom?: string[];
+  purchasedFromExclude?: boolean;
+  locations?: string[];
+  locationExclude?: boolean;
   playStatuses?: PlayStatus[];
   playStatusExclude?: boolean;
   matchAll?: MatchAllFilters;
@@ -116,6 +123,10 @@ export function buildGameFilterParams(filters: GameListFilters) {
     formatExclude,
     storefronts,
     storefrontExclude,
+    purchasedFrom,
+    purchasedFromExclude,
+    locations,
+    locationExclude,
     playStatuses,
     playStatusExclude,
     matchAll,
@@ -171,6 +182,12 @@ export function buildGameFilterParams(filters: GameListFilters) {
     storefront: storefronts?.length ? storefronts : undefined,
     storefrontExclude: storefronts?.length ? storefrontExclude : undefined,
     storefrontMatchAll: matchAllParam("storefront", storefronts),
+    purchasedFrom: purchasedFrom?.length ? purchasedFrom : undefined,
+    purchasedFromExclude: purchasedFrom?.length ? purchasedFromExclude : undefined,
+    purchasedFromMatchAll: matchAllParam("purchasedFrom", purchasedFrom),
+    location: locations?.length ? locations : undefined,
+    locationExclude: locations?.length ? locationExclude : undefined,
+    locationMatchAll: matchAllParam("location", locations),
     playStatus: playStatuses?.length ? playStatuses : undefined,
     playStatusExclude: playStatuses?.length ? playStatusExclude : undefined,
     playStatusMatchAll: matchAllParam("playStatus", playStatuses),

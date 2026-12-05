@@ -10,6 +10,7 @@ vi.mock("../useCatalogBrowse", () => ({
   useFranchises: () => ({ data: [], isSuccess: false }),
 }));
 vi.mock("../useStorefronts", () => ({ useStorefronts: () => ({ data: [] }) }));
+vi.mock("../useLibrary", () => ({ useCopyValues: () => ({ data: undefined }) }));
 
 describe("useGameListState saved filters", () => {
   beforeEach(() => {
@@ -86,6 +87,34 @@ describe("useGameListState saved filters", () => {
     act(() => result.current.applyFilters(saved));
     expect(result.current.fields.contents).toEqual(["code_in_box"]);
     expect(result.current.fields.contentsExclude).toBe(true);
+  });
+
+  it("keeps Purchased from and Location in a preset", () => {
+    const { result } = renderHook(() => useGameListState("games"));
+
+    act(() => {
+      result.current.fields.onPurchasedFromChange?.(["GOG"]);
+      result.current.fields.onLocationsChange?.(["Shelf B"]);
+      result.current.fields.onLocationExcludeChange?.(true);
+    });
+    const saved = JSON.parse(JSON.stringify(result.current.snapshotFilters()));
+    expect(saved).toMatchObject({ purchasedFrom: ["GOG"], locations: ["Shelf B"], locationExclude: true });
+    expect(result.current.apiFilters).toMatchObject({ purchasedFrom: ["GOG"], locations: ["Shelf B"], locationExclude: true });
+
+    act(() => result.current.fields.onPurchasedFromChange?.([]));
+    expect(result.current.matchesFilters(saved)).toBe(false);
+    act(() => result.current.applyFilters(saved));
+    expect(result.current.fields.purchasedFrom).toEqual(["GOG"]);
+    expect(result.current.fields.locations).toEqual(["Shelf B"]);
+  });
+
+  it("offers no Purchased from or Location where there's no owned copy to filter (Missing Add-ons)", () => {
+    sessionStorage.setItem("vgt.view.missingAddons.purchasedFrom", JSON.stringify(["GOG"]));
+    const { result } = renderHook(() => useGameListState("missingAddons", { steelbook: false }));
+
+    expect(result.current.fields.onPurchasedFromChange).toBeUndefined();
+    expect(result.current.fields.onLocationsChange).toBeUndefined();
+    expect(result.current.apiFilters).not.toHaveProperty("purchasedFrom");
   });
 
   it("leaves the fields a page fixes alone: not saved, not compared, not put back", () => {

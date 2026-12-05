@@ -29,6 +29,7 @@ vi.mock("../GogInstallersDialog", () => ({
 
 vi.mock("../../hooks/useLibrary", () => ({
   useEmulationConfig: () => ({ data: emulationConfig }),
+  useCopyValues: () => ({ data: { purchasedFrom: ["GOG", "Humble Bundle"], locations: ["Shelf B"] } }),
 }));
 
 const nesRom: RomFileSummary = {
@@ -534,6 +535,24 @@ describe("LibraryItemDialog", () => {
         expect.objectContaining({ purchasedFrom: "Humble Bundle", productCode: undefined, location: "Shelf B" }),
         noChanges
       );
+    });
+
+    it("suggests Purchased from and Location values already in use, but not product codes", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(
+        <LibraryItemDialog {...baseProps} status="owned" defaultValues={{ platformId: 2, format: "physical" }} onSubmit={onSubmit} />
+      );
+
+      await user.type(screen.getByLabelText("Purchased from"), "Hum");
+      await user.click(await screen.findByRole("option", { name: "Humble Bundle" }));
+      await user.click(screen.getByLabelText("Location"));
+      expect(await screen.findByRole("option", { name: "Shelf B" })).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+      expect(screen.getByLabelText("Product code")).not.toHaveAttribute("role", "combobox");
+
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ purchasedFrom: "Humble Bundle" }), noChanges);
     });
 
     it("keeps a wishlist copy's saved values, though hidden", async () => {

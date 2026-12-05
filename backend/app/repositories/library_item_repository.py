@@ -23,6 +23,19 @@ def list_distinct_storefronts(db: Session) -> list[str]:
     return list(db.scalars(stmt))
 
 
+def list_distinct_copy_values(db: Session, column: Any) -> list[str]:
+    """Every distinct value of a free-text copy field (purchased_from, location) on *owned*
+    copies, sorted — the Games list's filter options and the copy form's suggestions. Owned
+    only, like the filters: the fields are owned-only in the form."""
+    stmt = (
+        select(column)
+        .distinct()
+        .where(column.is_not(None), LibraryItem.status == LibraryStatus.OWNED)
+        .order_by(column)
+    )
+    return list(db.scalars(stmt))
+
+
 def list_all_library_items(db: Session) -> list[LibraryItem]:
     """Every library item across every game, for CSV export — not scoped to one game
     like list_library_items below."""

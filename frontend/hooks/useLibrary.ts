@@ -7,6 +7,7 @@ import {
   deleteRom,
   deleteSaveState,
   getEmulationConfig,
+  listCopyValues,
   listBiosSystems,
   listSaveStates,
   listLibraryItems,
@@ -16,6 +17,11 @@ import {
   uploadBios,
 } from "../api/library";
 import type { LibraryItemInput } from "../api/types";
+
+// Purchased from and Location values in use (owned copies), for filters and form suggestions.
+export function useCopyValues(enabled = true) {
+  return useQuery({ queryKey: ["copyValues"], queryFn: listCopyValues, enabled });
+}
 
 export function useLibraryItems(gameId: number) {
   return useQuery({
@@ -34,6 +40,7 @@ export function useAddLibraryItem(gameId: number) {
       queryClient.invalidateQueries({ queryKey: ["games"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["copyValues"] });
     },
   });
 }
@@ -48,6 +55,7 @@ export function useUpdateLibraryItem(gameId: number) {
       queryClient.invalidateQueries({ queryKey: ["games"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["copyValues"] });
     },
   });
 }
@@ -61,6 +69,7 @@ export function useDeleteLibraryItem(gameId: number) {
       queryClient.invalidateQueries({ queryKey: ["games"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["copyValues"] });
     },
   });
 }

@@ -21,6 +21,13 @@ def list_distinct_storefronts(db: Session) -> list[str]:
     return library_item_repository.list_distinct_storefronts(db)
 
 
+def list_copy_values(db: Session) -> dict[str, list[str]]:
+    return {
+        "purchased_from": library_item_repository.list_distinct_copy_values(db, LibraryItem.purchased_from),
+        "locations": library_item_repository.list_distinct_copy_values(db, LibraryItem.location),
+    }
+
+
 def add_library_item(db: Session, game_id: int, **fields: Any) -> LibraryItem:
     _require_game(db, game_id)
     item = library_item_repository.create_library_item(db, game_id=game_id, **fields)

@@ -349,3 +349,69 @@ describe("GameFilterDialog fields switched off in Settings", () => {
     expect(screen.getByRole("switch", { name: "Online multiplayer" })).toBeInTheDocument();
   });
 });
+
+describe("GameFilterDialog Purchased from and Location", () => {
+  const wired = () => ({
+    purchasedFromOptions: ["GOG", "Humble Bundle"],
+    purchasedFrom: ["GOG"],
+    onPurchasedFromChange: vi.fn(),
+    purchasedFromExclude: false,
+    onPurchasedFromExcludeChange: vi.fn(),
+    locationOptions: ["Box 3", "Shelf B"],
+    locations: [],
+    onLocationsChange: vi.fn(),
+    locationExclude: false,
+    onLocationExcludeChange: vi.fn(),
+  });
+
+  it("aren't there unless the page wires them up", async () => {
+    renderToolbar();
+    const { dialog } = await openFilters();
+
+    expect(within(dialog).queryByLabelText("Purchased from")).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("Location")).not.toBeInTheDocument();
+  });
+
+  it("offer the values in use, and are cleared with the other filters", async () => {
+    const props = renderToolbar(wired());
+    const { user, dialog } = await openFilters();
+
+    await user.click(within(dialog).getByLabelText("Location"));
+    expect(await screen.findByRole("option", { name: "Shelf B" })).toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "Shelf B" }));
+    expect(props.onLocationsChange).toHaveBeenCalledWith(["Shelf B"]);
+
+    await user.keyboard("{Escape}");
+    await user.click(within(dialog).getByRole("button", { name: "Clear filters" }));
+    expect(props.onPurchasedFromChange).toHaveBeenCalledWith([]);
+    expect(props.onPurchasedFromExcludeChange).toHaveBeenCalledWith(false);
+    expect(props.onLocationsChange).toHaveBeenCalledWith([]);
+    expect(props.onLocationExcludeChange).toHaveBeenCalledWith(false);
+  });
+
+  it("can be switched off in Settings", async () => {
+    renderToolbar({ ...wired(), hiddenFields: new Set(["purchasedFrom", "location"]) });
+    const { dialog } = await openFilters();
+
+    expect(within(dialog).queryByLabelText("Purchased from")).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("Location")).not.toBeInTheDocument();
+  });
+
+  it("are sent as purchasedFrom and location, with Exclude and All only when they apply", () => {
+    expect(
+      buildGameFilterParams({
+        purchasedFrom: ["GOG", "Humble Bundle"],
+        purchasedFromExclude: true,
+        locations: ["Shelf B"],
+        matchAll: { purchasedFrom: true, location: true },
+      })
+    ).toMatchObject({
+      purchasedFrom: ["GOG", "Humble Bundle"],
+      purchasedFromExclude: true,
+      purchasedFromMatchAll: true,
+      location: ["Shelf B"],
+      locationMatchAll: undefined,
+    });
+    expect(buildGameFilterParams({ purchasedFromExclude: true }).purchasedFromExclude).toBeUndefined();
+  });
+});

@@ -55,6 +55,7 @@ vi.mock("../../hooks/useGameFilterPreferences", () => ({
 }));
 vi.mock("../../hooks/useTags", () => ({ useTags: () => ({ data: [], isSuccess: true }) }));
 vi.mock("../../hooks/useStorefronts", () => ({ useStorefronts: () => ({ data: [] }) }));
+vi.mock("../../hooks/useLibrary", () => ({ useCopyValues: () => ({ data: undefined }) }));
 
 let resyncStatus: CatalogResyncStatus | undefined;
 vi.mock("../../hooks/useCatalogResync", () => ({

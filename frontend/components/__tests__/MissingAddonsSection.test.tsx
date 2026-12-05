@@ -45,6 +45,7 @@ vi.mock("../../hooks/useCatalogBrowse", () => ({
   useFranchises: () => ({ data: [], isSuccess: true }),
 }));
 vi.mock("../../hooks/useStorefronts", () => ({ useStorefronts: () => ({ data: [] }) }));
+vi.mock("../../hooks/useLibrary", () => ({ useCopyValues: () => ({ data: undefined }) }));
 // Render every entry plainly — virtualisation isn't what's under test here.
 vi.mock("../VirtualList", () => ({
   default: <T,>({ items, getKey, renderItem }: { items: T[]; getKey: (item: T) => number; renderItem: (item: T) => ReactNode }) => (

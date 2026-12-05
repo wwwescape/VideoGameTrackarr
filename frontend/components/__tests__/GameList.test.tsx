@@ -83,6 +83,7 @@ vi.mock("../../hooks/useCatalogBrowse", () => ({
 vi.mock("../../hooks/useStorefronts", () => ({ useStorefronts: () => ({ data: [] }) }));
 vi.mock("../../hooks/useLibrary", () => ({
   useLibraryItems: () => ({ data: [] }),
+  useCopyValues: () => ({ data: { purchasedFrom: ["GOG", "Humble Bundle"], locations: ["Shelf B"] } }),
 }));
 let labOn = false;
 let presetsLab = false;
@@ -221,6 +222,23 @@ describe("Games list", () => {
 
     expect(screen.queryByLabelText("Remove filter Backlog")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Remove filter Playing")).toBeInTheDocument();
+  });
+
+  it("sends remembered Purchased from and Location filters, with labelled chips", async () => {
+    writeSessionValue("games.purchasedFrom", ["GOG"]);
+    writeSessionValue("games.locations", ["Shelf B"]);
+    writeSessionValue("games.locationExclude", true);
+    const { user } = renderList();
+
+    expect(useGamesMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ purchasedFrom: ["GOG"], locations: ["Shelf B"], locationExclude: true })
+    );
+    expect(screen.getByRole("button", { name: "Filter" })).toHaveTextContent("2");
+    expect(screen.getByText("Purchased from: GOG")).toBeInTheDocument();
+    expect(screen.getByText("Not Location: Shelf B")).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText("Remove filter Purchased from: GOG"));
+    expect(useGamesMock).toHaveBeenLastCalledWith(expect.objectContaining({ purchasedFrom: undefined }));
   });
 
   it("opens the Filter dialog without the More tab (sorting lives in the toolbar)", async () => {

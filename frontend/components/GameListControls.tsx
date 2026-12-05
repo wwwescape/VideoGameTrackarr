@@ -130,6 +130,8 @@ export function useGameListControls(
     sources: fields.sources,
     steelbookOnly: fields.steelbookOnly,
     contents: fields.contents,
+    purchasedFrom: fields.purchasedFrom,
+    locations: fields.locations,
     screensaverFilter: fields.screensaverFilter,
     includeAddons: fields.includeAddons,
     genreIds: fields.genreIds,
@@ -190,6 +192,13 @@ export function useGameListControls(
   if (!hideFormatsField) addChips("storefront", fields.storefronts, fields.storefrontExclude, (value) => value, fields.onStorefrontsChange, fields.onStorefrontExcludeChange);
   if (fields.contents && fields.onContentsChange) {
     addChips("contents", fields.contents, fields.contentsExclude, (value) => t(CONTENTS_OPTIONS.find((o) => o.value === value)?.labelKey ?? ""), fields.onContentsChange, fields.onContentsExcludeChange);
+  }
+  // Labelled, since a bare "Shelf B" or "GOG" chip wouldn't say which field it's from.
+  if (fields.purchasedFrom && fields.onPurchasedFromChange) {
+    addChips("purchasedFrom", fields.purchasedFrom, fields.purchasedFromExclude, (value) => t("games.listToolbar.purchasedFromChip", { value }), fields.onPurchasedFromChange, fields.onPurchasedFromExcludeChange);
+  }
+  if (fields.locations && fields.onLocationsChange) {
+    addChips("location", fields.locations, fields.locationExclude, (value) => t("games.listToolbar.locationChip", { value }), fields.onLocationsChange, fields.onLocationExcludeChange);
   }
   if (fields.sources && fields.onSourcesChange) {
     addChips("source", fields.sources, fields.sourceExclude, (value) => t(SOURCE_OPTIONS.find((o) => o.value === value)?.labelKey ?? ""), fields.onSourcesChange, fields.onSourceExcludeChange);

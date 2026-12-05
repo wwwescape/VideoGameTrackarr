@@ -18,6 +18,7 @@ import { ALL_KNOWN_STOREFRONTS } from "../utils/storefronts";
 import { useCollections, useFranchises } from "./useCatalogBrowse";
 import { useDebouncedValue } from "./useDebouncedValue";
 import { useGenres } from "./useGenres";
+import { useCopyValues } from "./useLibrary";
 import { useLibraryPlatforms } from "./usePlatforms";
 import { usePruneStaleIds, useSessionState } from "./useSessionState";
 import { useStorefronts } from "./useStorefronts";
@@ -30,7 +31,8 @@ export interface GameListStateOptions {
   // Not on Missing Add-ons: everything there is an add-on.
   gameTypes?: boolean;
   // Games and the Series/Collection/Platform pages, not Missing Add-ons. Also gates the
-  // Contents filter: both describe a physical copy you own, which an add-on there isn't.
+  // Contents, Purchased from and Location filters: all describe a copy you own, which an
+  // add-on there isn't.
   steelbook?: boolean;
   // Games only: IGDB vs custom.
   sources?: boolean;
@@ -67,6 +69,10 @@ const CLEARED_FILTERS = {
   steelbookOnly: false,
   contents: [] as PhysicalContents[],
   contentsExclude: false,
+  purchasedFrom: [] as string[],
+  purchasedFromExclude: false,
+  locations: [] as string[],
+  locationExclude: false,
   sources: [] as GameSource[],
   sourceExclude: false,
   screensaverFilter: null as ScreensaverFilter | null,
@@ -145,6 +151,10 @@ export function useGameListState(
   const [steelbookValue, setSteelbookOnly] = useSessionState(key("steelbookOnly"), false);
   const [contentsValues, setContents] = useSessionState<PhysicalContents[]>(key("contents"), []);
   const [contentsExcludeValue, setContentsExclude] = useSessionState(key("contentsExclude"), false);
+  const [purchasedFromValues, setPurchasedFrom] = useSessionState<string[]>(key("purchasedFrom"), []);
+  const [purchasedFromExcludeValue, setPurchasedFromExclude] = useSessionState(key("purchasedFromExclude"), false);
+  const [locationValues, setLocations] = useSessionState<string[]>(key("locations"), []);
+  const [locationExcludeValue, setLocationExclude] = useSessionState(key("locationExclude"), false);
   const [sourceValues, setSources] = useSessionState<GameSource[]>(key("sources"), []);
   const [sourceExclude, setSourceExclude] = useSessionState(key("sourceExclude"), false);
   const [includeAddonsValue, setIncludeAddons] = useSessionState(key("includeAddons"), false);
@@ -172,6 +182,10 @@ export function useGameListState(
   const steelbookOnly = steelbook ? steelbookValue : false;
   const contents = useMemo(() => (steelbook ? contentsValues : []), [steelbook, contentsValues]);
   const contentsExclude = steelbook ? contentsExcludeValue : false;
+  const purchasedFrom = useMemo(() => (steelbook ? purchasedFromValues : []), [steelbook, purchasedFromValues]);
+  const purchasedFromExclude = steelbook ? purchasedFromExcludeValue : false;
+  const locations = useMemo(() => (steelbook ? locationValues : []), [steelbook, locationValues]);
+  const locationExclude = steelbook ? locationExcludeValue : false;
   const sourcesList = useMemo(() => (sources ? sourceValues : []), [sources, sourceValues]);
   // Also when the Screensaver lab has since been turned off: a remembered choice must not keep
   // filtering a list that no longer shows the field.
@@ -244,6 +258,17 @@ export function useGameListState(
     () => Array.from(new Set([...ALL_KNOWN_STOREFRONTS, ...realStorefronts])).sort(),
     [realStorefronts]
   );
+  // Free text, so the options are the values in use — plus any picked one no copy has any more,
+  // so it can still be seen and removed.
+  const { data: copyValues } = useCopyValues(steelbook);
+  const purchasedFromOptions = useMemo(
+    () => Array.from(new Set([...(copyValues?.purchasedFrom ?? []), ...purchasedFrom])).sort(),
+    [copyValues, purchasedFrom]
+  );
+  const locationOptions = useMemo(
+    () => Array.from(new Set([...(copyValues?.locations ?? []), ...locations])).sort(),
+    [copyValues, locations]
+  );
 
   // What's sent to the server. Ownership is filtered client-side by each page (it needs the
   // summaries' owned/wishlisted flags), so it isn't part of this.
@@ -266,7 +291,17 @@ export function useGameListState(
       playStatuses: playStatuses.length > 0 ? playStatuses : undefined,
       playStatusExclude,
       matchAll,
-      ...(steelbook ? { steelbookOnly, contents: contents.length > 0 ? contents : undefined, contentsExclude } : {}),
+      ...(steelbook
+        ? {
+            steelbookOnly,
+            contents: contents.length > 0 ? contents : undefined,
+            contentsExclude,
+            purchasedFrom: purchasedFrom.length > 0 ? purchasedFrom : undefined,
+            purchasedFromExclude,
+            locations: locations.length > 0 ? locations : undefined,
+            locationExclude,
+          }
+        : {}),
       ...(sources ? { sources: sourcesList.length > 0 ? sourcesList : undefined, sourceExclude } : {}),
       ...(screensaverFilter ? { screensaver: screensaverFilter } : {}),
       ...(includeAddons ? { includeAddons } : {}),
@@ -309,6 +344,10 @@ export function useGameListState(
       steelbookOnly,
       contents,
       contentsExclude,
+      purchasedFrom,
+      purchasedFromExclude,
+      locations,
+      locationExclude,
       sources,
       sourcesList,
       sourceExclude,
@@ -377,6 +416,16 @@ export function useGameListState(
           onContentsChange: setContents,
           contentsExclude,
           onContentsExcludeChange: setContentsExclude,
+          purchasedFromOptions,
+          purchasedFrom,
+          onPurchasedFromChange: setPurchasedFrom,
+          purchasedFromExclude,
+          onPurchasedFromExcludeChange: setPurchasedFromExclude,
+          locationOptions,
+          locations,
+          onLocationsChange: setLocations,
+          locationExclude,
+          onLocationExcludeChange: setLocationExclude,
         }
       : {}),
     ...(sources ? { sources: sourcesList, onSourcesChange: setSources, sourceExclude, onSourceExcludeChange: setSourceExclude } : {}),
@@ -437,6 +486,10 @@ export function useGameListState(
     steelbookOnly: steelbookValue,
     contents: contentsValues,
     contentsExclude: contentsExcludeValue,
+    purchasedFrom: purchasedFromValues,
+    purchasedFromExclude: purchasedFromExcludeValue,
+    locations: locationValues,
+    locationExclude: locationExcludeValue,
     sources: sourceValues,
     sourceExclude,
     platformScopes,
@@ -497,6 +550,10 @@ export function useGameListState(
     apply("steelbookOnly", setSteelbookOnly);
     apply("contents", setContents);
     apply("contentsExclude", setContentsExclude);
+    apply("purchasedFrom", setPurchasedFrom);
+    apply("purchasedFromExclude", setPurchasedFromExclude);
+    apply("locations", setLocations);
+    apply("locationExclude", setLocationExclude);
     apply("sources", setSources);
     apply("sourceExclude", setSourceExclude);
     apply("platformScopes", setPlatformScopes);

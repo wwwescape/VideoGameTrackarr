@@ -606,6 +606,21 @@ def _contents_clause(contents: list[PhysicalContents], game: Any = Game) -> Colu
     )
 
 
+def _copy_text_clause(column: Any) -> Callable[[list[str], Any], ColumnElement[bool]]:
+    """Purchased from / Location (issue #71): any *owned* copy with one of these values. The
+    fields are owned-only in the copy form, so a value left on a copy moved to the wishlist
+    doesn't count."""
+
+    def clause(values: list[str], game: Any = Game) -> ColumnElement[bool]:
+        return exists().where(
+            LibraryItem.game_id == game.id,
+            LibraryItem.status == LibraryStatus.OWNED,
+            column.in_(values),
+        )
+
+    return clause
+
+
 # A condition on one game, given the game to test: Game itself, or an aliased add-on.
 GameCondition = Callable[[Any], ColumnElement[bool]]
 
@@ -685,6 +700,12 @@ def _game_filters(
     storefronts: list[str] | None = None,
     storefront_exclude: bool = False,
     storefront_match_all: bool = False,
+    purchased_from: list[str] | None = None,
+    purchased_from_exclude: bool = False,
+    purchased_from_match_all: bool = False,
+    locations: list[str] | None = None,
+    location_exclude: bool = False,
+    location_match_all: bool = False,
     play_statuses: list[PlayStatus] | None = None,
     play_status_exclude: bool = False,
     play_status_match_all: bool = False,
@@ -769,6 +790,10 @@ def _game_filters(
             storefront_match_all,
             storefront_exclude,
         )
+    if purchased_from:
+        filters.values(_copy_text_clause(LibraryItem.purchased_from), purchased_from, purchased_from_match_all, purchased_from_exclude)
+    if locations:
+        filters.values(_copy_text_clause(LibraryItem.location), locations, location_match_all, location_exclude)
     if play_statuses:
         filters.values(_play_status_clause, play_statuses, play_status_match_all, play_status_exclude)
     if steelbook_only:
@@ -869,6 +894,12 @@ def list_top_level_games(
     storefronts: list[str] | None = None,
     storefront_exclude: bool = False,
     storefront_match_all: bool = False,
+    purchased_from: list[str] | None = None,
+    purchased_from_exclude: bool = False,
+    purchased_from_match_all: bool = False,
+    locations: list[str] | None = None,
+    location_exclude: bool = False,
+    location_match_all: bool = False,
     play_statuses: list[PlayStatus] | None = None,
     play_status_exclude: bool = False,
     play_status_match_all: bool = False,
@@ -923,6 +954,12 @@ def list_top_level_games(
         "storefronts": storefronts,
         "storefront_exclude": storefront_exclude,
         "storefront_match_all": storefront_match_all,
+        "purchased_from": purchased_from,
+        "purchased_from_exclude": purchased_from_exclude,
+        "purchased_from_match_all": purchased_from_match_all,
+        "locations": locations,
+        "location_exclude": location_exclude,
+        "location_match_all": location_match_all,
         "play_statuses": play_statuses,
         "play_status_exclude": play_status_exclude,
         "play_status_match_all": play_status_match_all,

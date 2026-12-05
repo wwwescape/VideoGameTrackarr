@@ -95,6 +95,7 @@ vi.mock("../../hooks/useCatalogBrowse", () => ({
   useFranchises: () => ({ data: [], isSuccess: true }),
 }));
 vi.mock("../../hooks/useStorefronts", () => ({ useStorefronts: () => ({ data: [] }) }));
+vi.mock("../../hooks/useLibrary", () => ({ useCopyValues: () => ({ data: undefined }) }));
 
 function renderShelf() {
   const router = createMemoryRouter(

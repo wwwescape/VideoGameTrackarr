@@ -34,6 +34,7 @@ vi.mock("../useCatalogBrowse", () => ({
   useFranchises: () => ({ data: [], isSuccess: true }),
 }));
 vi.mock("../useStorefronts", () => ({ useStorefronts: () => ({ data: [] }) }));
+vi.mock("../useLibrary", () => ({ useCopyValues: () => ({ data: undefined }) }));
 
 describe("useGameListState platform cards", () => {
   beforeEach(() => sessionStorage.clear());

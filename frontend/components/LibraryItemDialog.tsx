@@ -44,7 +44,7 @@ import type {
   RegionResponse,
   RomFileSummary,
 } from "../api/types";
-import { useEmulationConfig } from "../hooks/useLibrary";
+import { useCopyValues, useEmulationConfig } from "../hooks/useLibrary";
 import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
 import { resolveStorefront } from "../utils/digitalStorefronts";
@@ -219,6 +219,13 @@ const LibraryItemDialog = ({
 }: LibraryItemDialogProps) => {
   const { t } = useTranslation();
   const { data: emulationConfig } = useEmulationConfig();
+  // Values already used on owned copies, suggested for Purchased from and Location so the same
+  // shop or shelf isn't spelled three ways. Only fetched while the dialog is open.
+  const { data: copyValues } = useCopyValues(open);
+  const copyFieldSuggestions: Partial<Record<(typeof COPY_TEXT_FIELDS)[number]["name"], string[]>> = {
+    purchasedFrom: copyValues?.purchasedFrom ?? [],
+    location: copyValues?.locations ?? [],
+  };
   const [romDrafts, setRomDrafts] = useState<Record<number, ExistingRomDraft>>({});
   const [newRoms, setNewRoms] = useState<NewRomDraft[]>([]);
   const nextNewRomKey = useRef(0);
@@ -925,21 +932,48 @@ const LibraryItemDialog = ({
                 <Controller
                   name={name}
                   control={control}
-                  render={({ field }) => (
-                    <TextField
-                      fullWidth
-                      label={t(`dialogs.libraryItem.${labelKey}`)}
-                      error={Boolean(errors[name])}
-                      helperText={
-                        errors[name]
-                          ? t("dialogs.libraryItem.textTooLong", { max: maxLength })
-                          : t(`dialogs.libraryItem.${helperKey}`)
-                      }
-                      value={field.value ?? ""}
-                      onChange={(event) => field.onChange(event.target.value)}
-                      slotProps={{ htmlInput: { maxLength } }}
-                    />
-                  )}
+                  render={({ field }) => {
+                    const suggestions = copyFieldSuggestions[name];
+                    const fieldProps = {
+                      fullWidth: true,
+                      label: t(`dialogs.libraryItem.${labelKey}`),
+                      error: Boolean(errors[name]),
+                      helperText: errors[name]
+                        ? t("dialogs.libraryItem.textTooLong", { max: maxLength })
+                        : t(`dialogs.libraryItem.${helperKey}`),
+                    };
+                    if (!suggestions) {
+                      return (
+                        <TextField
+                          {...fieldProps}
+                          value={field.value ?? ""}
+                          onChange={(event) => field.onChange(event.target.value)}
+                          slotProps={{ htmlInput: { maxLength } }}
+                        />
+                      );
+                    }
+                    // Free text with suggestions: the same freeSolo pattern as Digital Storefront,
+                    // with inputValue controlled so the typed text and the form value never drift.
+                    return (
+                      <Autocomplete
+                        freeSolo
+                        options={suggestions}
+                        value={field.value || null}
+                        inputValue={field.value ?? ""}
+                        onChange={(_event, value) => field.onChange(value ?? "")}
+                        onInputChange={(_event, value, reason) => {
+                          if (reason === "input" || reason === "clear") field.onChange(value);
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            {...fieldProps}
+                            slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, maxLength } }}
+                          />
+                        )}
+                      />
+                    );
+                  }}
                 />
               </FormControl>
             ))

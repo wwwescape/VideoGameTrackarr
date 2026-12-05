@@ -5,6 +5,7 @@ from app.api.deps import get_current_user, get_db
 from app.models.library import LibraryStatus
 from app.repositories import itad_repository, library_item_repository, platprices_repository
 from app.schemas.library import (
+    CopyValuesResponse,
     LibraryItemCreateRequest,
     LibraryItemResponse,
     LibraryItemUpdateRequest,
@@ -18,6 +19,12 @@ router = APIRouter(tags=["library"], dependencies=[Depends(get_current_user)])
 @router.get("/api/storefronts", response_model=list[str])
 def list_storefronts(db: Session = Depends(get_db)) -> list[str]:
     return library_service.list_distinct_storefronts(db)
+
+
+@router.get("/api/copy-values", response_model=CopyValuesResponse)
+def list_copy_values(db: Session = Depends(get_db)) -> CopyValuesResponse:
+    """Purchased from and Location values on owned copies: filter options and form suggestions."""
+    return CopyValuesResponse(**library_service.list_copy_values(db))
 
 
 @router.get("/api/games/{game_id}/library", response_model=list[LibraryItemResponse])

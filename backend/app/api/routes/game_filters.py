@@ -43,6 +43,14 @@ class GameFilterParams:
     storefronts: list[str] | None = Query(default=None, alias="storefront")
     storefront_exclude: bool = Query(default=False, alias="storefrontExclude")
     storefront_match_all: bool = Query(default=False, alias="storefrontMatchAll")
+    # Where a copy was bought and where it's kept (issue #71). Free text, so the values are
+    # whatever's in use (GET /api/copy-values). Only owned copies count.
+    purchased_from: list[str] | None = Query(default=None, alias="purchasedFrom")
+    purchased_from_exclude: bool = Query(default=False, alias="purchasedFromExclude")
+    purchased_from_match_all: bool = Query(default=False, alias="purchasedFromMatchAll")
+    locations: list[str] | None = Query(default=None, alias="location")
+    location_exclude: bool = Query(default=False, alias="locationExclude")
+    location_match_all: bool = Query(default=False, alias="locationMatchAll")
     play_statuses: list[PlayStatus] | None = Query(default=None, alias="playStatus")
     play_status_exclude: bool = Query(default=False, alias="playStatusExclude")
     play_status_match_all: bool = Query(default=False, alias="playStatusMatchAll")
