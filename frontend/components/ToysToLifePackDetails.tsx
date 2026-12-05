@@ -22,7 +22,7 @@ import {
 } from "../hooks/useToysToLife";
 import { copyOptions } from "../utils/guides";
 import { useCanonicalAddress, useDetailBack } from "../utils/navState";
-import { packTypeLabel, parentGamePath, setNumberFromIdentifier, toyPath } from "../utils/toysToLife";
+import { contentsLabel, packTypeLabel, parentGamePath, setNumberFromIdentifier, toyPath } from "../utils/toysToLife";
 import { DetailColumns, EmptyLine, Facts, Pill, Section } from "./Detail";
 import ExpandableText from "./ExpandableText";
 import { HardwareHero } from "./HardwareDetailParts";
@@ -157,7 +157,8 @@ const ToysToLifePackDetails = () => {
                   [t("toysToLife.pack.setNumberLabel"), item.setNumber],
                   [t("toysToLife.pack.packTypeLabel"), packTypeLabel(item.packType, t)],
                   [t("toysToLife.pack.franchiseLabel"), item.franchise],
-                  [t("toysToLife.pack.minifiguresLabel"), item.minifigures],
+                  [contentsLabel(item.line, t), item.minifigures],
+                  [t("toysToLife.pack.modelNumberLabel"), item.modelNumber],
                   [t("toysToLife.pack.platformLabel"), item.platformName],
                 ]}
               />

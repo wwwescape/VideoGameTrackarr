@@ -1,9 +1,10 @@
 import { useMemo } from "react";
+import Typography from "@mui/material/Typography";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ToysToLifeItemSummary } from "../api/types";
-import { useToysToLifeItems } from "../hooks/useToysToLife";
-import { PACK_TYPE_ORDER, packTypeLabel, statusLabel, toyPath } from "../utils/toysToLife";
+import { useToysToLifeItems, useToysToLifeLines } from "../hooks/useToysToLife";
+import { LINE_NOTICE_KEYS, PACK_TYPE_ORDER, packTypeLabel, statusLabel, toyPath } from "../utils/toysToLife";
 import CatalogIndexGrid, { type CatalogIndexColumn } from "./CatalogIndexGrid";
 import HardwareCard from "./HardwareCard";
 import NotFoundPage from "./NotFoundPage";
@@ -14,6 +15,10 @@ const ToysToLifeLinePage = () => {
   const { t } = useTranslation();
   const { line } = useParams<{ line: string }>();
   const { data: items, isLoading, isError } = useToysToLifeItems(line);
+  // A Game filter only for lines with several games (Disney Infinity 1.0, 2.0, 3.0).
+  const { data: lines } = useToysToLifeLines();
+  const games = lines?.find((entry) => entry.slug === line)?.games ?? [];
+  const noticeKey = line ? LINE_NOTICE_KEYS[line] : undefined;
 
   const packTypes = useMemo(() => {
     const present = new Set(items?.map((item) => item.packType));
@@ -55,7 +60,9 @@ const ToysToLifeLinePage = () => {
       entries={items}
       isLoading={isLoading}
       getHref={toyPath}
-      getSearchText={(item) => [item.name, item.setNumber, item.franchise, item.minifigures].filter(Boolean).join(" ")}
+      getSearchText={(item) =>
+        [item.name, item.setNumber, item.franchise, item.minifigures, item.modelNumber].filter(Boolean).join(" ")
+      }
       defaultSort={{ field: "setNumber", direction: "asc" }}
       renderCard={(item, onClick) => (
         <HardwareCard
@@ -86,7 +93,27 @@ const ToysToLifeLinePage = () => {
             matches: (item: ToysToLifeItemSummary) => item.packType === type,
           })),
         },
+        ...(games.length > 1
+          ? [
+              {
+                key: "game",
+                label: t("toysToLife.filterGame"),
+                choices: games.map((game) => ({
+                  value: String(game.igdbId),
+                  label: game.name,
+                  matches: (item: ToysToLifeItemSummary) => item.gameIgdbId === game.igdbId,
+                })),
+              },
+            ]
+          : []),
       ]}
+      footer={
+        noticeKey ? (
+          <Typography variant="caption" component="p" sx={{ color: "text.secondary", textAlign: "center", mt: 3, mb: 1 }}>
+            {t(noticeKey)}
+          </Typography>
+        ) : null
+      }
     />
   );
 };

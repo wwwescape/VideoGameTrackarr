@@ -28,6 +28,8 @@ class ToysToLifeItem(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     pack_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     franchise: Mapped[str | None] = mapped_column(String(255))
+    # What's in the box: LEGO Dimensions' minifigures, a Disney Infinity pack's figures and
+    # discs. The CSV column is "Minifigures" or "Contents".
     minifigures: Mapped[str | None] = mapped_column(String(255))
 
     # Only starter kits are platform-specific; every other pack works on all platforms.
@@ -41,6 +43,11 @@ class ToysToLifeItem(TimestampMixin, Base):
 
     # Not unique: every starter kit shares its base game's IGDB entry.
     igdb_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
+    # Which of the line's games the toy works with (ToysToLifeLine.game_for), from the CSV's
+    # "Game IGDB ID" column. Null means the line's first game, which is all LEGO Dimensions has.
+    game_igdb_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
+    # The maker's model number on the toy (Disney Infinity's INF-1000001), from "Model Number".
+    model_number: Mapped[str | None] = mapped_column(String(20))
     igdb_url: Mapped[str | None] = mapped_column(String(1024))
     summary: Mapped[str | None] = mapped_column(Text)
     # The official building instructions, from the CSV's "Manual URL" column; offered as a

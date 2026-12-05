@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { useTranslation } from "react-i18next";
 import type { ToysToLifeLine } from "../api/types";
 import { useToysToLifeLines } from "../hooks/useToysToLife";
-import { LINE_LOGOS } from "../utils/toysToLife";
+import { DEFAULT_LOGO_BACKGROUND, LINE_LOGO_BACKGROUNDS, LINE_LOGOS } from "../utils/toysToLife";
 import CatalogIndexGrid, { type CatalogIndexColumn } from "./CatalogIndexGrid";
 import FlatTile from "./FlatTile";
 
@@ -11,8 +11,9 @@ interface LineEntry extends ToysToLifeLine {
   id: number;
 }
 
-// A line's card: its logo on a dark well (the logos are made for dark backgrounds), in light
-// and dark mode, with its pack and collection counts.
+// A line's card: its logo on the well it's made for (dark for LEGO Dimensions, light for
+// Disney Infinity's black lettering), the same in light and dark mode, with its pack and
+// collection counts.
 const LineCard = ({ line, onClick }: { line: LineEntry; onClick: () => void }) => {
   const { t } = useTranslation();
   const logo = LINE_LOGOS[line.slug];
@@ -20,7 +21,7 @@ const LineCard = ({ line, onClick }: { line: LineEntry; onClick: () => void }) =
     <FlatTile
       name={line.name}
       onClick={onClick}
-      mediaSx={{ aspectRatio: "16 / 9", bgcolor: "#101318" }}
+      mediaSx={{ aspectRatio: "16 / 9", bgcolor: LINE_LOGO_BACKGROUNDS[line.slug] ?? DEFAULT_LOGO_BACKGROUND }}
       lines={[
         t("toysToLife.packCount", { count: line.packCount }),
         t("toysToLife.collectionSummary", { owned: line.ownedCount, wishlist: line.wishlistCount }),

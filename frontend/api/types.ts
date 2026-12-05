@@ -1425,10 +1425,18 @@ export interface ToysToLifeParentGame {
   coverUrl: string | null;
 }
 
+export interface ToysToLifeLineGame {
+  name: string;
+  igdbId: number;
+}
+
 export interface ToysToLifeLine {
   slug: string;
   name: string;
+  // The line's first game.
   parentGame: ToysToLifeParentGame;
+  // Every game its packs work with, oldest first (Disney Infinity 1.0, 2.0, 3.0).
+  games: ToysToLifeLineGame[];
   packCount: number;
   ownedCount: number;
   wishlistCount: number;
@@ -1447,6 +1455,10 @@ export interface ToysToLifeItemSummary {
   platformName: string | null;
   platformIgdbId: number | null;
   igdbId: number | null;
+  // The game the pack works with: one of its line's games' igdbId.
+  gameIgdbId: number;
+  // The maker's model number on the toy (Disney Infinity's INF-1000001), if known.
+  modelNumber: string | null;
   imageUrl: string | null;
   // Like a game: both are true when you own one copy and want another.
   owned: boolean;

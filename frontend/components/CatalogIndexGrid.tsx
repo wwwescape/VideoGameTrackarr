@@ -86,6 +86,8 @@ interface CatalogIndexGridProps<T extends CatalogIndexEntry> {
   // sessionStorage key for this page's remembered search/sort (see hooks/useSessionState.ts),
   // and the localStorage key for its view and card size.
   stateKey: string;
+  // Shown under the list (a Toys-to-Life line's trademark notice).
+  footer?: ReactNode;
 }
 
 // Shared by CollectionsPage, SeriesPage and PlatformsPage — same "index of catalog refs, each
@@ -111,6 +113,7 @@ const CatalogIndexGrid = <T extends CatalogIndexEntry>({
   extraFilters,
   defaultSort,
   stateKey,
+  footer,
 }: CatalogIndexGridProps<T>) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -308,6 +311,7 @@ const CatalogIndexGrid = <T extends CatalogIndexEntry>({
           }}
         />
       )}
+      {footer}
       <Menu anchorEl={menu?.anchor} open={menu?.name === "options"} onClose={closeMenu}>
         <CardSizeSlider value={cardSize} onChange={setCardSize} disabled={view !== "cards"} />
       </Menu>
