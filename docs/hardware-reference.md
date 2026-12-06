@@ -6,7 +6,7 @@ To add a new curated image: drop a 400x400 `.png` (product centred on a white ba
 
 **Naming rule** (if a new reference entry is added later and isn't in this list): lowercase the official name, replace every run of non-alphanumeric characters with a single hyphen, trim leading/trailing hyphens, append `.png`.
 
-**Summary: 194 rows. Devices: 57/74 images present. Accessories: 112 missing an image.**
+**Summary: 194 rows. Devices: 57/74 images present. Accessories: 109 missing an image.**
 
 ## Devices
 
@@ -183,7 +183,7 @@ To add a new curated image: drop a 400x400 `.png` (product centred on a white ba
 | Sony | Sony PlayStation Camera | PS4 | ✅ | `sony-playstation-camera.png` | — |
 | Sony | Sony PlayStation Controller | PS1 | ✅ | `sony-playstation-controller.png` | — |
 | Sony | Sony PlayStation Disc Drive | PS5 | ✅ | `sony-playstation-disc-drive.png` | — |
-| Sony | Sony PlayStation Eye Camera | PS3 | ✅ | `sony-playstation-eye-camera.png` | — |
+| Sony | Sony PlayStation Eye Camera | PS3 | ✅ | `sony-playstation-eye-camera.png` | ✅ |
 | Sony | Sony PlayStation Game Disc | PS1 | ✅ | `sony-playstation-game-disc.png` | — |
 | Sony | Sony PlayStation Link USB Adapter | PS5 | ✅ | `sony-playstation-link-usb-adapter.png` | — |
 | Sony | Sony PlayStation Media Remote (PlayStation 2) | PS2 | ✅ | `sony-playstation-media-remote-playstation-2.png` | — |
@@ -191,8 +191,8 @@ To add a new curated image: drop a 400x400 `.png` (product centred on a white ba
 | Sony | Sony PlayStation Media Remote (PlayStation 5) | PS5 | ✅ | `sony-playstation-media-remote-playstation-5.png` | ✅ |
 | Sony | Sony PlayStation Memory Card | PS1 | ✅ | `sony-playstation-memory-card.png` | — |
 | Sony | Sony PlayStation Mouse | PS1 | ✅ | `sony-playstation-mouse.png` | — |
-| Sony | Sony PlayStation Move Motion Controller | PS3 | ✅ | `sony-playstation-move-motion-controller.png` | — |
-| Sony | Sony PlayStation Move Navigation Controller | PS3 | ✅ | `sony-playstation-move-navigation-controller.png` | — |
+| Sony | Sony PlayStation Move Motion Controller | PS3 | ✅ | `sony-playstation-move-motion-controller.png` | ✅ |
+| Sony | Sony PlayStation Move Navigation Controller | PS3 | ✅ | `sony-playstation-move-navigation-controller.png` | ✅ |
 | Sony | Sony PlayStation Move Sharp Shooter | PS3 | ✅ | `sony-playstation-move-sharp-shooter.png` | — |
 | Sony | Sony PlayStation Move Shooting Attachment | PS3 | ✅ | `sony-playstation-move-shooting-attachment.png` | — |
 | Sony | Sony PlayStation Multitap | PS1 | ✅ | `sony-playstation-multitap.png` | — |
