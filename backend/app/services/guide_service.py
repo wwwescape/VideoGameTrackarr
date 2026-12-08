@@ -1,4 +1,4 @@
-"""Guides & Cheats: guides, cheat sheets and manuals kept with a game (game_documents).
+"""Guides, Cheats & more: guides, cheat sheets and manuals kept with a game (game_documents).
 
 The file side (storage, checks, conversion, serving) is shared with the hardware documents
 and lives in app/services/document_files.py; this is the game-specific part. Files live in

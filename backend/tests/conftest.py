@@ -105,7 +105,7 @@ def _isolate_rom_storage(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _isolate_guide_storage(tmp_path, monkeypatch):
-    # Guides & Cheats and hardware document files must never land in the real
+    # Guides, Cheats & more and hardware document files must never land in the real
     # backend/uploads directory either.
     from app.services.document_files import GUIDE_STORE, HARDWARE_STORE
 

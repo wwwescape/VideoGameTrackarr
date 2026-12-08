@@ -10,7 +10,7 @@ interface GuidesCheatsSectionProps {
   gamePlatforms: PlatformResponse[] | undefined;
 }
 
-// A game's Guides & Cheats: guides, cheat sheets, manuals, receipts and other documents (see
+// A game's Guides, Cheats & more: guides, cheat sheets, manuals, receipts and other documents (see
 // DocumentsSection). A receipt can name the library copy it's for.
 const GuidesCheatsSection = ({ gameId, libraryItems, gamePlatforms }: GuidesCheatsSectionProps) => {
   const { t } = useTranslation();

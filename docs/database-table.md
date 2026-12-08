@@ -234,7 +234,7 @@ Free-text notes attached to a game (mirrors `device_notes`/`accessory_notes`).
 
 ### `game_documents`
 
-Guides & Cheats entries on a game (see [guides.md](guides.md)): an uploaded file or a saved
+Guides, Cheats & more entries on a game (see [guides.md](guides.md)): an uploaded file or a saved
 link. Was `game_guides` until migration `b8d0f2a4c6e1`, which kept every row and id. The file
 columns come from `models/documents.DocumentColumnsMixin`, shared with `hardware_documents` and
 `toys_to_life_documents`. A `CHECK` constraint (`ck_game_documents_source`) ties `source` to its

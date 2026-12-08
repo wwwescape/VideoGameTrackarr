@@ -459,9 +459,9 @@
           "keeps": "Conserva todo lo demás."
         },
         "clearGuides": {
-          "name": "Borrar las guías y trucos",
+          "name": "Borrar guías, trucos y más",
           "button": "Borrar",
-          "removes": "Elimina todas las guías, trucos, manuales, recibos y demás documentos de todos los juegos: archivos subidos y enlaces guardados.",
+          "removes": "Elimina todas las guías, trucos, mapas, pósteres, manuales, recibos y demás documentos de todos los juegos: archivos subidos y enlaces guardados.",
           "keeps": "Conserva tus juegos, notas y todo lo demás."
         },
         "clearDocuments": {
@@ -485,7 +485,7 @@
         "resetLibrary": {
           "name": "Restablecer la biblioteca de juegos",
           "button": "Restablecer",
-          "removes": "Elimina todos los juegos y todo lo que tienen: copias, ROMs y partidas, progreso, sesiones, valoraciones, notas, guías y trucos, Colecciones y Series.",
+          "removes": "Elimina todos los juegos y todo lo que tienen: copias, ROMs y partidas, progreso, sesiones, valoraciones, notas, documentos de juegos (Guías, trucos y más), Colecciones y Series.",
           "keeps": "Conserva tu hardware, etiquetas, cuenta y ajustes."
         },
         "resetHardware": {
@@ -504,12 +504,12 @@
     },
     "dataManagement": {
       "backupHeading": "Copia de seguridad",
-      "backupDescription": "Guarda tus juegos y copias, progreso, valoraciones, notas, guías y trucos, etiquetas, hardware, precios objetivo y ajustes de la cuenta. Los datos de IGDB (géneros, multimedia, fechas de lanzamiento, Colecciones, Series) no se incluyen: la tarea Resincronizar juegos, colecciones y sagas los recupera tras restaurar.",
+      "backupDescription": "Guarda tus juegos y copias, progreso, valoraciones, notas, documentos de juegos (Guías, trucos y más), etiquetas, hardware, precios objetivo y ajustes de la cuenta. Los datos de IGDB (géneros, multimedia, fechas de lanzamiento, Colecciones, Series) no se incluyen: la tarea Resincronizar juegos, colecciones y sagas los recupera tras restaurar.",
       "includeFilesHeading": "Incluir también",
       "includeRomsLabel": "ROMs y partidas guardadas",
       "includeBiosLabel": "Archivos BIOS",
       "includeImagesLabel": "Imágenes (portadas de juegos personalizados y fotos de accesorios)",
-      "includeGuidesLabel": "Guías y trucos (archivos subidos)",
+      "includeGuidesLabel": "Guías, trucos y más (archivos subidos)",
       "includeDocumentsLabel": "Manuales y documentos (archivos subidos)",
       "downloadBackupJson": "Descargar copia (.json)",
       "downloadBackupZip": "Descargar copia (.zip)",
@@ -2360,9 +2360,9 @@
     "addAction": "Añadir nota"
   },
   "guides": {
-    "title": "Guías y trucos",
+    "title": "Guías, trucos y más",
     "addAction": "Añadir",
-    "empty": "Todavía no hay guías, trucos ni manuales.",
+    "empty": "Todavía no hay guías, trucos, mapas ni otros documentos.",
     "kind": {
       "guide": "Guía",
       "cheat": "Truco",

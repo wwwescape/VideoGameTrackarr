@@ -12,7 +12,7 @@ import {
 } from "../api/documents";
 import type { DocumentChanges } from "../api/types";
 
-// A game's list keeps its Guides & Cheats key, so anything already invalidating it still does.
+// A game's list keeps its Guides, Cheats & more key, so anything already invalidating it still does.
 export function documentsQueryKey(owner: DocumentOwner): unknown[] {
   return owner.type === "game"
     ? ["games", owner.id, "guides"]

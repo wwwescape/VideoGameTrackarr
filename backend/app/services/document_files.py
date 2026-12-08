@@ -606,7 +606,7 @@ class DocumentStore:
         )
 
 
-# Guides & Cheats (game_documents) keep their own folder, as before.
+# Guides, Cheats & more (game_documents) keep their own folder, as before.
 GUIDE_STORE = DocumentStore("guides", "guide_storage_dir", "guide")
 # Devices, accessories and Toys-to-Life packs share one folder: every file is named by a
 # fresh UUID, so the two tables can't collide.

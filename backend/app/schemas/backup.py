@@ -169,7 +169,7 @@ class BackupNote(_BackupRow):
 
 
 class BackupGuide(_BackupRow):
-    """A Guides & Cheats entry. A file entry's file is in a .zip backup made with guides on
+    """A Guides, Cheats & more entry. A file entry's file is in a .zip backup made with guides on
     (files/guides/<stored_filename>); its rendered copy never is — a restore rebuilds it."""
 
     id: int
@@ -491,7 +491,7 @@ class BackupPayload(_BackupRow):
     play_sessions: list[BackupPlaySession] = []
     notes: list[BackupNote] = []
     game_tags: list[BackupGameTag] = []
-    # Guides & Cheats entries, links and files alike (files only in a .zip made with guides).
+    # Guides, Cheats & more entries, links and files alike (files only in a .zip made with guides).
     guides: list[BackupGuide] = []
     # Version 10+.
     addon_links: list[BackupAddonLink] = []

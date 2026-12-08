@@ -80,7 +80,7 @@ const Centered = ({ children }: { children: ReactNode }) => (
   </Box>
 );
 
-// The document reader (Guides & Cheats, Manuals & Documents): a full-screen dialog that shows a
+// The document reader (Guides, Cheats & more, Manuals & Documents): a full-screen dialog that shows a
 // file inside the app — PDFs in pdf.js, Word/Markdown as a readable page, text in monospace,
 // images fitted with zoom — with find on page (Ctrl/Cmd+F, not for images), and the place you
 // left each document remembered. A fresh signed view link is asked for every time it opens.

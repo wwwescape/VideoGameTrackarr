@@ -1384,7 +1384,7 @@ def _extract_files(files_zip: Path | None, relatives: list[str]) -> None:
 
 
 def _restore_guide_rows(db: Session, payload: BackupPayload, restored_game_ids: set[int]) -> list[GameDocument]:
-    """Adds the backup's Guides & Cheats rows (ids kept), skipping any whose game isn't in
+    """Adds the backup's Guides, Cheats & more rows (ids kept), skipping any whose game isn't in
     the backup or whose file name isn't a plain one we could have written. A platform the
     backup doesn't have is cleared rather than failing the restore."""
     platform_ids = {p.id for p in payload.platforms}
@@ -1529,7 +1529,7 @@ def _extract_document_files(
 
 
 def _extract_guide_files(files_zip: Path | None, guides: list[GameDocument]) -> int:
-    """Puts back the restored Guides & Cheats files from files/guides/ in the zip."""
+    """Puts back the restored Guides, Cheats & more files from files/guides/ in the zip."""
     return _extract_document_files(files_zip, guides, GUIDE_STORE, FULL_BACKUP_GUIDES_PREFIX)
 
 

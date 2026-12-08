@@ -459,9 +459,9 @@
           "keeps": "Keeps everything else."
         },
         "clearGuides": {
-          "name": "Clear guides & cheats",
+          "name": "Clear guides, cheats & more",
           "button": "Clear",
-          "removes": "Removes every guide, cheat, manual, receipt and other document on every game: uploaded files and saved links.",
+          "removes": "Removes every guide, cheat, map, poster, manual, receipt and other document on every game: uploaded files and saved links.",
           "keeps": "Keeps your games, notes and everything else."
         },
         "clearDocuments": {
@@ -485,7 +485,7 @@
         "resetLibrary": {
           "name": "Reset game library",
           "button": "Reset",
-          "removes": "Removes every game and everything on it: copies, ROMs and saves, progress, play sessions, ratings, notes, guides & cheats, Collections and Series.",
+          "removes": "Removes every game and everything on it: copies, ROMs and saves, progress, play sessions, ratings, notes, game documents (Guides, Cheats & more), Collections and Series.",
           "keeps": "Keeps your hardware, tags, account and settings."
         },
         "resetHardware": {
@@ -504,12 +504,12 @@
     },
     "dataManagement": {
       "backupHeading": "Backup",
-      "backupDescription": "Saves your games and copies, progress, ratings, notes, guides & cheats, tags, hardware, target prices and account settings. IGDB details (genres, media, release dates, Collections, Series) aren't included: the Resync Games, Collections & Series job brings them back after a restore.",
+      "backupDescription": "Saves your games and copies, progress, ratings, notes, game documents (Guides, Cheats & more), tags, hardware, target prices and account settings. IGDB details (genres, media, release dates, Collections, Series) aren't included: the Resync Games, Collections & Series job brings them back after a restore.",
       "includeFilesHeading": "Also include",
       "includeRomsLabel": "ROMs and saves",
       "includeBiosLabel": "BIOS files",
       "includeImagesLabel": "Images (custom game covers and accessory photos)",
-      "includeGuidesLabel": "Guides & cheats (uploaded files)",
+      "includeGuidesLabel": "Guides, cheats & more (uploaded files)",
       "includeDocumentsLabel": "Manuals & documents (uploaded files)",
       "downloadBackupJson": "Download backup (.json)",
       "downloadBackupZip": "Download backup (.zip)",
@@ -2360,9 +2360,9 @@
     "addAction": "Add note"
   },
   "guides": {
-    "title": "Guides & Cheats",
+    "title": "Guides, Cheats & more",
     "addAction": "Add",
-    "empty": "No guides, cheats or manuals yet.",
+    "empty": "No guides, cheats, maps or other documents yet.",
     "kind": {
       "guide": "Guide",
       "cheat": "Cheat",

@@ -157,7 +157,7 @@ GUIDE_DOWNLOAD_TOKEN_MINUTES = 10
 
 
 def create_guide_token(user_id: int, guide_id: int, mode: str) -> str:
-    """A short-lived link to one Guides & Cheats file. The reader's PDF viewer, a new tab and
+    """A short-lived link to one Guides, Cheats & more file. The reader's PDF viewer, a new tab and
     a download can't send an Authorization header, so the token travels in the path, scoped
     to one guide and one `mode`: "view" (served inline: the rendered copy if there is one) or
     "download" (the original, as an attachment). View links last longer, because the reader

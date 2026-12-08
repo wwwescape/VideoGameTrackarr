@@ -459,9 +459,9 @@
           "keeps": "Mantém todo o resto."
         },
         "clearGuides": {
-          "name": "Limpar os guias e truques",
+          "name": "Limpar guias, truques e mais",
           "button": "Limpar",
-          "removes": "Remove todos os guias, truques, manuais, recibos e outros documentos de todos os jogos: ficheiros carregados e links guardados.",
+          "removes": "Remove todos os guias, truques, mapas, pôsteres, manuais, recibos e outros documentos de todos os jogos: ficheiros carregados e links guardados.",
           "keeps": "Mantém seus jogos, notas e todo o resto."
         },
         "clearDocuments": {
@@ -485,7 +485,7 @@
         "resetLibrary": {
           "name": "Redefinir a biblioteca de jogos",
           "button": "Redefinir",
-          "removes": "Remove todos os jogos e tudo o que há neles: cópias, ROMs e saves, progresso, sessões, avaliações, notas, guias e truques, Coleções e Séries.",
+          "removes": "Remove todos os jogos e tudo o que há neles: cópias, ROMs e saves, progresso, sessões, avaliações, notas, documentos de jogos (Guias, truques e mais), Coleções e Séries.",
           "keeps": "Mantém seu hardware, tags, conta e configurações."
         },
         "resetHardware": {
@@ -504,12 +504,12 @@
     },
     "dataManagement": {
       "backupHeading": "Backup",
-      "backupDescription": "Guarda seus jogos e cópias, progresso, avaliações, notas, guias e truques, tags, hardware, preços-alvo e configurações da conta. Os dados do IGDB (gêneros, mídia, datas de lançamento, Coleções, Séries) não são incluídos: a tarefa Ressincronizar jogos, coleções e séries os traz de volta após restaurar.",
+      "backupDescription": "Guarda seus jogos e cópias, progresso, avaliações, notas, documentos de jogos (Guias, truques e mais), tags, hardware, preços-alvo e configurações da conta. Os dados do IGDB (gêneros, mídia, datas de lançamento, Coleções, Séries) não são incluídos: a tarefa Ressincronizar jogos, coleções e séries os traz de volta após restaurar.",
       "includeFilesHeading": "Incluir também",
       "includeRomsLabel": "ROMs e saves",
       "includeBiosLabel": "Arquivos de BIOS",
       "includeImagesLabel": "Imagens (capas de jogos personalizados e fotos de acessórios)",
-      "includeGuidesLabel": "Guias e truques (arquivos enviados)",
+      "includeGuidesLabel": "Guias, truques e mais (arquivos enviados)",
       "includeDocumentsLabel": "Manuais e documentos (ficheiros carregados)",
       "downloadBackupJson": "Baixar backup (.json)",
       "downloadBackupZip": "Baixar backup (.zip)",
@@ -2360,9 +2360,9 @@
     "addAction": "Adicionar nota"
   },
   "guides": {
-    "title": "Guias e truques",
+    "title": "Guias, truques e mais",
     "addAction": "Adicionar",
-    "empty": "Ainda não há guias, truques nem manuais.",
+    "empty": "Ainda não há guias, truques, mapas nem outros documentos.",
     "kind": {
       "guide": "Guia",
       "cheat": "Truque",

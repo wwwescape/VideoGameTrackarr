@@ -157,7 +157,7 @@ def _clear_guides(db: Session, result: DangerZoneResult) -> None:
 
 def _clear_documents(db: Session, result: DangerZoneResult) -> None:
     """Every manual, receipt and other document on every device, accessory and Toys-to-Life
-    pack, files and links alike (a game's documents go with Clear guides & cheats)."""
+    pack, files and links alike (a game's documents go with Clear guides, cheats & more)."""
     hardware = hardware_document_service.delete_all(db)
     result.removed["documents"] = hardware + toys_to_life_document_service.delete_all(db)
 

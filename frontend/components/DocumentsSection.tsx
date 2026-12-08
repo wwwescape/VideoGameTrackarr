@@ -81,7 +81,7 @@ const DocumentSubtitle = ({ entry }: { entry: DocumentEntry }) => {
   return <>{parts.filter(Boolean).join(" · ")}</>;
 };
 
-// An owner's documents (a game's Guides & Cheats; a device's, accessory's or pack's Manuals &
+// An owner's documents (a game's Guides, Cheats & more; a device's, accessory's or pack's Manuals &
 // Documents): uploaded files (PDF, Word, Markdown, text, images) and saved links, as rows like
 // the library's. A file opens in the in-app reader, a link opens its page in a new tab; each can
 // be downloaded or opened, edited and deleted. The reader's open entry is the page's

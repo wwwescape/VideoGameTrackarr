@@ -49,7 +49,7 @@ describe("DataManagementSection", () => {
 
     await user.click(screen.getByRole("checkbox", { name: "ROMs and saves" }));
     await user.click(screen.getByRole("checkbox", { name: /Images/ }));
-    await user.click(screen.getByRole("checkbox", { name: /Guides & cheats/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Guides, cheats & more/ }));
     await user.click(screen.getByRole("checkbox", { name: /Manuals & documents/ }));
     await user.click(screen.getByRole("button", { name: "Download backup (.zip)" }));
     expect(exportBackup).toHaveBeenLastCalledWith({

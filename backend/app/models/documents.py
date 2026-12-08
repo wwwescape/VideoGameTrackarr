@@ -1,4 +1,4 @@
-"""What the three document tables share: game_documents (Guides & Cheats), hardware_documents
+"""What the three document tables share: game_documents (Guides, Cheats & more), hardware_documents
 (devices and accessories) and toys_to_life_documents. Each entry is an uploaded file, stored
 privately and served only through signed links (see app/services/document_files.py), or a
 saved link. None of them is ever shown on a share page."""

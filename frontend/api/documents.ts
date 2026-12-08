@@ -2,7 +2,7 @@ import { apiClient } from "./client";
 import type { DocumentChanges, DocumentEntry, DocumentKind, GuideUploadOptions } from "./types";
 import { progressHandler } from "./uploadProgress";
 
-// Documents on any owner: a game's Guides & Cheats (backend/app/api/routes/guides.py), and a
+// Documents on any owner: a game's Guides, Cheats & more (backend/app/api/routes/guides.py), and a
 // device's, accessory's or Toys-to-Life pack's Manuals & Documents
 // (backend/app/api/routes/hardware_documents.py, toys_to_life_documents.py).
 

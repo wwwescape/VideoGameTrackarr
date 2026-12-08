@@ -261,7 +261,7 @@ export interface Note {
   updatedAt: string;
 }
 
-// Documents: Guides & Cheats on a game (backend/app/schemas/guide.py) and Manuals & Documents
+// Documents: Guides, Cheats & more on a game (backend/app/schemas/guide.py) and Manuals & Documents
 // on a device, accessory or Toys-to-Life pack (backend/app/schemas/hardware_document.py).
 // Each is an uploaded file or a saved link.
 export type GuideKind = "guide" | "cheat" | "manual" | "receipt" | "other";
@@ -269,7 +269,7 @@ export type HardwareDocumentKind = "manual" | "quick_start" | "receipt" | "warra
 export type DocumentKind = GuideKind | HardwareDocumentKind;
 export type DocumentSource = "file" | "link";
 export type DocumentFormat = "pdf" | "docx" | "md" | "txt" | "jpg" | "png" | "webp";
-// Kept for the Guides & Cheats code that names them.
+// Kept for the Guides, Cheats & more code that names them.
 export type GuideSource = DocumentSource;
 export type GuideFormat = DocumentFormat;
 

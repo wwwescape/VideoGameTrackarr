@@ -1,5 +1,5 @@
 // Copies pdf.js's data files (Apache-2.0) from node_modules/pdfjs-dist into public/pdfjs/, so
-// the Guides & Cheats reader loads them from this origin: standard_fonts/ (PDFs that use the
+// the Guides, Cheats & more reader loads them from this origin: standard_fonts/ (PDFs that use the
 // 14 standard fonts without embedding them), cmaps/ (Chinese, Japanese and Korean text),
 // wasm/ (JPEG 2000 and other image decoders) and iccs/ (colour profiles). The library itself
 // is an ordinary dependency bundled by Vite; only these loose files need copying. Runs before

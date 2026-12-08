@@ -459,9 +459,9 @@
           "keeps": "Garde tout le reste."
         },
         "clearGuides": {
-          "name": "Effacer les guides et astuces",
+          "name": "Effacer guides, astuces et plus",
           "button": "Effacer",
-          "removes": "Supprime tous les guides, codes de triche, manuels, reçus et autres documents de tous les jeux : fichiers importés et liens enregistrés.",
+          "removes": "Supprime tous les guides, codes de triche, cartes, affiches, manuels, reçus et autres documents de tous les jeux : fichiers importés et liens enregistrés.",
           "keeps": "Garde vos jeux, annotations et tout le reste."
         },
         "clearDocuments": {
@@ -485,7 +485,7 @@
         "resetLibrary": {
           "name": "Réinitialiser la bibliothèque de jeux",
           "button": "Réinitialiser",
-          "removes": "Supprime tous les jeux et tout ce qui s'y rattache : copies, ROM et sauvegardes, progression, sessions, notes, annotations, guides et astuces, Collections et Séries.",
+          "removes": "Supprime tous les jeux et tout ce qui s'y rattache : copies, ROM et sauvegardes, progression, sessions, notes, annotations, documents de jeu (Guides, astuces et plus), Collections et Séries.",
           "keeps": "Garde votre matériel, vos tags, votre compte et vos paramètres."
         },
         "resetHardware": {
@@ -504,12 +504,12 @@
     },
     "dataManagement": {
       "backupHeading": "Sauvegarde",
-      "backupDescription": "Enregistre vos jeux et copies, votre progression, vos notes, annotations, guides et astuces, tags, matériel, prix cibles et paramètres du compte. Les informations d'IGDB (genres, médias, dates de sortie, Collections, Séries) ne sont pas incluses : la tâche Resynchroniser jeux, collections et séries les récupère après une restauration.",
+      "backupDescription": "Enregistre vos jeux et copies, votre progression, vos notes, annotations, documents de jeu (Guides, astuces et plus), tags, matériel, prix cibles et paramètres du compte. Les informations d'IGDB (genres, médias, dates de sortie, Collections, Séries) ne sont pas incluses : la tâche Resynchroniser jeux, collections et séries les récupère après une restauration.",
       "includeFilesHeading": "Inclure aussi",
       "includeRomsLabel": "ROM et sauvegardes",
       "includeBiosLabel": "Fichiers BIOS",
       "includeImagesLabel": "Images (jaquettes des jeux personnalisés et photos d'accessoires)",
-      "includeGuidesLabel": "Guides et astuces (fichiers envoyés)",
+      "includeGuidesLabel": "Guides, astuces et plus (fichiers envoyés)",
       "includeDocumentsLabel": "Manuels et documents (fichiers importés)",
       "downloadBackupJson": "Télécharger la sauvegarde (.json)",
       "downloadBackupZip": "Télécharger la sauvegarde (.zip)",
@@ -2360,9 +2360,9 @@
     "addAction": "Ajouter une note"
   },
   "guides": {
-    "title": "Guides et astuces",
+    "title": "Guides, astuces et plus",
     "addAction": "Ajouter",
-    "empty": "Aucun guide, code de triche ni manuel pour l’instant.",
+    "empty": "Aucun guide, code de triche, carte ni autre document pour l’instant.",
     "kind": {
       "guide": "Guide",
       "cheat": "Astuce",

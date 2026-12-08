@@ -8,7 +8,7 @@ export function canHoldRom(status: LibraryStatus, format: MediaFormat | null | u
   return status === "owned" && format != null && ROM_CAPABLE_FORMATS.includes(format);
 }
 
-// Shared with Guides & Cheats; re-exported here so existing imports keep working.
+// Shared with Guides, Cheats & more; re-exported here so existing imports keep working.
 export { fileExtension, formatFileSize } from "./fileSize";
 
 export function hasPlayableRom(items: LibraryItem[] | undefined): boolean {

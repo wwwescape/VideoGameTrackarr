@@ -120,8 +120,8 @@ describe("GuidesCheatsSection", () => {
   it("says so when there are none", () => {
     renderSection([]);
 
-    expect(screen.getByText("Guides & Cheats")).toBeInTheDocument();
-    expect(screen.getByText("No guides, cheats or manuals yet.")).toBeInTheDocument();
+    expect(screen.getByText("Guides, Cheats & more")).toBeInTheDocument();
+    expect(screen.getByText("No guides, cheats, maps or other documents yet.")).toBeInTheDocument();
   });
 
   it("shows file, link and missing-file rows with their own details and actions", () => {

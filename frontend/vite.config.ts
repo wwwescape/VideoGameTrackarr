@@ -58,7 +58,7 @@ export default defineConfig({
         // And never for the API: a .zip backup downloads by opening its signed /api link, which
         // must reach the server, not be answered with the app.
         //
-        // pdf.js (the Guides & Cheats reader) is only loaded when a PDF is opened: its chunks,
+        // pdf.js (the Guides, Cheats & more reader) is only loaded when a PDF is opened: its chunks,
         // worker and data files (public/pdfjs/, see scripts/vendor-pdfjs.mjs) stay out of the
         // precache so the app doesn't grow by ~3 MB for people who never open one.
         globIgnores: [

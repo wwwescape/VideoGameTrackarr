@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
-// Find on page for the Guides & Cheats reader's Word, Markdown and text views (PDFs use
+// Find on page for the Guides, Cheats & more reader's Word, Markdown and text views (PDFs use
 // pdf.js's own find). Matches ignore case and accents, are wrapped in <mark> elements inside
 // the container, and are removed again before every new search, so the DOM is always left as
 // it was rendered.

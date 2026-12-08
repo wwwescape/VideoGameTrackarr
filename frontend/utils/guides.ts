@@ -11,7 +11,7 @@ import type {
 import { conditionLabelKey } from "./conditions";
 import { fileExtension } from "./fileSize";
 
-// Client-side helpers for documents (Guides & Cheats, Manuals & Documents). The file checks only
+// Client-side helpers for documents (Guides, Cheats & more, Manuals & Documents). The file checks only
 // save a pointless upload and give a translated message; backend/app/services/document_files.py
 // makes the real decision.
 

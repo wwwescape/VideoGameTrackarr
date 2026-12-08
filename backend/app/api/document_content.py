@@ -1,4 +1,4 @@
-"""Serving document files (Guides & Cheats, hardware and Toys-to-Life documents) through their
+"""Serving document files (Guides, Cheats & more, hardware and Toys-to-Life documents) through their
 signed content routes, and the error mapping their upload routes share."""
 
 from html import escape

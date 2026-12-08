@@ -44,11 +44,11 @@ keep updated everywhere that table changes.
 (e.g. `app/api/routes/dashboard.py` end-to-end) before starting — the pattern is consistent
 enough that copying its shape and adjusting is usually faster than working from scratch.
 
-**Files that go with rows** (ROMs, BIOS files, Guides & Cheats files) live in private
+**Files that go with rows** (ROMs, BIOS files, Guides, Cheats & more files) live in private
 folders under `backend/uploads/` that the public `/uploads` mount refuses to serve
 (`UploadsStaticFiles` in `app/main.py`), and are only reachable through short-lived signed
 links (`create_rom_token`, `create_guide_token`, `create_document_token` in
-`app/core/security.py`). Document files (Guides & Cheats, Manuals & Documents) all go through
+`app/core/security.py`). Document files (Guides, Cheats & more, Manuals & Documents) all go through
 one pipeline, `app/services/document_files.py`, with a `DocumentStore` per folder (`GUIDE_STORE`,
 `HARDWARE_STORE`). A file is removed only after the transaction that removed its row commits:
 services delete it after their own `db.commit()`, and bulk deletes of document rows
@@ -81,7 +81,7 @@ new modal.
 `npm start` and `npm run build` (`prestart`/`prebuild`), into gitignored folders under
 `frontend/public/`: `scripts/vendor-emulatorjs.mjs` (the in-browser player) and
 `scripts/vendor-pdfjs.mjs` (pdf.js's fonts, CMaps, WASM decoders and colour profiles for the
-Guides & Cheats reader). Big libraries that only one feature needs are lazy-loaded and kept out
+Guides, Cheats & more reader). Big libraries that only one feature needs are lazy-loaded and kept out
 of the service worker's precache: the reader (`components/guideReader/`) is a `lazy()` import,
 pdf.js inside it is another (its own `pdfjs` chunk in `vite.config.ts`), and Workbox's
 `globIgnores` leaves both out.

@@ -11,7 +11,7 @@ export interface BackupFileOptions {
   roms: boolean;
   bios: boolean;
   images: boolean;
-  // Guides & Cheats' uploaded files (their entries are always in a backup).
+  // Guides, Cheats & more' uploaded files (their entries are always in a backup).
   guides: boolean;
   // Device, accessory and Toys-to-Life document files (their entries are always in a backup).
   documents: boolean;

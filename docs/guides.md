@@ -1,7 +1,7 @@
-# Guides & Cheats, Manuals & Documents
+# Guides, Cheats & more; Manuals & Documents
 
-Every game's page has a **Guides & Cheats** section, above Notes, for keeping walkthroughs,
-maps, strategy guides, cheat-code lists, manuals and receipts with the game. Devices,
+Every game's page has a **Guides, Cheats & more** section, above Notes, for keeping walkthroughs,
+maps, posters, strategy guides, cheat-code lists, manuals and receipts with the game. Devices,
 accessories and Toys to Life packs have the same kind of section, **Manuals & Documents**, for
 manuals, quick-start sheets, receipts, warranty cards and repair guides. Each entry is either a
 file you upload or a link you save, and has a type:
@@ -119,11 +119,11 @@ you while you read. VideoGameTrackarr never visits a saved link itself.
 ## Backups
 
 - **A `.json` backup** keeps every entry, links included, but not the uploaded files.
-- **A `.zip` backup** also carries the files when **Guides & cheats (uploaded files)** and
+- **A `.zip` backup** also carries the files when **Guides, cheats & more (uploaded files)** and
   **Manuals & documents (uploaded files)** are ticked under **Settings → General → Data**.
 - **After restoring**, an entry whose file wasn't in the backup shows **File missing**. Click
   it, or **Edit**, to upload the file again. Restoring rebuilds the readable pages of Word and
   Markdown files from the originals.
-- **Danger Zone** has **Clear guides & cheats** (every game's entries and files) and **Clear
+- **Danger Zone** has **Clear guides, cheats & more** (every game's entries and files) and **Clear
   manuals & documents** (every device's, accessory's and pack's). Resetting the library or the
   hardware removes them too, and deleting a game, device or accessory deletes its entries.

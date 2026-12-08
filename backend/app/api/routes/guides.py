@@ -1,4 +1,4 @@
-"""Guides & Cheats (see app/services/guide_service.py)."""
+"""Guides, Cheats & more (see app/services/guide_service.py)."""
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import Response
