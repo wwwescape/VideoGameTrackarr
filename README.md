@@ -53,11 +53,14 @@
   multiplayer, co-op, time to beat, or IGDB rating, or, with the Screensaver lab on, whether a
   game is shown in the screensaver; sort by name or release date. Pages remember your search,
   filters, and sort.
-- **Game Shelf** (Labs) — your physical games as cases on a shelf, one per platform you own
-  each on, drawn at their real relative sizes in each platform's spine colours and logo, with
+- **Game Shelf** (Labs) — your physical games as cases on a shelf, one per copy you own,
+  drawn at their real relative sizes in each platform's spine colours and logo, with
   the usual search, filters, and sort, plus a scale slider. Cases come from a curated list of
   standard retail cases (cartridge-only systems have none); turn a platform's cases on or
-  off in **Settings → Game Cases**, where each preview opens large.
+  off in **Settings → Game Cases**, where each preview opens large. Give a copy its real spine
+  from its **Your Library** dialog: upload a wrap-around scan of the case insert (back, spine
+  and front) and fine-tune where the spine is, or a picture of the spine alone, at least
+  1,000 pixels tall.
 - **Screensaver** (Labs) — a floating button that shows your game covers full screen, one
   after another, with the VideoGameTrackarr badge in the corner; swipe to browse, tap a cover
   to open the game. Set the time per cover in **Settings → Screensaver**, and hide a game from

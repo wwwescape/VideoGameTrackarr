@@ -279,6 +279,34 @@
         "lost": "Perdido el"
       },
       "soldPriceLabel": "Vendido por"
+    },
+    "caseSpine": {
+      "label": "Lomo de la caja (Estantería)",
+      "saveFirst": "Guarda primero la copia y después añade un escaneo de la carátula para mostrar su lomo real en la Estantería.",
+      "helperText": "Un escaneo completo de la carátula (trasera, lomo y portada) o una imagen solo del lomo. Al menos {{min}} píxeles de alto.",
+      "add": "Añadir escaneo",
+      "replace": "Reemplazar",
+      "adjust": "Ajustar lomo",
+      "working": "Guardando el escaneo",
+      "previewAlt": "El lomo de la caja de la copia",
+      "errors": {
+        "unsupported": "Usa una imagen JPG, PNG o WebP.",
+        "tooLarge": "La imagen ocupa más de {{max}} MB.",
+        "tooSmall": "La imagen debe tener al menos {{min}} píxeles de alto (esta tiene {{height}}).",
+        "shape": "Usa un escaneo completo de la carátula (trasera, lomo y portada) o una imagen solo del lomo. Una portada sola no tiene lomo.",
+        "failed": "No se pudo guardar el escaneo."
+      },
+      "picker": {
+        "title": "Ajustar el lomo",
+        "description": "Arrastra los dos bordes a los lados del lomo, o selecciona uno y usa las flechas (Mayús para pasos más grandes). La vista previa muestra el lomo como se verá en la estantería.",
+        "leftEdge": "Borde izquierdo del lomo",
+        "rightEdge": "Borde derecho del lomo",
+        "scanAlt": "El escaneo de la carátula",
+        "preview": "En la estantería",
+        "zoomIn": "Acercar",
+        "zoomOut": "Alejar",
+        "reset": "Restablecer"
+      }
     }
   },
   "restore": {

@@ -48,6 +48,25 @@ export async function deleteLibraryItem(itemId: number): Promise<void> {
   await apiClient.delete(`/api/library/${itemId}`);
 }
 
+// Game Shelf lab: a physical copy's case insert scan (or a picture of its spine alone).
+export async function uploadSpineScan(itemId: number, file: File): Promise<LibraryItem> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await apiClient.post<LibraryItem>(`/api/library/${itemId}/spine-scan`, form);
+  return response.data;
+}
+
+// Re-cuts the spine between these edges (fractions of the scan's width).
+export async function setSpineEdges(itemId: number, left: number, right: number): Promise<LibraryItem> {
+  const response = await apiClient.put<LibraryItem>(`/api/library/${itemId}/spine-scan/edges`, { left, right });
+  return response.data;
+}
+
+export async function removeSpineScan(itemId: number): Promise<LibraryItem> {
+  const response = await apiClient.delete<LibraryItem>(`/api/library/${itemId}/spine-scan`);
+  return response.data;
+}
+
 // Adds one more ROM to a copy (a copy can hold several, e.g. regions or revisions).
 export async function addRom(
   itemId: number,

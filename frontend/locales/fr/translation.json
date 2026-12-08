@@ -279,6 +279,34 @@
         "lost": "Perdu le"
       },
       "soldPriceLabel": "Vendu pour"
+    },
+    "caseSpine": {
+      "label": "Tranche du boîtier (Étagère)",
+      "saveFirst": "Enregistrez d'abord la copie, puis ajoutez un scan de sa jaquette pour afficher sa vraie tranche sur l'Étagère.",
+      "helperText": "Un scan complet de la jaquette (dos, tranche et face) ou une image de la tranche seule. Au moins {{min}} pixels de haut.",
+      "add": "Ajouter un scan",
+      "replace": "Remplacer",
+      "adjust": "Ajuster la tranche",
+      "working": "Enregistrement du scan",
+      "previewAlt": "La tranche du boîtier de la copie",
+      "errors": {
+        "unsupported": "Utilisez une image JPG, PNG ou WebP.",
+        "tooLarge": "L'image dépasse {{max}} Mo.",
+        "tooSmall": "L'image doit faire au moins {{min}} pixels de haut (celle-ci en fait {{height}}).",
+        "shape": "Utilisez un scan complet de la jaquette (dos, tranche et face) ou une image de la tranche seule. Une face avant seule n'a pas de tranche.",
+        "failed": "Le scan n'a pas pu être enregistré."
+      },
+      "picker": {
+        "title": "Ajuster la tranche",
+        "description": "Faites glisser les deux bords sur les côtés de la tranche, ou sélectionnez-en un et utilisez les flèches (Maj pour de plus grands pas). L'aperçu montre la tranche telle qu'elle apparaîtra sur l'étagère.",
+        "leftEdge": "Bord gauche de la tranche",
+        "rightEdge": "Bord droit de la tranche",
+        "scanAlt": "Le scan de la jaquette",
+        "preview": "Sur l'étagère",
+        "zoomIn": "Zoom avant",
+        "zoomOut": "Zoom arrière",
+        "reset": "Réinitialiser"
+      }
     }
   },
   "restore": {

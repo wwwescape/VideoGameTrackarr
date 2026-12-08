@@ -1,0 +1,284 @@
+"""Game Shelf lab: a physical copy's case insert scan and the spine cut from it,
+/api/library/{id}/spine-scan, on the shelf, through deletes and in backups."""
+
+import io
+import json
+
+import pytest
+from PIL import Image
+
+from app.models.catalog import Game, GameCategory, Platform
+from app.models.labs import LabFeature
+from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat
+from app.services import backup_service, upload_service
+from app.services.labs import LAB_GAME_SHELF
+
+
+@pytest.fixture()
+def ps5(db_session, game_shelf_lab):
+    platform = Platform(name="PlayStation 5", slug="ps5", igdb_id=167)
+    db_session.add(platform)
+    db_session.commit()
+    return platform
+
+
+def _game(db_session, name="Grand Theft Auto VI") -> Game:
+    game = Game(name=name, category=GameCategory.MAIN_GAME)
+    db_session.add(game)
+    db_session.commit()
+    return game
+
+
+def _copy(db_session, game: Game, platform: Platform | None, fmt=MediaFormat.PHYSICAL, **fields) -> LibraryItem:
+    item = LibraryItem(
+        game_id=game.id,
+        platform_id=platform.id if platform else None,
+        status=LibraryStatus.OWNED,
+        format=fmt,
+        **fields,
+    )
+    db_session.add(item)
+    db_session.commit()
+    return item
+
+
+def _image(size, fmt="JPEG", color=(20, 40, 160), **save) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", size, color).save(buffer, fmt, **save)
+    return buffer.getvalue()
+
+
+# The GTA VI PS5 insert as found online: 2000 x 1187, a 1.68 : 1 wrap-around.
+WRAP = (2000, 1187)
+
+
+def _upload(client, item_id: int, content: bytes, name="scan.jpg"):
+    return client.post(f"/api/library/{item_id}/spine-scan", files={"file": (name, io.BytesIO(content), "image/jpeg")})
+
+
+def _path(url: str):
+    if url.startswith(upload_service.CASE_SCANS_URL_PREFIX):
+        return upload_service.CASE_SCANS_DIR / url.removeprefix(upload_service.CASE_SCANS_URL_PREFIX)
+    return upload_service.CASE_SPINES_DIR / url.removeprefix(upload_service.CASE_SPINES_URL_PREFIX)
+
+
+def _files() -> list[str]:
+    return sorted(
+        entry.name
+        for folder in (upload_service.CASE_SCANS_DIR, upload_service.CASE_SPINES_DIR)
+        if folder.is_dir()
+        for entry in folder.iterdir()
+    )
+
+
+def test_a_wrap_around_scan_keeps_the_scan_and_cuts_a_centred_spine(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+
+    response = _upload(auth_client, item.id, _image(WRAP, exif=b"Exif\x00\x00MM\x00*\x00\x00\x00\x08\x00\x00"))
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    # PS5 case: 171 mm tall, 12 mm spine -> 1187 / 171 * 12 = ~83 px of 2000, centred.
+    assert body["spineLeft"] == pytest.approx(0.4792, abs=0.001)
+    assert body["spineRight"] == pytest.approx(0.5208, abs=0.001)
+    with Image.open(_path(body["spineScanUrl"])) as scan:
+        assert scan.size == WRAP
+        assert "exif" not in scan.info
+    with Image.open(_path(body["spineImageUrl"])) as spine:
+        assert spine.height == 1000
+        assert 65 <= spine.width <= 75
+    assert len(_files()) == 2
+
+
+def test_a_large_scan_is_shrunk_to_3000_pixels_tall(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+
+    body = _upload(auth_client, item.id, _image((5400, 3200))).json()
+
+    with Image.open(_path(body["spineScanUrl"])) as scan:
+        assert scan.height == 3000
+
+
+def test_a_spine_on_its_own_is_used_whole(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+
+    body = _upload(auth_client, item.id, _image((100, 1400), "PNG"), "spine.png").json()
+
+    assert body["spineScanUrl"] is None
+    assert (body["spineLeft"], body["spineRight"]) == (None, None)
+    with Image.open(_path(body["spineImageUrl"])) as spine:
+        assert spine.size == (71, 1000)
+
+
+@pytest.mark.parametrize(
+    ("size", "message"),
+    [
+        ((750, 1000), "wrap-around scan"),  # a front cover alone
+        ((1200, 1200), "wrap-around scan"),
+        ((3000, 1000), "wrap-around scan"),  # too wide for an insert
+        ((1600, 900), "at least 1000 pixels tall"),
+    ],
+    ids=["front-cover", "square", "too-wide", "too-small"],
+)
+def test_unusable_shapes_are_refused(auth_client, db_session, ps5, size, message):
+    item = _copy(db_session, _game(db_session), ps5)
+
+    response = _upload(auth_client, item.id, _image(size))
+
+    assert response.status_code == 400
+    assert message in response.json()["detail"]
+    assert _files() == []
+
+
+def test_not_an_image_is_refused(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    response = _upload(auth_client, item.id, b"<svg xmlns='http://www.w3.org/2000/svg'/>", "x.svg")
+    assert response.status_code == 400
+    assert "Not a supported image" in response.json()["detail"]
+
+
+def test_only_physical_copies_on_a_shelf_platform(auth_client, db_session, ps5):
+    game = _game(db_session)
+    digital = _copy(db_session, game, ps5, MediaFormat.DIGITAL)
+    nes = Platform(name="Nintendo Entertainment System", slug="nes", igdb_id=18)
+    db_session.add(nes)
+    db_session.commit()
+    cartridge = _copy(db_session, game, nes)
+
+    assert "Only physical copies" in _upload(auth_client, digital.id, _image(WRAP)).json()["detail"]
+    assert "no case on the Game Shelf" in _upload(auth_client, cartridge.id, _image(WRAP)).json()["detail"]
+    assert _upload(auth_client, 999, _image(WRAP)).status_code == 404
+
+
+def test_the_routes_are_gone_while_the_lab_is_off(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    db_session.get(LabFeature, LAB_GAME_SHELF).enabled = False
+    db_session.commit()
+
+    assert _upload(auth_client, item.id, _image(WRAP)).status_code == 404
+    assert auth_client.delete(f"/api/library/{item.id}/spine-scan").status_code == 404
+
+
+def test_moving_the_edges_recuts_the_spine(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    first = _upload(auth_client, item.id, _image(WRAP)).json()
+
+    response = auth_client.put(f"/api/library/{item.id}/spine-scan/edges", json={"left": 0.4745, "right": 0.526})
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["spineLeft"], body["spineRight"]) == (0.4745, 0.526)
+    assert body["spineScanUrl"] == first["spineScanUrl"]
+    assert body["spineImageUrl"] != first["spineImageUrl"]
+    # The old spine is gone, the new one is wider.
+    assert not _path(first["spineImageUrl"]).exists()
+    with Image.open(_path(body["spineImageUrl"])) as spine:
+        assert 85 <= spine.width <= 90
+
+
+@pytest.mark.parametrize(
+    "edges",
+    [
+        {"left": 0.6, "right": 0.5},  # out of order
+        {"left": 0.5, "right": 0.502},  # too narrow
+        {"left": 0.1, "right": 0.9},  # too wide
+        {"left": -0.1, "right": 0.1},  # off the scan
+    ],
+)
+def test_edges_that_dont_fit_are_refused(auth_client, db_session, ps5, edges):
+    item = _copy(db_session, _game(db_session), ps5)
+    _upload(auth_client, item.id, _image(WRAP))
+    response = auth_client.put(f"/api/library/{item.id}/spine-scan/edges", json=edges)
+    assert response.status_code == 400
+
+
+def test_a_spine_only_upload_has_no_edges_to_move(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    _upload(auth_client, item.id, _image((100, 1400)))
+    response = auth_client.put(f"/api/library/{item.id}/spine-scan/edges", json={"left": 0.4, "right": 0.5})
+    assert response.status_code == 400
+    assert "no wrap-around scan" in response.json()["detail"]
+
+
+def test_a_new_upload_replaces_the_old_files_and_remove_clears_them(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    _upload(auth_client, item.id, _image(WRAP))
+    second = _upload(auth_client, item.id, _image(WRAP)).json()
+
+    assert sorted(_files()) == sorted(
+        url.rsplit("/", 1)[1] for url in (second["spineScanUrl"], second["spineImageUrl"])
+    )
+
+    body = auth_client.delete(f"/api/library/{item.id}/spine-scan").json()
+    assert (body["spineScanUrl"], body["spineImageUrl"], body["spineLeft"]) == (None, None, None)
+    assert _files() == []
+
+
+def test_files_go_with_the_copy(auth_client, db_session, ps5):
+    game = _game(db_session)
+    deleted = _copy(db_session, game, ps5)
+    turned_digital = _copy(db_session, game, ps5)
+    whole_game = _copy(db_session, _game(db_session, "Other"), ps5)
+    for item in (deleted, turned_digital, whole_game):
+        _upload(auth_client, item.id, _image(WRAP))
+    assert len(_files()) == 6
+
+    assert auth_client.delete(f"/api/library/{deleted.id}").status_code == 204
+    assert len(_files()) == 4
+    response = auth_client.put(f"/api/library/{turned_digital.id}", json={"format": "digital"})
+    assert response.status_code == 200, response.text
+    assert response.json()["spineImageUrl"] is None
+    assert len(_files()) == 2
+    assert auth_client.delete(f"/api/games/{whole_game.game_id}").status_code == 204
+    assert _files() == []
+
+
+def test_the_shelf_shows_the_spine_on_the_standard_case_only(auth_client, client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5, case_type=CaseType.STANDARD_AND_STEELBOOK)
+    spine = _upload(auth_client, item.id, _image(WRAP)).json()["spineImageUrl"]
+
+    cases = auth_client.get("/api/games/shelf").json()["cases"]
+    assert [(case["steelbook"], case["spineImageUrl"]) for case in cases] == [(False, spine), (True, None)]
+
+    token = auth_client.post("/api/share-link").json()["token"]
+    public = client.get(f"/api/public/{token}/shelf").json()["cases"]
+    assert [case["spineImageUrl"] for case in public] == [spine, None]
+    assert "copyId" not in public[0]
+
+
+def test_backups_carry_the_spine_and_drop_foreign_paths(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    body = _upload(auth_client, item.id, _image(WRAP)).json()
+
+    export = auth_client.get("/api/export/backup").json()
+    [row] = export["library_items"]
+    assert row["spine_scan_url"] == body["spineScanUrl"]
+    assert row["spine_image_url"] == body["spineImageUrl"]
+    assert row["spine_left"] == body["spineLeft"]
+
+    # A second copy whose (hand-edited) spine points outside the folder, and a stray file.
+    export["library_items"].append(
+        {**row, "id": row["id"] + 1, "spine_image_url": "/uploads/case-spines/../../etc/passwd"}
+    )
+    (upload_service.CASE_SPINES_DIR / "stray.jpg").write_bytes(b"x")
+
+    backup_service.restore_backup(db_session, backup_service.parse_backup_payload(json.dumps(export)))
+
+    copies = {copy.id: copy for copy in db_session.query(LibraryItem)}
+    kept = copies[row["id"]]
+    assert (kept.spine_scan_url, kept.spine_image_url, kept.spine_left) == (
+        body["spineScanUrl"],
+        body["spineImageUrl"],
+        body["spineLeft"],
+    )
+    assert (copies[row["id"] + 1].spine_image_url, copies[row["id"] + 1].spine_scan_url) == (None, None)
+    # The files the restored copy uses stay; the stray one goes.
+    assert "stray.jpg" not in _files()
+    assert _path(body["spineImageUrl"]).is_file() and _path(body["spineScanUrl"]).is_file()
+
+
+def test_older_backups_restore_without_spines(db_session, ps5):
+    from app.schemas.backup import BackupLibraryItem
+
+    row = BackupLibraryItem(id=1, game_id=1, status="owned", format="physical")
+    assert backup_service._restored_spine(row) == {}

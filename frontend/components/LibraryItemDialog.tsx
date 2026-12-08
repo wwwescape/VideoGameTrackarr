@@ -40,6 +40,7 @@ import type {
   CaseType,
   CopyCondition,
   GameCategory,
+  LibraryItem,
   LibraryStatus,
   MediaFormat,
   PhysicalContents,
@@ -53,6 +54,7 @@ import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
 import { resolveStorefront } from "../utils/digitalStorefronts";
 import { GogInstallersList } from "./GogInstallersDialog";
+import CaseSpineField from "./CaseSpineField";
 
 const GOG_STOREFRONT = "GOG";
 import { RATING_BOARD_LABELS } from "../utils/hardwareLabels";
@@ -214,6 +216,10 @@ interface LibraryItemDialogProps {
   gameCategory?: GameCategory | null;
   defaultValues?: Partial<LibraryItemFormValues>;
   existingRoms?: RomFileSummary[];
+  // Game Shelf lab: set to show a physical copy's Case spine row (owned copies only).
+  caseSpineGameId?: number;
+  // The saved copy the spine belongs to; null while adding one.
+  spineCopy?: LibraryItem | null;
   // 0..1 while a ROM upload is in flight (shows a progress bar and locks the dialog), else null.
   uploadProgress?: number | null;
   // Which upload of how many is in flight, when several ROMs are being sent.
@@ -235,6 +241,8 @@ const LibraryItemDialog = ({
   gameCategory,
   defaultValues,
   existingRoms = [],
+  caseSpineGameId,
+  spineCopy = null,
   uploadProgress = null,
   uploadStep = null,
   onClose,
@@ -675,6 +683,14 @@ const LibraryItemDialog = ({
               )}
             />
           </FormControl>
+        ) : null}
+        {watchedFormat === "physical" && caseSpineGameId != null ? (
+          <CaseSpineField
+            gameId={caseSpineGameId}
+            // Only a copy saved as physical has somewhere to keep a scan.
+            copy={spineCopy?.format === "physical" ? spineCopy : null}
+            disabled={isUploading}
+          />
         ) : null}
         {watchedFormat === "physical" ? (
           <FormControl fullWidth sx={{ margin: "0 0 20px 0" }}>

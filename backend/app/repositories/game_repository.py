@@ -1101,6 +1101,9 @@ class ShelfCopy:
     condition: CopyCondition | None = None
     whereabouts: Whereabouts = Whereabouts.IN_COLLECTION
     whereabouts_to: str | None = None
+    id: int = 0
+    # Game Shelf lab: the spine cut from the copy's case insert scan.
+    spine_image_url: str | None = None
 
 
 def list_shelf_games(db: Session, **filters: Any) -> list[ShelfGame]:
@@ -1132,6 +1135,8 @@ def list_owned_copies(db: Session, game_ids: list[int]) -> list[ShelfCopy]:
             LibraryItem.condition,
             LibraryItem.whereabouts,
             LibraryItem.whereabouts_to,
+            LibraryItem.id,
+            LibraryItem.spine_image_url,
         )
         .where(
             LibraryItem.game_id.in_(game_ids),
@@ -1987,6 +1992,10 @@ def _delete_games(db: Session, game_ids: list[int]) -> list[str]:
         .where(ConnectorGame.game_id.in_(game_ids))
         .values(game_id=None, library_item_id=None)
     )
+    # The copies' spine scans go once this commits (Game Shelf lab).
+    from app.services import copy_spine_service
+
+    copy_spine_service.delete_after_commit(db, copy_spine_service.urls_for_games(db, game_ids))
     db.execute(delete(LibraryItem).where(LibraryItem.game_id.in_(game_ids)))
     db.execute(delete(GameProgress).where(GameProgress.game_id.in_(game_ids)))
     db.execute(delete(PlaySession).where(PlaySession.game_id.in_(game_ids)))

@@ -62,6 +62,15 @@ describe("buildShelfItems", () => {
     expect([steel.width, steel.height]).toEqual([22, 259]);
   });
 
+  it("gives two copies of one game on one platform keys of their own", () => {
+    const keys = buildShelfItems(
+      [shelfCase(1, "Astro Bot", 1), shelfCase(1, "Astro Bot", 1), shelfCase(1, "Astro Bot", 1, true)],
+      [PS5],
+      0.4
+    ).map((item) => item.key);
+    expect(keys).toEqual(["1:1:c", "1:1:c:1", "1:1:s"]);
+  });
+
   it("skips a case whose platform isn't in the payload", () => {
     expect(buildShelfItems(cases, [PS5], 0.4).map((item) => item.case.name)).toEqual(["Astro Bot"]);
   });

@@ -1,6 +1,5 @@
-"""Game Shelf: GET /api/games/shelf, one case per (game x platform) you own a physical copy on
-(two when some of those copies are Steelbooks and some aren't), for platforms with a shown
-standard case."""
+"""Game Shelf: GET /api/games/shelf, one case per physical copy you own (two for a copy that
+came with a standard case and a separate Steelbook), for platforms with a shown standard case."""
 
 import pytest
 
@@ -29,17 +28,17 @@ def _game(db_session, name: str, **fields) -> Game:
     return game
 
 
-def _copy(db_session, game: Game, platform: Platform | None, fmt=MediaFormat.PHYSICAL, **fields) -> None:
-    db_session.add(
-        LibraryItem(
-            game_id=game.id,
-            platform_id=platform.id if platform else None,
-            status=fields.pop("status", LibraryStatus.OWNED),
-            format=fmt,
-            **fields,
-        )
+def _copy(db_session, game: Game, platform: Platform | None, fmt=MediaFormat.PHYSICAL, **fields) -> int:
+    item = LibraryItem(
+        game_id=game.id,
+        platform_id=platform.id if platform else None,
+        status=fields.pop("status", LibraryStatus.OWNED),
+        format=fmt,
+        **fields,
     )
+    db_session.add(item)
     db_session.commit()
+    return item.id
 
 
 def _cases(client, **params) -> list[tuple[str, str]]:
@@ -54,12 +53,12 @@ def test_shelf_requires_auth(client):
     assert client.get("/api/games/shelf").status_code == 401
 
 
-def test_one_case_per_platform_you_own_a_physical_copy_on(auth_client, db_session, platforms):
+def test_one_case_per_physical_copy(auth_client, db_session, platforms):
     game = _game(db_session, "Elden Ring", slug="elden-ring")
-    _copy(db_session, game, platforms["ps4"])
-    _copy(db_session, game, platforms["ps5"])
-    # A second standard physical copy on PS5 (another edition) is still one case.
-    _copy(db_session, game, platforms["ps5"])
+    ps4 = _copy(db_session, game, platforms["ps4"])
+    ps5 = _copy(db_session, game, platforms["ps5"])
+    # A second standard physical copy on PS5 (another edition) is a case of its own.
+    ps5_again = _copy(db_session, game, platforms["ps5"], spine_image_url="/uploads/case-spines/a.jpg")
 
     body = auth_client.get("/api/games/shelf").json()
 
@@ -73,8 +72,14 @@ def test_one_case_per_platform_you_own_a_physical_copy_on(auth_client, db_sessio
             "steelbook": False,
             "onLoan": False,
             "loanedTo": None,
+            "copyId": copy_id,
+            "spineImageUrl": spine,
         }
-        for pid in (platforms["ps4"].id, platforms["ps5"].id)
+        for pid, copy_id, spine in (
+            (platforms["ps4"].id, ps4, None),
+            (platforms["ps5"].id, ps5, None),
+            (platforms["ps5"].id, ps5_again, "/uploads/case-spines/a.jpg"),
+        )
     ]
 
 
@@ -82,7 +87,7 @@ def test_a_steelbook_and_a_standard_copy_are_two_cases(auth_client, db_session, 
     game = _game(db_session, "Elden Ring")
     _copy(db_session, game, platforms["ps5"], case_type=CaseType.STEELBOOK)
     _copy(db_session, game, platforms["ps5"])
-    # A second Steelbook on PS5 is still one Steelbook case.
+    # A second Steelbook on PS5 is a case of its own too.
     _copy(db_session, game, platforms["ps5"], case_type=CaseType.STEELBOOK)
     _copy(db_session, game, platforms["ps4"])
 
@@ -92,25 +97,30 @@ def test_a_steelbook_and_a_standard_copy_are_two_cases(auth_client, db_session, 
     assert [(case["platformId"], case["steelbook"]) for case in body["cases"]] == [
         (platforms["ps5"].id, True),
         (platforms["ps5"].id, False),
+        (platforms["ps5"].id, True),
         (platforms["ps4"].id, False),
     ]
-    # The Steelbook filter keeps only the Steelbook case.
+    # The Steelbook filter keeps only the Steelbook cases.
     only = auth_client.get("/api/games/shelf", params={"steelbookOnly": "true"}).json()["cases"]
-    assert [(case["platformId"], case["steelbook"]) for case in only] == [(platforms["ps5"].id, True)]
+    assert [(case["platformId"], case["steelbook"]) for case in only] == [(platforms["ps5"].id, True)] * 2
 
 
 def test_a_standard_case_with_a_separate_steelbook_is_two_cases(auth_client, db_session, platforms):
     game = _game(db_session, "PES 2016")
-    _copy(db_session, game, platforms["ps4"], case_type=CaseType.STANDARD_AND_STEELBOOK)
-    # Another standard PS4 copy adds no third case.
-    _copy(db_session, game, platforms["ps4"])
+    both = _copy(
+        db_session,
+        game,
+        platforms["ps4"],
+        case_type=CaseType.STANDARD_AND_STEELBOOK,
+        spine_image_url="/uploads/case-spines/b.jpg",
+    )
 
     body = auth_client.get("/api/games/shelf").json()
 
-    # Standard case first, then its Steelbook beside it.
-    assert [(case["platformId"], case["steelbook"]) for case in body["cases"]] == [
-        (platforms["ps4"].id, False),
-        (platforms["ps4"].id, True),
+    # Standard case first, then its Steelbook beside it; only the standard one has the spine scan.
+    assert [(case["copyId"], case["steelbook"], case["spineImageUrl"]) for case in body["cases"]] == [
+        (both, False, "/uploads/case-spines/b.jpg"),
+        (both, True, None),
     ]
     # The Steelbook filter keeps only its Steelbook.
     only = auth_client.get("/api/games/shelf", params={"steelbookOnly": "true"}).json()["cases"]

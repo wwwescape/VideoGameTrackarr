@@ -55,8 +55,15 @@ def test_public_shelf_shares_only_the_public_shape(auth_client, client, db_sessi
 
     # Steelbooks are drawn as Steelbooks on the share page too.
     assert body["cases"] == [
-        {"gameId": games["Alpha"].id, "name": "Alpha", "platformId": ps5.id, "steelbook": True, "onLoan": False},
-        {"gameId": games["Bravo"].id, "name": "Bravo", "platformId": ps5.id, "steelbook": True, "onLoan": False},
+        {
+            "gameId": games[name].id,
+            "name": name,
+            "platformId": ps5.id,
+            "steelbook": True,
+            "onLoan": False,
+            "spineImageUrl": None,
+        }
+        for name in ("Alpha", "Bravo")
     ]
     assert [platform["name"] for platform in body["platforms"]] == ["PlayStation 5"]
     assert body["platforms"][0]["case"]["caseLabel"] == "Blu-ray case"

@@ -185,7 +185,13 @@ hardware).
 | purchased_from | string(100), nullable | Where the copy was bought, e.g. Humble Bundle — separate from `digital_storefront` |
 | product_code | string(64), nullable | The copy's product or serial code, e.g. BLES-01234 |
 | location | string(255), nullable | Where the copy is kept, e.g. Shelf B |
+| spine_scan_url | string(255), nullable | Game Shelf lab: the copy's wrap-around case insert scan, `/uploads/case-scans/<uuid>.jpg`; NULL for a spine-only upload |
+| spine_image_url | string(255), nullable | Game Shelf lab: the spine the shelf draws, cut from the scan (or the spine-only upload), `/uploads/case-spines/<uuid>.jpg` |
+| spine_left, spine_right | float, nullable | The picked spine edges as fractions (0–1) of the scan's width; NULL without a scan |
 | created_at, updated_at | timestamp | |
+
+Physical copies only keep spine files: they're removed when the copy is deleted or changed to
+another format, with its game, and after a restore if no restored copy uses them.
 
 ### `game_progress`
 

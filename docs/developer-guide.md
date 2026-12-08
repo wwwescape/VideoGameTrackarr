@@ -54,8 +54,10 @@ one pipeline, `app/services/document_files.py`, with a `DocumentStore` per folde
 services delete it after their own `db.commit()`, and bulk deletes of document rows
 (`_delete_games`, deleting hardware, Danger Zone) queue their files on the session with
 `<store>.delete_files_after_commit`, which a session `after_commit` listener deletes and
-`after_rollback` forgets. Tests point every such folder at `tmp_path`
-(the autouse fixtures in `tests/conftest.py`).
+`after_rollback` forgets. Copies' case spine scans (Game Shelf lab,
+`app/services/copy_spine_service.py`) are public uploads like covers (`uploads/case-scans/`,
+`uploads/case-spines/`) but follow the same rule with their own after-commit queue. Tests point
+every such folder at `tmp_path` (the autouse fixtures in `tests/conftest.py`).
 
 **Migrations**: `alembic revision --autogenerate -m "describe the change"` after editing a
 model in `app/models/`, then read the generated migration before trusting it — autogenerate
