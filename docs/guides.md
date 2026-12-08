@@ -63,7 +63,9 @@ kept. Only that cleaned copy is stored, and it's what Download gives back.
 - **SVG images**: they can carry scripts. Export the image as PNG.
 - **HEIC photos** (an iPhone's default): most browsers can't show them. Export the photo as
   JPG, or set the camera to "Most Compatible".
-- **Animated images**, and images over 50 megapixels.
+- **Animated images**, and images over 150 megapixels (width × height), set with
+  `GUIDE_MAX_IMAGE_MEGAPIXELS` in `.env` (at most 175). Each image is opened and saved again on
+  upload, which takes about 3–4 MB of server memory per megapixel; one is processed at a time.
 - **Firmware and other programs**: save the download page as a link instead.
 
 Files are checked by their contents, not just their name, so a renamed file is refused too. The

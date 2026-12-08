@@ -97,6 +97,11 @@ class Settings(BaseSettings):
     # exists for the same reason as rom_storage_dir.
     guide_storage_dir: str | None = None
     guide_max_upload_mb: int = 50
+    # Largest image (width x height, in megapixels) a document upload may be. Every image is
+    # decoded and re-encoded to strip its metadata, which takes about 3-4 bytes per pixel of
+    # memory, so this bounds the server's peak memory. Clamped to 1-175 (Pillow refuses
+    # anything past ~179 MP outright).
+    guide_max_image_megapixels: int = 150
     # Device, accessory and Toys-to-Life documents (see app/services/document_files.py) live in
     # a documents/ subfolder of UPLOADS_DIR, also refused by the public mount. They share
     # guide_max_upload_mb; the override exists for the same reason as rom_storage_dir.

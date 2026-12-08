@@ -16,7 +16,9 @@ with their metadata stripped (phone photos carry GPS location), and only that co
 
 import io
 import re
+import threading
 import uuid
+import warnings
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -44,9 +46,11 @@ RENDER_TEXT_SUFFIX = ".render.txt"
 # A .docx is a zip; refuse one that would unpack to more than this many times the upload
 # limit before mammoth opens it (a zip bomb).
 DOCX_MAX_EXPANSION = 10
-# An image is refused above this many pixels before it's decoded (a decompression bomb). A
-# 50 MP phone photo still fits.
-MAX_IMAGE_PIXELS = 50_000_000
+# An image is refused above GUIDE_MAX_IMAGE_MEGAPIXELS before it's decoded (a decompression
+# bomb), clamped below Pillow's own hard stop (2 x Image.MAX_IMAGE_PIXELS, ~179 MP).
+MAX_IMAGE_MEGAPIXELS_CEILING = 175
+# Only one image is decoded at a time, so two large uploads at once never double the peak memory.
+_IMAGE_DECODE_LOCK = threading.Lock()
 
 _EXTENSION_FORMATS: dict[str, DocumentFormat] = {
     "pdf": DocumentFormat.PDF,
@@ -278,6 +282,10 @@ def _to_srgb(image: Image.Image) -> Image.Image:
         return image
 
 
+def max_image_megapixels() -> int:
+    return min(max(get_settings().guide_max_image_megapixels, 1), MAX_IMAGE_MEGAPIXELS_CEILING)
+
+
 def clean_image(path: Path, media_format: DocumentFormat) -> int:
     """Checks an uploaded image is really the format its name says, then re-encodes it in
     place with the orientation applied and every bit of metadata (EXIF and its GPS location,
@@ -288,42 +296,50 @@ def clean_image(path: Path, media_format: DocumentFormat) -> int:
         head = handle.read(16)
     if not signature_ok(head):
         raise DocumentValidationError(f"This isn't a valid {media_format.value.upper()} image")
-    try:
-        with Image.open(path) as probe:
-            if probe.format != pil_format:
-                raise DocumentValidationError(f"This isn't a valid {media_format.value.upper()} image")
-            width, height = probe.size
-            if width * height > MAX_IMAGE_PIXELS:
-                raise DocumentValidationError("This image is too large (over 50 megapixels)")
-            if getattr(probe, "n_frames", 1) > 1:
-                raise DocumentValidationError("Animated images aren't supported")
-            probe.verify()
-        with Image.open(path) as source:
-            source.load()
-            image = ImageOps.exif_transpose(source) or source
-            image = _to_srgb(image)
-            if media_format is DocumentFormat.JPG:
-                if image.mode != "RGB" and image.mode != "L":
-                    image = image.convert("RGB")
-            elif image.mode == "P":
-                image = image.convert("RGBA" if "transparency" in image.info else "RGB")
-            elif image.mode not in ("RGB", "RGBA", "L", "LA", "I;16", "I"):
-                image = image.convert("RGBA")
-            # Everything Pillow would otherwise carry over (exif, icc_profile, xmp, PNG text).
-            image.info = {}
-            buffer = io.BytesIO()
-            if media_format is DocumentFormat.JPG:
-                image.save(buffer, "JPEG", quality=90, optimize=True)
-            elif media_format is DocumentFormat.PNG:
-                image.save(buffer, "PNG", optimize=True)
-            else:
-                image.save(buffer, "WEBP", quality=90)
-    except DocumentValidationError:
-        raise
-    except Image.DecompressionBombError as exc:
-        raise DocumentValidationError("This image is too large (over 50 megapixels)") from exc
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
-        raise DocumentValidationError(f"This isn't a valid {media_format.value.upper()} image") from exc
+    limit_mp = max_image_megapixels()
+    too_large = f"This image is too large (over {limit_mp} megapixels)"
+    # Pillow warns past ~89 MP; the limit here is enforced explicitly, so the warning is noise.
+    with _IMAGE_DECODE_LOCK, warnings.catch_warnings():
+        warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+        try:
+            with Image.open(path) as probe:
+                if probe.format != pil_format:
+                    raise DocumentValidationError(f"This isn't a valid {media_format.value.upper()} image")
+                width, height = probe.size
+                if width * height > limit_mp * 1_000_000:
+                    raise DocumentValidationError(too_large)
+                if getattr(probe, "n_frames", 1) > 1:
+                    raise DocumentValidationError("Animated images aren't supported")
+                probe.verify()
+            with Image.open(path) as source:
+                source.load()
+                image = ImageOps.exif_transpose(source) or source
+                if image is not source:
+                    source.close()  # frees the decoded original: at most two copies in memory
+                image = _to_srgb(image)
+                if media_format is DocumentFormat.JPG:
+                    if image.mode != "RGB" and image.mode != "L":
+                        image = image.convert("RGB")
+                elif image.mode == "P":
+                    image = image.convert("RGBA" if "transparency" in image.info else "RGB")
+                elif image.mode not in ("RGB", "RGBA", "L", "LA", "I;16", "I"):
+                    image = image.convert("RGBA")
+                # Everything Pillow would otherwise carry over (exif, icc_profile, xmp, PNG text).
+                image.info = {}
+                buffer = io.BytesIO()
+                if media_format is DocumentFormat.JPG:
+                    image.save(buffer, "JPEG", quality=90, optimize=True)
+                elif media_format is DocumentFormat.PNG:
+                    image.save(buffer, "PNG", optimize=True)
+                else:
+                    image.save(buffer, "WEBP", quality=90)
+                del image
+        except DocumentValidationError:
+            raise
+        except Image.DecompressionBombError as exc:
+            raise DocumentValidationError(too_large) from exc
+        except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
+            raise DocumentValidationError(f"This isn't a valid {media_format.value.upper()} image") from exc
     data = buffer.getvalue()
     path.write_bytes(data)
     return len(data)

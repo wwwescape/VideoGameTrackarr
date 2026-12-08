@@ -237,10 +237,9 @@ def test_png_text_chunks_are_dropped(auth_client, seed_device, documents_dir):
         ("anim.gif", _image("GIF"), "Unsupported file type"),
         ("fake.jpg", _image("PNG"), "isn't a valid JPG"),
         ("broken.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 40, "isn't a valid PNG"),
-        ("huge.png", _image("PNG", size=(8000, 7000)), "too large"),
         ("anim.webp", None, "Animated"),
     ],
-    ids=["svg", "heic", "gif", "png-named-jpg", "broken-png", "huge", "animated-webp"],
+    ids=["svg", "heic", "gif", "png-named-jpg", "broken-png", "animated-webp"],
 )
 def test_bad_images_are_refused(auth_client, seed_device, documents_dir, filename, content, message):
     if content is None:
@@ -252,6 +251,30 @@ def test_bad_images_are_refused(auth_client, seed_device, documents_dir, filenam
     assert response.status_code == 400
     assert message in response.json()["detail"]
     assert _files(documents_dir) == []
+
+
+def test_image_pixel_limit(auth_client, seed_device, documents_dir, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "guide_max_image_megapixels", 1)
+    url = f"/api/devices/{seed_device.id}/documents/file"
+    refused = _upload(auth_client, url, "big.png", _image("PNG", size=(1001, 1000)))
+    assert refused.status_code == 400
+    assert "over 1 megapixels" in refused.json()["detail"]
+    assert _files(documents_dir) == []
+    assert _upload(auth_client, url, "fits.png", _image("PNG", size=(1000, 1000))).status_code == 201
+
+
+def test_image_pixel_limit_is_clamped(monkeypatch):
+    from app.core.config import get_settings
+    from app.services import document_files
+
+    monkeypatch.setattr(get_settings(), "guide_max_image_megapixels", 500)
+    assert document_files.max_image_megapixels() == document_files.MAX_IMAGE_MEGAPIXELS_CEILING
+    monkeypatch.setattr(get_settings(), "guide_max_image_megapixels", 0)
+    assert document_files.max_image_megapixels() == 1
+    monkeypatch.undo()
+    assert document_files.max_image_megapixels() == 150
 
 
 # --- Games: Manual type and images ----------------------------------------------------------
