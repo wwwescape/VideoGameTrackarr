@@ -106,6 +106,7 @@ const OverviewPage = () => {
   };
 
   const hardwareOwned = hardwareStats ? hardwareStats.ownedConsoles + hardwareStats.ownedAccessories : undefined;
+  const money = (value: number) => formatCurrency(value, currency, { maximumFractionDigits: 0 });
   const backlog = stats?.playStatusBreakdown.backlog ?? 0;
   const hasGameReleases = (releases ?? []).some((item) => item.kind === "game");
   const hasHardwareReleases = (releases ?? []).some((item) => item.kind !== "game");
@@ -167,9 +168,18 @@ const OverviewPage = () => {
           value={stats ? formatPlaytime(stats.totalPlaytimeMinutes, t) : "–"}
           to="/insights"
         />
+        {/* Games and hardware together, each part in the hint. */}
         <StatTile
           label={t("hardware.stats.collectionValue")}
-          value={hardwareStats ? formatCurrency(hardwareStats.collectionValue, currency, { maximumFractionDigits: 0 }) : "–"}
+          value={stats && hardwareStats ? money(stats.collectionValue + hardwareStats.collectionValue) : "–"}
+          hint={
+            stats && hardwareStats
+              ? t("overview.tiles.collectionValueHint", {
+                  games: money(stats.collectionValue),
+                  hardware: money(hardwareStats.collectionValue),
+                })
+              : undefined
+          }
           to="/insights"
         />
       </TileGrid>

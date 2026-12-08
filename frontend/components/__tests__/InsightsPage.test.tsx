@@ -20,6 +20,8 @@ vi.mock("../../hooks/useDashboard", () => ({
         { name: "Retired Console", count: 2 },
       ],
       genreBreakdown: [{ name: "Platformer", count: 5 }],
+      collectionValue: 0,
+      valueByPlatform: [],
       recentlyAdded: [],
       recentlyPlayed: [],
     },

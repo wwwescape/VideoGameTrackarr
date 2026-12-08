@@ -1457,7 +1457,10 @@
       "playtimeHoursMinutesShort": "{{hours}}h {{minutes}}m",
       "byPlayStatusTitle": "Por estado de juego",
       "byPlatformTitle": "Por plataforma",
-      "byGenreTitle": "Por género"
+      "byGenreTitle": "Por género",
+      "collectionValueLabel": "Valor de la colección",
+      "valueByPlatformTitle": "Valor por plataforma",
+      "noPricesYet": "Aún no hay precios de compra."
     },
     "play": {
       "dialogTitle": "Jugar a {{name}}",
@@ -2740,7 +2743,8 @@
       "tracked_other": "{{count}} registrados",
       "wishlist": "Lista de deseos",
       "hardwareOwned": "Hardware en propiedad",
-      "hardwareHint": "{{devices}} dispositivos · {{accessories}} accesorios"
+      "hardwareHint": "{{devices}} dispositivos · {{accessories}} accesorios",
+      "collectionValueHint": "Juegos {{games}} · Hardware {{hardware}}"
     },
     "quickAdd": "Añadir rápido",
     "nowPlaying": "Jugando ahora",

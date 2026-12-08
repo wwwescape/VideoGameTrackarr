@@ -55,6 +55,16 @@ const InsightsPage = () => {
       onClick: platform ? () => openGames({ platformIds: [platform.id] }) : undefined,
     };
   });
+  const money = (value: number) => formatCurrency(value, currency, { maximumFractionDigits: 0 });
+  // What owned copies cost, per platform; a row opens that platform's owned games.
+  const valueRows: BarRow[] = (stats?.valueByPlatform ?? []).map((entry) => {
+    const platform = platforms?.find((option) => option.name === entry.name);
+    return {
+      label: entry.name,
+      value: entry.value,
+      onClick: platform ? () => openGames({ ownershipStatuses: ["owned"], platformIds: [platform.id] }) : undefined,
+    };
+  });
   const plainRows = (entries: { name: string; count: number }[] | undefined): BarRow[] =>
     (entries ?? []).map((entry) => ({ label: entry.name, value: entry.count }));
 
@@ -85,11 +95,21 @@ const InsightsPage = () => {
             label={t("games.stats.averageRatingLabel")}
             value={stats ? (stats.averageRating === null ? "–" : stats.averageRating.toFixed(1)) : "–"}
           />
+          <StatTile label={t("games.stats.collectionValueLabel")} value={stats ? money(stats.collectionValue) : "–"} />
         </TileGrid>
         <PanelGrid>
           <StatPanel title={t("games.stats.byPlayStatusTitle")}>{bars(playStatusRows)}</StatPanel>
           <StatPanel title={t("games.stats.byPlatformTitle")}>{bars(platformRows)}</StatPanel>
           <StatPanel title={t("games.stats.byGenreTitle")}>{bars(plainRows(stats?.genreBreakdown))}</StatPanel>
+          <StatPanel title={t("games.stats.valueByPlatformTitle")}>
+            <BarList
+              rows={valueRows}
+              empty={t("games.stats.noPricesYet")}
+              limit={BAR_LIMIT}
+              otherLabel={t("insights.page.other")}
+              format={money}
+            />
+          </StatPanel>
         </PanelGrid>
       </Section>
 
@@ -100,7 +120,7 @@ const InsightsPage = () => {
           <StatTile label={t("hardware.stats.wishlistHardware")} value={hardwareStats?.wishlistHardware ?? "–"} to="/hardware" />
           <StatTile
             label={t("hardware.stats.collectionValue")}
-            value={hardwareStats ? formatCurrency(hardwareStats.collectionValue, currency, { maximumFractionDigits: 0 }) : "–"}
+            value={hardwareStats ? money(hardwareStats.collectionValue) : "–"}
           />
         </TileGrid>
         <PanelGrid>

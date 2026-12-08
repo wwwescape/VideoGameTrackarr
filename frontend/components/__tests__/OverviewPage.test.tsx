@@ -95,6 +95,8 @@ describe("OverviewPage", () => {
       playStatusBreakdown: { backlog: 7, playing: 1 },
       platformBreakdown: [],
       genreBreakdown: [],
+      collectionValue: 0,
+      valueByPlatform: [],
       recentlyAdded: [game(5, "Celeste")],
       recentlyPlayed: [],
     };

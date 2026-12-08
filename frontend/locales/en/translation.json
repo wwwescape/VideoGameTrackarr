@@ -1457,7 +1457,10 @@
       "playtimeHoursMinutesShort": "{{hours}}h {{minutes}}m",
       "byPlayStatusTitle": "By Play Status",
       "byPlatformTitle": "By Platform",
-      "byGenreTitle": "By Genre"
+      "byGenreTitle": "By Genre",
+      "collectionValueLabel": "Collection value",
+      "valueByPlatformTitle": "Value by Platform",
+      "noPricesYet": "No purchase prices yet."
     },
     "play": {
       "dialogTitle": "Play {{name}}",
@@ -2740,7 +2743,8 @@
       "tracked_other": "{{count}} tracked",
       "wishlist": "Wishlist",
       "hardwareOwned": "Hardware owned",
-      "hardwareHint": "{{devices}} devices · {{accessories}} accessories"
+      "hardwareHint": "{{devices}} devices · {{accessories}} accessories",
+      "collectionValueHint": "Games {{games}} · Hardware {{hardware}}"
     },
     "quickAdd": "Quick add",
     "nowPlaying": "Now playing",

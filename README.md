@@ -107,8 +107,9 @@
   [docs/emulation.md](docs/emulation.md).
 - **Media viewer** — a lightbox for screenshots and artwork, and a video player for trailers.
 - **Overview & insights** — headline numbers, what you're playing, recent additions, and gaps
-  worth filling on the Overview; breakdowns by play status, platform, genre, and hardware on
-  Insights; plus release calendars, duplicate detection, missing addons, orphaned accessories,
+  worth filling on the Overview; breakdowns by play status, platform, genre, and hardware, and
+  what your games and hardware are worth (per platform too), on Insights; plus release
+  calendars, duplicate detection, missing addons, orphaned accessories,
   and side-by-side game comparison.
 - **Share links** — unlisted, read-only links to your Games, Game Shelf, or Hardware
   collection.

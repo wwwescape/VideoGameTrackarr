@@ -1,8 +1,8 @@
 from datetime import UTC, date, datetime, timedelta
 
-from app.models.catalog import Game, GameCategory, GameGenre, Genre
+from app.models.catalog import Game, GameCategory, GameGenre, Genre, Platform
 from app.models.hardware import HardwareReferenceEntry, UserAccessory, UserDevice
-from app.models.library import GameProgress, LibraryItem, LibraryStatus, PlayStatus
+from app.models.library import GameProgress, LibraryItem, LibraryStatus, PlayStatus, Whereabouts
 
 
 def _link_device_to_reference(db_session, device, release_date: date | str) -> None:
@@ -47,6 +47,8 @@ def test_stats_on_empty_library(auth_client):
     assert body["totalWishlisted"] == 0
     assert body["totalPlaytimeMinutes"] == 0
     assert body["averageRating"] is None
+    assert body["collectionValue"] == 0
+    assert body["valueByPlatform"] == []
     assert body["recentlyAdded"] == []
     assert body["recentlyPlayed"] == []
 
@@ -80,6 +82,45 @@ def test_stats_counts_and_breakdowns(auth_client, db_session, seed_game, seed_pl
     # top-level game gets counted now, not just ones with an existing GameProgress row.
     assert body["playStatusBreakdown"] == {"playing": 1, "none": 1}
     assert {p["name"]: p["count"] for p in body["platformBreakdown"]} == {seed_platform.name: 1}
+
+
+def test_stats_collection_value_and_value_by_platform(auth_client, db_session, seed_game, seed_platform):
+    other_platform = Platform(name="Other Platform", slug="other-platform")
+    db_session.add(other_platform)
+    db_session.commit()
+    db_session.add_all(
+        [
+            LibraryItem(game_id=seed_game.id, platform_id=seed_platform.id, status=LibraryStatus.OWNED, price=20),
+            LibraryItem(game_id=seed_game.id, platform_id=seed_platform.id, status=LibraryStatus.OWNED, price=15.5),
+            LibraryItem(game_id=seed_game.id, platform_id=other_platform.id, status=LibraryStatus.OWNED, price=40),
+            # Loaned still counts; sold, unpriced and wishlisted copies add nothing.
+            LibraryItem(
+                game_id=seed_game.id,
+                platform_id=other_platform.id,
+                status=LibraryStatus.OWNED,
+                price=10,
+                whereabouts=Whereabouts.LOANED,
+            ),
+            LibraryItem(
+                game_id=seed_game.id,
+                platform_id=other_platform.id,
+                status=LibraryStatus.OWNED,
+                price=99,
+                whereabouts=Whereabouts.SOLD,
+            ),
+            LibraryItem(game_id=seed_game.id, platform_id=seed_platform.id, status=LibraryStatus.OWNED),
+            LibraryItem(game_id=seed_game.id, platform_id=seed_platform.id, status=LibraryStatus.WISHLIST, price=60),
+        ]
+    )
+    db_session.commit()
+
+    body = auth_client.get("/api/dashboard/stats").json()
+
+    assert body["collectionValue"] == 85.5
+    assert body["valueByPlatform"] == [
+        {"name": "Other Platform", "value": 50},
+        {"name": seed_platform.name, "value": 35.5},
+    ]
 
 
 def test_stats_recently_added_and_recently_played(auth_client, db_session, seed_game, seed_platform):

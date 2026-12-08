@@ -558,6 +558,11 @@ export interface NamedCount {
   count: number;
 }
 
+export interface NamedValue {
+  name: string;
+  value: number;
+}
+
 export interface DashboardStats {
   totalOwned: number;
   totalWishlisted: number;
@@ -567,6 +572,10 @@ export interface DashboardStats {
   playStatusBreakdown: Partial<Record<PlayStatus, number>>;
   platformBreakdown: NamedCount[];
   genreBreakdown: NamedCount[];
+  // The Purchase Prices of game copies still in the collection, in total and per platform
+  // (highest first, every platform with one).
+  collectionValue: number;
+  valueByPlatform: NamedValue[];
   recentlyAdded: GameSummary[];
   recentlyPlayed: GameSummary[];
 }

@@ -40,6 +40,12 @@ class NamedCount:
 
 
 @dataclass
+class NamedValue:
+    name: str
+    value: float
+
+
+@dataclass
 class DashboardStatsData:
     total_owned: int
     total_wishlisted: int
@@ -49,6 +55,12 @@ class DashboardStatsData:
     play_status_breakdown: dict[str, int]
     platform_breakdown: list[NamedCount]
     genre_breakdown: list[NamedCount]
+    # The Purchase Prices of game copies still in the collection (owned, in it or on loan),
+    # the same rule as hardware's collection value; copies without a price add nothing.
+    collection_value: float
+    # Every platform with a priced copy, highest first: not cut to BREAKDOWN_LIMIT, so the
+    # page's "Other" row adds up the rest.
+    value_by_platform: list[NamedValue]
     recently_added: list[GameWithStatus]
     recently_played: list[GameWithStatus]
 
@@ -92,6 +104,22 @@ def get_stats(db: Session) -> DashboardStatsData:
             .group_by(Platform.name)
             .order_by(func.count(func.distinct(LibraryItem.game_id)).desc())
             .limit(BREAKDOWN_LIMIT)
+        )
+    ]
+
+    collection_value = db.scalar(
+        select(func.coalesce(func.sum(LibraryItem.price), 0)).where(in_collection(LibraryItem))
+    )
+    platform_value = func.sum(LibraryItem.price)
+    value_by_platform = [
+        NamedValue(name=name, value=float(value))
+        for name, value in db.execute(
+            select(Platform.name, platform_value)
+            .join(LibraryItem, LibraryItem.platform_id == Platform.id)
+            .where(in_collection(LibraryItem), LibraryItem.price.is_not(None))
+            .group_by(Platform.name)
+            .having(platform_value > 0)
+            .order_by(platform_value.desc(), Platform.name)
         )
     ]
 
@@ -150,6 +178,8 @@ def get_stats(db: Session) -> DashboardStatsData:
         play_status_breakdown=play_status_breakdown,
         platform_breakdown=platform_breakdown,
         genre_breakdown=genre_breakdown,
+        collection_value=float(collection_value or 0),
+        value_by_platform=value_by_platform,
         recently_added=recently_added,
         recently_played=recently_played,
     )
