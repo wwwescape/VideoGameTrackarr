@@ -280,28 +280,35 @@
       },
       "soldPriceLabel": "Vendido por"
     },
-    "caseSpine": {
-      "label": "Lombada da caixa (Estante)",
-      "saveFirst": "Guarde primeiro a cópia e depois adicione uma digitalização da capa para mostrar a sua lombada real na Estante.",
-      "helperText": "Uma digitalização completa da capa (verso, lombada e frente) ou uma imagem só da lombada. Pelo menos {{min}} píxeis de altura.",
-      "add": "Adicionar digitalização",
+    "copyCover": {
+      "label": "Capa",
+      "saveFirst": "Guarde primeiro a cópia e depois adicione a sua capa.",
+      "helperText": "O ideal é a capa completa: verso, lombada e frente estendidos, como numa digitalização do encarte da caixa. Só a frente também serve. Pelo menos {{min}} píxeis de altura.",
+      "add": "Adicionar capa",
       "replace": "Substituir",
-      "adjust": "Ajustar lombada",
-      "working": "A guardar a digitalização",
-      "previewAlt": "A lombada da caixa da cópia",
+      "working": "A guardar a capa",
+      "alt": "A capa da cópia",
       "errors": {
         "unsupported": "Use uma imagem JPG, PNG ou WebP.",
         "tooLarge": "A imagem tem mais de {{max}} MB.",
         "tooSmall": "A imagem tem de ter pelo menos {{min}} píxeis de altura (esta tem {{height}}).",
-        "shape": "Use uma digitalização completa da capa (verso, lombada e frente) ou uma imagem só da lombada. Uma frente sozinha não tem lombada.",
-        "failed": "Não foi possível guardar a digitalização."
-      },
+        "shape": "Use a capa completa (verso, lombada e frente estendidos) ou a frente. Uma imagem só da lombada não chega.",
+        "failed": "Não foi possível guardar a capa."
+      }
+    },
+    "caseSpine": {
+      "label": "Lombada da caixa (Estante)",
+      "helperText": "Recortada da capa completa. Ajuste-a se as margens não estiverem certas.",
+      "adjust": "Ajustar lombada",
+      "previewAlt": "A lombada da caixa da cópia",
+      "frontOnly": "Esta capa é só a frente. Adicione a capa completa (verso, lombada e frente) para mostrar a lombada real desta cópia na Estante.",
+      "noCase": "A plataforma desta cópia não tem caixa na Estante, por isso não há lombada para mostrar.",
       "picker": {
         "title": "Ajustar a lombada",
         "description": "Arraste as duas margens para os lados da lombada, ou selecione uma e use as setas (Shift para passos maiores). A pré-visualização mostra a lombada como ficará na estante.",
         "leftEdge": "Margem esquerda da lombada",
         "rightEdge": "Margem direita da lombada",
-        "scanAlt": "A digitalização da capa",
+        "scanAlt": "A capa completa",
         "preview": "Na estante",
         "zoomIn": "Aproximar",
         "zoomOut": "Afastar",

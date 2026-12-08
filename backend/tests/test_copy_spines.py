@@ -1,5 +1,6 @@
-"""Game Shelf lab: a physical copy's case insert scan and the spine cut from it,
-/api/library/{id}/spine-scan, on the shelf, through deletes and in backups."""
+"""A physical copy's cover and the Game Shelf spine cut from it: /api/library/{id}/cover
+(any physical copy) and /cover/spine (Game Shelf lab), on the shelf, through deletes and in
+backups."""
 
 import io
 import json
@@ -53,7 +54,7 @@ WRAP = (2000, 1187)
 
 
 def _upload(client, item_id: int, content: bytes, name="scan.jpg"):
-    return client.post(f"/api/library/{item_id}/spine-scan", files={"file": (name, io.BytesIO(content), "image/jpeg")})
+    return client.post(f"/api/library/{item_id}/cover", files={"file": (name, io.BytesIO(content), "image/jpeg")})
 
 
 def _path(url: str):
@@ -99,26 +100,27 @@ def test_a_large_scan_is_shrunk_to_3000_pixels_tall(auth_client, db_session, ps5
         assert scan.height == 3000
 
 
-def test_a_spine_on_its_own_is_used_whole(auth_client, db_session, ps5):
+def test_a_front_cover_is_kept_without_a_spine(auth_client, db_session, ps5):
     item = _copy(db_session, _game(db_session), ps5)
 
-    body = _upload(auth_client, item.id, _image((100, 1400), "PNG"), "spine.png").json()
+    body = _upload(auth_client, item.id, _image((750, 1000), "PNG"), "front.png").json()
 
-    assert body["spineScanUrl"] is None
+    assert body["spineImageUrl"] is None
     assert (body["spineLeft"], body["spineRight"]) == (None, None)
-    with Image.open(_path(body["spineImageUrl"])) as spine:
-        assert spine.size == (71, 1000)
+    with Image.open(_path(body["spineScanUrl"])) as cover:
+        assert cover.size == (750, 1000)
+    assert len(_files()) == 1
 
 
 @pytest.mark.parametrize(
     ("size", "message"),
     [
-        ((750, 1000), "wrap-around scan"),  # a front cover alone
-        ((1200, 1200), "wrap-around scan"),
-        ((3000, 1000), "wrap-around scan"),  # too wide for an insert
+        ((100, 1400), "full cover"),  # a spine on its own
+        ((1300, 1050), "full cover"),  # between a front and a full cover
+        ((3000, 1000), "full cover"),  # too wide for an insert
         ((1600, 900), "at least 1000 pixels tall"),
     ],
-    ids=["front-cover", "square", "too-wide", "too-small"],
+    ids=["spine-only", "in-between", "too-wide", "too-small"],
 )
 def test_unusable_shapes_are_refused(auth_client, db_session, ps5, size, message):
     item = _copy(db_session, _game(db_session), ps5)
@@ -137,7 +139,7 @@ def test_not_an_image_is_refused(auth_client, db_session, ps5):
     assert "Not a supported image" in response.json()["detail"]
 
 
-def test_only_physical_copies_on_a_shelf_platform(auth_client, db_session, ps5):
+def test_only_physical_copies_and_a_spine_only_on_a_shelf_platform(auth_client, db_session, ps5):
     game = _game(db_session)
     digital = _copy(db_session, game, ps5, MediaFormat.DIGITAL)
     nes = Platform(name="Nintendo Entertainment System", slug="nes", igdb_id=18)
@@ -146,24 +148,31 @@ def test_only_physical_copies_on_a_shelf_platform(auth_client, db_session, ps5):
     cartridge = _copy(db_session, game, nes)
 
     assert "Only physical copies" in _upload(auth_client, digital.id, _image(WRAP)).json()["detail"]
-    assert "no case on the Game Shelf" in _upload(auth_client, cartridge.id, _image(WRAP)).json()["detail"]
+    # No case on the shelf: the cover is kept, with no spine.
+    body = _upload(auth_client, cartridge.id, _image(WRAP)).json()
+    assert body["spineScanUrl"] and body["spineImageUrl"] is None
     assert _upload(auth_client, 999, _image(WRAP)).status_code == 404
 
 
-def test_the_routes_are_gone_while_the_lab_is_off(auth_client, db_session, ps5):
+def test_the_cover_works_while_the_lab_is_off_and_the_spine_picker_doesnt(auth_client, db_session, ps5):
     item = _copy(db_session, _game(db_session), ps5)
     db_session.get(LabFeature, LAB_GAME_SHELF).enabled = False
     db_session.commit()
 
-    assert _upload(auth_client, item.id, _image(WRAP)).status_code == 404
-    assert auth_client.delete(f"/api/library/{item.id}/spine-scan").status_code == 404
+    body = _upload(auth_client, item.id, _image(WRAP)).json()
+    # The spine is cut anyway, ready for when the lab is turned on.
+    assert body["spineScanUrl"] and body["spineImageUrl"]
+    edges = {"left": 0.47, "right": 0.53}
+    assert auth_client.put(f"/api/library/{item.id}/cover/spine", json=edges).status_code == 404
+    assert auth_client.delete(f"/api/library/{item.id}/cover").status_code == 200
+    assert _files() == []
 
 
 def test_moving_the_edges_recuts_the_spine(auth_client, db_session, ps5):
     item = _copy(db_session, _game(db_session), ps5)
     first = _upload(auth_client, item.id, _image(WRAP)).json()
 
-    response = auth_client.put(f"/api/library/{item.id}/spine-scan/edges", json={"left": 0.4745, "right": 0.526})
+    response = auth_client.put(f"/api/library/{item.id}/cover/spine", json={"left": 0.4745, "right": 0.526})
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -188,16 +197,20 @@ def test_moving_the_edges_recuts_the_spine(auth_client, db_session, ps5):
 def test_edges_that_dont_fit_are_refused(auth_client, db_session, ps5, edges):
     item = _copy(db_session, _game(db_session), ps5)
     _upload(auth_client, item.id, _image(WRAP))
-    response = auth_client.put(f"/api/library/{item.id}/spine-scan/edges", json=edges)
+    response = auth_client.put(f"/api/library/{item.id}/cover/spine", json=edges)
     assert response.status_code == 400
 
 
-def test_a_spine_only_upload_has_no_edges_to_move(auth_client, db_session, ps5):
+def test_a_front_cover_has_no_spine_to_pick(auth_client, db_session, ps5):
     item = _copy(db_session, _game(db_session), ps5)
-    _upload(auth_client, item.id, _image((100, 1400)))
-    response = auth_client.put(f"/api/library/{item.id}/spine-scan/edges", json={"left": 0.4, "right": 0.5})
+    edges = {"left": 0.4, "right": 0.5}
+    response = auth_client.put(f"/api/library/{item.id}/cover/spine", json=edges)
+    assert "no cover" in response.json()["detail"]
+
+    _upload(auth_client, item.id, _image((750, 1000)))
+    response = auth_client.put(f"/api/library/{item.id}/cover/spine", json=edges)
     assert response.status_code == 400
-    assert "no wrap-around scan" in response.json()["detail"]
+    assert "front only" in response.json()["detail"]
 
 
 def test_a_new_upload_replaces_the_old_files_and_remove_clears_them(auth_client, db_session, ps5):
@@ -209,7 +222,7 @@ def test_a_new_upload_replaces_the_old_files_and_remove_clears_them(auth_client,
         url.rsplit("/", 1)[1] for url in (second["spineScanUrl"], second["spineImageUrl"])
     )
 
-    body = auth_client.delete(f"/api/library/{item.id}/spine-scan").json()
+    body = auth_client.delete(f"/api/library/{item.id}/cover").json()
     assert (body["spineScanUrl"], body["spineImageUrl"], body["spineLeft"]) == (None, None, None)
     assert _files() == []
 
@@ -281,4 +294,16 @@ def test_older_backups_restore_without_spines(db_session, ps5):
     from app.schemas.backup import BackupLibraryItem
 
     row = BackupLibraryItem(id=1, game_id=1, status="owned", format="physical")
+    assert backup_service._restored_spine(row) == {}
+
+
+def test_a_front_cover_restores_without_a_spine(db_session, ps5):
+    from app.schemas.backup import BackupLibraryItem
+
+    cover = f"{upload_service.CASE_SCANS_URL_PREFIX}front.jpg"
+    row = BackupLibraryItem(id=1, game_id=1, status="owned", format="physical", spine_scan_url=cover)
+    assert backup_service._restored_spine(row) == {"spine_scan_url": cover}
+    # A spine with no cover (made before covers could be front-only) is dropped.
+    spine = f"{upload_service.CASE_SPINES_URL_PREFIX}spine.jpg"
+    row = BackupLibraryItem(id=1, game_id=1, status="owned", format="physical", spine_image_url=spine)
     assert backup_service._restored_spine(row) == {}

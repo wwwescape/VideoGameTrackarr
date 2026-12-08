@@ -231,9 +231,9 @@ class LibraryItem(WhereaboutsMixin, TimestampMixin, Base):
         String(64), comment="The copy's product or serial code, e.g. BLES-01234"
     )
     location: Mapped[str | None] = mapped_column(String(255), comment="Where the copy is kept, e.g. Shelf B")
-    # Game Shelf lab: the copy's case insert and the spine cut from it (see
-    # app/services/copy_spine_service.py). The scan is NULL for a spine-only upload; the edges
-    # are fractions of the scan's width.
+    # The copy's cover (spine_scan_url: a full cover or the front alone) and the Game Shelf
+    # spine cut from a full one (see app/services/copy_spine_service.py). The edges are
+    # fractions of the cover's width.
     spine_scan_url: Mapped[str | None] = mapped_column(String(255))
     spine_image_url: Mapped[str | None] = mapped_column(String(255))
     spine_left: Mapped[float | None] = mapped_column()

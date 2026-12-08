@@ -48,22 +48,22 @@ export async function deleteLibraryItem(itemId: number): Promise<void> {
   await apiClient.delete(`/api/library/${itemId}`);
 }
 
-// Game Shelf lab: a physical copy's case insert scan (or a picture of its spine alone).
-export async function uploadSpineScan(itemId: number, file: File): Promise<LibraryItem> {
+// A physical copy's cover: the full cover (back, spine and front), or the front alone.
+export async function uploadCopyCover(itemId: number, file: File): Promise<LibraryItem> {
   const form = new FormData();
   form.append("file", file);
-  const response = await apiClient.post<LibraryItem>(`/api/library/${itemId}/spine-scan`, form);
+  const response = await apiClient.post<LibraryItem>(`/api/library/${itemId}/cover`, form);
   return response.data;
 }
 
-// Re-cuts the spine between these edges (fractions of the scan's width).
-export async function setSpineEdges(itemId: number, left: number, right: number): Promise<LibraryItem> {
-  const response = await apiClient.put<LibraryItem>(`/api/library/${itemId}/spine-scan/edges`, { left, right });
+// Game Shelf lab: re-cuts the spine between these edges (fractions of the full cover's width).
+export async function setCoverSpine(itemId: number, left: number, right: number): Promise<LibraryItem> {
+  const response = await apiClient.put<LibraryItem>(`/api/library/${itemId}/cover/spine`, { left, right });
   return response.data;
 }
 
-export async function removeSpineScan(itemId: number): Promise<LibraryItem> {
-  const response = await apiClient.delete<LibraryItem>(`/api/library/${itemId}/spine-scan`);
+export async function removeCopyCover(itemId: number): Promise<LibraryItem> {
+  const response = await apiClient.delete<LibraryItem>(`/api/library/${itemId}/cover`);
   return response.data;
 }
 

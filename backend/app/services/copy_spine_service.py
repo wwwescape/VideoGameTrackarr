@@ -1,16 +1,21 @@
-"""Game Shelf lab: a physical copy's real spine, cut from a scan of its case insert.
+"""A physical copy's cover (the scan of its case insert), and the Game Shelf spine cut from it.
 
-Two kinds of upload are accepted, told apart by shape:
+The cover is stored in the copy's spine_scan_url (the column keeps its first name). Two shapes
+are accepted, told apart by width / height:
 
-- a wrap-around scan (back + spine + front laid flat, landscape): kept, shrunk to at most
-  SCAN_MAX_HEIGHT, and the spine is cut from it between two edges. The first edges are a
-  centred strip as wide as the platform's case spine (Game_Cases.csv) at the scan's scale;
-  the copy dialog's picker moves them.
-- a spine on its own (tall and narrow): used whole as the spine; there's no scan to keep.
+- a full cover (back + spine + front laid flat, landscape): the one the app promotes. Besides
+  the cover, the spine is cut from it between two edges when the copy's platform has a case on
+  the Game Shelf. The first edges are a centred strip as wide as the platform's case spine
+  (Game_Cases.csv) at the scan's scale; the copy dialog's picker (Game Shelf lab) moves them.
+- the front cover alone (portrait): kept as the cover, with no spine.
 
-Both are re-encoded as JPEG, which drops every bit of metadata. The shelf only ever loads the
-cut spine (at most SPINE_HEIGHT tall), never the scan. Files are named by a fresh UUID, so a
-re-cut spine never collides with a cached old one; the old file goes once the change commits.
+A spine on its own isn't accepted: a full cover gives the spine and, later, the case's other
+faces. The cover is any physical copy's (no lab); picking the spine is the Game Shelf lab's.
+
+Both are shrunk to at most SCAN_MAX_HEIGHT and re-encoded as JPEG, which drops every bit of
+metadata. The shelf only ever loads the cut spine (at most SPINE_HEIGHT tall), never the
+cover. Files are named by a fresh UUID, so a re-cut spine never collides with a cached old
+one; the old file goes once the change commits.
 """
 
 import uuid
@@ -45,9 +50,10 @@ JPEG_QUALITY = 90
 # (~1.85), with room for scans that keep a margin.
 WRAP_MIN_RATIO = 1.3
 WRAP_MAX_RATIO = 2.1
-# A spine on its own is at least this many times taller than wide (a 12 mm spine on a 171 mm
-# case is ~14 : 1; a DVD case's 14 mm on 190 mm ~13.5 : 1).
-SPINE_ONLY_MIN_RATIO = 6
+# Width / height of a front cover alone: from a Switch case's (~0.62) to a square CD jewel
+# case's, with room for scans that keep a margin.
+FRONT_MIN_RATIO = 0.5
+FRONT_MAX_RATIO = 1.1
 # Picked edges: the spine must keep at least this share of the scan's width, and at most this.
 MIN_EDGE_GAP = 0.01
 MAX_EDGE_GAP = 0.3
@@ -64,7 +70,7 @@ def _require_copy(db: Session, item_id: int) -> LibraryItem:
     if item is None:
         raise NotFoundError(f"Library item {item_id} not found")
     if item.format is not MediaFormat.PHYSICAL:
-        raise SpineScanError("Only physical copies have a case spine")
+        raise SpineScanError("Only physical copies have a cover")
     return item
 
 
@@ -161,12 +167,15 @@ def _clear(item: LibraryItem) -> list[str]:
     return old
 
 
+def is_full_cover(width: int, height: int) -> bool:
+    return WRAP_MIN_RATIO <= width / height <= WRAP_MAX_RATIO
+
+
 def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
     item = _require_copy(db, item_id)
     cases = game_case_service.shown_cases_by_platform(db, [item.platform_id]) if item.platform_id else {}
+    # No case on the shelf (a cartridge-only platform, say): the cover is kept with no spine.
     case = cases.get(item.platform_id) if item.platform_id else None
-    if case is None:
-        raise SpineScanError("This copy's platform has no case on the Game Shelf")
     if len(raw) > MAX_UPLOAD_BYTES:
         raise SpineScanError("The image is larger than 50 MB")
 
@@ -176,24 +185,22 @@ def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
         if height < MIN_HEIGHT:
             raise SpineScanError(f"The image must be at least {MIN_HEIGHT} pixels tall (this one is {height})")
         ratio = width / height
+        full = is_full_cover(width, height)
+        if not full and not FRONT_MIN_RATIO <= ratio <= FRONT_MAX_RATIO:
+            raise SpineScanError("Use the full cover (back, spine and front laid flat) or the front cover")
         new_urls: list[str] = []
+        spine_url: str | None = None
+        left: float | None = None
+        right: float | None = None
         try:
-            if height >= SPINE_ONLY_MIN_RATIO * width:
-                spine_url = _save_spine(_shrink_to_height(image, SPINE_HEIGHT))
-                new_urls.append(spine_url)
-                scan_url, left, right = None, None, None
-            elif WRAP_MIN_RATIO <= ratio <= WRAP_MAX_RATIO:
-                scan = _shrink_to_height(image, SCAN_MAX_HEIGHT)
-                del image
-                scan_url = _save_scan(scan)
-                new_urls.append(scan_url)
+            scan = _shrink_to_height(image, SCAN_MAX_HEIGHT)
+            del image
+            scan_url = _save_scan(scan)
+            new_urls.append(scan_url)
+            if full and case is not None:
                 left, right = suggested_edges(scan.width, scan.height, case.height_mm, case.spine_mm)
                 spine_url = _save_spine(_cut_spine(scan, left, right))
                 new_urls.append(spine_url)
-            else:
-                raise SpineScanError(
-                    "Use a wrap-around scan of the case insert (back, spine and front) or a picture of the spine alone"
-                )
         except BaseException:
             for url in new_urls:
                 upload_service.delete_if_local_upload(url)
@@ -214,12 +221,14 @@ def set_edges(db: Session, item_id: int, left: float, right: float) -> LibraryIt
     item = _require_copy(db, item_id)
     path = _local_path(item.spine_scan_url, *_folders()[0])
     if path is None:
-        raise SpineScanError("This copy has no wrap-around scan to pick a spine from")
+        raise SpineScanError("This copy has no cover to pick a spine from")
     if not (0 <= left < right <= 1) or not (MIN_EDGE_GAP <= right - left <= MAX_EDGE_GAP):
         raise SpineScanError("Those spine edges don't fit the scan")
     if not path.is_file():
         raise SpineScanError("The scan's file is missing; upload it again")
     with _IMAGE_DECODE_LOCK, Image.open(path) as scan:
+        if not is_full_cover(*scan.size):
+            raise SpineScanError("This cover is the front only; upload the full cover to pick a spine")
         scan.load()
         spine_url = _save_spine(_cut_spine(scan.convert("RGB"), left, right))
     old_spine = item.spine_image_url
@@ -248,7 +257,7 @@ def delete_for_copy(db: Session, item: LibraryItem) -> None:
 
 
 def clear_if_not_physical(db: Session, item: LibraryItem) -> None:
-    """A copy changed to digital (or anything not physical) has no case: its scan goes."""
+    """A copy changed to digital (or anything not physical) has no case: its cover goes."""
     if item.format is not MediaFormat.PHYSICAL and _file_urls(item):
         delete_after_commit(db, _clear(item))
 

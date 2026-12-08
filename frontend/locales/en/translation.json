@@ -280,28 +280,35 @@
       },
       "soldPriceLabel": "Sold for"
     },
-    "caseSpine": {
-      "label": "Case spine (Game Shelf)",
-      "saveFirst": "Save the copy first, then add a scan of its case insert to show its real spine on the Game Shelf.",
-      "helperText": "A wrap-around scan of the case insert (back, spine and front), or a picture of the spine alone. At least {{min}} pixels tall.",
-      "add": "Add case scan",
+    "copyCover": {
+      "label": "Cover",
+      "saveFirst": "Save the copy first, then add its cover.",
+      "helperText": "Best is the full cover: back, spine and front laid flat, as in a scan of the case insert. The front alone works too. At least {{min}} pixels tall.",
+      "add": "Add cover",
       "replace": "Replace",
-      "adjust": "Adjust spine",
-      "working": "Saving the case scan",
-      "previewAlt": "The copy's case spine",
+      "working": "Saving the cover",
+      "alt": "The copy's cover",
       "errors": {
         "unsupported": "Use a JPG, PNG or WebP image.",
         "tooLarge": "The image is larger than {{max}} MB.",
         "tooSmall": "The image must be at least {{min}} pixels tall (this one is {{height}}).",
-        "shape": "Use a wrap-around scan of the case insert (back, spine and front) or a picture of the spine alone. A front cover on its own has no spine.",
-        "failed": "The case scan couldn't be saved."
-      },
+        "shape": "Use the full cover (back, spine and front laid flat) or the front cover. A picture of the spine alone isn't enough.",
+        "failed": "The cover couldn't be saved."
+      }
+    },
+    "caseSpine": {
+      "label": "Case spine (Game Shelf)",
+      "helperText": "Cut from the full cover. Adjust it if the edges are off.",
+      "adjust": "Adjust spine",
+      "previewAlt": "The copy's case spine",
+      "frontOnly": "This cover is the front only. Add the full cover (back, spine and front) to show this copy's own spine on the Game Shelf.",
+      "noCase": "This copy's platform has no case on the Game Shelf, so there's no spine to show.",
       "picker": {
         "title": "Adjust the spine",
         "description": "Drag the two edges onto the sides of the spine, or select one and use the arrow keys (Shift for bigger steps). The preview shows the spine as the shelf will.",
         "leftEdge": "Left edge of the spine",
         "rightEdge": "Right edge of the spine",
-        "scanAlt": "The case insert scan",
+        "scanAlt": "The full cover",
         "preview": "On the shelf",
         "zoomIn": "Zoom in",
         "zoomOut": "Zoom out",

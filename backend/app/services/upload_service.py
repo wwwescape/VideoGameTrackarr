@@ -13,7 +13,7 @@ ACCESSORY_IMAGES_URL_PREFIX = "/uploads/accessory-images/"
 # A custom game's screenshots and artwork.
 GAME_MEDIA_DIR = UPLOADS_DIR / "game-media"
 GAME_MEDIA_URL_PREFIX = "/uploads/game-media/"
-# Game Shelf lab: a physical copy's case insert scan and the spine cut from it (see
+# A physical copy's cover and the Game Shelf spine cut from it (see
 # app/services/copy_spine_service.py).
 CASE_SCANS_DIR = UPLOADS_DIR / "case-scans"
 CASE_SCANS_URL_PREFIX = "/uploads/case-scans/"

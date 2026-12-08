@@ -30,8 +30,10 @@
 
 - **Library tracking** — owned games and a wishlist, per platform, region, and format
   (physical, digital, ISO, ROM, or Abandonware), with edition, storefront, case (standard, Steelbook, or both), condition, notes,
-  and purchase or target price. Mark a copy, console or accessory as loaned, sold, traded, or
-  lost: gone copies stay as history, and loaned cases show faded on the Game Shelf.
+  and purchase or target price. Give a physical copy its own cover: ideally the full cover (back,
+  spine and front laid flat), or just the front, at least 1,000 pixels tall. Mark a copy,
+  console or accessory as loaned, sold, traded, or lost: gone copies stay as history, and
+  loaned cases show faded on the Game Shelf.
 - **IGDB-powered catalog** — search IGDB, preview a game before adding it, or bulk-add several
   at once. Genres, companies, platforms, media, release dates, store links, collections, series,
   and addons (DLC, expansions, and packs) all come along.
@@ -57,10 +59,9 @@
   drawn at their real relative sizes in each platform's spine colours and logo, with
   the usual search, filters, and sort, plus a scale slider. Cases come from a curated list of
   standard retail cases (cartridge-only systems have none); turn a platform's cases on or
-  off in **Settings → Game Cases**, where each preview opens large. Give a copy its real spine
-  from its **Your Library** dialog: upload a wrap-around scan of the case insert (back, spine
-  and front) and fine-tune where the spine is, or a picture of the spine alone, at least
-  1,000 pixels tall.
+  off in **Settings → Game Cases**, where each preview opens large. A copy with a full cover
+  shows its real spine, cut from the cover; fine-tune where the spine is from the copy's
+  **Your Library** dialog.
 - **Screensaver** (Labs) — a floating button that shows your game covers full screen, one
   after another, with the VideoGameTrackarr badge in the corner; swipe to browse, tap a cover
   to open the game. Set the time per cover in **Settings → Screensaver**, and hide a game from

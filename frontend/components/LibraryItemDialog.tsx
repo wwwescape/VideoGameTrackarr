@@ -54,7 +54,7 @@ import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
 import { resolveStorefront } from "../utils/digitalStorefronts";
 import { GogInstallersList } from "./GogInstallersDialog";
-import CaseSpineField from "./CaseSpineField";
+import CopyCoverField from "./CopyCoverField";
 
 const GOG_STOREFRONT = "GOG";
 import { RATING_BOARD_LABELS } from "../utils/hardwareLabels";
@@ -216,10 +216,12 @@ interface LibraryItemDialogProps {
   gameCategory?: GameCategory | null;
   defaultValues?: Partial<LibraryItemFormValues>;
   existingRoms?: RomFileSummary[];
-  // Game Shelf lab: set to show a physical copy's Case spine row (owned copies only).
-  caseSpineGameId?: number;
-  // The saved copy the spine belongs to; null while adding one.
-  spineCopy?: LibraryItem | null;
+  // Set to show a physical copy's Cover row (owned copies only).
+  coverGameId?: number;
+  // The saved copy the cover belongs to; null while adding one.
+  coverCopy?: LibraryItem | null;
+  // Game Shelf lab on: a Case spine row under the Cover, cut from a full cover.
+  gameShelf?: boolean;
   // 0..1 while a ROM upload is in flight (shows a progress bar and locks the dialog), else null.
   uploadProgress?: number | null;
   // Which upload of how many is in flight, when several ROMs are being sent.
@@ -241,8 +243,9 @@ const LibraryItemDialog = ({
   gameCategory,
   defaultValues,
   existingRoms = [],
-  caseSpineGameId,
-  spineCopy = null,
+  coverGameId,
+  coverCopy = null,
+  gameShelf = false,
   uploadProgress = null,
   uploadStep = null,
   onClose,
@@ -684,11 +687,12 @@ const LibraryItemDialog = ({
             />
           </FormControl>
         ) : null}
-        {watchedFormat === "physical" && caseSpineGameId != null ? (
-          <CaseSpineField
-            gameId={caseSpineGameId}
-            // Only a copy saved as physical has somewhere to keep a scan.
-            copy={spineCopy?.format === "physical" ? spineCopy : null}
+        {watchedFormat === "physical" && coverGameId != null ? (
+          <CopyCoverField
+            gameId={coverGameId}
+            // Only a copy saved as physical has somewhere to keep a cover.
+            copy={coverCopy?.format === "physical" ? coverCopy : null}
+            gameShelf={gameShelf}
             disabled={isUploading}
           />
         ) : null}

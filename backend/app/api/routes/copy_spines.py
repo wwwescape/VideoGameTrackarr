@@ -1,4 +1,5 @@
-"""Game Shelf lab: a physical copy's case insert scan and the spine cut from it."""
+"""A physical copy's cover (any physical copy) and the Game Shelf spine cut from it (the
+Game Shelf lab's: moving the spine's edges)."""
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
@@ -11,8 +12,9 @@ from app.services import copy_spine_service
 from app.services.copy_spine_service import SpineScanError
 from app.services.labs import LAB_GAME_SHELF, require_lab
 
-router = APIRouter(
-    prefix="/api/library/{item_id}/spine-scan",
+router = APIRouter(prefix="/api/library/{item_id}/cover", tags=["library"], dependencies=[Depends(get_current_user)])
+spine_router = APIRouter(
+    prefix="/api/library/{item_id}/cover",
     tags=["library"],
     dependencies=[Depends(get_current_user), Depends(require_lab(LAB_GAME_SHELF))],
 )
@@ -34,7 +36,7 @@ def _read(file: UploadFile) -> bytes:
 
 # Sync routes run in the threadpool, so decoding a large scan doesn't block the event loop.
 @router.post("", response_model=LibraryItemResponse)
-def upload_spine_scan(item_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)) -> LibraryItemResponse:
+def upload_cover(item_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)) -> LibraryItemResponse:
     raw = _read(file)
     try:
         return _response(db, copy_spine_service.upload_scan(db, item_id, raw))
@@ -42,7 +44,7 @@ def upload_spine_scan(item_id: int, file: UploadFile = File(...), db: Session = 
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@router.put("/edges", response_model=LibraryItemResponse)
+@spine_router.put("/spine", response_model=LibraryItemResponse)
 def set_spine_edges(item_id: int, body: SpineEdgesRequest, db: Session = Depends(get_db)) -> LibraryItemResponse:
     try:
         return _response(db, copy_spine_service.set_edges(db, item_id, body.left, body.right))
@@ -51,5 +53,5 @@ def set_spine_edges(item_id: int, body: SpineEdgesRequest, db: Session = Depends
 
 
 @router.delete("", response_model=LibraryItemResponse)
-def remove_spine_scan(item_id: int, db: Session = Depends(get_db)) -> LibraryItemResponse:
+def remove_cover(item_id: int, db: Session = Depends(get_db)) -> LibraryItemResponse:
     return _response(db, copy_spine_service.remove_scan(db, item_id))

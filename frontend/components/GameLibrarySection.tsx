@@ -66,8 +66,8 @@ interface GameLibrarySectionProps {
   ownedVia?: GameRef[];
   // An add-on inside wishlisted packs: wishlisted through them.
   wishlistedVia?: GameRef[];
-  // Game Shelf lab: physical copies get a Case spine row in the copy dialog.
-  caseSpines?: boolean;
+  // Game Shelf lab on: a physical copy's Cover row in the copy dialog gets a Case spine row.
+  gameShelf?: boolean;
 }
 
 // "Owned via …" (tick) / "Wishlisted via …" (heart): the games or packs an add-on takes its
@@ -119,7 +119,7 @@ const GameLibrarySection = ({
   gameCategory,
   ownedVia = [],
   wishlistedVia = [],
-  caseSpines = false,
+  gameShelf = false,
 }: GameLibrarySectionProps) => {
   const { t } = useTranslation();
   const { data: integrations } = useIntegrationsStatus();
@@ -591,9 +591,10 @@ const GameLibrarySection = ({
               : undefined
           }
           existingRoms={dialogItem?.roms ?? []}
-          caseSpineGameId={caseSpines && dialogStatus === "owned" ? gameId : undefined}
-          // The saved copy as the library refetches it, so a new scan shows straight away.
-          spineCopy={dialogItem ? (libraryItems?.find((item) => item.id === dialogItem.id) ?? dialogItem) : null}
+          coverGameId={dialogStatus === "owned" ? gameId : undefined}
+          // The saved copy as the library refetches it, so a new cover shows straight away.
+          coverCopy={dialogItem ? (libraryItems?.find((item) => item.id === dialogItem.id) ?? dialogItem) : null}
+          gameShelf={gameShelf}
           gogInstallersGameId={
             integrations?.gogConnected && dialogItem && isGogCopy(dialogItem) ? gameId : undefined
           }

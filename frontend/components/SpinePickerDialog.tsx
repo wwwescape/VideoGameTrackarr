@@ -13,7 +13,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ZoomOutIcon from "@mui/icons-material/ZoomOut";
 import { resolveAssetUrl } from "../api/client";
-import { SPINE_MAX_GAP, SPINE_MIN_GAP } from "../utils/caseSpineScan";
+import { SPINE_MAX_GAP, SPINE_MIN_GAP } from "../utils/copyCover";
 
 // The scan is shown this tall (times the zoom), scrolling sideways; the preview this tall.
 const VIEW_HEIGHT = 380;

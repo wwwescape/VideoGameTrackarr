@@ -130,8 +130,8 @@ class LibraryItemResponse(WhereaboutsResponseFields):
     sale_shop_name: str | None
     sale_cut: int | None
     roms: list[RomFileSummary] = []
-    # Game Shelf lab: the case insert scan (NULL for a spine-only upload), the spine cut from
-    # it, and the picked edges as fractions of the scan's width.
+    # The copy's cover (spineScanUrl: a full cover or the front alone), the Game Shelf spine cut
+    # from a full one, and its edges as fractions of the cover's width.
     spine_scan_url: str | None = None
     spine_image_url: str | None = None
     spine_left: float | None = None

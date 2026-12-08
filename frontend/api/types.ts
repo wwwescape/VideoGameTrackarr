@@ -884,8 +884,8 @@ export interface LibraryItem extends WhereaboutsFields {
   saleCut: number | null;
   // Every ROM attached to this copy (e.g. several regions or revisions), oldest first.
   roms: RomFileSummary[];
-  // Game Shelf lab: the case insert scan (null for a spine-only upload), the spine cut from it,
-  // and the picked spine edges as fractions of the scan's width.
+  // The copy's cover (spineScanUrl: the full cover or the front alone), the Game Shelf spine
+  // cut from a full one, and the spine's edges as fractions of the cover's width.
   spineScanUrl?: string | null;
   spineImageUrl?: string | null;
   spineLeft?: number | null;

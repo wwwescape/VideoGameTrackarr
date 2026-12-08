@@ -280,28 +280,35 @@
       },
       "soldPriceLabel": "Vendido por"
     },
-    "caseSpine": {
-      "label": "Lomo de la caja (Estantería)",
-      "saveFirst": "Guarda primero la copia y después añade un escaneo de la carátula para mostrar su lomo real en la Estantería.",
-      "helperText": "Un escaneo completo de la carátula (trasera, lomo y portada) o una imagen solo del lomo. Al menos {{min}} píxeles de alto.",
-      "add": "Añadir escaneo",
+    "copyCover": {
+      "label": "Carátula",
+      "saveFirst": "Guarda primero la copia y después añade su carátula.",
+      "helperText": "Lo mejor es la carátula completa: trasera, lomo y portada extendidos, como en un escaneo del inserto de la caja. La portada sola también sirve. Al menos {{min}} píxeles de alto.",
+      "add": "Añadir carátula",
       "replace": "Reemplazar",
-      "adjust": "Ajustar lomo",
-      "working": "Guardando el escaneo",
-      "previewAlt": "El lomo de la caja de la copia",
+      "working": "Guardando la carátula",
+      "alt": "La carátula de la copia",
       "errors": {
         "unsupported": "Usa una imagen JPG, PNG o WebP.",
         "tooLarge": "La imagen ocupa más de {{max}} MB.",
         "tooSmall": "La imagen debe tener al menos {{min}} píxeles de alto (esta tiene {{height}}).",
-        "shape": "Usa un escaneo completo de la carátula (trasera, lomo y portada) o una imagen solo del lomo. Una portada sola no tiene lomo.",
-        "failed": "No se pudo guardar el escaneo."
-      },
+        "shape": "Usa la carátula completa (trasera, lomo y portada extendidos) o la portada. Una imagen solo del lomo no basta.",
+        "failed": "No se pudo guardar la carátula."
+      }
+    },
+    "caseSpine": {
+      "label": "Lomo de la caja (Estantería)",
+      "helperText": "Recortado de la carátula completa. Ajústalo si los bordes no encajan.",
+      "adjust": "Ajustar lomo",
+      "previewAlt": "El lomo de la caja de la copia",
+      "frontOnly": "Esta carátula es solo la portada. Añade la carátula completa (trasera, lomo y portada) para mostrar el lomo de esta copia en la Estantería.",
+      "noCase": "La plataforma de esta copia no tiene caja en la Estantería, así que no hay lomo que mostrar.",
       "picker": {
         "title": "Ajustar el lomo",
         "description": "Arrastra los dos bordes a los lados del lomo, o selecciona uno y usa las flechas (Mayús para pasos más grandes). La vista previa muestra el lomo como se verá en la estantería.",
         "leftEdge": "Borde izquierdo del lomo",
         "rightEdge": "Borde derecho del lomo",
-        "scanAlt": "El escaneo de la carátula",
+        "scanAlt": "La carátula completa",
         "preview": "En la estantería",
         "zoomIn": "Acercar",
         "zoomOut": "Alejar",

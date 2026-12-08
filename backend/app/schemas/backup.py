@@ -18,8 +18,8 @@ from app.schemas.base import CamelModel
 # Whereabouts of game copies, devices and accessories; 16 hardware links (accessory to device,
 # with the Bundled mark, and accessory to accessory), device and accessory tags and notes, a
 # device's and an accessory's rating board and reference catalog entry, and an accessory's
-# revision, edition and summary; 17 a physical copy's case insert scan and the spine cut from
-# it (Game Shelf lab).
+# revision, edition and summary; 17 a physical copy's cover and the Game Shelf spine cut from
+# it.
 # Older files still restore — the new parts default to empty.
 BACKUP_FORMAT_VERSION = 17
 

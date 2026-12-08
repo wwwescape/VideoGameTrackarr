@@ -705,16 +705,19 @@ def _restored_case_type(row: BackupLibraryItem) -> CaseType:
 
 
 def _restored_spine(row: BackupLibraryItem) -> dict[str, object]:
-    """Version 17+: a copy's spine scan, kept only when it's a physical copy and the spine is
-    one of this app's own files (a plain name in uploads/case-spines/; the scan likewise, and
-    edges only with a scan). Anything else (a hand-edited backup) restores without it."""
+    """Version 17+: a copy's cover and the spine cut from it, kept only on a physical copy
+    whose cover is one of this app's own files (a plain name in uploads/case-scans/) and whose
+    spine, if it has one, is too (uploads/case-spines/); edges only with a spine. Anything else
+    (a hand-edited backup) restores without them."""
     if row.format != MediaFormat.PHYSICAL.value:
         return {}
-    if not copy_spine_service.is_spine_upload(row.spine_image_url, scan=False):
+    if not copy_spine_service.is_spine_upload(row.spine_scan_url, scan=True):
         return {}
-    restored: dict[str, object] = {"spine_image_url": row.spine_image_url}
-    if copy_spine_service.is_spine_upload(row.spine_scan_url, scan=True):
-        restored["spine_scan_url"] = row.spine_scan_url
+    restored: dict[str, object] = {"spine_scan_url": row.spine_scan_url}
+    if row.spine_image_url:
+        if not copy_spine_service.is_spine_upload(row.spine_image_url, scan=False):
+            return {}
+        restored["spine_image_url"] = row.spine_image_url
         left, right = row.spine_left, row.spine_right
         if left is not None and right is not None and 0 <= left < right <= 1:
             restored["spine_left"], restored["spine_right"] = left, right
