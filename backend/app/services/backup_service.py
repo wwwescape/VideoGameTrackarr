@@ -133,6 +133,7 @@ from app.schemas.backup import (
     BackupUserHardware,
 )
 from app.services import (
+    copy_spine_service,
     document_files,
     gog_download_service,
     rom_service,
@@ -142,6 +143,10 @@ from app.services.document_files import GUIDE_STORE, HARDWARE_STORE
 from app.services.upload_service import (
     ACCESSORY_IMAGES_DIR,
     ACCESSORY_IMAGES_URL_PREFIX,
+    CASE_SCANS_DIR,
+    CASE_SCANS_URL_PREFIX,
+    CASE_SPINES_DIR,
+    CASE_SPINES_URL_PREFIX,
     COVERS_DIR,
     COVERS_URL_PREFIX,
     GAME_MEDIA_DIR,
@@ -239,6 +244,10 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 purchased_from=li.purchased_from,
                 product_code=li.product_code,
                 location=li.location,
+                spine_scan_url=li.spine_scan_url,
+                spine_image_url=li.spine_image_url,
+                spine_left=li.spine_left,
+                spine_right=li.spine_right,
             )
             for li in db.scalars(select(LibraryItem))
         ],
@@ -368,9 +377,7 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
             BackupAccessoryLink(accessory_id=link.accessory_id, linked_accessory_id=link.linked_accessory_id)
             for link in db.scalars(select(AccessoryAccessoryLink))
         ],
-        device_tags=[
-            BackupDeviceTag(device_id=dt.device_id, tag_id=dt.tag_id) for dt in db.scalars(select(DeviceTag))
-        ],
+        device_tags=[BackupDeviceTag(device_id=dt.device_id, tag_id=dt.tag_id) for dt in db.scalars(select(DeviceTag))],
         accessory_tags=[
             BackupAccessoryTag(accessory_id=at.accessory_id, tag_id=at.tag_id)
             for at in db.scalars(select(AccessoryTag))
@@ -647,6 +654,8 @@ _IMAGE_FOLDERS = (
     (COVERS_URL_PREFIX, "covers", COVERS_DIR),
     (ACCESSORY_IMAGES_URL_PREFIX, "accessory-images", ACCESSORY_IMAGES_DIR),
     (GAME_MEDIA_URL_PREFIX, "game-media", GAME_MEDIA_DIR),
+    (CASE_SCANS_URL_PREFIX, "case-scans", CASE_SCANS_DIR),
+    (CASE_SPINES_URL_PREFIX, "case-spines", CASE_SPINES_DIR),
 )
 
 
@@ -669,13 +678,14 @@ def _bios_file_paths(payload: BackupPayload) -> list[str]:
 
 def _uploaded_images(payload: BackupPayload) -> list[tuple[str, Path]]:
     """(zip member, file on disk) for every uploaded image the backup's rows point at: custom
-    game covers, screenshots and artwork, and accessory photos. IGDB images and hardware
+    game covers, screenshots and artwork, accessory photos and copies' spine scans. IGDB images and hardware
     reference photos are addresses elsewhere, not files here, so they're never in this list. A
     name that isn't a plain file name (a hand-edited backup) is skipped rather than followed."""
     urls = [
         *(g.cover_url for g in payload.games),
         *(url for g in payload.games for url in (*g.screenshot_urls, *g.artwork_urls)),
         *(a.image_url for a in payload.accessories),
+        *(url for li in payload.library_items for url in (li.spine_scan_url, li.spine_image_url)),
     ]
     images: dict[str, Path] = {}
     for url in urls:
@@ -692,6 +702,23 @@ def _restored_case_type(row: BackupLibraryItem) -> CaseType:
     if row.case_type:
         return CaseType(row.case_type)
     return CaseType.STEELBOOK if row.steelbook else CaseType.STANDARD
+
+
+def _restored_spine(row: BackupLibraryItem) -> dict[str, object]:
+    """Version 17+: a copy's spine scan, kept only when it's a physical copy and the spine is
+    one of this app's own files (a plain name in uploads/case-spines/; the scan likewise, and
+    edges only with a scan). Anything else (a hand-edited backup) restores without it."""
+    if row.format != MediaFormat.PHYSICAL.value:
+        return {}
+    if not copy_spine_service.is_spine_upload(row.spine_image_url, scan=False):
+        return {}
+    restored: dict[str, object] = {"spine_image_url": row.spine_image_url}
+    if copy_spine_service.is_spine_upload(row.spine_scan_url, scan=True):
+        restored["spine_scan_url"] = row.spine_scan_url
+        left, right = row.spine_left, row.spine_right
+        if left is not None and right is not None and 0 <= left < right <= 1:
+            restored["spine_left"], restored["spine_right"] = left, right
+    return restored
 
 
 def _restored_condition(value: str | None) -> CopyCondition | None:
@@ -1018,6 +1045,7 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 purchased_from=li.purchased_from,
                 product_code=li.product_code,
                 location=li.location,
+                **_restored_spine(li),
             )
         )
     # platform_id is required now — a backup taken before per-platform Progress has no way
@@ -1298,6 +1326,8 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
     # Guide files no restored row uses (replaced by the zip's, or their entry is gone).
     GUIDE_STORE.clear_folder(keep={name for g in restored_guides for name in document_files.filenames_of(g)})
     HARDWARE_STORE.clear_folder(keep={name for d in restored_documents for name in document_files.filenames_of(d)})
+    # Spine scans no restored copy uses.
+    copy_spine_service.prune_orphans(db)
 
     return BackupRestoreResult(
         restored_games=len(payload.games),

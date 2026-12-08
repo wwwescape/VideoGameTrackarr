@@ -72,16 +72,21 @@ export interface ShelfCaseEntry {
   gameId: number;
   name: string;
   platformId: number;
-  // Drawn as a Steelbook: the platform's case in a steel case. A standard copy and a Steelbook
-  // of the same game on the same platform are two cases, as is one copy that came with both.
+  // Drawn as a Steelbook: the platform's case in a steel case. Every physical copy is a case of
+  // its own, and a copy that came with a standard case and a Steelbook is two.
   steelbook: boolean;
-  // Every copy behind it is on loan: drawn dimmed.
+  // The copy is on loan: drawn dimmed.
   onLoan?: boolean;
+  // Game Shelf lab: the copy's real spine, cut from its case insert scan; drawn instead of the
+  // case's own logo and title bands. Never on a Steelbook.
+  spineImageUrl?: string | null;
 }
 
-// One case on the Game Shelf: a game on one platform you own a physical copy on.
+// One case on the Game Shelf: one physical copy you own (two for a copy with both cases).
 export interface ShelfCase extends ShelfCaseEntry {
   uuid: string;
+  // The copy behind the case (the owner's shelf only).
+  copyId: number;
   // Who has it, when known (the owner's shelf only; the share page never gets it).
   loanedTo?: string | null;
   slug: string | null;
@@ -879,6 +884,12 @@ export interface LibraryItem extends WhereaboutsFields {
   saleCut: number | null;
   // Every ROM attached to this copy (e.g. several regions or revisions), oldest first.
   roms: RomFileSummary[];
+  // Game Shelf lab: the case insert scan (null for a spine-only upload), the spine cut from it,
+  // and the picked spine edges as fractions of the scan's width.
+  spineScanUrl?: string | null;
+  spineImageUrl?: string | null;
+  spineLeft?: number | null;
+  spineRight?: number | null;
 }
 
 export type RomUnplayableReason = "unsupported_platform" | "unsupported_file_type" | "missing_bios";

@@ -18,9 +18,10 @@ from app.schemas.base import CamelModel
 # Whereabouts of game copies, devices and accessories; 16 hardware links (accessory to device,
 # with the Bundled mark, and accessory to accessory), device and accessory tags and notes, a
 # device's and an accessory's rating board and reference catalog entry, and an accessory's
-# revision, edition and summary.
+# revision, edition and summary; 17 a physical copy's case insert scan and the spine cut from
+# it (Game Shelf lab).
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 16
+BACKUP_FORMAT_VERSION = 17
 
 
 class _BackupRow(BaseModel):
@@ -124,6 +125,12 @@ class BackupLibraryItem(_BackupRow):
     whereabouts_to: str | None = None
     whereabouts_date: str | None = None
     sold_price: float | None = None
+    # Version 17+: the copy's case insert scan, its cut spine (uploads/case-scans/ and
+    # uploads/case-spines/, in a full backup's files/images/) and the picked edges.
+    spine_scan_url: str | None = None
+    spine_image_url: str | None = None
+    spine_left: float | None = None
+    spine_right: float | None = None
 
 
 class BackupGameProgress(_BackupRow):

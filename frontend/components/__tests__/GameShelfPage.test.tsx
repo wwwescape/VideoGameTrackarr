@@ -35,6 +35,7 @@ const shelfCase = (
   steelbook = false
 ): ShelfCase => ({
   gameId,
+  copyId: gameId * 100 + platformId,
   uuid: `uuid-${gameId}`,
   slug: name.toLowerCase().replace(/ /g, "-"),
   name,

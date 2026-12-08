@@ -1,6 +1,6 @@
-"""The Game Shelf: one case per (game x platform) you own a physical copy on, like a real
-shelf, and a second one when some of those copies are Steelbooks and some aren't, or when a
-copy came with both a standard case and a separate Steelbook. Only
+"""The Game Shelf: one case per physical copy you own, like a real shelf (two copies of a game
+on one platform are two cases), and two for a copy that came with both a standard case and a
+separate Steelbook. Only
 platforms with a shown standard case (game_cases, Settings > Game Cases) are on it: no digital
 copies, nothing wishlisted, no cartridge-only systems.
 
@@ -39,11 +39,15 @@ class ShelfCase:
     platform_id: int
     # Drawn as a Steelbook, at the platform's Steelbook size.
     steelbook: bool = False
-    # Every copy behind this case is on loan: drawn dimmed. Sold, traded and lost copies are
-    # never on the shelf.
+    # The copy is on loan: drawn dimmed. Sold, traded and lost copies are never on the shelf.
     on_loan: bool = False
-    # Who has it, when known (several names joined); the owner's shelf only, never shared.
+    # Who has it, when known; the owner's shelf only, never shared.
     loaned_to: str | None = None
+    # The copy behind the case.
+    copy_id: int = 0
+    # Game Shelf lab: the copy's real spine, cut from its case insert scan. Never on a
+    # Steelbook case (a Steelbook has no insert).
+    spine_image_url: str | None = None
 
 
 @dataclass
@@ -100,14 +104,6 @@ def _copy_matches(
     return not steelbook_only or copy.case_type.has_steelbook
 
 
-def _loan(copies: list[str | None]) -> dict[str, Any]:
-    """A case is on loan only when every copy behind it is: one home, one lent is a normal case."""
-    if not copies or any(name is None for name in copies):
-        return {"on_loan": False, "loaned_to": None}
-    names = list(dict.fromkeys(name for name in copies if name))
-    return {"on_loan": True, "loaned_to": ", ".join(names) or None}
-
-
 def build_shelf(db: Session, **filters: Any) -> Shelf:
     """`filters` are GameFilterParams' fields, as for GET /api/games."""
     if filters.get("sort") in _UNSUPPORTED_SORTS:
@@ -154,11 +150,9 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
     copies = game_repository.list_owned_copies(db, [game.id for game in games])
     cases_by_platform = game_case_service.shown_cases_by_platform(db, sorted({copy.platform_id for copy in copies}))
 
-    # Each game's shelved (platform, steelbook) pairs, in the order their copies were added: a
-    # standard case and a Steelbook on the same platform are two cases, as on a real shelf.
-    by_game: dict[int, list[tuple[int, bool]]] = {}
-    # Each case's copies: who has each one if it's on loan ("" when no name), else None.
-    loans: dict[tuple[int, int, bool], list[str | None]] = {}
+    # Each game's cases, in the order their copies were added: one per copy, and two for a
+    # copy that came with a standard case and a separate Steelbook (the standard one first).
+    by_game: dict[int, list[ShelfCase]] = {}
     for copy in copies:
         if copy.platform_id not in cases_by_platform:
             continue
@@ -175,33 +169,35 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
             whereabouts_exclude,
         ):
             continue
-        kinds = by_game.setdefault(copy.game_id, [])
-        # A copy that came with a standard case and a separate Steelbook is both cases, the
-        # standard one first; with the Steelbook filter on, only its Steelbook is shelved.
-        copy_kinds = []
+        # With the Steelbook filter on, only a copy's Steelbook is shelved.
+        kinds = []
         if copy.case_type.has_standard_case and not steelbook_only:
-            copy_kinds.append((copy.platform_id, False))
+            kinds.append(False)
         if copy.case_type.has_steelbook:
-            copy_kinds.append((copy.platform_id, True))
+            kinds.append(True)
         loaned = copy.whereabouts == Whereabouts.LOANED
-        for kind in copy_kinds:
-            if kind not in kinds:
-                kinds.append(kind)
-            loans.setdefault((copy.game_id, *kind), []).append((copy.whereabouts_to or "") if loaned else None)
+        for steelbook in kinds:
+            by_game.setdefault(copy.game_id, []).append(
+                ShelfCase(
+                    game_id=copy.game_id,
+                    uuid="",
+                    slug=None,
+                    name="",
+                    platform_id=copy.platform_id,
+                    steelbook=steelbook,
+                    on_loan=loaned,
+                    # Who has it, when known; the owner's shelf only, never shared.
+                    loaned_to=(copy.whereabouts_to or None) if loaned else None,
+                    copy_id=copy.id,
+                    spine_image_url=None if steelbook else copy.spine_image_url,
+                )
+            )
 
-    cases = [
-        ShelfCase(
-            game_id=game.id,
-            uuid=game.uuid,
-            slug=game.slug,
-            name=game.name,
-            platform_id=platform_id,
-            steelbook=steelbook,
-            **_loan(loans.get((game.id, platform_id, steelbook), [])),
-        )
-        for game in games
-        for platform_id, steelbook in by_game.get(game.id, [])
-    ]
+    cases = []
+    for game in games:
+        for case in by_game.get(game.id, []):
+            case.uuid, case.slug, case.name = game.uuid, game.slug, game.name
+            cases.append(case)
     present = sorted({case.platform_id for case in cases})
     platforms = [
         ShelfPlatform(platform=platform, case=cases_by_platform[platform.id])

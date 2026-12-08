@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.library import LibraryItem, LibraryStatus
 from app.repositories import game_repository, library_item_repository
 from app.schemas.whereabouts import drop_null_whereabouts
-from app.services import rom_service
+from app.services import copy_spine_service, rom_service
 from app.services.exceptions import NotFoundError
 
 
@@ -50,6 +50,7 @@ def update_library_item(db: Session, item_id: int, **fields: Any) -> LibraryItem
     orphaned_files: list[str] = []
     if not rom_service.can_hold_rom(item.status, item.format):
         orphaned_files = rom_service.detach_roms(db, item)
+    copy_spine_service.clear_if_not_physical(db, item)
     db.commit()
     rom_service.delete_files(orphaned_files)
     db.refresh(item)
@@ -59,6 +60,7 @@ def update_library_item(db: Session, item_id: int, **fields: Any) -> LibraryItem
 def delete_library_item(db: Session, item_id: int) -> None:
     item = _require_library_item(db, item_id)
     orphaned_files = rom_service.detach_roms(db, item)
+    copy_spine_service.delete_for_copy(db, item)
     library_item_repository.delete_library_item(db, item)
     db.commit()
     rom_service.delete_files(orphaned_files)

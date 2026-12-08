@@ -128,6 +128,10 @@ def _isolate_backups_and_uploads(tmp_path, monkeypatch):
     monkeypatch.setattr(upload_service, "COVERS_DIR", covers)
     monkeypatch.setattr(upload_service, "ACCESSORY_IMAGES_DIR", accessories)
     monkeypatch.setattr(upload_service, "GAME_MEDIA_DIR", game_media)
+    case_scans = tmp_path / "uploads" / "case-scans"
+    case_spines = tmp_path / "uploads" / "case-spines"
+    monkeypatch.setattr(upload_service, "CASE_SCANS_DIR", case_scans)
+    monkeypatch.setattr(upload_service, "CASE_SPINES_DIR", case_spines)
     monkeypatch.setattr(
         backup_service,
         "_IMAGE_FOLDERS",
@@ -135,6 +139,8 @@ def _isolate_backups_and_uploads(tmp_path, monkeypatch):
             (backup_service.COVERS_URL_PREFIX, "covers", covers),
             (backup_service.ACCESSORY_IMAGES_URL_PREFIX, "accessory-images", accessories),
             (backup_service.GAME_MEDIA_URL_PREFIX, "game-media", game_media),
+            (backup_service.CASE_SCANS_URL_PREFIX, "case-scans", case_scans),
+            (backup_service.CASE_SPINES_URL_PREFIX, "case-spines", case_spines),
         ),
     )
 

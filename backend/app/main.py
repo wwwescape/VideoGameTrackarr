@@ -24,6 +24,7 @@ from app.api.routes import (
     companies,
     connect,
     connectors,
+    copy_spines,
     danger_zone,
     dashboard,
     device,
@@ -364,6 +365,7 @@ app.include_router(igdb.router)
 app.include_router(igdb_import.router)
 app.include_router(danger_zone.router)
 app.include_router(library.router)
+app.include_router(copy_spines.router)
 app.include_router(progress.router)
 app.include_router(notes.router)
 app.include_router(tags.router)

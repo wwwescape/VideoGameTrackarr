@@ -40,7 +40,7 @@ function CaseButton<C extends ShelfCaseEntry>({
 }) {
   const { t } = useTranslation();
   const steelbook = item.case.steelbook;
-  // Every copy behind it is lent out: drawn faded with a small dot. Only the owner's shelf
+  // The copy is lent out: drawn faded with a small dot. Only the owner's shelf
   // knows who has it (loanedTo); the share page only gets onLoan.
   const onLoan = Boolean(item.case.onLoan);
   const loanedTo = (item.case as { loanedTo?: string | null }).loanedTo;
@@ -100,6 +100,7 @@ function CaseButton<C extends ShelfCaseEntry>({
             look={item.platform.case}
             fallbackLabel={item.platform.abbreviation ?? item.platform.name}
             title={item.case.name}
+            spineImageUrl={item.case.spineImageUrl}
           />
         )}
         {onLoan ? (

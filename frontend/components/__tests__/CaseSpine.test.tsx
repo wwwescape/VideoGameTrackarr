@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { GameCaseLook } from "../../api/types";
 import { shelfPlatform } from "../../test/shelfFixtures";
@@ -41,5 +41,44 @@ describe("CaseSpine", () => {
   it("keeps a thin edge when the case has no top", () => {
     renderSpine({ caseTopMm: 0 });
     expect(screen.getByTestId("case-spine")).toHaveStyle({ paddingTop: "2px" });
+  });
+});
+
+describe("CaseSpine with a scanned spine", () => {
+  const renderScanned = () =>
+    render(
+      <CaseSpine
+        width={24}
+        height={342}
+        look={look()}
+        fallbackLabel="PS5"
+        title="Grand Theft Auto VI"
+        spineImageUrl="/uploads/case-spines/a.jpg"
+      />
+    );
+
+  it("lays the spine over the bands inside the case's edges once it loads", () => {
+    renderScanned();
+    const image = screen.getByTestId("spine-image");
+    // The drawn bands show until then.
+    expect(image).toHaveStyle({ opacity: "0" });
+    expect(screen.getByTestId("title-band")).toBeInTheDocument();
+
+    fireEvent.load(image);
+
+    expect(image).toHaveStyle({ opacity: "1", left: "2px", right: "2px" });
+    expect(image.getAttribute("src")).toContain("/uploads/case-spines/a.jpg");
+  });
+
+  it("keeps the drawn spine when the image can't load", () => {
+    renderScanned();
+    fireEvent.error(screen.getByTestId("spine-image"));
+    expect(screen.queryByTestId("spine-image")).toBeNull();
+    expect(screen.getByTestId("title-band")).toHaveTextContent("Grand Theft Auto VI");
+  });
+
+  it("draws no image without one", () => {
+    renderSpine();
+    expect(screen.queryByTestId("spine-image")).toBeNull();
   });
 });

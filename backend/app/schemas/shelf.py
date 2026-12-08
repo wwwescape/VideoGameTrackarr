@@ -17,8 +17,8 @@ class ShelfPlatformResponse(CamelModel):
 
 
 class ShelfCaseResponse(CamelModel):
-    """One case on the Game Shelf: a game on one platform you own a physical copy on (two when
-    some of those copies are Steelbooks and some aren't)."""
+    """One case on the Game Shelf: one physical copy you own (two for a copy that came with a
+    standard case and a separate Steelbook)."""
 
     game_id: int
     uuid: str
@@ -26,9 +26,12 @@ class ShelfCaseResponse(CamelModel):
     name: str
     platform_id: int
     steelbook: bool
-    # Every copy behind it is on loan (drawn dimmed), and to whom when known.
+    # The copy is on loan (drawn dimmed), and to whom when known.
     on_loan: bool = False
     loaned_to: str | None = None
+    copy_id: int
+    # Game Shelf lab: the copy's real spine; NULL draws the case's own.
+    spine_image_url: str | None = None
 
 
 class GameShelfResponse(CamelModel):
@@ -37,15 +40,16 @@ class GameShelfResponse(CamelModel):
     platforms: list[ShelfPlatformResponse]
 
 
-# The share page's shelf: which platform each game is on, whether it's a Steelbook and whether
-# it's out on loan, so the case is drawn as it stands on your shelf; nothing else about your
-# copies (never who has it).
+# The share page's shelf: which platform each game is on, whether it's a Steelbook, whether
+# it's out on loan and its real spine if scanned, so the case is drawn as it stands on your
+# shelf; nothing else about your copies (never who has it, nor the copy's id).
 class PublicShelfCaseResponse(CamelModel):
     game_id: int
     name: str
     platform_id: int
     steelbook: bool
     on_loan: bool = False
+    spine_image_url: str | None = None
 
 
 class PublicGameShelfResponse(CamelModel):
@@ -83,6 +87,7 @@ def public_game_shelf_response(shelf: Shelf) -> PublicGameShelfResponse:
                 platform_id=case.platform_id,
                 steelbook=case.steelbook,
                 on_loan=case.on_loan,
+                spine_image_url=case.spine_image_url,
             )
             for case in shelf.cases
         ],

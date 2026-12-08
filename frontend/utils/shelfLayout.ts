@@ -50,14 +50,19 @@ export function buildShelfItems<C extends ShelfCaseEntry>(
       },
     ])
   );
+  // Every copy is a case, so one game can have several of the same kind on one platform; the
+  // share page gets no copy ids, so the nth such case is told apart by its place.
+  const seen = new Map<string, number>();
   return cases.flatMap((shelfCase) => {
     const platform = platformsById.get(shelfCase.platformId);
     if (!platform) return [];
     const size = sizes.get(platform.id)!;
+    const base = `${shelfCase.gameId}:${shelfCase.platformId}:${shelfCase.steelbook ? "s" : "c"}`;
+    const nth = seen.get(base) ?? 0;
+    seen.set(base, nth + 1);
     return [
       {
-        // A game's standard case and its Steelbook on the same platform are two cases.
-        key: `${shelfCase.gameId}:${shelfCase.platformId}:${shelfCase.steelbook ? "s" : "c"}`,
+        key: nth ? `${base}:${nth}` : base,
         case: shelfCase,
         platform,
         ...(shelfCase.steelbook ? size.steelbook : size.case),

@@ -13,6 +13,12 @@ ACCESSORY_IMAGES_URL_PREFIX = "/uploads/accessory-images/"
 # A custom game's screenshots and artwork.
 GAME_MEDIA_DIR = UPLOADS_DIR / "game-media"
 GAME_MEDIA_URL_PREFIX = "/uploads/game-media/"
+# Game Shelf lab: a physical copy's case insert scan and the spine cut from it (see
+# app/services/copy_spine_service.py).
+CASE_SCANS_DIR = UPLOADS_DIR / "case-scans"
+CASE_SCANS_URL_PREFIX = "/uploads/case-scans/"
+CASE_SPINES_DIR = UPLOADS_DIR / "case-spines"
+CASE_SPINES_URL_PREFIX = "/uploads/case-spines/"
 # Matches IGDB's t_720p cover size (see igdb_client.py) so uploaded covers render identically
 # to IGDB-sourced ones instead of relying on CSS object-fit to paper over a mismatched source.
 COVER_TARGET_SIZE = (540, 720)
@@ -84,7 +90,7 @@ def delete_if_local_upload(url: str | None) -> None:
     free text, not restricted to URLs save_cover_image actually generated), so resolving and
     confirming the result is still inside COVERS_DIR — rather than trusting the joined path
     directly — guards against a crafted value like "/uploads/covers/../../../etc/passwd".
-    Covers accessory photos and custom games' screenshots/artwork too (the Danger Zone's
+    Covers accessory photos, custom games' screenshots/artwork and copies' spine scans too (the Danger Zone's
     resets remove them all), and only ever a file inside the folder, never the folder itself
     (an empty name)."""
     if url is None:
@@ -93,6 +99,8 @@ def delete_if_local_upload(url: str | None) -> None:
         (COVERS_URL_PREFIX, COVERS_DIR),
         (ACCESSORY_IMAGES_URL_PREFIX, ACCESSORY_IMAGES_DIR),
         (GAME_MEDIA_URL_PREFIX, GAME_MEDIA_DIR),
+        (CASE_SCANS_URL_PREFIX, CASE_SCANS_DIR),
+        (CASE_SPINES_URL_PREFIX, CASE_SPINES_DIR),
     ):
         if not url.startswith(prefix):
             continue

@@ -313,6 +313,7 @@ const GameDetails = () => {
                 gameCategory={game.category}
                 ownedVia={game.ownedVia}
                 wishlistedVia={game.wishlistedVia}
+                caseSpines={enabledLabs.has("game_shelf")}
               />
               {!hasParentGame ? (
                 <GameProgressSection

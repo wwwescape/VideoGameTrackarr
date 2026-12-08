@@ -213,7 +213,7 @@ def test_the_shelf_dims_a_case_on_loan_and_drops_one_that_is_gone(auth_client, d
         [
             _copy(lent.id, ps5.id, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam"),
             _copy(lent.id, ps5.id, whereabouts=Whereabouts.LOANED, whereabouts_to="Alex"),
-            # One copy home, one lent out: the case is still on the shelf.
+            # One copy home, one lent out: two cases, one dimmed.
             _copy(half.id, ps5.id),
             _copy(half.id, ps5.id, whereabouts=Whereabouts.LOANED, whereabouts_to="Sam"),
             _copy(gone.id, ps5.id, whereabouts=Whereabouts.SOLD),
@@ -221,12 +221,17 @@ def test_the_shelf_dims_a_case_on_loan_and_drops_one_that_is_gone(auth_client, d
     )
     db_session.commit()
 
-    cases = {case["name"]: case for case in auth_client.get("/api/games/shelf").json()["cases"]}
+    cases = [
+        (case["name"], case["onLoan"], case["loanedTo"]) for case in auth_client.get("/api/games/shelf").json()["cases"]
+    ]
 
-    assert set(cases) == {"Lent", "Half Lent"}
-    assert cases["Lent"]["onLoan"] is True
-    assert set(cases["Lent"]["loanedTo"].split(", ")) == {"Sam", "Alex"}
-    assert (cases["Half Lent"]["onLoan"], cases["Half Lent"]["loanedTo"]) == (False, None)
+    # One case per copy, each dimmed on its own; the sold one is gone.
+    assert sorted(cases) == [
+        ("Half Lent", False, None),
+        ("Half Lent", True, "Sam"),
+        ("Lent", True, "Alex"),
+        ("Lent", True, "Sam"),
+    ]
 
 
 def test_the_whereabouts_filter_picks_which_copies_become_cases(auth_client, db_session, ps5):

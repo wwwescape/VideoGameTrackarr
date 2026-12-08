@@ -1,4 +1,6 @@
+import { useState } from "react";
 import Box from "@mui/material/Box";
+import { resolveAssetUrl } from "../api/client";
 import type { GameCaseLook } from "../api/types";
 import { contrastTextColor, gameCaseLogoUrl } from "../utils/caseSpine";
 
@@ -13,6 +15,10 @@ interface CaseSpineProps {
   // Leaves the case itself (its edges, top and foot) unpainted, so whatever is behind shows
   // through: a Steelbook's steel. The logo band, its line and the title band stay.
   hideCase?: boolean;
+  // Game Shelf lab: the copy's real spine (cut from its insert scan), stretched over the logo
+  // and title bands inside the case's edges, top and foot. The drawn bands show until it
+  // loads, and stay if it can't.
+  spineImageUrl?: string | null;
 }
 
 // The line under the logo band, in mm (scaled with the case; at least 1px).
@@ -29,7 +35,15 @@ const CaseSpine = ({
   fallbackLabel,
   title,
   hideCase = false,
+  spineImageUrl = null,
 }: CaseSpineProps) => {
+  const [spineState, setSpineState] = useState<{ url: string | null; status: "loading" | "loaded" | "failed" }>({
+    url: null,
+    status: "loading",
+  });
+  const spineSrc = resolveAssetUrl(spineImageUrl);
+  // A new address (a re-cut spine) starts loading afresh.
+  const status = spineState.url === spineSrc ? spineState.status : "loading";
   const pxPerMm = height / look.heightMm;
   const edge = Math.max(1, Math.round(width * 0.08));
   const top = Math.max(edge, Math.round(look.caseTopMm * pxPerMm));
@@ -60,8 +74,37 @@ const CaseSpine = ({
           ? "none"
           : "inset -2px 0 3px rgba(0,0,0,0.3), inset 1px 0 2px rgba(255,255,255,0.15)",
         overflow: "hidden",
+        position: "relative",
       }}
     >
+      {spineSrc && status !== "failed" ? (
+        <Box
+          component="img"
+          src={spineSrc}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          data-testid="spine-image"
+          onLoad={() => setSpineState({ url: spineSrc, status: "loaded" })}
+          onError={() => setSpineState({ url: spineSrc, status: "failed" })}
+          sx={{
+            position: "absolute",
+            top: `${top}px`,
+            left: `${edge}px`,
+            right: `${edge}px`,
+            bottom: `${foot}px`,
+            width: `calc(100% - ${edge * 2}px)`,
+            height: `${inner}px`,
+            // An insert's printed spine is a little wider than the case's: squeezed to fit
+            // rather than cropped, so none of its text is lost.
+            objectFit: "fill",
+            display: "block",
+            zIndex: 1,
+            opacity: status === "loaded" ? 1 : 0,
+          }}
+        />
+      ) : null}
       <Box
         data-testid="logo-band"
         sx={{

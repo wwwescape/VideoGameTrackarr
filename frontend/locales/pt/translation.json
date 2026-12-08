@@ -279,6 +279,34 @@
         "lost": "Perdido em"
       },
       "soldPriceLabel": "Vendido por"
+    },
+    "caseSpine": {
+      "label": "Lombada da caixa (Estante)",
+      "saveFirst": "Guarde primeiro a cópia e depois adicione uma digitalização da capa para mostrar a sua lombada real na Estante.",
+      "helperText": "Uma digitalização completa da capa (verso, lombada e frente) ou uma imagem só da lombada. Pelo menos {{min}} píxeis de altura.",
+      "add": "Adicionar digitalização",
+      "replace": "Substituir",
+      "adjust": "Ajustar lombada",
+      "working": "A guardar a digitalização",
+      "previewAlt": "A lombada da caixa da cópia",
+      "errors": {
+        "unsupported": "Use uma imagem JPG, PNG ou WebP.",
+        "tooLarge": "A imagem tem mais de {{max}} MB.",
+        "tooSmall": "A imagem tem de ter pelo menos {{min}} píxeis de altura (esta tem {{height}}).",
+        "shape": "Use uma digitalização completa da capa (verso, lombada e frente) ou uma imagem só da lombada. Uma frente sozinha não tem lombada.",
+        "failed": "Não foi possível guardar a digitalização."
+      },
+      "picker": {
+        "title": "Ajustar a lombada",
+        "description": "Arraste as duas margens para os lados da lombada, ou selecione uma e use as setas (Shift para passos maiores). A pré-visualização mostra a lombada como ficará na estante.",
+        "leftEdge": "Margem esquerda da lombada",
+        "rightEdge": "Margem direita da lombada",
+        "scanAlt": "A digitalização da capa",
+        "preview": "Na estante",
+        "zoomIn": "Aproximar",
+        "zoomOut": "Afastar",
+        "reset": "Repor"
+      }
     }
   },
   "restore": {

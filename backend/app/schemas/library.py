@@ -130,6 +130,17 @@ class LibraryItemResponse(WhereaboutsResponseFields):
     sale_shop_name: str | None
     sale_cut: int | None
     roms: list[RomFileSummary] = []
+    # Game Shelf lab: the case insert scan (NULL for a spine-only upload), the spine cut from
+    # it, and the picked edges as fractions of the scan's width.
+    spine_scan_url: str | None = None
+    spine_image_url: str | None = None
+    spine_left: float | None = None
+    spine_right: float | None = None
+
+
+class SpineEdgesRequest(CamelModel):
+    left: float
+    right: float
 
 
 def library_item_from_orm(
@@ -198,6 +209,10 @@ def library_item_from_orm(
         notes=item.notes,
         case_type=item.case_type,
         condition=item.condition,
+        spine_scan_url=item.spine_scan_url,
+        spine_image_url=item.spine_image_url,
+        spine_left=item.spine_left,
+        spine_right=item.spine_right,
         physical_contents=item.physical_contents,
         media_count=item.media_count,
         format_other=item.format_other,

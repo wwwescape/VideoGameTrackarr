@@ -1,0 +1,291 @@
+"""Game Shelf lab: a physical copy's real spine, cut from a scan of its case insert.
+
+Two kinds of upload are accepted, told apart by shape:
+
+- a wrap-around scan (back + spine + front laid flat, landscape): kept, shrunk to at most
+  SCAN_MAX_HEIGHT, and the spine is cut from it between two edges. The first edges are a
+  centred strip as wide as the platform's case spine (Game_Cases.csv) at the scan's scale;
+  the copy dialog's picker moves them.
+- a spine on its own (tall and narrow): used whole as the spine; there's no scan to keep.
+
+Both are re-encoded as JPEG, which drops every bit of metadata. The shelf only ever loads the
+cut spine (at most SPINE_HEIGHT tall), never the scan. Files are named by a fresh UUID, so a
+re-cut spine never collides with a cached old one; the old file goes once the change commits.
+"""
+
+import uuid
+import warnings
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image, ImageOps, UnidentifiedImageError
+from sqlalchemy import event, select
+from sqlalchemy.orm import Session
+
+from app.models.library import LibraryItem, MediaFormat
+from app.repositories import library_item_repository
+
+# The folders are read from upload_service at call time, so tests can point them elsewhere.
+from app.services import game_case_service, upload_service
+from app.services.document_files import _IMAGE_DECODE_LOCK, _to_srgb
+from app.services.exceptions import NotFoundError
+from app.services.upload_service import CASE_SCANS_URL_PREFIX, CASE_SPINES_URL_PREFIX
+
+# A 600 dpi PNG of a whole insert can be tens of MB.
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+# Refused before decoding (a decompression bomb); a 600 dpi scan of the largest insert is ~40 MP.
+MAX_PIXELS = 100_000_000
+ALLOWED_FORMATS = ["JPEG", "PNG", "WEBP"]
+# Below this the spine's text is a blur.
+MIN_HEIGHT = 1000
+SCAN_MAX_HEIGHT = 3000
+SPINE_HEIGHT = 1000
+JPEG_QUALITY = 90
+# Width / height of a wrap-around insert: from a PS Vita card case's (~1.35) to a Switch's
+# (~1.85), with room for scans that keep a margin.
+WRAP_MIN_RATIO = 1.3
+WRAP_MAX_RATIO = 2.1
+# A spine on its own is at least this many times taller than wide (a 12 mm spine on a 171 mm
+# case is ~14 : 1; a DVD case's 14 mm on 190 mm ~13.5 : 1).
+SPINE_ONLY_MIN_RATIO = 6
+# Picked edges: the spine must keep at least this share of the scan's width, and at most this.
+MIN_EDGE_GAP = 0.01
+MAX_EDGE_GAP = 0.3
+
+_PENDING_KEY = "copy_spine_files_to_delete"
+
+
+class SpineScanError(ValueError):
+    """An upload or edge change that can't be used — 400 with this message."""
+
+
+def _require_copy(db: Session, item_id: int) -> LibraryItem:
+    item = library_item_repository.get_library_item(db, item_id)
+    if item is None:
+        raise NotFoundError(f"Library item {item_id} not found")
+    if item.format is not MediaFormat.PHYSICAL:
+        raise SpineScanError("Only physical copies have a case spine")
+    return item
+
+
+def _open(raw: bytes) -> Image.Image:
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            image = Image.open(BytesIO(raw), formats=ALLOWED_FORMATS)
+            width, height = image.size
+            if width * height > MAX_PIXELS:
+                raise SpineScanError("This image is too large (over 100 megapixels)")
+            image.load()
+    except SpineScanError:
+        raise
+    except Image.DecompressionBombError as exc:
+        raise SpineScanError("This image is too large (over 100 megapixels)") from exc
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
+        raise SpineScanError("Not a supported image (use JPEG, PNG or WebP)") from exc
+    turned = ImageOps.exif_transpose(image) or image
+    image = _to_srgb(turned)
+    return image.convert("RGB")
+
+
+def _folders() -> tuple[tuple[str, Path], tuple[str, Path]]:
+    """(url prefix, folder) of the scans, then of the spines."""
+    return (
+        (CASE_SCANS_URL_PREFIX, upload_service.CASE_SCANS_DIR),
+        (CASE_SPINES_URL_PREFIX, upload_service.CASE_SPINES_DIR),
+    )
+
+
+def _save_scan(image: Image.Image) -> str:
+    return _save(image, upload_service.CASE_SCANS_DIR, CASE_SCANS_URL_PREFIX)
+
+
+def _save_spine(image: Image.Image) -> str:
+    return _save(image, upload_service.CASE_SPINES_DIR, CASE_SPINES_URL_PREFIX)
+
+
+def _save(image: Image.Image, directory: Path, url_prefix: str) -> str:
+    directory.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}.jpg"
+    image.save(directory / filename, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+    return f"{url_prefix}{filename}"
+
+
+def _shrink_to_height(image: Image.Image, height: int) -> Image.Image:
+    """Never enlarges."""
+    if image.height <= height:
+        return image
+    width = max(1, round(image.width * height / image.height))
+    return image.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def _cut_spine(scan: Image.Image, left: float, right: float) -> Image.Image:
+    box = (round(scan.width * left), 0, max(round(scan.width * right), round(scan.width * left) + 1), scan.height)
+    return _shrink_to_height(scan.crop(box), SPINE_HEIGHT)
+
+
+def suggested_edges(scan_width: int, scan_height: int, height_mm: float, spine_mm: float) -> tuple[float, float]:
+    """A centred strip as wide as the case's spine at the scan's scale (scan height = case
+    height). Never narrower or wider than the edges allow."""
+    share = (spine_mm * scan_height / height_mm) / scan_width
+    share = min(max(share, MIN_EDGE_GAP), MAX_EDGE_GAP)
+    return round(0.5 - share / 2, 4), round(0.5 + share / 2, 4)
+
+
+def _local_path(url: str | None, prefix: str, directory: Path) -> Path | None:
+    if not url or not url.startswith(prefix):
+        return None
+    name = url.removeprefix(prefix)
+    if not name or Path(name).name != name or name in (".", ".."):
+        return None
+    return directory / name
+
+
+def is_spine_upload(url: str | None, scan: bool) -> bool:
+    """Whether url is a file this service made (a plain name in the right folder), for a
+    restore deciding whether to trust a backup's value."""
+    prefix, directory = _folders()[0 if scan else 1]
+    return _local_path(url, prefix, directory) is not None
+
+
+def _file_urls(item: LibraryItem) -> list[str]:
+    return [url for url in (item.spine_scan_url, item.spine_image_url) if url]
+
+
+def _clear(item: LibraryItem) -> list[str]:
+    old = _file_urls(item)
+    item.spine_scan_url = None
+    item.spine_image_url = None
+    item.spine_left = None
+    item.spine_right = None
+    return old
+
+
+def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
+    item = _require_copy(db, item_id)
+    cases = game_case_service.shown_cases_by_platform(db, [item.platform_id]) if item.platform_id else {}
+    case = cases.get(item.platform_id) if item.platform_id else None
+    if case is None:
+        raise SpineScanError("This copy's platform has no case on the Game Shelf")
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise SpineScanError("The image is larger than 50 MB")
+
+    with _IMAGE_DECODE_LOCK:
+        image = _open(raw)
+        width, height = image.size
+        if height < MIN_HEIGHT:
+            raise SpineScanError(f"The image must be at least {MIN_HEIGHT} pixels tall (this one is {height})")
+        ratio = width / height
+        new_urls: list[str] = []
+        try:
+            if height >= SPINE_ONLY_MIN_RATIO * width:
+                spine_url = _save_spine(_shrink_to_height(image, SPINE_HEIGHT))
+                new_urls.append(spine_url)
+                scan_url, left, right = None, None, None
+            elif WRAP_MIN_RATIO <= ratio <= WRAP_MAX_RATIO:
+                scan = _shrink_to_height(image, SCAN_MAX_HEIGHT)
+                del image
+                scan_url = _save_scan(scan)
+                new_urls.append(scan_url)
+                left, right = suggested_edges(scan.width, scan.height, case.height_mm, case.spine_mm)
+                spine_url = _save_spine(_cut_spine(scan, left, right))
+                new_urls.append(spine_url)
+            else:
+                raise SpineScanError(
+                    "Use a wrap-around scan of the case insert (back, spine and front) or a picture of the spine alone"
+                )
+        except BaseException:
+            for url in new_urls:
+                upload_service.delete_if_local_upload(url)
+            raise
+
+    old = _clear(item)
+    item.spine_scan_url = scan_url
+    item.spine_image_url = spine_url
+    item.spine_left = left
+    item.spine_right = right
+    delete_after_commit(db, old)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def set_edges(db: Session, item_id: int, left: float, right: float) -> LibraryItem:
+    item = _require_copy(db, item_id)
+    path = _local_path(item.spine_scan_url, *_folders()[0])
+    if path is None:
+        raise SpineScanError("This copy has no wrap-around scan to pick a spine from")
+    if not (0 <= left < right <= 1) or not (MIN_EDGE_GAP <= right - left <= MAX_EDGE_GAP):
+        raise SpineScanError("Those spine edges don't fit the scan")
+    if not path.is_file():
+        raise SpineScanError("The scan's file is missing; upload it again")
+    with _IMAGE_DECODE_LOCK, Image.open(path) as scan:
+        scan.load()
+        spine_url = _save_spine(_cut_spine(scan.convert("RGB"), left, right))
+    old_spine = item.spine_image_url
+    item.spine_image_url = spine_url
+    item.spine_left = left
+    item.spine_right = right
+    delete_after_commit(db, [old_spine] if old_spine else [])
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def remove_scan(db: Session, item_id: int) -> LibraryItem:
+    item = library_item_repository.get_library_item(db, item_id)
+    if item is None:
+        raise NotFoundError(f"Library item {item_id} not found")
+    delete_after_commit(db, _clear(item))
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def delete_for_copy(db: Session, item: LibraryItem) -> None:
+    """A copy being deleted: its files go once that commits."""
+    delete_after_commit(db, _file_urls(item))
+
+
+def clear_if_not_physical(db: Session, item: LibraryItem) -> None:
+    """A copy changed to digital (or anything not physical) has no case: its scan goes."""
+    if item.format is not MediaFormat.PHYSICAL and _file_urls(item):
+        delete_after_commit(db, _clear(item))
+
+
+def urls_for_games(db: Session, game_ids) -> list[str]:
+    """Every spine file of these games' copies, before a bulk delete of them."""
+    rows = db.execute(
+        select(LibraryItem.spine_scan_url, LibraryItem.spine_image_url).where(LibraryItem.game_id.in_(game_ids))
+    )
+    return [url for row in rows for url in row if url]
+
+
+def prune_orphans(db: Session) -> None:
+    """Removes every file in the two folders no copy points at — after a restore, which
+    replaces every copy (a file the restored rows still use stays)."""
+    rows = db.execute(select(LibraryItem.spine_scan_url, LibraryItem.spine_image_url))
+    used = {url for row in rows for url in row if url}
+    for prefix, directory in _folders():
+        if not directory.is_dir():
+            continue
+        for entry in directory.iterdir():
+            if entry.is_file() and f"{prefix}{entry.name}" not in used:
+                entry.unlink(missing_ok=True)
+
+
+def delete_after_commit(db: Session, urls: list[str]) -> None:
+    """The files go once the session's transaction commits, and stay if it rolls back."""
+    if urls:
+        db.info.setdefault(_PENDING_KEY, []).extend(urls)
+
+
+@event.listens_for(Session, "after_commit")
+def _delete_pending(session: Session) -> None:
+    for url in session.info.pop(_PENDING_KEY, None) or []:
+        upload_service.delete_if_local_upload(url)
+
+
+@event.listens_for(Session, "after_rollback")
+def _forget_pending(session: Session) -> None:
+    session.info.pop(_PENDING_KEY, None)
