@@ -577,11 +577,14 @@ def test_restoring_an_older_backup_moves_addon_state_to_the_packs(db_session, le
     payload = backup_service.build_backup_payload(db_session)
     payload.version = 4
     payload.toys_to_life = []
+    # A copy's price is only carried from format 18, so a real format-4 file has none.
+    for item in payload.library_items:
+        item.price = None
 
     backup_service.restore_backup(db_session, payload)
 
-    # Backups don't carry a library copy's price, so the restored copy has none. A format-4 backup
-    # has no pack state either, so the PS3 kit set by hand above is gone and follows the game.
+    # A format-4 backup has no copy price, so the restored copy has none. It has no pack state
+    # either, so the PS3 kit set by hand above is gone and follows the game.
     _assert_adopted(db_session, game, portal.id, simpsons.id, price=None, ps3_kit=LibraryStatus.OWNED)
 
 
