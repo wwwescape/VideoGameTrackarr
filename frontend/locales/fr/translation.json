@@ -175,6 +175,8 @@
       "editionLabel": "Édition",
       "editionHelperText": "Facultatif, ex. « Édition Limitée »",
       "priceLabel": "Prix d'achat",
+      "acquiredAtLabel": "Acquis le",
+      "acquiredAtHelperText": "Facultatif, le jour où vous l'avez acheté ou reçu",
       "purchasedFromLabel": "Acheté chez",
       "purchasedFromHelperText": "Facultatif, ex. « Humble Bundle »",
       "productCodeLabel": "Code produit",
@@ -1368,6 +1370,7 @@
       "noImageAvailable": "Aucune image disponible"
     },
     "library": {
+      "acquiredAtLabel": "Acquis le",
       "purchasedFromLabel": "Acheté chez",
       "productCodeLabel": "Code produit",
       "locationLabel": "Emplacement",

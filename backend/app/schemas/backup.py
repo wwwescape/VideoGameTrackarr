@@ -19,9 +19,9 @@ from app.schemas.base import CamelModel
 # with the Bundled mark, and accessory to accessory), device and accessory tags and notes, a
 # device's and an accessory's rating board and reference catalog entry, and an accessory's
 # revision, edition and summary; 17 a physical copy's cover and the Game Shelf spine cut from
-# it.
+# it; 18 a copy's purchase price, which older files never carried.
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 17
+BACKUP_FORMAT_VERSION = 18
 
 
 class _BackupRow(BaseModel):
@@ -104,6 +104,8 @@ class BackupLibraryItem(_BackupRow):
     edition: str | None = None
     acquired_at: str | None = None
     notes: str | None = None
+    # Version 18+: the purchase price. Missing means an older file, which restores without one.
+    price: float | None = None
     # The Sale - Tracked target price (version 3+).
     target_price: float | None = None
     # Version 9-14 only: replaced by case_type, kept so those files still restore.

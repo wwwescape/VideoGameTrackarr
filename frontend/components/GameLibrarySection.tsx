@@ -121,7 +121,7 @@ const GameLibrarySection = ({
   wishlistedVia = [],
   gameShelf = false,
 }: GameLibrarySectionProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: integrations } = useIntegrationsStatus();
   const [installersOpen, setInstallersOpen] = useState(false);
   // An owned GOG copy offers its offline installers once a GOG account is connected.
@@ -187,10 +187,20 @@ const GameLibrarySection = ({
       : label;
   };
 
-  // "Humble Bundle · BLES-01234 · Shelf B": only what's set, each part named in a tooltip
-  // since a bare value can be ambiguous.
+  // "3 Dec 2026 · Humble Bundle · BLES-01234 · Shelf B": only what's set, each part named in a
+  // tooltip since a bare value can be ambiguous.
   const renderCopyDetails = (item: LibraryItem) => {
+    // A plain date with no time: read in UTC so it never shows the day before.
+    const acquiredAt = item.acquiredAt
+      ? new Date(`${item.acquiredAt}T00:00:00Z`).toLocaleDateString(i18n.language, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : null;
     const parts = [
+      { key: "acquiredAt", value: acquiredAt, label: t("games.library.acquiredAtLabel") },
       { key: "purchasedFrom", value: item.purchasedFrom, label: t("games.library.purchasedFromLabel") },
       { key: "productCode", value: item.productCode, label: t("games.library.productCodeLabel") },
       { key: "location", value: item.location, label: t("games.library.locationLabel") },
@@ -338,11 +348,12 @@ const GameLibrarySection = ({
   };
 
   const handleDialogSubmit = async (formValues: LibraryItemFormValues, romChanges: RomChanges) => {
-    // null, not undefined: an update leaves out undefined fields, so clearing the region, the
-    // rating board, Contents, the count, the condition or the Other text would otherwise never
-    // reach the server.
+    // null, not undefined: an update leaves out undefined fields, so clearing the price, the
+    // region, the rating board, Contents, the count, the condition or the Other text would
+    // otherwise never reach the server.
     const values = {
       ...formValues,
+      price: formValues.price ?? null,
       regionId: formValues.regionId ?? null,
       ratingBoard: formValues.ratingBoard ?? null,
       physicalContents: formValues.physicalContents ?? null,
@@ -572,6 +583,7 @@ const GameLibrarySection = ({
                   ratingBoard: dialogItem.ratingBoard ?? undefined,
                   edition: dialogItem.edition ?? "",
                   price: dialogItem.price ?? undefined,
+                  acquiredAt: dialogItem.acquiredAt ?? "",
                   targetPrice: dialogItem.targetPrice ?? undefined,
                   trackForSales: dialogItem.trackForSales,
                   caseType: dialogItem.caseType,

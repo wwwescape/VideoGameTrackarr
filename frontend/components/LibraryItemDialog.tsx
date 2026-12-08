@@ -75,6 +75,8 @@ const formSchema = z.object({
     .optional(),
   edition: z.string().optional(),
   price: z.number().optional(),
+  // Owned copies only in the form: the day it was bought or received (a YYYY-MM-DD string).
+  acquiredAt: z.string().nullable().optional(),
   targetPrice: z.number().optional(),
   trackForSales: z.boolean().optional(),
   caseType: z.enum(["standard", "steelbook", "standard_and_steelbook"]).optional(),
@@ -480,6 +482,8 @@ const LibraryItemDialog = ({
       {
         ...values,
         digitalStorefront: values.digitalStorefront || undefined,
+        // Cleared goes as null, so an update clears it too.
+        acquiredAt: values.acquiredAt || null,
         mediaCount: countedContents ? values.mediaCount : null,
         formatOther: values.formatOther?.trim() || undefined,
         // Kept even while hidden (Wishlist), so switching back to Owned loses nothing.
@@ -1018,6 +1022,25 @@ const LibraryItemDialog = ({
                       startAdornment: <InputAdornment position="start">{getCurrencySymbol(currency)}</InputAdornment>,
                     },
                   }}
+                />
+              )}
+            />
+          </FormControl>
+        ) : null}
+        {status === "owned" ? (
+          <FormControl fullWidth sx={{ margin: "10px 0 20px 0" }}>
+            <Controller
+              name="acquiredAt"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  fullWidth
+                  type="date"
+                  label={t("dialogs.libraryItem.acquiredAtLabel")}
+                  helperText={t("dialogs.libraryItem.acquiredAtHelperText")}
+                  value={field.value ?? ""}
+                  onChange={(event) => field.onChange(event.target.value)}
+                  slotProps={{ inputLabel: { shrink: true } }}
                 />
               )}
             />

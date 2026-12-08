@@ -175,6 +175,8 @@
       "editionLabel": "Edição",
       "editionHelperText": "Opcional, por exemplo, \"Edição Limitada\"",
       "priceLabel": "Preço de compra",
+      "acquiredAtLabel": "Adquirido em",
+      "acquiredAtHelperText": "Opcional, o dia em que o comprou ou recebeu",
       "purchasedFromLabel": "Comprado em",
       "purchasedFromHelperText": "Opcional, por exemplo, \"Humble Bundle\"",
       "productCodeLabel": "Código do produto",
@@ -1368,6 +1370,7 @@
       "noImageAvailable": "Imagem Não Disponível"
     },
     "library": {
+      "acquiredAtLabel": "Adquirido em",
       "purchasedFromLabel": "Comprado em",
       "productCodeLabel": "Código do produto",
       "locationLabel": "Localização",

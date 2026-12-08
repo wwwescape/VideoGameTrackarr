@@ -173,8 +173,8 @@ hardware).
 | digital_storefront | string(100) | e.g. Steam, PSN, Epic — only meaningful when `format=digital` |
 | rating_board | enum `RatingBoard`, nullable | `esrb`, `pegi`, `cero`, `usk`, `grac`, `classind`, `acb`, `iarc` |
 | edition | string(255) | Free text |
-| price | float | |
-| acquired_at | date | |
+| price | float | Purchase Price on an owned copy; in backups from format 18 |
+| acquired_at | date | Acquired on: the day an owned copy was bought or received |
 | notes | text | |
 | case_type | enum `CaseType` | `standard` (default), `steelbook`, `standard_and_steelbook` (a standard case plus a separate Steelbook) — only meaningful when `format=physical` |
 | condition | enum `CopyCondition`, nullable | `sealed`, `mint`, `like_new`, `very_good`, `good`, `fair`, `poor`, `damaged`; NULL = not set — only meaningful when `format=physical`. The same scale as hardware |
