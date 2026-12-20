@@ -1,6 +1,6 @@
 {
   "name": "frontend",
-  "version": "2.24.6",
+  "version": "2.24.7",
   "description": "VideoGameTrackarr frontend (TypeScript, Vite, MUI, TanStack Query)",
   "private": true,
   "scripts": {
