@@ -274,6 +274,8 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 started_at=ps.started_at.isoformat(),
                 ended_at=ps.ended_at.isoformat() if ps.ended_at else None,
                 duration_minutes=ps.duration_minutes,
+                counted_minutes=ps.counted_minutes,
+                played_on=ps.played_on.isoformat() if ps.played_on else None,
                 notes=ps.notes,
             )
             for ps in db.scalars(select(PlaySession))
@@ -1083,6 +1085,8 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 started_at=datetime.fromisoformat(ps.started_at),
                 ended_at=datetime.fromisoformat(ps.ended_at) if ps.ended_at else None,
                 duration_minutes=ps.duration_minutes,
+                counted_minutes=ps.counted_minutes,
+                played_on=date.fromisoformat(ps.played_on) if ps.played_on else None,
                 notes=ps.notes,
             )
         )

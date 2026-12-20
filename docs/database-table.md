@@ -216,7 +216,9 @@ One row per game (unique `game_id`): play status, playtime, personal rating/revi
 | game_id | FK → games.id | |
 | started_at | datetime(tz) | |
 | ended_at | datetime(tz), nullable | |
-| duration_minutes | int, nullable | |
+| duration_minutes | int, nullable | Worked out from start and end unless given |
+| counted_minutes | int, nullable | The minutes this session added to its platform's `game_progress.playtime_minutes`; null when it isn't added |
+| played_on | date, nullable | The day it was played in the user's own timezone; feeds `last_played_at` |
 | notes | text | |
 
 No timestamp mixin (it *is* the timestamp data).

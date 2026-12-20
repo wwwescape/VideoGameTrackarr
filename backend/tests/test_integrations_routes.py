@@ -217,6 +217,35 @@ def test_sync_steam_entries_overwrites_playtime_even_downward(auth_client, db_se
     assert db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).count() == 1
 
 
+def test_steam_sync_replaces_logged_sessions_instead_of_adding_to_them(auth_client, db_session, seed_pc_platform):
+    game = _seed_matched_entry(db_session, steam_playtime_minutes=754)
+    db_session.add(
+        LibraryItem(
+            game_id=game.id,
+            platform_id=seed_pc_platform.id,
+            status=LibraryStatus.OWNED,
+            format=MediaFormat.DIGITAL,
+            digital_storefront="Steam",
+        )
+    )
+    db_session.commit()
+    session = auth_client.post(
+        f"/api/games/{game.id}/play-sessions",
+        json={
+            "platformId": seed_pc_platform.id,
+            "startedAt": "2026-01-10T10:00:00+00:00",
+            "endedAt": "2026-01-10T11:00:00+00:00",
+        },
+    ).json()
+
+    auth_client.post("/api/integrations/steam/sync", json={"steamAppIds": [220]})
+    # Steam's total already has that hour in it, so deleting the session must not take it off.
+    auth_client.delete(f"/api/play-sessions/{session['id']}")
+
+    [progress] = auth_client.get(f"/api/games/{game.id}/progress").json()
+    assert progress["playtimeMinutes"] == 754
+
+
 def test_sync_steam_entries_preserves_progress_on_another_platform(auth_client, db_session, seed_platform):
     # The exact bug this rework fixes: a game owned on PS5 (seed_platform) as well as PC
     # must keep its PS5 progress untouched when Steam Sync applies PC playtime data.

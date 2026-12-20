@@ -19,9 +19,10 @@ from app.schemas.base import CamelModel
 # with the Bundled mark, and accessory to accessory), device and accessory tags and notes, a
 # device's and an accessory's rating board and reference catalog entry, and an accessory's
 # revision, edition and summary; 17 a physical copy's cover and the Game Shelf spine cut from
-# it; 18 a copy's purchase price, which older files never carried.
+# it; 18 a copy's purchase price, which older files never carried; 19 the minutes a play session
+# added to its platform's playtime and the day it was played (older files' sessions aren't added).
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 18
+BACKUP_FORMAT_VERSION = 19
 
 
 class _BackupRow(BaseModel):
@@ -159,6 +160,8 @@ class BackupPlaySession(_BackupRow):
     started_at: str
     ended_at: str | None = None
     duration_minutes: int | None = None
+    counted_minutes: int | None = None
+    played_on: str | None = None
     notes: str | None = None
 
 

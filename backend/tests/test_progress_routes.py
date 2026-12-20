@@ -1,4 +1,7 @@
+from datetime import UTC, date, datetime
+
 from app.models.library import GameProgress, LibraryItem, LibraryStatus, PlaySession
+from app.services import backup_service
 
 
 def _own_platform(db_session, game_id: int, platform_id: int) -> None:
@@ -323,3 +326,207 @@ def test_update_play_session_with_only_an_end_time_computes_duration(auth_client
     assert aware.json()["durationMinutes"] == 105
     assert naive.status_code == 200
     assert naive.json()["durationMinutes"] == 120
+
+
+# --- play sessions feed Progress (issue #86) -----------------------------------------------
+
+
+def _log(auth_client, game, platform, day="2026-01-10", minutes=60, **extra) -> dict:
+    """Logs a session from 10:00 UTC on `day`; minutes=None leaves it without an end."""
+    body = {"platformId": platform.id, "startedAt": f"{day}T10:00:00+00:00", **extra}
+    if minutes is not None:
+        body["endedAt"] = f"{day}T{10 + minutes // 60:02d}:{minutes % 60:02d}:00+00:00"
+    response = auth_client.post(f"/api/games/{game.id}/play-sessions", json=body)
+    assert response.status_code == 201
+    return response.json()
+
+
+def _progress(auth_client, game) -> dict[int, dict]:
+    rows = auth_client.get(f"/api/games/{game.id}/progress").json()
+    return {row["platformId"]: row for row in rows}
+
+
+def test_logging_a_session_adds_progress_for_its_platform(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+
+    session = _log(auth_client, seed_game, seed_platform, minutes=90)
+
+    assert session["addToPlaytime"] is True
+    row = _progress(auth_client, seed_game)[seed_platform.id]
+    assert (row["playtimeMinutes"], row["lastPlayedAt"]) == (90, "2026-01-10")
+    # What you'd call the game is yours to say.
+    assert row["playStatus"] == "none"
+
+
+def test_a_session_adds_to_existing_progress_and_moves_last_played_forward_only(
+    auth_client, db_session, seed_game, seed_platform
+):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    auth_client.post(
+        f"/api/games/{seed_game.id}/progress",
+        json={
+            "platformId": seed_platform.id,
+            "playStatus": "playing",
+            "playtimeMinutes": 100,
+            "lastPlayedAt": "2026-01-05",
+        },
+    )
+
+    _log(auth_client, seed_game, seed_platform, day="2026-01-10", minutes=60)
+    _log(auth_client, seed_game, seed_platform, day="2025-12-01", minutes=30)
+
+    row = _progress(auth_client, seed_game)[seed_platform.id]
+    assert (row["playtimeMinutes"], row["lastPlayedAt"], row["playStatus"]) == (190, "2026-01-10", "playing")
+
+
+def test_last_played_is_the_day_where_the_player_is(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+
+    # 01:00 on the 11th in India is still the 10th in UTC.
+    auth_client.post(
+        f"/api/games/{seed_game.id}/play-sessions",
+        json={
+            "platformId": seed_platform.id,
+            "startedAt": "2026-01-10T23:30:00+05:30",
+            "endedAt": "2026-01-11T01:00:00+05:30",
+        },
+    )
+
+    assert _progress(auth_client, seed_game)[seed_platform.id]["lastPlayedAt"] == "2026-01-11"
+
+
+def test_a_session_without_an_end_counts_once_it_gets_one(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=None)
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 0
+
+    auth_client.put(f"/api/play-sessions/{session['id']}", json={"endedAt": "2026-01-10T10:45:00+00:00"})
+
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 45
+
+
+def test_editing_a_session_applies_only_the_difference(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=60)
+    progress_id = _progress(auth_client, seed_game)[seed_platform.id]["id"]
+    # Lowered by hand below what the session added: the correction still applies in full.
+    auth_client.put(f"/api/progress/{progress_id}", json={"playtimeMinutes": 30})
+
+    auth_client.put(f"/api/play-sessions/{session['id']}", json={"endedAt": "2026-01-10T11:30:00+00:00"})
+
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 60
+
+
+def test_clearing_a_sessions_end_clears_its_duration(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=60)
+
+    response = auth_client.put(f"/api/play-sessions/{session['id']}", json={"endedAt": None})
+
+    assert response.json()["durationMinutes"] is None
+    assert response.json()["addToPlaytime"] is True
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 0
+
+
+def test_moving_a_session_to_another_platform_moves_its_time(
+    auth_client, db_session, seed_game, seed_platform, seed_pc_platform
+):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=60)
+    url = f"/api/play-sessions/{session['id']}"
+    assert auth_client.put(url, json={"platformId": seed_pc_platform.id}).status_code == 409
+    _own_platform(db_session, seed_game.id, seed_pc_platform.id)
+
+    response = auth_client.put(url, json={"platformId": seed_pc_platform.id})
+
+    assert response.json()["platformId"] == seed_pc_platform.id
+    rows = _progress(auth_client, seed_game)
+    assert (rows[seed_platform.id]["playtimeMinutes"], rows[seed_platform.id]["lastPlayedAt"]) == (0, None)
+    assert (rows[seed_pc_platform.id]["playtimeMinutes"], rows[seed_pc_platform.id]["lastPlayedAt"]) == (
+        60,
+        "2026-01-10",
+    )
+
+
+def test_correcting_a_sessions_date_corrects_last_played(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, day="2027-01-10", minutes=60)
+
+    auth_client.put(
+        f"/api/play-sessions/{session['id']}",
+        json={"startedAt": "2026-01-10T10:00:00+00:00", "endedAt": "2026-01-10T11:00:00+00:00"},
+    )
+
+    row = _progress(auth_client, seed_game)[seed_platform.id]
+    assert (row["playtimeMinutes"], row["lastPlayedAt"]) == (60, "2026-01-10")
+
+
+def test_deleting_sessions_takes_their_time_back(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    first = _log(auth_client, seed_game, seed_platform, day="2026-01-10", minutes=60)
+    second = _log(auth_client, seed_game, seed_platform, day="2026-01-12", minutes=30)
+
+    auth_client.delete(f"/api/play-sessions/{second['id']}")
+    row = _progress(auth_client, seed_game)[seed_platform.id]
+    assert (row["playtimeMinutes"], row["lastPlayedAt"]) == (60, "2026-01-10")
+
+    auth_client.delete(f"/api/play-sessions/{first['id']}")
+    row = _progress(auth_client, seed_game)[seed_platform.id]
+    assert (row["playtimeMinutes"], row["lastPlayedAt"]) == (0, None)
+
+
+def test_a_session_can_be_left_out_of_the_playtime_and_added_later(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=60, addToPlaytime=False)
+    row = _progress(auth_client, seed_game)[seed_platform.id]
+    assert (row["playtimeMinutes"], row["lastPlayedAt"]) == (0, "2026-01-10")
+
+    auth_client.put(f"/api/play-sessions/{session['id']}", json={"addToPlaytime": True})
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 60
+
+    auth_client.put(f"/api/play-sessions/{session['id']}", json={"addToPlaytime": False})
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 0
+
+
+def test_sessions_from_before_this_never_lower_the_playtime(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    old = PlaySession(
+        game_id=seed_game.id,
+        platform_id=seed_platform.id,
+        started_at=datetime(2026, 1, 1, 10, tzinfo=UTC),
+        ended_at=datetime(2026, 1, 1, 11, tzinfo=UTC),
+        duration_minutes=60,
+    )
+    db_session.add_all([old, GameProgress(game_id=seed_game.id, platform_id=seed_platform.id, playtime_minutes=200)])
+    db_session.commit()
+
+    edited = auth_client.put(f"/api/play-sessions/{old.id}", json={"endedAt": "2026-01-01T12:00:00+00:00"})
+    assert edited.json()["addToPlaytime"] is False
+    auth_client.delete(f"/api/play-sessions/{old.id}")
+
+    assert _progress(auth_client, seed_game)[seed_platform.id]["playtimeMinutes"] == 200
+
+
+def test_removed_progress_stays_removed_when_only_notes_change(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=60)
+    auth_client.delete(f"/api/progress/{_progress(auth_client, seed_game)[seed_platform.id]['id']}")
+
+    response = auth_client.put(f"/api/play-sessions/{session['id']}", json={"notes": "Finale"})
+
+    assert response.json()["addToPlaytime"] is False
+    assert response.json()["durationMinutes"] == 60
+    assert _progress(auth_client, seed_game) == {}
+
+
+def test_a_backup_keeps_what_a_session_added(auth_client, db_session, seed_game, seed_platform):
+    _own_platform(db_session, seed_game.id, seed_platform.id)
+    session = _log(auth_client, seed_game, seed_platform, minutes=60)
+
+    payload = backup_service.build_backup_payload(db_session)
+    backup_service.restore_backup(db_session, payload)
+    db_session.commit()
+    db_session.expire_all()
+
+    restored = db_session.get(PlaySession, session["id"])
+    assert (restored.counted_minutes, restored.played_on) == (60, date(2026, 1, 10))

@@ -4,10 +4,14 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormHelperText from "@mui/material/FormHelperText";
 import Grid from "@mui/material/Grid";
+import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import { useTranslation } from "react-i18next";
 import type { PlatformResponse, PlaySession } from "../api/types";
+import { formatDuration } from "../utils/formatDuration";
 import AutocompleteSelect from "./AutocompleteSelect";
 
 interface PlatformOption {
@@ -19,6 +23,7 @@ export interface PlaySessionFormValues {
   platformId: number;
   startedAt: string;
   endedAt: string | null;
+  addToPlaytime: boolean;
   notes: string | null;
 }
 
@@ -28,6 +33,9 @@ interface PlaySessionDialogProps {
   // Platforms this game is owned on — a session can be logged against any of them,
   // repeatedly, unlike Progress which allows only one row per platform.
   ownedPlatforms: PlatformResponse[];
+  // Platforms whose playtime comes from Steam Sync, which already has this session's time in
+  // it: Add to playtime starts off there, so the time isn't counted twice.
+  steamPlatformIds: ReadonlySet<number>;
   onClose: () => void;
   onSubmit: (values: PlaySessionFormValues) => void;
   isSubmitting: boolean;
@@ -42,10 +50,22 @@ function toLocalInputValue(isoString: string | null): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// The picked local time as an ISO instant that keeps this browser's UTC offset, not a "Z" one:
+// the server takes the day it was played from it.
+function toOffsetIsoString(localInput: string): string {
+  const offset = -new Date(localInput).getTimezoneOffset();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const sign = offset < 0 ? "-" : "+";
+  const minutes = Math.abs(offset);
+  const withSeconds = localInput.length === 16 ? `${localInput}:00` : localInput;
+  return `${withSeconds}${sign}${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
 const PlaySessionDialog = ({
   open,
   editing,
   ownedPlatforms,
+  steamPlatformIds,
   onClose,
   onSubmit,
   isSubmitting,
@@ -57,6 +77,9 @@ const PlaySessionDialog = ({
   const [notes, setNotes] = useState("");
   const [platformError, setPlatformError] = useState(false);
   const [startError, setStartError] = useState(false);
+  const [endError, setEndError] = useState(false);
+  // Null until the user flips the switch: it then follows the session or the platform.
+  const [addChoice, setAddChoice] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -66,7 +89,23 @@ const PlaySessionDialog = ({
     setNotes(editing?.notes ?? "");
     setPlatformError(false);
     setStartError(false);
+    setEndError(false);
+    setAddChoice(null);
   }, [open, editing]);
+
+  const isSteamPlatform = platformId !== null && steamPlatformIds.has(platformId);
+  const addToPlaytime = addChoice ?? (editing ? editing.addToPlaytime : !isSteamPlatform);
+  const minutes =
+    startedAt && endedAt
+      ? Math.round((new Date(endedAt).getTime() - new Date(startedAt).getTime()) / 60000)
+      : null;
+  const playtimeHelp = !addToPlaytime
+    ? isSteamPlatform
+      ? t("playSessions.addToPlaytimeSteam")
+      : t("playSessions.addToPlaytimeOff")
+    : minutes === null || minutes < 0
+      ? t("playSessions.addToPlaytimeNoEnd")
+      : t("playSessions.addToPlaytimeOn", { duration: formatDuration(minutes) });
 
   const platformOptions: PlatformOption[] = ownedPlatforms.map((platform) => ({
     id: platform.id,
@@ -76,12 +115,15 @@ const PlaySessionDialog = ({
   const handleSubmit = () => {
     setPlatformError(platformId === null);
     setStartError(!startedAt);
-    if (platformId === null || !startedAt) return;
+    const endsBeforeStart = minutes !== null && minutes < 0;
+    setEndError(endsBeforeStart);
+    if (platformId === null || !startedAt || endsBeforeStart) return;
 
     onSubmit({
       platformId,
-      startedAt: new Date(startedAt).toISOString(),
-      endedAt: endedAt ? new Date(endedAt).toISOString() : null,
+      startedAt: toOffsetIsoString(startedAt),
+      endedAt: endedAt ? toOffsetIsoString(endedAt) : null,
+      addToPlaytime,
       notes: notes.trim() || null,
     });
   };
@@ -134,7 +176,24 @@ const PlaySessionDialog = ({
               value={endedAt}
               onChange={(event) => setEndedAt(event.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
+              error={endError}
+              helperText={endError ? t("playSessions.endBeforeStartError") : undefined}
             />
+          </Grid>
+          <Grid size={12}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={addToPlaytime}
+                  onChange={(event) => setAddChoice(event.target.checked)}
+                  slotProps={{ input: { "aria-describedby": "add-to-playtime-help" } }}
+                />
+              }
+              label={t("playSessions.addToPlaytimeLabel")}
+            />
+            <FormHelperText id="add-to-playtime-help" sx={{ mt: 0 }}>
+              {playtimeHelp}
+            </FormHelperText>
           </Grid>
           <Grid size={12}>
             <TextField

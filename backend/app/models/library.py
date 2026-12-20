@@ -347,6 +347,10 @@ class GameProgress(TimestampMixin, Base):
 
 
 class PlaySession(Base):
+    """One logged stretch of play. It feeds that platform's GameProgress (see
+    progress_service): its minutes are added to the playtime and it moves last played on.
+    GameProgress keeps the running total, so a session remembers what it added."""
+
     __tablename__ = "play_sessions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -355,6 +359,13 @@ class PlaySession(Base):
     started_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     duration_minutes: Mapped[int | None] = mapped_column(Integer)
+    # The minutes this session added to its GameProgress playtime, taken off again when it's
+    # edited or deleted: 0 while it has no duration yet, null when it isn't added (the user
+    # said so, it predates this, or a Steam Sync replaced the playtime).
+    counted_minutes: Mapped[int | None] = mapped_column(Integer)
+    # The day it was played where the user is (started_at/ended_at are stored in UTC, which
+    # can be a different day). Null on sessions from before this existed.
+    played_on: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
 
     game: Mapped["Game"] = relationship()  # noqa: F821

@@ -22,6 +22,9 @@ vi.mock("../../hooks/usePlaySessions", () => ({
   useUpdatePlaySession: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDeletePlaySession: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
+vi.mock("../../hooks/useIntegrations", () => ({
+  useIntegrationsStatus: () => ({ data: undefined }),
+}));
 vi.mock("../UndoToast", () => ({ showUndoToast: (...args: unknown[]) => undoToast(...args) }));
 vi.mock("../ProgressDialog", () => ({
   default: ({ open, editing }: { open: boolean; editing: GameProgress | null }) =>
@@ -88,7 +91,7 @@ describe("GameProgressSection", () => {
 
   it("lists play sessions and logs a new one", async () => {
     progress = [];
-    sessions = [{ id: 5, gameId: 7, platformId: 1, platformName: "PlayStation 5", startedAt: "2026-10-20T18:00:00", endedAt: null, durationMinutes: 75, notes: "Boss fight" }];
+    sessions = [{ id: 5, gameId: 7, platformId: 1, platformName: "PlayStation 5", startedAt: "2026-10-20T18:00:00", endedAt: null, durationMinutes: 75, addToPlaytime: true, notes: "Boss fight" }];
     const user = renderSection();
 
     const sessionsSection = section("play-sessions");

@@ -15,24 +15,26 @@ export function usePlaySessions(gameId: number) {
   });
 }
 
-function useInvalidatePlaySessions(gameId: number) {
+function useInvalidatePlaySessions() {
   const queryClient = useQueryClient();
   return () => {
-    queryClient.invalidateQueries({ queryKey: ["games", gameId, "play-sessions"] });
-    queryClient.invalidateQueries({ queryKey: ["games", gameId, "progress"] });
+    // A session changes its platform's playtime and last played, so everything showing those
+    // refreshes: the game (its sessions and Progress included), the lists and the stats.
+    queryClient.invalidateQueries({ queryKey: ["games"] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
   };
 }
 
 export function useCreatePlaySession(gameId: number) {
-  const invalidate = useInvalidatePlaySessions(gameId);
+  const invalidate = useInvalidatePlaySessions();
   return useMutation({
     mutationFn: (input: PlaySessionInput) => createPlaySession(gameId, input),
     onSuccess: invalidate,
   });
 }
 
-export function useUpdatePlaySession(gameId: number) {
-  const invalidate = useInvalidatePlaySessions(gameId);
+export function useUpdatePlaySession() {
+  const invalidate = useInvalidatePlaySessions();
   return useMutation({
     mutationFn: ({ sessionId, input }: { sessionId: number; input: Partial<PlaySessionInput> }) =>
       updatePlaySession(sessionId, input),
@@ -40,8 +42,8 @@ export function useUpdatePlaySession(gameId: number) {
   });
 }
 
-export function useDeletePlaySession(gameId: number) {
-  const invalidate = useInvalidatePlaySessions(gameId);
+export function useDeletePlaySession() {
+  const invalidate = useInvalidatePlaySessions();
   return useMutation({
     mutationFn: (sessionId: number) => deletePlaySession(sessionId),
     onSuccess: invalidate,

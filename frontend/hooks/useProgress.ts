@@ -21,6 +21,7 @@ function useInvalidateProgress(gameId: number) {
     queryClient.invalidateQueries({ queryKey: ["games", gameId, "progress"] });
     queryClient.invalidateQueries({ queryKey: ["games", gameId] });
     queryClient.invalidateQueries({ queryKey: ["games"] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
   };
 }
 

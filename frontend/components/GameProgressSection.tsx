@@ -28,7 +28,9 @@ import {
   usePlaySessions,
   useUpdatePlaySession,
 } from "../hooks/usePlaySessions";
+import { useIntegrationsStatus } from "../hooks/useIntegrations";
 import { useUndoableAction } from "../hooks/useUndoableAction";
+import { formatDuration } from "../utils/formatDuration";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import {
   EmptyLine,
@@ -50,13 +52,6 @@ interface GameProgressSectionProps {
   platforms: PlatformResponse[] | undefined;
   // The game's overall play status (its most advanced platform's), for the summary.
   playStatus: PlayStatus | null;
-}
-
-function formatDuration(minutes: number | null): string {
-  if (minutes === null) return "—";
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return hours > 0 ? `${hours}h ${remainder}m` : `${remainder}m`;
 }
 
 const PLAY_STATUS_CHIP: Record<PlayStatus, PlayStatusColor> = {
@@ -88,8 +83,8 @@ const GameProgressSection = ({
 
   const { data: sessions } = usePlaySessions(gameId);
   const createSession = useCreatePlaySession(gameId);
-  const updateSession = useUpdatePlaySession(gameId);
-  const deleteSession = useDeletePlaySession(gameId);
+  const updateSession = useUpdatePlaySession();
+  const deleteSession = useDeletePlaySession();
 
   const [progressDialogOpen, setProgressDialogOpen] = useState(false);
   const [editingProgress, setEditingProgress] = useState<GameProgress | null>(null);
@@ -104,6 +99,17 @@ const GameProgressSection = ({
       .map((item) => item.platformId)
   );
   const ownedPlatforms = (platforms ?? []).filter((platform) => ownedPlatformIds.has(platform.id));
+  // Where Steam Sync sets the playtime: a Steam copy's platform, while a Steam account is set up.
+  const { data: integrations } = useIntegrationsStatus();
+  const steamPlatformIds = new Set(
+    (integrations?.steamId64 ? (libraryItems ?? []) : [])
+      .filter(
+        (item) =>
+          item.status === "owned" && item.format === "digital" && item.digitalStorefront === "Steam"
+      )
+      .map((item) => item.platformId)
+      .filter((id): id is number => id !== null)
+  );
   const trackedProgressPlatformIds = new Set((progressRows ?? []).map((row) => row.platformId));
   const eligibleProgressPlatforms = ownedPlatforms.filter(
     (platform) => !trackedProgressPlatformIds.has(platform.id)
@@ -390,6 +396,7 @@ const GameProgressSection = ({
         open={sessionDialogOpen}
         editing={editingSession}
         ownedPlatforms={ownedPlatforms}
+        steamPlatformIds={steamPlatformIds}
         onClose={() => setSessionDialogOpen(false)}
         onSubmit={handleSessionSubmit}
         isSubmitting={createSession.isPending || updateSession.isPending}
