@@ -22,7 +22,7 @@ import type { LibraryStatus, MediaFormat, PlatformResponse, Tag } from "../api/t
 import { useStartBulkImport } from "../hooks/useGames";
 import { usePlatforms } from "../hooks/usePlatforms";
 import { useCreateTag, useTags } from "../hooks/useTags";
-import { resolveStorefront } from "../utils/digitalStorefronts";
+import { resolveStorefront, storefrontChoices } from "../utils/digitalStorefronts";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import AutocompleteSelect from "./AutocompleteSelect";
 import TagChip from "./TagChip";
@@ -227,18 +227,12 @@ const BulkAddDialog = ({ open, igdbIds, onClose }: BulkAddDialogProps) => {
               ))}
             </RadioGroup>
             {showEditableStorefront ? (
-              <Autocomplete
-                freeSolo
-                options={digitalStorefrontOptions}
+              <AutocompleteSelect<string>
+                label={t("dialogs.libraryItem.digitalStorefrontLabel")}
+                options={storefrontChoices(digitalStorefrontOptions, digitalStorefront)}
                 value={digitalStorefront || null}
-                inputValue={digitalStorefront}
-                onChange={(_event, value) => setDigitalStorefront(value ?? "")}
-                onInputChange={(_event, value, reason) => {
-                  if (reason === "input") setDigitalStorefront(value);
-                }}
-                renderInput={(params) => (
-                  <TextField {...params} label={t("dialogs.libraryItem.digitalStorefrontLabel")} />
-                )}
+                onChange={(value) => setDigitalStorefront(value ?? "")}
+                getOptionLabel={(value) => value}
               />
             ) : fixedStorefront != null ? (
               <Autocomplete

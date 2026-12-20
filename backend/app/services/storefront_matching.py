@@ -1,6 +1,6 @@
 """Matches a wishlisted LibraryItem's own digital_storefront (e.g. "Steam", set via the
 Library dialog's dropdown — see DIGITAL_STOREFRONT_PLATFORM_SLUGS in
-LibraryItemDialog.tsx) against the shop-specific deals IsThereAnyDeal returns for the same
+digitalStorefronts.ts) against the shop-specific deals IsThereAnyDeal returns for the same
 game, so a row only ever surfaces the price for the shop it's actually tracked against — not
 whichever shop happens to be globally cheapest right now. That was the original bug: a Steam
 wishlist row showed an Epic Games Store discount purely because Epic's price was lower.
@@ -11,8 +11,8 @@ from app.services.itad_client import ItadDeal
 
 # ITAD's shop names don't always match this app's dropdown labels verbatim (e.g. ITAD says
 # "Epic Game Store", the dropdown says "Epic Games Store") — normalized aliases bridge the
-# gap for every storefront option the dropdown offers (see DIGITAL_STOREFRONT_PLATFORM_SLUGS
-# in LibraryItemDialog.tsx). A storefront not listed here (free text via freeSolo) still
+# gap where they differ (see DIGITAL_STOREFRONT_PLATFORM_SLUGS in digitalStorefronts.ts, and
+# ITAD's own list at api.isthereanydeal.com/service/shops/v1). A storefront not listed here
 # works through the exact-match fallback in shop_matches_storefront.
 _STOREFRONT_ITAD_SHOP_ALIASES: dict[str, set[str]] = {
     "steam": {"steam"},
@@ -20,9 +20,11 @@ _STOREFRONT_ITAD_SHOP_ALIASES: dict[str, set[str]] = {
     "epic games store": {"epic games store", "epic game store"},
     "ubisoft connect": {"ubisoft connect", "ubisoft store", "uplay"},
     "ea app": {"ea app", "origin", "ea store"},
-    "battle.net": {"battle.net", "blizzard battle.net"},
+    "battle.net": {"battle.net", "blizzard battle.net", "blizzard"},
     "microsoft store": {"microsoft store", "xbox store", "xbox"},
     "itch.io": {"itch.io"},
+    "humble bundle": {"humble bundle", "humble store"},
+    "indiegala": {"indiegala", "indiegala store"},
 }
 
 

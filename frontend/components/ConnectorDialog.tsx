@@ -19,7 +19,7 @@ import type {
   PlatformResponse,
 } from "../api/types";
 import { usePlatforms } from "../hooks/usePlatforms";
-import { ALL_KNOWN_STOREFRONTS } from "../utils/storefronts";
+import { ALL_KNOWN_STOREFRONTS } from "../utils/digitalStorefronts";
 import AutocompleteSelect from "./AutocompleteSelect";
 import { FORMAT_OPTIONS } from "./GameFilterDialog";
 

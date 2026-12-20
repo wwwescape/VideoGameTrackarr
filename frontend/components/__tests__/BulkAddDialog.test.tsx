@@ -76,6 +76,26 @@ describe("BulkAddDialog", () => {
     expect(screen.getByRole("button", { name: "Add 1 game" })).toBeEnabled();
   });
 
+  it("only lets a storefront be picked from the list", async () => {
+    const user = userEvent.setup();
+    renderDialog([1]);
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    await user.click(screen.getByLabelText("Platform"));
+    await user.click(await screen.findByRole("option", { name: "PC (Microsoft Windows) (PC)" }));
+    await user.click(screen.getByRole("radio", { name: "Digital" }));
+
+    const field = await screen.findByLabelText("Digital Storefront");
+    await user.type(field, "My Store");
+    await user.tab();
+    expect(field).toHaveValue("");
+
+    await user.click(field);
+    await user.click(await screen.findByRole("option", { name: "Rockstar Games" }));
+    expect(field).toHaveValue("Rockstar Games");
+  });
+
   it("submits with library defaults filled in when 'Add N games' is clicked", async () => {
     const user = userEvent.setup();
     renderDialog([1]);

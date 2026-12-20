@@ -16,7 +16,7 @@ import type {
 import { TIME_TO_BEAT_OPTIONS, type OwnershipStatus, type PlatformFilterOption, type TimeToBeatRange } from "../components/GameFilterDialog";
 import { platformDisplayName, platformScopeKey } from "../utils/platformScope";
 import { writeSessionValue } from "../utils/sessionViewState";
-import { ALL_KNOWN_STOREFRONTS } from "../utils/storefronts";
+import { ALL_KNOWN_STOREFRONTS } from "../utils/digitalStorefronts";
 import { useCollections, useFranchises } from "./useCatalogBrowse";
 import { useDebouncedValue } from "./useDebouncedValue";
 import { useGenres } from "./useGenres";

@@ -1,3 +1,5 @@
+import pytest
+
 from app.models.itad import ItadPriceCache
 from app.services import storefront_matching
 
@@ -10,6 +12,14 @@ def test_shop_matches_storefront_handles_itads_epic_naming_mismatch():
     # The app's dropdown says "Epic Games Store"; ITAD's own shop name is "Epic Game Store"
     # (no "s") — a naive exact-string comparison would never match either spelling.
     assert storefront_matching.shop_matches_storefront("Epic Game Store", "Epic Games Store") is True
+
+
+@pytest.mark.parametrize(
+    ("shop_name", "storefront"),
+    [("Blizzard", "Battle.net"), ("Humble Store", "Humble Bundle"), ("IndieGala Store", "IndieGala")],
+)
+def test_shop_matches_storefront_knows_itads_other_names(shop_name, storefront):
+    assert storefront_matching.shop_matches_storefront(shop_name, storefront) is True
 
 
 def test_shop_matches_storefront_is_case_and_whitespace_insensitive():

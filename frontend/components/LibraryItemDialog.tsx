@@ -34,6 +34,7 @@ import { isAxiosError } from "axios";
 import { toast } from "react-toastify";
 import { resolveAssetUrl } from "../api/client";
 import { CONDITIONS, conditionLabelKey } from "../utils/conditions";
+import AutocompleteSelect from "./AutocompleteSelect";
 import WhereaboutsFields, { whereaboutsInput, whereaboutsValueOf } from "./WhereaboutsFields";
 import { createRomDownloadLink } from "../api/library";
 import type {
@@ -52,7 +53,7 @@ import type {
 import { useCopyValues, useEmulationConfig } from "../hooks/useLibrary";
 import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
-import { resolveStorefront } from "../utils/digitalStorefronts";
+import { resolveStorefront, storefrontChoices } from "../utils/digitalStorefronts";
 import { GogInstallersList } from "./GogInstallersDialog";
 import CopyCoverField from "./CopyCoverField";
 
@@ -349,9 +350,9 @@ const LibraryItemDialog = ({
     gogInstallersGameId != null && status === "owned" && isDigital && watchedStorefront === GOG_STOREFRONT;
 
   // "fixed" (a locked single-choice store, e.g. Xbox Store), "editable" (the PC-family
-  // freeSolo list), or "none" (field hidden). Tracked so a value only ever gets cleared on
+  // dropdown), or "none" (field hidden). Tracked so a value only ever gets cleared on
   // a genuine mode *transition* — switching between PC-family platforms while "editable"
-  // the whole time (Windows -> Mac) should keep whatever the user already typed/picked,
+  // the whole time (Windows -> Mac) should keep whatever the user already picked,
   // but switching away from a "fixed" platform (Xbox -> PC) must not leave that platform's
   // locked store name sitting in the field as if the user had chosen it themselves.
   const storefrontMode = storefrontModeFor(selectedPlatform, isDigital);
@@ -941,26 +942,12 @@ const LibraryItemDialog = ({
               name="digitalStorefront"
               control={control}
               render={({ field }) => (
-                <Autocomplete
-                  freeSolo
-                  options={digitalStorefrontOptions}
-                  value={field.value ?? null}
-                  // freeSolo Autocomplete keeps its displayed text as separate internal
-                  // state from `value` — without also controlling `inputValue`, a
-                  // programmatic value change (e.g. this dialog clearing the field when the
-                  // platform switches away from a fixed-storefront one) leaves the old text
-                  // visibly stuck even though the underlying form value did change.
-                  inputValue={field.value ?? ""}
-                  onChange={(_event, value) => field.onChange(value ?? undefined)}
-                  onInputChange={(_event, value, reason) => {
-                    if (reason === "input") field.onChange(value || undefined);
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label={t("dialogs.libraryItem.digitalStorefrontLabel")}
-                    />
-                  )}
+                <AutocompleteSelect<string>
+                  label={t("dialogs.libraryItem.digitalStorefrontLabel")}
+                  options={storefrontChoices(digitalStorefrontOptions, field.value, defaultValues?.digitalStorefront)}
+                  value={field.value || null}
+                  onChange={(value) => field.onChange(value ?? "")}
+                  getOptionLabel={(value) => value}
                 />
               )}
             />
@@ -1072,8 +1059,7 @@ const LibraryItemDialog = ({
                         />
                       );
                     }
-                    // Free text with suggestions: the same freeSolo pattern as Digital Storefront,
-                    // with inputValue controlled so the typed text and the form value never drift.
+                    // Free text with suggestions (the values used before), with inputValue controlled so the typed text and the form value never drift.
                     return (
                       <Autocomplete
                         freeSolo

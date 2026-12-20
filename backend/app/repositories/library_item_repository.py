@@ -12,9 +12,9 @@ from app.services import guide_service
 
 def list_distinct_storefronts(db: Session) -> list[str]:
     """Every distinct digital_storefront value actually in use — powers the Games list's
-    Storefront filter. digital_storefront is free text (see LibraryItemDialog.tsx's freeSolo
-    Autocomplete), not a fixed enum, so this reflects real data rather than a hardcoded list
-    that could miss a custom value a user typed in."""
+    Storefront filter. The forms only offer a fixed list (frontend digitalStorefronts.ts),
+    but the column is free text: older copies, connectors and restored backups can hold any
+    name, so this reflects real data."""
     stmt = (
         select(LibraryItem.digital_storefront)
         .distinct()

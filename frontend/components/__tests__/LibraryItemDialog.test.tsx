@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { EmulationConfig, PlatformResponse, RegionResponse, RomFileSummary } from "../../api/types";
@@ -494,6 +494,61 @@ describe("LibraryItemDialog", () => {
     rerender(<LibraryItemDialog open {...props} />);
 
     expect(screen.getByLabelText("Digital Storefront")).toHaveValue("GOG");
+  });
+
+  it("only lets a storefront be picked from the list, and submits the pick", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <LibraryItemDialog
+        open
+        title="Add game to your collection"
+        status="owned"
+        platforms={platforms}
+        regions={regions}
+        defaultValues={{ platformId: 1, format: "digital" }}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+        submitLabel="Add"
+      />
+    );
+
+    const field = screen.getByLabelText("Digital Storefront");
+    await user.type(field, "My Store");
+    await user.tab();
+    expect(field).toHaveValue("");
+
+    await user.click(field);
+    await user.click(await screen.findByRole("option", { name: "Amazon Games" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ digitalStorefront: "Amazon Games" }), noChanges)
+    );
+  });
+
+  it("keeps offering a copy's own store that isn't on the list", async () => {
+    const user = userEvent.setup();
+    render(
+      <LibraryItemDialog
+        open
+        title="Update game in your collection"
+        status="owned"
+        platforms={platforms}
+        regions={regions}
+        defaultValues={{ platformId: 1, format: "digital", digitalStorefront: "My Store" }}
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+        submitLabel="Update"
+      />
+    );
+
+    const field = screen.getByLabelText("Digital Storefront");
+    expect(field).toHaveValue("My Store");
+    await user.click(field);
+    await user.click(await screen.findByRole("option", { name: "Steam" }));
+    await user.click(field);
+    expect(await screen.findByRole("option", { name: "My Store" })).toBeInTheDocument();
   });
 
   it("lists the offline installers for an owned GOG copy", () => {
