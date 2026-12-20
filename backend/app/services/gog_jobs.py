@@ -47,8 +47,8 @@ def run(
 
 
 async def _import(db: Session, report_progress: Callable[[int, int], None]) -> dict[str, Any]:
-    """Fetches, caches and IGDB-matches the connected account's owned GOG games, then its
-    GOG wishlist — nothing more. Like the Steam import, it never writes library items:
+    """Fetches, caches and IGDB-matches the connected account's owned GOG games and DLC, then
+    its GOG wishlist — nothing more. Like the Steam import, it never writes library items:
     adding a game is always the explicit Sync on the GOG Sync page.
 
     Entries missing from GOG's response are kept, not pruned: a flaky response must never
@@ -68,9 +68,20 @@ async def _import(db: Session, report_progress: Callable[[int, int], None]) -> d
         # in this run must not leave the account holding a spent one.
         gog_service.save_rotated_token(db, user, gog_client)
 
+        # DLC comes from other endpoints, so a problem there must not cost the user the games.
+        # Games go first, so a DLC's base game is already imported when the DLC is matched.
+        dlc_result: dict[str, Any] = {"total": 0}
+        try:
+            owned_dlc = await gog_client.get_owned_dlc({game.product_id for game in owned_games})
+            owned_games = [*owned_games, *owned_dlc]
+            dlc_result["total"] = len(owned_dlc)
+        except Exception as exc:  # noqa: BLE001 - see comment above
+            dlc_result["error"] = str(exc)
+
         result = await _cache_and_match(
             db, igdb_client, gog_repository, [(game.product_id, game.name) for game in owned_games], report_progress
         )
+        result["dlc"] = dlc_result
 
         # Its own try, like Steam's: a wishlist problem must never hide or undo the owned
         # results already committed above.

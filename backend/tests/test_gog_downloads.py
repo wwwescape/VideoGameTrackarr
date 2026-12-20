@@ -197,6 +197,42 @@ def test_queueing_again_keeps_finished_parts_and_retries_failed_ones(
     assert db_session.get(GogDownload, failed.id).error is None
 
 
+def test_a_dlc_installer_downloaded_from_the_base_game_shows_on_the_dlc_too(
+    auth_client, db_session, seed_pc_platform, tmp_path
+):
+    game = _gog_game(db_session, seed_pc_platform)
+    dlc = Game(
+        igdb_id=13166,
+        name="Blood and Wine",
+        slug="blood-and-wine",
+        category=GameCategory.EXPANSION,
+        parent_game_id=game.id,
+    )
+    db_session.add(dlc)
+    db_session.commit()
+    db_session.add_all(
+        [
+            GogLibraryEntry(gog_product_id=DLC_ID, gog_name="Blood and Wine", game_id=dlc.id),
+            LibraryItem(
+                game_id=dlc.id,
+                platform_id=seed_pc_platform.id,
+                status=LibraryStatus.OWNED,
+                format=MediaFormat.DIGITAL,
+                digital_storefront="GOG",
+            ),
+        ]
+    )
+    db_session.commit()
+    row = _completed(db_session, game, tmp_path, content=b"c", product_id=DLC_ID)
+
+    body = auth_client.get(f"/api/integrations/gog/games/{dlc.id}/installers").json()
+
+    assert [group["productId"] for group in body["groups"]] == [DLC_ID]
+    part = body["groups"][0]["installers"][0]["files"][0]
+    assert part["state"] == "completed"
+    assert part["downloadId"] == row.id
+
+
 def test_queueing_an_unknown_installer_is_a_404(auth_client, db_session, seed_pc_platform):
     game = _gog_game(db_session, seed_pc_platform)
 

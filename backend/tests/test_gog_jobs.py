@@ -21,12 +21,15 @@ def _seed_game(db_session, igdb_id: int, name: str) -> Game:
     return game
 
 
-def _fake_library(monkeypatch, games, rotated_token="refresh-2", wishlist=None, titles=None):
+def _fake_library(monkeypatch, games, rotated_token="refresh-2", wishlist=None, titles=None, dlc=None):
     async def fake_get_owned_library(self):
         self._refresh_token = rotated_token
         return games
 
-    # Every test gets an empty wishlist by default, so nothing ever calls GOG for real.
+    # Every test gets no DLC and an empty wishlist by default, so nothing calls GOG for real.
+    async def fake_get_owned_dlc(self, known_ids):
+        return [item for item in dlc or [] if item.product_id not in known_ids]
+
     async def fake_get_wishlist_ids(self):
         return list(wishlist or [])
 
@@ -34,6 +37,7 @@ def _fake_library(monkeypatch, games, rotated_token="refresh-2", wishlist=None, 
         return {product_id: name for product_id, name in (titles or {}).items() if product_id in product_ids}
 
     monkeypatch.setattr(GogClient, "get_owned_library", fake_get_owned_library)
+    monkeypatch.setattr(GogClient, "get_owned_dlc", fake_get_owned_dlc)
     monkeypatch.setattr(GogClient, "get_wishlist_ids", fake_get_wishlist_ids)
     monkeypatch.setattr(GogClient, "get_product_titles", fake_get_product_titles)
 
@@ -178,6 +182,42 @@ def test_run_surfaces_a_revoked_login(db_session, test_user, monkeypatch):
 
     with pytest.raises(GogAuthError):
         gog_jobs.run(lambda: db_session)
+
+
+def test_run_caches_and_matches_owned_dlc_after_the_games(db_session, test_user, monkeypatch):
+    _seed_game(db_session, igdb_id=10, name="Cyberpunk 2077")
+    dlc_id = _seed_game(db_session, igdb_id=11, name="Phantom Liberty").id
+    _connect(db_session, test_user)
+    _fake_library(
+        monkeypatch, [GogOwnedGame(1, "Cyberpunk 2077")], dlc=[GogOwnedGame(2, "Cyberpunk 2077: Phantom Liberty")]
+    )
+    calls: list[list[int]] = []
+    _fake_igdb(monkeypatch, {1: 10, 2: 11}, calls)
+
+    result = gog_jobs.run(lambda: db_session)
+
+    assert calls == [[1, 2]]
+    assert result["total"] == 2
+    assert result["dlc"] == {"total": 1}
+    assert db_session.query(GogLibraryEntry).filter_by(gog_product_id=2).one().game_id == dlc_id
+
+
+def test_a_dlc_failure_keeps_the_games_and_the_wishlist(db_session, test_user, monkeypatch):
+    _connect(db_session, test_user)
+    _fake_library(monkeypatch, [GogOwnedGame(1, "Owned Game")], wishlist=[9])
+    _fake_igdb(monkeypatch, {})
+
+    async def broken_dlc(self, known_ids):
+        raise GogAuthError("DLC unavailable")
+
+    monkeypatch.setattr(GogClient, "get_owned_dlc", broken_dlc)
+
+    result = gog_jobs.run(lambda: db_session)
+
+    assert result["total"] == 1
+    assert result["dlc"] == {"total": 0, "error": "DLC unavailable"}
+    assert result["wishlist"]["total"] == 1
+    assert db_session.query(GogLibraryEntry).count() == 1
 
 
 # --- wishlist ----------------------------------------------------------------------------

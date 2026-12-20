@@ -13,6 +13,10 @@ GOG_EMBED_BASE = "https://embed.gog.com"
 GOG_API_BASE = "https://api.gog.com"
 GOG_USERS_BASE = "https://users.gog.com"
 
+# GOG's public products endpoint answers 400 to a much longer id list (checked live: 50 ids
+# work, 61 don't).
+GOG_PRODUCTS_BATCH_SIZE = 50
+
 # GOG has no public developer API or API keys for account data (owned games, installers),
 # so this signs in the same way every third-party GOG client does (Heroic, Minigalaxy,
 # lgogdownloader): with the GOG Galaxy client's own OAuth id and secret, which are public
@@ -208,7 +212,7 @@ class GogClient:
 
     async def get_owned_library(self) -> list[GogOwnedGame]:
         """Every owned game across all pages of getFilteredProducts (mediaType 1 = games,
-        so movies are left out)."""
+        so movies are left out). It never lists DLC: see get_owned_dlc."""
         games: list[GogOwnedGame] = []
         page = 1
         total_pages = 1
@@ -222,6 +226,23 @@ class GogClient:
                 games.append(GogOwnedGame(product_id=int(product["id"]), name=str(product.get("title") or "")))
             page += 1
         return games
+
+    async def get_owned_dlc(self, known_ids: set[int]) -> list[GogOwnedGame]:
+        """Owned DLC, which getFilteredProducts leaves out. user/data/games has every owned
+        product id but nothing else, so the ones not in known_ids are looked up on the public
+        products endpoint and kept when GOG types them "dlc". Packs are skipped (their
+        contents are owned as products of their own), and so are ids GOG doesn't return."""
+        response = await self._request_authed("GET", f"{GOG_EMBED_BASE}/user/data/games")
+        other_ids = sorted({int(product_id) for product_id in response.json().get("owned") or []} - known_ids)
+        dlc: list[GogOwnedGame] = []
+        for start in range(0, len(other_ids), GOG_PRODUCTS_BATCH_SIZE):
+            rows = await self._get_products(other_ids[start : start + GOG_PRODUCTS_BATCH_SIZE])
+            dlc.extend(
+                GogOwnedGame(product_id=int(row["id"]), name=str(row["title"]))
+                for row in rows
+                if row.get("game_type") == "dlc"
+            )
+        return dlc
 
     async def get_wishlist_ids(self) -> list[int]:
         """Product ids on the account's GOG wishlist, from embed.gog.com/user/wishlist.json.
@@ -237,6 +258,11 @@ class GogClient:
         sign-in, checked live). Products GOG doesn't return are simply absent."""
         if not product_ids:
             return {}
+        return {int(row["id"]): str(row["title"]) for row in await self._get_products(product_ids)}
+
+    async def _get_products(self, product_ids: list[int]) -> list[dict]:
+        """Public products rows that have an id and a title. Callers keep each call at or
+        under GOG_PRODUCTS_BATCH_SIZE ids."""
         response = await self._request(
             "GET",
             f"{GOG_API_BASE}/products",
@@ -244,7 +270,7 @@ class GogClient:
         )
         payload = response.json()
         rows = payload if isinstance(payload, list) else []
-        return {int(row["id"]): str(row["title"]) for row in rows if row.get("id") and row.get("title")}
+        return [row for row in rows if row.get("id") and row.get("title")]
 
     async def get_product_downloads(self, product_id: int) -> list[GogInstallerGroup]:
         """The base game's and each owned DLC's offline installers, from the products API

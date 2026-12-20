@@ -77,6 +77,12 @@ def downloads_for_game(db: Session, game_id: int) -> list[GogDownload]:
     return list(db.scalars(select(GogDownload).where(GogDownload.game_id == game_id)))
 
 
+def downloads_for_products(db: Session, product_ids: list[int]) -> list[GogDownload]:
+    """Downloads of these GOG products, whichever game they were queued from: a DLC's
+    installer is offered both on the DLC and on its base game, and is stored once."""
+    return list(db.scalars(select(GogDownload).where(GogDownload.gog_product_id.in_(product_ids))))
+
+
 def get_download(db: Session, download_id: int) -> GogDownload:
     download = db.get(GogDownload, download_id)
     if download is None:

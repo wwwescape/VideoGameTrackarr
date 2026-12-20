@@ -1,9 +1,10 @@
 # GOG Sync and offline installers
 
-**Settings → GOG Sync** lists every game your GOG account owns or has wishlisted, matched to
-IGDB, the same way Steam Sync does for Steam. Nothing is added to your collection until you
-**Sync** a row: an owned game becomes an owned **PC, Digital, GOG** copy, and a wishlisted one
-goes on your Wishlist. GOG doesn't share playtime, so there's no playtime to bring over.
+**Settings → GOG Sync** lists every game and DLC your GOG account owns or has wishlisted,
+matched to IGDB, the same way Steam Sync does for Steam. DLC sits under its base game.
+Nothing is added to your collection until you **Sync** a row: an owned game
+becomes an owned **PC, Digital, GOG** copy, and a wishlisted one goes on your Wishlist. GOG
+doesn't share playtime, so there's no playtime to bring over.
 
 ## Connecting your GOG account
 
@@ -21,6 +22,9 @@ Each address works only once. If connecting fails, sign in again and paste the n
 
 Then click **Run Import** on the GOG Sync page. The import fetches your library and wishlist
 and matches them to IGDB; it never changes your collection on its own.
+
+GOG counts some extras (a soundtrack, a bonus map) as DLC. IGDB often doesn't know them, so
+they can show up unmatched; **Ignore** the ones you don't want to see.
 
 ## Offline installers
 

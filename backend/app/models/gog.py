@@ -7,10 +7,11 @@ from app.models.mixins import TimestampMixin
 
 class GogLibraryEntry(TimestampMixin, Base):
     """One row per GOG product the connected account owns, cached from embed.gog.com's
-    getFilteredProducts. Same role as SteamLibraryEntry: the GOG product id -> IGDB game
-    match cache (game_id null = not matched yet, or IGDB has no external_games mapping) and
-    the bookkeeping for the GOG Sync page. No playtime columns: GOG exposes none for owned
-    games, so GOG Sync only ever adds owned copies (see app/services/gog_service.py)."""
+    getFilteredProducts (games) and user/data/games (DLC). Same role as SteamLibraryEntry:
+    the GOG product id -> IGDB game match cache (game_id null = not matched yet, or IGDB has
+    no external_games mapping) and the bookkeeping for the GOG Sync page. No
+    playtime columns: GOG exposes none for owned games, so GOG Sync only ever adds owned
+    copies (see app/services/gog_service.py)."""
 
     __tablename__ = "gog_library_entries"
 

@@ -323,7 +323,8 @@ async def get_installers(db: Session, user: User, game_id: int) -> dict[str, Any
     finally:
         save_rotated_token(db, user, client)
         await client.aclose()
-    rows = {(row.gog_product_id, row.file_id): row for row in gog_download_service.downloads_for_game(db, game_id)}
+    downloads = gog_download_service.downloads_for_products(db, [group.product_id for group in groups])
+    rows = {(row.gog_product_id, row.file_id): row for row in downloads}
     return {
         "game_id": game_id,
         "groups": [
