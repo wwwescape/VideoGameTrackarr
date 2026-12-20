@@ -33,7 +33,8 @@
   and purchase or target price. Give a physical copy its own cover: ideally the full cover (back,
   spine and front laid flat), or just the front, at least 1,000 pixels tall. Mark a copy,
   console or accessory as loaned, sold, traded, or lost: gone copies stay as history, and
-  loaned cases show faded on the Game Shelf.
+  loaned cases show faded on the Game Shelf, and a box set's slipcase stands for the games kept
+  inside it.
 - **IGDB-powered catalog** — search IGDB, preview a game before adding it, or bulk-add several
   at once. Genres, companies, platforms, media, release dates, store links, collections, series,
   and addons (DLC, expansions, and packs) all come along.

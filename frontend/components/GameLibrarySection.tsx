@@ -40,6 +40,7 @@ import {
   useUpdateRomLabel,
 } from "../hooks/useLibrary";
 import { useIntegrationsStatus } from "../hooks/useIntegrations";
+import { useSetSlipcaseContents } from "../hooks/useSlipcases";
 import { useUndoableAction } from "../hooks/useUndoableAction";
 import { formatCurrency } from "../utils/currency";
 import { gameIdentifier } from "../utils/identifiers";
@@ -134,6 +135,7 @@ const GameLibrarySection = ({
   const replaceRom = useReplaceRom(gameId);
   const updateRomLabel = useUpdateRomLabel(gameId);
   const deleteRom = useDeleteRom(gameId);
+  const setSlipcaseContents = useSetSlipcaseContents();
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [uploadStep, setUploadStep] = useState<{ current: number; total: number } | null>(null);
   // Moving an owned copy that holds a ROM to the Wishlist deletes the ROM (see
@@ -347,7 +349,10 @@ const GameLibrarySection = ({
     }
   };
 
-  const handleDialogSubmit = async (formValues: LibraryItemFormValues, romChanges: RomChanges) => {
+  const handleDialogSubmit = async (
+    { slipcaseContentIds, ...formValues }: LibraryItemFormValues,
+    romChanges: RomChanges
+  ) => {
     // null, not undefined: an update leaves out undefined fields, so clearing the price, the
     // region, the rating board, Contents, the count, the condition or the Other text would
     // otherwise never reach the server.
@@ -382,6 +387,22 @@ const GameLibrarySection = ({
       );
       return;
     }
+    // Like the ROMs, what's in a slipcase is saved once the slipcase itself is.
+    const contentsBefore = (savedItem.slipcaseContents ?? []).map((copy) => copy.copyId);
+    if (
+      slipcaseContentIds &&
+      (slipcaseContentIds.length !== contentsBefore.length ||
+        slipcaseContentIds.some((copyId) => !contentsBefore.includes(copyId)))
+    ) {
+      try {
+        await setSlipcaseContents.mutateAsync({ itemId: savedItem.id, copyIds: slipcaseContentIds });
+      } catch (error) {
+        console.error("Error saving the slipcase's games:", error);
+        toast.error(t("games.library.slipcaseSaveErrorToast"), TOAST_OPTIONS);
+        setDialogOpen(false);
+        return;
+      }
+    }
     if (!(await applyRomChanges(savedItem.id, romChanges))) {
       // The copy (and whichever ROM changes did go through) is saved; the toast says to open
       // it again to retry the rest, which starts from what the server now actually holds.
@@ -398,7 +419,10 @@ const GameLibrarySection = ({
   };
 
   const isMutating =
-    addLibraryItem.isPending || updateLibraryItem.isPending || deleteLibraryItem.isPending;
+    addLibraryItem.isPending ||
+    updateLibraryItem.isPending ||
+    deleteLibraryItem.isPending ||
+    setSlipcaseContents.isPending;
 
   return (
     <>
@@ -508,6 +532,18 @@ const GameLibrarySection = ({
                               ) : null}
                               {item.edition ? <Box component="span" sx={{ display: "block" }}>{item.edition}</Box> : null}
                               {renderCopyDetails(item)}
+                              {item.slipcase ? (
+                                <Box component="span" sx={{ display: "block" }}>
+                                  {t("games.library.inSlipcase", { name: item.slipcase.game.name })}
+                                </Box>
+                              ) : null}
+                              {item.slipcaseContents?.length ? (
+                                <Box component="span" sx={{ display: "block" }}>
+                                  {t("games.library.slipcaseHolds", {
+                                    names: item.slipcaseContents.map((copy) => copy.game.name).join(", "),
+                                  })}
+                                </Box>
+                              ) : null}
                               {whereabouts ? (
                                 <Box component="span" sx={{ display: "block" }} data-testid="copy-whereabouts">
                                   {whereabouts}
@@ -587,6 +623,8 @@ const GameLibrarySection = ({
                   targetPrice: dialogItem.targetPrice ?? undefined,
                   trackForSales: dialogItem.trackForSales,
                   caseType: dialogItem.caseType,
+                  slipcaseCopyId: dialogItem.slipcase?.copyId ?? null,
+                  slipcaseContentIds: (dialogItem.slipcaseContents ?? []).map((copy) => copy.copyId),
                   physicalContents: dialogItem.physicalContents ?? undefined,
                   condition: dialogItem.condition ?? undefined,
                   whereabouts: dialogItem.whereabouts,

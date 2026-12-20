@@ -159,6 +159,11 @@
       "digitalStorefrontLabel": "Boutique numérique",
       "caseTypeLabel": "Boîtier",
       "caseTypeHelperText": "Le boîtier dans lequel la copie est arrivée",
+      "inSlipcaseLabel": "Dans le coffret",
+      "inSlipcaseHelperText": "Le coffret dans lequel cette copie est rangée. L'étagère affiche alors le coffret à la place du boîtier de cette copie.",
+      "slipcaseContentsLabel": "Jeux à l'intérieur",
+      "slipcaseContentsHelperText": "Les copies rangées dans ce coffret. Si vous avez payé un seul prix pour l'ensemble, indiquez-le ici et laissez vides les prix des jeux, pour qu'il ne soit pas compté deux fois.",
+      "slipcaseContentsEmpty": "Aucune autre copie physique sur cette plateforme.",
       "conditionLabel": "État",
       "conditionHelperText": "L'état de la copie",
       "contentsLabel": "Contenu",
@@ -1383,13 +1388,18 @@
       "caseType": {
         "standard": "Boîtier standard",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "Boîtier standard + Steelbook séparé"
+        "standard_and_steelbook": "Boîtier standard + Steelbook séparé",
+        "slipcase": "Coffret"
       },
       "caseTypeShort": {
         "standard": "Boîtier standard",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "+ Steelbook"
+        "standard_and_steelbook": "+ Steelbook",
+        "slipcase": "Coffret"
       },
+      "inSlipcase": "Dans le coffret : {{name}}",
+      "slipcaseHolds": "À l'intérieur : {{names}}",
+      "slipcaseSaveErrorToast": "La copie a été enregistrée, mais pas les jeux de son coffret. Rouvrez-la pour réessayer.",
       "goneGroup": "Plus dans la collection",
       "contents": {
         "disc": "Disque",
@@ -1554,7 +1564,12 @@
       "caseLabelSteelbook": "{{name}} sur {{platform}}, Steelbook",
       "steelbook": "Steelbook",
       "onLoan": "Prêté",
-      "onLoanTo": "Prêté à {{name}}"
+      "onLoanTo": "Prêté à {{name}}",
+      "slipcase": "Coffret",
+      "slipcaseCount_one": "{{count}} jeu à l'intérieur",
+      "slipcaseCount_other": "{{count}} jeux à l'intérieur",
+      "contentOnLoan": "Un jeu à l'intérieur est prêté",
+      "slipcaseMenuLabel": "Dans {{name}}"
     },
     "gogInstallers": {
       "openButton": "Installateurs hors ligne",

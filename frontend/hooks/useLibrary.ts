@@ -36,7 +36,8 @@ export function useAddLibraryItem(gameId: number) {
   return useMutation({
     mutationFn: (input: LibraryItemInput) => addLibraryItem(gameId, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["library", gameId] });
+      // Every game's copies: one of another game can be in this copy's slipcase.
+      queryClient.invalidateQueries({ queryKey: ["library"] });
       queryClient.invalidateQueries({ queryKey: ["games"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -45,13 +46,14 @@ export function useAddLibraryItem(gameId: number) {
   });
 }
 
-export function useUpdateLibraryItem(gameId: number) {
+export function useUpdateLibraryItem(_gameId: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ itemId, input }: { itemId: number; input: Partial<LibraryItemInput> }) =>
       updateLibraryItem(itemId, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["library", gameId] });
+      // Every game's copies: one of another game can be in this copy's slipcase.
+      queryClient.invalidateQueries({ queryKey: ["library"] });
       queryClient.invalidateQueries({ queryKey: ["games"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -60,12 +62,13 @@ export function useUpdateLibraryItem(gameId: number) {
   });
 }
 
-export function useDeleteLibraryItem(gameId: number) {
+export function useDeleteLibraryItem(_gameId: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (itemId: number) => deleteLibraryItem(itemId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["library", gameId] });
+      // Every game's copies: one of another game can be in this copy's slipcase.
+      queryClient.invalidateQueries({ queryKey: ["library"] });
       queryClient.invalidateQueries({ queryKey: ["games"] });
       queryClient.invalidateQueries({ queryKey: ["insights"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });

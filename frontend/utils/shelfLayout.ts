@@ -1,5 +1,5 @@
 import type { ShelfCaseEntry, ShelfPlatform } from "../api/types";
-import { caseSizeToPixels, steelbookSize, type PixelSize } from "./caseSpine";
+import { caseSizeToPixels, slipcaseSize, steelbookSize, type PixelSize } from "./caseSpine";
 
 // How the Game Shelf lays out its cases: one continuous run in the requested sort (platforms
 // mixed, like a real shelf), each case sized from its platform's case at the chosen scale,
@@ -33,6 +33,22 @@ export function platformCaseSize(
   return steelbook ? steelbookSize(size, platform.case.heightMm) : size;
 }
 
+// What a shelf case takes up. A slipcase is as wide as the cases inside it (a copy with both a
+// standard case and a Steelbook counts as two), or one case while it's empty.
+function shelfCaseSize(
+  shelfCase: ShelfCaseEntry,
+  platform: ShelfPlatform,
+  size: { case: PixelSize; steelbook: PixelSize }
+): PixelSize {
+  if (shelfCase.steelbook) return size.steelbook;
+  if (!shelfCase.slipcase) return size.case;
+  const widths = (shelfCase.contents ?? []).flatMap(({ caseType }) => [
+    ...(caseType === "steelbook" ? [] : [size.case.width]),
+    ...(caseType === "steelbook" || caseType === "standard_and_steelbook" ? [size.steelbook.width] : []),
+  ]);
+  return slipcaseSize(widths.length ? widths : [size.case.width], size.case.height, platform.case.heightMm);
+}
+
 // The shelf's cases in the requested order; a case whose platform isn't in the payload is
 // skipped.
 export function buildShelfItems<C extends ShelfCaseEntry>(
@@ -57,7 +73,8 @@ export function buildShelfItems<C extends ShelfCaseEntry>(
     const platform = platformsById.get(shelfCase.platformId);
     if (!platform) return [];
     const size = sizes.get(platform.id)!;
-    const base = `${shelfCase.gameId}:${shelfCase.platformId}:${shelfCase.steelbook ? "s" : "c"}`;
+    const kind = shelfCase.slipcase ? "b" : shelfCase.steelbook ? "s" : "c";
+    const base = `${shelfCase.gameId}:${shelfCase.platformId}:${kind}`;
     const nth = seen.get(base) ?? 0;
     seen.set(base, nth + 1);
     return [
@@ -65,7 +82,7 @@ export function buildShelfItems<C extends ShelfCaseEntry>(
         key: nth ? `${base}:${nth}` : base,
         case: shelfCase,
         platform,
-        ...(shelfCase.steelbook ? size.steelbook : size.case),
+        ...shelfCaseSize(shelfCase, platform, size),
       },
     ];
   });

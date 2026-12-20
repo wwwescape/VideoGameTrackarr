@@ -12,6 +12,8 @@ interface CaseSpineProps {
   fallbackLabel: string;
   // The game's name, down the title band; omitted for a blank spine (previews).
   title?: string;
+  // Instead of the size that suits one case's width: a slipcase has room for more.
+  titleFontSize?: number;
   // Leaves the case itself (its edges, top and foot) unpainted, so whatever is behind shows
   // through: a Steelbook's steel. The logo band, its line and the title band stay.
   hideCase?: boolean;
@@ -34,6 +36,7 @@ const CaseSpine = ({
   look,
   fallbackLabel,
   title,
+  titleFontSize,
   hideCase = false,
   spineImageUrl = null,
 }: CaseSpineProps) => {
@@ -184,7 +187,7 @@ const CaseSpine = ({
             sx={{
               writingMode: "vertical-rl",
               py: 0.75,
-              fontSize: Math.max(7, Math.min(11, width * 0.55)),
+              fontSize: titleFontSize ?? Math.max(7, Math.min(11, width * 0.55)),
               fontWeight: 600,
               letterSpacing: 0.3,
               lineHeight: 1.15,

@@ -176,7 +176,7 @@ hardware).
 | price | float | Purchase Price on an owned copy; in backups from format 18 |
 | acquired_at | date | Acquired on: the day an owned copy was bought or received |
 | notes | text | |
-| case_type | enum `CaseType` | `standard` (default), `steelbook`, `standard_and_steelbook` (a standard case plus a separate Steelbook) — only meaningful when `format=physical` |
+| case_type | enum `CaseType` | `standard` (default), `steelbook`, `standard_and_steelbook` (a standard case plus a separate Steelbook), `slipcase` (a box set's outer sleeve) — only meaningful when `format=physical` |
 | condition | enum `CopyCondition`, nullable | `sealed`, `mint`, `like_new`, `very_good`, `good`, `fair`, `poor`, `damaged`; NULL = not set — only meaningful when `format=physical`. The same scale as hardware |
 | whereabouts | enum `Whereabouts` | `in_collection` (default), `loaned`, `sold`, `traded`, `lost` — only meaningful when `status=owned`; sold, traded and lost copies no longer count as owned |
 | whereabouts_to | string(255), nullable | Who it was loaned, sold or traded to (person or store); cleared for the other values |
@@ -188,6 +188,7 @@ hardware).
 | spine_scan_url | string(255), nullable | The copy's cover: the full cover (back, spine and front laid flat) or the front alone, `/uploads/case-scans/<uuid>.jpg` |
 | spine_image_url | string(255), nullable | The spine the Game Shelf draws, cut from a full cover when the platform has a shelf case, `/uploads/case-spines/<uuid>.jpg`; NULL otherwise |
 | spine_left, spine_right | float, nullable | The spine's edges as fractions (0–1) of the cover's width; NULL without a spine |
+| slipcase_copy_id | FK → library_items.id, nullable | The slipcase this copy is kept in: an owned physical copy on the same platform with `case_type=slipcase`. The Game Shelf draws the slipcase instead of the copies inside. Cleared when either copy changes so it no longer fits |
 | created_at, updated_at | timestamp | |
 
 Physical copies only keep cover and spine files: they're removed when the copy is deleted or changed to

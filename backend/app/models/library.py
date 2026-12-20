@@ -64,19 +64,24 @@ class CopyCondition(enum.Enum):
 
 class CaseType(enum.Enum):
     """Which case a physical copy came in. STANDARD_AND_STEELBOOK is a copy that came with
-    both, e.g. a standard case holding the disc plus a separate empty Steelbook."""
+    both, e.g. a standard case holding the disc plus a separate empty Steelbook. SLIPCASE is the
+    outer sleeve of a box set, or of a single game (see slipcase_service)."""
 
     STANDARD = "standard"
     STEELBOOK = "steelbook"
     STANDARD_AND_STEELBOOK = "standard_and_steelbook"
+    SLIPCASE = "slipcase"
 
     @property
     def has_steelbook(self) -> bool:
-        return self is not CaseType.STANDARD
+        return self in STEELBOOK_CASE_TYPES
 
     @property
     def has_standard_case(self) -> bool:
-        return self is not CaseType.STEELBOOK
+        return self in (CaseType.STANDARD, CaseType.STANDARD_AND_STEELBOOK)
+
+
+STEELBOOK_CASE_TYPES = (CaseType.STEELBOOK, CaseType.STANDARD_AND_STEELBOOK)
 
 
 class RatingBoard(enum.Enum):
@@ -206,7 +211,7 @@ class LibraryItem(WhereaboutsMixin, TimestampMixin, Base):
         nullable=False,
         default=CaseType.STANDARD,
         server_default=CaseType.STANDARD.value,
-        comment="Only meaningful when format=physical — standard case, Steelbook, or both",
+        comment="Only meaningful when format=physical — standard case, Steelbook, both, or slipcase",
     )
     condition: Mapped[CopyCondition | None] = mapped_column(
         enum_column(CopyCondition),
@@ -238,6 +243,11 @@ class LibraryItem(WhereaboutsMixin, TimestampMixin, Base):
     spine_image_url: Mapped[str | None] = mapped_column(String(255))
     spine_left: Mapped[float | None] = mapped_column()
     spine_right: Mapped[float | None] = mapped_column()
+    # The slipcase this copy is kept in: another copy, with the Slipcase case type. SQLite doesn't
+    # enforce the SET NULL here, so deleting a copy clears it (see slipcase_service).
+    slipcase_copy_id: Mapped[int | None] = mapped_column(
+        ForeignKey("library_items.id", ondelete="SET NULL"), index=True
+    )
 
     game: Mapped["Game"] = relationship()  # noqa: F821
     platform: Mapped["Platform | None"] = relationship()  # noqa: F821

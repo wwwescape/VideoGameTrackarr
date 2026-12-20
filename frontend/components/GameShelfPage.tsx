@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import type { ShelfCase } from "../api/types";
+import type { ShelfCase, ShelfSlipcaseContent } from "../api/types";
 import { useGameListState } from "../hooks/useGameListState";
 import { useGameShelf } from "../hooks/useGames";
 import type { GameSortField } from "../utils/gameSortOptions";
@@ -54,11 +54,9 @@ const GameShelfPage = () => {
   const filtered = state.isSearchActive || controls.activeFilterCount > 0;
 
   // Stable, so the (memoized) shelf doesn't redraw when a menu opens.
-  const openCase = useCallback(
-    (shelfCase: ShelfCase) =>
-      navigate(
-        `/game/${gameIdentifier({ slug: shelfCase.slug, uuid: shelfCase.uuid, name: shelfCase.name })}`
-      ),
+  const openGame = useCallback(
+    (game: ShelfCase | ShelfSlipcaseContent) =>
+      navigate(`/game/${gameIdentifier({ slug: game.slug, uuid: game.uuid, name: game.name })}`),
     [navigate]
   );
 
@@ -88,7 +86,7 @@ const GameShelfPage = () => {
           )}
         </Paper>
       ) : (
-        <GameShelf items={items} onOpenCase={openCase} />
+        <GameShelf items={items} onOpenCase={openGame} onOpenContent={openGame} />
       )}
 
       {controls.dialogs}

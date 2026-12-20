@@ -74,6 +74,8 @@ def test_one_case_per_physical_copy(auth_client, db_session, platforms):
             "loanedTo": None,
             "copyId": copy_id,
             "spineImageUrl": spine,
+            "slipcase": False,
+            "contents": [],
         }
         for pid, copy_id, spine in (
             (platforms["ps4"].id, ps4, None),

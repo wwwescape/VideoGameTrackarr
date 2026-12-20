@@ -67,6 +67,25 @@ export interface ShelfPlatform {
   case: GameCaseLook;
 }
 
+// A game's copy inside a slipcase, as both shelves get it.
+export interface SlipcaseContentEntry {
+  gameId: number;
+  name: string;
+  // Which case it's in: the slipcase is as wide as the cases inside.
+  caseType: CaseType;
+  onLoan?: boolean;
+}
+
+// The owner's shelf only: what links to the game, and who has it when it's on loan.
+export interface ShelfSlipcaseContent extends SlipcaseContentEntry {
+  uuid: string;
+  slug: string | null;
+  loanedTo?: string | null;
+}
+
+// The contents a shelf's cases carry: the owner's or the share page's.
+export type SlipcaseContentOf<C extends ShelfCaseEntry> = NonNullable<C["contents"]>[number];
+
 // What both shelves (private and the share page's) need to draw one case.
 export interface ShelfCaseEntry {
   gameId: number;
@@ -80,6 +99,9 @@ export interface ShelfCaseEntry {
   // Game Shelf lab: the copy's real spine, cut from its case insert scan; drawn instead of the
   // case's own logo and title bands. Never on a Steelbook.
   spineImageUrl?: string | null;
+  // A slipcase: one box standing for the copies inside, in the order the games came out.
+  slipcase?: boolean;
+  contents?: SlipcaseContentEntry[];
 }
 
 // One case on the Game Shelf: one physical copy you own (two for a copy with both cases).
@@ -90,6 +112,7 @@ export interface ShelfCase extends ShelfCaseEntry {
   // Who has it, when known (the owner's shelf only; the share page never gets it).
   loanedTo?: string | null;
   slug: string | null;
+  contents?: ShelfSlipcaseContent[];
 }
 
 export interface GameShelf {
@@ -810,7 +833,7 @@ export type MediaFormat = "physical" | "digital" | "iso" | "rom" | "abandonware"
 // What's inside a physical copy's case; null on a copy means not set.
 // Which case a physical copy came in; standard_and_steelbook is a standard case plus a
 // separate Steelbook, shelved as two cases.
-export type CaseType = "standard" | "steelbook" | "standard_and_steelbook";
+export type CaseType = "standard" | "steelbook" | "standard_and_steelbook" | "slipcase";
 // A physical copy's condition, best first.
 // Where an owned copy is: shared by game copies and owned consoles and accessories. A loaned
 // copy still counts as owned; sold, traded and lost ones are history. See utils/whereabouts.ts.
@@ -860,6 +883,17 @@ export type GameSortOption =
   | "labels_desc";
 export type RatingBoard = "esrb" | "pegi" | "cero" | "usk" | "grac" | "classind" | "acb" | "iarc";
 
+// Game Shelf lab: a slipcase, or a copy that is or can be kept in one.
+export interface SlipcaseCopy {
+  copyId: number;
+  game: GameRef;
+  coverUrl: string | null;
+  edition: string | null;
+  caseType: CaseType;
+  // The slipcase it's in now, if any.
+  slipcaseCopyId: number | null;
+}
+
 export interface LibraryItem extends WhereaboutsFields {
   id: number;
   gameId: number;
@@ -902,6 +936,9 @@ export interface LibraryItem extends WhereaboutsFields {
   spineImageUrl?: string | null;
   spineLeft?: number | null;
   spineRight?: number | null;
+  // Game Shelf lab: the slipcase the copy is kept in, and what's inside when it is one.
+  slipcase?: SlipcaseCopy | null;
+  slipcaseContents?: SlipcaseCopy[];
 }
 
 export type RomUnplayableReason = "unsupported_platform" | "unsupported_file_type" | "missing_bios";
@@ -1014,6 +1051,8 @@ export interface LibraryItemInput extends WhereaboutsInput {
   purchasedFrom?: string | null;
   productCode?: string | null;
   location?: string | null;
+  // Game Shelf lab: the slipcase to keep the copy in; null takes it out, left out keeps it.
+  slipcaseCopyId?: number | null;
 }
 
 // Step 3 of BulkAddDialog — a deliberate subset of LibraryItemInput (just Ownership/

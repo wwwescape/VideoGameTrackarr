@@ -17,13 +17,14 @@ from app.models.library import (
 )
 from app.models.platprices import PlatPricesCache
 from app.schemas.base import CamelModel
+from app.schemas.game import GameRefResponse, game_ref_from_orm
 from app.schemas.whereabouts import (
     WhereaboutsCreateFields,
     WhereaboutsResponseFields,
     WhereaboutsUpdateFields,
     whereabouts_fields,
 )
-from app.services import bios_service, emulation_cores, storefront_matching
+from app.services import bios_service, emulation_cores, slipcase_service, storefront_matching
 from app.services.itad_service import is_library_item_itad_eligible
 from app.services.platprices_service import is_library_item_platprices_eligible
 
@@ -98,6 +99,33 @@ class CopyValuesResponse(CamelModel):
     whereabouts_to: list[str] = []
 
 
+class SlipcaseCopyResponse(CamelModel):
+    """A slipcase, or a copy that is or can be kept in one."""
+
+    copy_id: int
+    game: GameRefResponse
+    cover_url: str | None
+    edition: str | None
+    case_type: CaseType
+    # The slipcase it's in now, if any.
+    slipcase_copy_id: int | None
+
+
+def slipcase_copy_from_orm(item: LibraryItem) -> SlipcaseCopyResponse:
+    return SlipcaseCopyResponse(
+        copy_id=item.id,
+        game=game_ref_from_orm(item.game),
+        cover_url=item.game.cover_url,
+        edition=item.edition,
+        case_type=item.case_type,
+        slipcase_copy_id=item.slipcase_copy_id,
+    )
+
+
+class SlipcaseContentsRequest(CamelModel):
+    copy_ids: list[int]
+
+
 class LibraryItemResponse(WhereaboutsResponseFields):
     id: int
     game_id: int
@@ -136,6 +164,10 @@ class LibraryItemResponse(WhereaboutsResponseFields):
     spine_image_url: str | None = None
     spine_left: float | None = None
     spine_right: float | None = None
+    # Game Shelf lab: the slipcase the copy is kept in, and what's inside when it is one. Empty
+    # while the lab is off.
+    slipcase: SlipcaseCopyResponse | None = None
+    slipcase_contents: list[SlipcaseCopyResponse] = []
 
 
 class SpineEdgesRequest(CamelModel):
@@ -188,7 +220,10 @@ def library_item_from_orm(
         sale_shop_name = platprices_cache.current_shop_name
         sale_cut = platprices_cache.current_cut
 
+    links = slipcase_service.links(session, item) if session is not None else None
     return LibraryItemResponse(
+        slipcase=slipcase_copy_from_orm(links.slipcase) if links and links.slipcase else None,
+        slipcase_contents=[slipcase_copy_from_orm(copy) for copy in links.contents] if links else [],
         **whereabouts_fields(item),
         id=item.id,
         game_id=item.game_id,
@@ -249,6 +284,8 @@ class LibraryItemCreateRequest(WhereaboutsCreateFields):
     purchased_from: PurchasedFrom = None
     product_code: ProductCode = None
     location: CopyLocation = None
+    # Game Shelf lab: the slipcase to keep the copy in; ignored while the lab is off.
+    slipcase_copy_id: int | None = None
 
 
 class LibraryItemUpdateRequest(WhereaboutsUpdateFields):
@@ -272,3 +309,4 @@ class LibraryItemUpdateRequest(WhereaboutsUpdateFields):
     purchased_from: PurchasedFrom = None
     product_code: ProductCode = None
     location: CopyLocation = None
+    slipcase_copy_id: int | None = None

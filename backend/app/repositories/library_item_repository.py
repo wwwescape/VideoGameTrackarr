@@ -1,12 +1,12 @@
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import Select, func, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.catalog import Game, Platform
 from app.models.connector import ConnectorGame
 from app.models.hardware import UserAccessory, UserDevice
-from app.models.library import LibraryItem, LibraryStatus, RomFile
+from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat, RomFile, in_collection
 from app.services import guide_service
 
 
@@ -120,8 +120,42 @@ def delete_library_item(db: Session, item: LibraryItem) -> None:
     # A connector that added or reused it no longer points at it (SQLite doesn't enforce the
     # foreign key's ON DELETE SET NULL here), so a later id can't be mistaken for it.
     db.execute(update(ConnectorGame).where(ConnectorGame.library_item_id == item.id).values(library_item_id=None))
+    # The copies it held as a slipcase stand on their own again.
+    db.execute(update(LibraryItem).where(LibraryItem.slipcase_copy_id == item.id).values(slipcase_copy_id=None))
     db.delete(item)
     db.flush()
+
+
+def _slipcase_select() -> Select[tuple[LibraryItem]]:
+    return select(LibraryItem).join(Game, Game.id == LibraryItem.game_id).options(joinedload(LibraryItem.game))
+
+
+def list_slipcase_contents(db: Session, slipcase_id: int) -> list[LibraryItem]:
+    """Every copy kept in a slipcase, in the order the games came out (undated ones last)."""
+    stmt = (
+        _slipcase_select()
+        .where(LibraryItem.slipcase_copy_id == slipcase_id)
+        .order_by(Game.first_release_date.is_(None), Game.first_release_date, Game.name, LibraryItem.id)
+    )
+    return list(db.scalars(stmt))
+
+
+def list_slipcase_candidates(db: Session, platform_id: int, *, slipcases: bool) -> list[LibraryItem]:
+    """The physical copies you have on a platform that are slipcases, or else the ones that can go
+    in one, by name. Add-ons are left out: they're never on the Game Shelf."""
+    is_slipcase = LibraryItem.case_type == CaseType.SLIPCASE
+    stmt = (
+        _slipcase_select()
+        .where(
+            in_collection(LibraryItem),
+            LibraryItem.format == MediaFormat.PHYSICAL,
+            LibraryItem.platform_id == platform_id,
+            Game.parent_game_id.is_(None),
+            is_slipcase if slipcases else ~is_slipcase,
+        )
+        .order_by(func.lower(Game.name), LibraryItem.id)
+    )
+    return list(db.scalars(stmt))
 
 
 def list_copy_platforms(db: Session, game_ids: list[int]) -> list[tuple[int, str]]:

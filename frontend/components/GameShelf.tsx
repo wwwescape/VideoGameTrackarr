@@ -1,12 +1,14 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Tooltip from "@mui/material/Tooltip";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import type { ShelfCaseEntry } from "../api/types";
+import type { ShelfCaseEntry, SlipcaseContentOf } from "../api/types";
 import { packRows, SHELF_GAP, type ShelfItem } from "../utils/shelfLayout";
 import CaseSpine from "./CaseSpine";
+import SlipcaseMenu from "./SlipcaseMenu";
+import SlipcaseSpine from "./SlipcaseSpine";
 import SteelbookSpine from "./SteelbookSpine";
 import VirtualList from "./VirtualList";
 
@@ -36,10 +38,12 @@ function CaseButton<C extends ShelfCaseEntry>({
   onOpen,
 }: {
   item: ShelfItem<C>;
-  onOpen: (shelfCase: C) => void;
+  onOpen: (item: ShelfItem<C>, element: HTMLElement) => void;
 }) {
   const { t } = useTranslation();
   const steelbook = item.case.steelbook;
+  const slipcase = Boolean(item.case.slipcase);
+  const contents = item.case.contents ?? [];
   // The copy is lent out: drawn faded with a small dot. Only the owner's shelf
   // knows who has it (loanedTo); the share page only gets onLoan.
   const onLoan = Boolean(item.case.onLoan);
@@ -49,11 +53,26 @@ function CaseButton<C extends ShelfCaseEntry>({
       ? t("games.shelf.onLoanTo", { name: loanedTo })
       : t("games.shelf.onLoan")
     : null;
-  const caseLabel = t(steelbook ? "games.shelf.caseLabelSteelbook" : "games.shelf.caseLabel", {
-    name: item.case.name,
-    platform: item.platform.name,
-  });
-  const label = loanLine ? `${caseLabel}, ${loanLine}` : caseLabel;
+  // Only a game inside is lent out: the slipcase is still there, so it has the dot but isn't faded.
+  const contentLoanLine = contents.some((content) => content.onLoan)
+    ? t("games.shelf.contentOnLoan")
+    : null;
+  const slipcaseLine = slipcase
+    ? contents.length
+      ? `${t("games.shelf.slipcase")}, ${t("games.shelf.slipcaseCount", { count: contents.length })}`
+      : t("games.shelf.slipcase")
+    : null;
+  const label = [
+    t(steelbook ? "games.shelf.caseLabelSteelbook" : "games.shelf.caseLabel", {
+      name: item.case.name,
+      platform: item.platform.name,
+    }),
+    slipcaseLine,
+    loanLine,
+    contentLoanLine,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
     <Tooltip
       title={
@@ -61,7 +80,9 @@ function CaseButton<C extends ShelfCaseEntry>({
           <Box sx={{ fontWeight: 600 }}>{item.case.name}</Box>
           <Box>{item.platform.name}</Box>
           {steelbook ? <Box>{t("games.shelf.steelbook")}</Box> : null}
+          {slipcaseLine ? <Box>{slipcaseLine}</Box> : null}
           {loanLine ? <Box>{loanLine}</Box> : null}
+          {contentLoanLine ? <Box>{contentLoanLine}</Box> : null}
         </>
       }
       placement="top"
@@ -69,13 +90,14 @@ function CaseButton<C extends ShelfCaseEntry>({
     >
       <ButtonBase
         aria-label={label}
-        onClick={() => onOpen(item.case)}
+        aria-haspopup={contents.length ? "menu" : undefined}
+        onClick={(event) => onOpen(item, event.currentTarget)}
         data-on-loan={onLoan || undefined}
         sx={{
           flexShrink: 0,
           position: "relative",
           opacity: onLoan ? 0.45 : 1,
-          borderRadius: steelbook ? "2px" : "2px 2px 0 0",
+          borderRadius: slipcase ? 0 : steelbook ? "2px" : "2px 2px 0 0",
           transition: "transform 120ms ease",
           "&:hover, &.Mui-focusVisible": { transform: "translateY(-6px)" },
           "&.Mui-focusVisible": {
@@ -85,7 +107,16 @@ function CaseButton<C extends ShelfCaseEntry>({
           },
         }}
       >
-        {steelbook ? (
+        {slipcase ? (
+          <SlipcaseSpine
+            width={item.width}
+            height={item.height}
+            look={item.platform.case}
+            fallbackLabel={item.platform.abbreviation ?? item.platform.name}
+            title={item.case.name}
+            spineImageUrl={item.case.spineImageUrl}
+          />
+        ) : steelbook ? (
           <SteelbookSpine
             width={item.width}
             height={item.height}
@@ -103,7 +134,7 @@ function CaseButton<C extends ShelfCaseEntry>({
             spineImageUrl={item.case.spineImageUrl}
           />
         )}
-        {onLoan ? (
+        {onLoan || contentLoanLine ? (
           <Box
             aria-hidden
             data-testid="on-loan-badge"
@@ -117,6 +148,8 @@ function CaseButton<C extends ShelfCaseEntry>({
               borderRadius: "50%",
               bgcolor: "warning.main",
               boxShadow: "0 0 0 1px rgba(0,0,0,0.5)",
+              // Above a slipcase's card shading.
+              zIndex: 3,
             }}
           />
         ) : null}
@@ -128,12 +161,23 @@ function CaseButton<C extends ShelfCaseEntry>({
 interface GameShelfProps<C extends ShelfCaseEntry> {
   items: ShelfItem<C>[];
   onOpenCase: (shelfCase: C) => void;
+  // A game picked from a slipcase's list.
+  onOpenContent: (content: SlipcaseContentOf<C>) => void;
 }
 
 // The shelf: cases packed into rows as wide as the page, each row on a wooden board, platforms
 // mixed in the requested sort. Only the rows near the screen are rendered.
-function GameShelf<C extends ShelfCaseEntry>({ items, onOpenCase }: GameShelfProps<C>) {
+function GameShelf<C extends ShelfCaseEntry>({ items, onOpenCase, onOpenContent }: GameShelfProps<C>) {
   const theme = useTheme();
+  const [menu, setMenu] = useState<{ item: ShelfItem<C>; anchor: HTMLElement | null } | null>(null);
+  // A slipcase with games inside lists them; anything else goes straight to its game.
+  const openItem = useCallback(
+    (item: ShelfItem<C>, anchor: HTMLElement) => {
+      if (item.case.slipcase && item.case.contents?.length) setMenu({ item, anchor });
+      else onOpenCase(item.case);
+    },
+    [onOpenCase]
+  );
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const rows = useMemo(
     () => (width > 0 ? packRows(items, width - 16, SHELF_GAP) : []),
@@ -164,7 +208,7 @@ function GameShelf<C extends ShelfCaseEntry>({ items, onOpenCase }: GameShelfPro
             >
               {row.items.map((item) => (
                 <Box key={item.key} role="listitem" sx={{ display: "flex" }}>
-                  <CaseButton item={item} onOpen={onOpenCase} />
+                  <CaseButton item={item} onOpen={openItem} />
                 </Box>
               ))}
             </Box>
@@ -179,6 +223,14 @@ function GameShelf<C extends ShelfCaseEntry>({ items, onOpenCase }: GameShelfPro
             />
           </Box>
         )}
+      />
+      <SlipcaseMenu
+        slipcase={menu?.item.case ?? null}
+        platformName={menu?.item.platform.name ?? ""}
+        anchor={menu?.anchor ?? null}
+        onClose={() => setMenu((open) => open && { ...open, anchor: null })}
+        onOpenCase={onOpenCase}
+        onOpenContent={onOpenContent}
       />
     </Box>
   );

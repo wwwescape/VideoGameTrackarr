@@ -62,6 +62,8 @@ def test_public_shelf_shares_only_the_public_shape(auth_client, client, db_sessi
             "steelbook": True,
             "onLoan": False,
             "spineImageUrl": None,
+            "slipcase": False,
+            "contents": [],
         }
         for name in ("Alpha", "Bravo")
     ]

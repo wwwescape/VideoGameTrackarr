@@ -1,13 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material/styles";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { LibraryItem, PlatformResponse } from "../../api/types";
+import type { LibraryItem, PlatformResponse, SlipcaseCopy } from "../../api/types";
 import { createVgtTheme } from "../../theme/createVgtTheme";
 import GameLibrarySection from "../GameLibrarySection";
 
-const updateItem = vi.fn(async () => ({}));
+const updateItem = vi.fn(async (): Promise<unknown> => ({}));
 const deleteItem = vi.fn(async () => undefined);
 const undoToast = vi.fn();
 
@@ -21,6 +21,8 @@ vi.mock("../../hooks/useLibrary", () => ({
   useUpdateRomLabel: () => mutation(),
   useDeleteRom: () => mutation(),
 }));
+const setContents = vi.fn(async (_args: unknown) => []);
+vi.mock("../../hooks/useSlipcases", () => ({ useSetSlipcaseContents: () => mutation(setContents) }));
 let gogConnected = false;
 vi.mock("../../hooks/useIntegrations", () => ({
   useIntegrationsStatus: () => ({ data: { gogConnected } }),
@@ -134,6 +136,46 @@ describe("GameLibrarySection", () => {
     renderSection([item({ id: 4, caseType: "standard_and_steelbook" })]);
 
     expect(within(row("PlayStation 5")).getByText("Physical · + Steelbook")).toBeInTheDocument();
+  });
+
+  it("says which slipcase a copy is in, or what a slipcase holds", () => {
+    const linked = (copyId: number, name: string) => ({ copyId, game: { id: copyId, name } }) as SlipcaseCopy;
+    renderSection([
+      item({ id: 5, slipcase: linked(9, "Souls Trilogy") }),
+      item({
+        id: 9,
+        platformId: 2,
+        platformName: "PC (Microsoft Windows)",
+        caseType: "slipcase",
+        slipcaseContents: [linked(5, "Souls A"), linked(6, "Souls B")],
+      }),
+    ]);
+
+    expect(within(row("PlayStation 5")).getByText("In slipcase: Souls Trilogy")).toBeInTheDocument();
+    expect(within(row("PC (Microsoft Windows)")).getByText("Physical · Slipcase")).toBeInTheDocument();
+    expect(within(row("PC (Microsoft Windows)")).getByText("Inside: Souls A, Souls B")).toBeInTheDocument();
+  });
+
+  it("saves a slipcase's games after the copy, only when they changed", async () => {
+    const save = async (slipcaseContentIds: number[]) => {
+      dialogValues = { platformId: 1, format: "physical", caseType: "slipcase", slipcaseContentIds };
+      await user.click(row("PlayStation 5"));
+      await user.click(screen.getByRole("button", { name: "Submit dialog" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    };
+    setContents.mockClear();
+    updateItem.mockResolvedValue({ id: 1, slipcaseContents: [{ copyId: 5 }, { copyId: 6 }] });
+    const user = renderSection();
+
+    await save([6, 5]);
+    expect(setContents).not.toHaveBeenCalled();
+    expect(updateItem).toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.not.objectContaining({ slipcaseContentIds: expect.anything() }) })
+    );
+
+    await save([5]);
+    expect(setContents).toHaveBeenCalledWith({ itemId: 1, copyIds: [5] });
+    updateItem.mockResolvedValue({});
   });
 
   it("shows a copy's purchased from, product code and location on one line, only what's set", () => {

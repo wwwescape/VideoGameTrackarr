@@ -159,6 +159,11 @@
       "digitalStorefrontLabel": "Digital Storefront",
       "caseTypeLabel": "Case",
       "caseTypeHelperText": "Which case the copy came in",
+      "inSlipcaseLabel": "In slipcase",
+      "inSlipcaseHelperText": "The box set this copy is kept in. The Game Shelf then shows the slipcase instead of this copy's own case.",
+      "slipcaseContentsLabel": "Games inside",
+      "slipcaseContentsHelperText": "The copies kept in this slipcase. If you paid one price for the set, enter it here and leave the games' prices empty, so it isn't counted twice.",
+      "slipcaseContentsEmpty": "No other physical copies on this platform.",
       "conditionLabel": "Condition",
       "conditionHelperText": "How the copy has held up",
       "contentsLabel": "Contents",
@@ -1383,13 +1388,18 @@
       "caseType": {
         "standard": "Standard case",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "Standard case + separate Steelbook"
+        "standard_and_steelbook": "Standard case + separate Steelbook",
+        "slipcase": "Slipcase"
       },
       "caseTypeShort": {
         "standard": "Standard case",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "+ Steelbook"
+        "standard_and_steelbook": "+ Steelbook",
+        "slipcase": "Slipcase"
       },
+      "inSlipcase": "In slipcase: {{name}}",
+      "slipcaseHolds": "Inside: {{names}}",
+      "slipcaseSaveErrorToast": "The copy was saved, but the games in its slipcase weren't. Open it again to retry.",
       "goneGroup": "No longer in collection",
       "contents": {
         "disc": "Disc",
@@ -1554,7 +1564,12 @@
       "caseLabelSteelbook": "{{name}} on {{platform}}, Steelbook",
       "steelbook": "Steelbook",
       "onLoan": "On loan",
-      "onLoanTo": "On loan to {{name}}"
+      "onLoanTo": "On loan to {{name}}",
+      "slipcase": "Slipcase",
+      "slipcaseCount_one": "{{count}} game inside",
+      "slipcaseCount_other": "{{count}} games inside",
+      "contentOnLoan": "A game inside is on loan",
+      "slipcaseMenuLabel": "Inside {{name}}"
     },
     "gogInstallers": {
       "openButton": "Offline installers",

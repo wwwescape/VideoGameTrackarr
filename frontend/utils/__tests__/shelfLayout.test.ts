@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ShelfCaseEntry } from "../../api/types";
+import type { CaseType, ShelfCaseEntry } from "../../api/types";
 import { shelfPlatform } from "../../test/shelfFixtures";
 import { buildShelfItems, packRows, platformCaseSize, type ShelfItem } from "../shelfLayout";
 
@@ -49,6 +49,25 @@ describe("buildShelfItems", () => {
     const [astro, bayonetta] = buildShelfItems(cases, [PS5, SWITCH], 0.4);
     expect([astro.width, astro.height]).toEqual([18, 259]);
     expect([bayonetta.width, bayonetta.height]).toEqual([16, 257]);
+  });
+
+  it("makes a slipcase as wide as the cases inside, plus its cardboard", () => {
+    const slipcase = (...caseTypes: CaseType[]): ShelfCaseEntry => ({
+      ...shelfCase(1, "Trilogy", 1),
+      slipcase: true,
+      contents: caseTypes.map((caseType, index) => ({ gameId: index + 2, name: "Game", caseType })),
+    });
+    const width = (...caseTypes: CaseType[]) => buildShelfItems([slipcase(...caseTypes)], [PS5], 0.4)[0].width;
+
+    // A case is 18px, a Steelbook 22px, the card 3px a side.
+    expect(width("standard", "standard", "standard")).toBe(3 * 18 + 6);
+    expect(width("standard", "steelbook")).toBe(18 + 22 + 6);
+    expect(width("standard_and_steelbook")).toBe(18 + 22 + 6);
+    expect(width()).toBe(18 + 6);
+
+    const [box, standard] = buildShelfItems([slipcase(), shelfCase(1, "Trilogy", 1)], [PS5], 0.4);
+    expect([box.key, standard.key]).toEqual(["1:1:b", "1:1:c"]);
+    expect(box.height).toBe(259 + 6);
   });
 
   it("keeps a game's case and Steelbook on one platform apart, each at its own size", () => {

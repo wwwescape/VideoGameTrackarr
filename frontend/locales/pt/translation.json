@@ -159,6 +159,11 @@
       "digitalStorefrontLabel": "Loja digital",
       "caseTypeLabel": "Caixa",
       "caseTypeHelperText": "Em que caixa a cópia veio",
+      "inSlipcaseLabel": "No estojo",
+      "inSlipcaseHelperText": "O estojo em que guarda esta cópia. A estante mostra então o estojo em vez da caixa desta cópia.",
+      "slipcaseContentsLabel": "Jogos dentro",
+      "slipcaseContentsHelperText": "As cópias guardadas neste estojo. Se pagou um único preço pelo conjunto, indique-o aqui e deixe vazios os preços dos jogos, para não ser contado duas vezes.",
+      "slipcaseContentsEmpty": "Não há outras cópias físicas nesta plataforma.",
       "conditionLabel": "Estado",
       "conditionHelperText": "Como a cópia se conservou",
       "contentsLabel": "Conteúdo",
@@ -1383,13 +1388,18 @@
       "caseType": {
         "standard": "Caixa padrão",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "Caixa padrão + Steelbook separado"
+        "standard_and_steelbook": "Caixa padrão + Steelbook separado",
+        "slipcase": "Estojo"
       },
       "caseTypeShort": {
         "standard": "Caixa padrão",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "+ Steelbook"
+        "standard_and_steelbook": "+ Steelbook",
+        "slipcase": "Estojo"
       },
+      "inSlipcase": "No estojo: {{name}}",
+      "slipcaseHolds": "Dentro: {{names}}",
+      "slipcaseSaveErrorToast": "A cópia foi guardada, mas os jogos do seu estojo não. Abra-a novamente para repetir.",
       "goneGroup": "Fora da coleção",
       "contents": {
         "disc": "Disco",
@@ -1554,7 +1564,12 @@
       "caseLabelSteelbook": "{{name}} em {{platform}}, Steelbook",
       "steelbook": "Steelbook",
       "onLoan": "Emprestado",
-      "onLoanTo": "Emprestado a {{name}}"
+      "onLoanTo": "Emprestado a {{name}}",
+      "slipcase": "Estojo",
+      "slipcaseCount_one": "{{count}} jogo dentro",
+      "slipcaseCount_other": "{{count}} jogos dentro",
+      "contentOnLoan": "Um jogo de dentro está emprestado",
+      "slipcaseMenuLabel": "Dentro de {{name}}"
     },
     "gogInstallers": {
       "openButton": "Instaladores offline",

@@ -20,9 +20,10 @@ from app.schemas.base import CamelModel
 # device's and an accessory's rating board and reference catalog entry, and an accessory's
 # revision, edition and summary; 17 a physical copy's cover and the Game Shelf spine cut from
 # it; 18 a copy's purchase price, which older files never carried; 19 the minutes a play session
-# added to its platform's playtime and the day it was played (older files' sessions aren't added).
+# added to its platform's playtime and the day it was played (older files' sessions aren't added);
+# 20 the Slipcase case type and the slipcase a copy is kept in.
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 19
+BACKUP_FORMAT_VERSION = 20
 
 
 class _BackupRow(BaseModel):
@@ -118,7 +119,8 @@ class BackupLibraryItem(_BackupRow):
     purchased_from: str | None = None
     product_code: str | None = None
     location: str | None = None
-    # Version 15+: standard, steelbook or standard_and_steelbook. Missing means an older file,
+    # Version 15+: standard, steelbook or standard_and_steelbook, and from version 20 slipcase.
+    # Missing means an older file,
     # which falls back to the steelbook flag above.
     case_type: str | None = None
     # Version 15+: sealed, mint, like_new, very_good, good, fair or damaged; None is not set.
@@ -134,6 +136,8 @@ class BackupLibraryItem(_BackupRow):
     spine_image_url: str | None = None
     spine_left: float | None = None
     spine_right: float | None = None
+    # Version 20+: the id of the slipcase copy it's kept in.
+    slipcase_copy_id: int | None = None
 
 
 class BackupGameProgress(_BackupRow):

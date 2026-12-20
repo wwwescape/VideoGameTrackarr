@@ -249,6 +249,7 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 spine_image_url=li.spine_image_url,
                 spine_left=li.spine_left,
                 spine_right=li.spine_right,
+                slipcase_copy_id=li.slipcase_copy_id,
             )
             for li in db.scalars(select(LibraryItem))
         ],
@@ -707,6 +708,11 @@ def _restored_case_type(row: BackupLibraryItem) -> CaseType:
     return CaseType.STEELBOOK if row.steelbook else CaseType.STANDARD
 
 
+def _restored_slipcase(row: BackupLibraryItem, slipcases: set[int]) -> int | None:
+    """The slipcase a copy was in; none when the file has no such slipcase (a hand-edited one)."""
+    return row.slipcase_copy_id if row.slipcase_copy_id in slipcases and row.id not in slipcases else None
+
+
 def _restored_spine(row: BackupLibraryItem) -> dict[str, object]:
     """Version 17+: a copy's cover and the spine cut from it, kept only on a physical copy
     whose cover is one of this app's own files (a plain name in uploads/case-scans/) and whose
@@ -1027,6 +1033,7 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
         db.add_all(Artwork(game_id=g.id, url=url) for url in g.artwork_urls)
         db.add_all(GameVideo(game_id=g.id, name=v.name, video_id=v.video_id) for v in g.videos)
 
+    slipcases = {li.id for li in payload.library_items if li.case_type == CaseType.SLIPCASE.value}
     for li in payload.library_items:
         db.add(
             LibraryItem(
@@ -1053,6 +1060,7 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 product_code=li.product_code,
                 location=li.location,
                 **_restored_spine(li),
+                slipcase_copy_id=_restored_slipcase(li, slipcases),
             )
         )
     # platform_id is required now — a backup taken before per-platform Progress has no way

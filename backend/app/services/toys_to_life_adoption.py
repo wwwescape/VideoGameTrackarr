@@ -40,6 +40,7 @@ _FORMAT_LABELS = {
 _CASE_LABELS = {
     CaseType.STEELBOOK: "Steelbook",
     CaseType.STANDARD_AND_STEELBOOK: "Standard case + Steelbook",
+    CaseType.SLIPCASE: "Slipcase",
 }
 
 _CONDITION_LABELS = {

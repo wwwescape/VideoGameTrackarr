@@ -30,6 +30,7 @@ from app.models.gog import GogDownload, GogLibraryEntry, GogWishlistEntry
 from app.models.igdb_import import IgdbImportEntry
 from app.models.labs import LAB_LINKED_ADDONS, LAB_LOCAL_PLAYER_COUNTS, LabFeature
 from app.models.library import (
+    STEELBOOK_CASE_TYPES,
     CaseType,
     CopyCondition,
     GameDocument,
@@ -842,7 +843,7 @@ def _game_filters(
         filters.positive(
             [
                 lambda game: exists().where(
-                    LibraryItem.game_id == game.id, LibraryItem.case_type != CaseType.STANDARD
+                    LibraryItem.game_id == game.id, LibraryItem.case_type.in_(STEELBOOK_CASE_TYPES)
                 )
             ]
         )
@@ -1106,15 +1107,17 @@ class ShelfCopy:
     spine_image_url: str | None = None
 
 
-def list_shelf_games(db: Session, **filters: Any) -> list[ShelfGame]:
+def list_shelf_games(db: Session, game_ids: list[int] | None = None, **filters: Any) -> list[ShelfGame]:
     """The Game Shelf's games: top-level browsable games with an owned copy, filtered and
     sorted exactly like the Games list (same _apply_optional_game_filters), but only the
-    columns a spine needs."""
+    columns a spine needs. `game_ids` keeps it to those games."""
     stmt = select(Game.id, Game.uuid, Game.slug, Game.name).where(
         Game.parent_game_id.is_(None),
         _is_browsable_game(Game.category),
         _owned_exists(Game.id),
     )
+    if game_ids is not None:
+        stmt = stmt.where(Game.id.in_(game_ids))
     stmt = _apply_optional_game_filters(stmt, **filters)
     return [ShelfGame(*row) for row in db.execute(stmt)]
 
@@ -1146,6 +1149,71 @@ def list_owned_copies(db: Session, game_ids: list[int]) -> list[ShelfCopy]:
         .order_by(LibraryItem.id)
     )
     return [ShelfCopy(*row) for row in db.execute(stmt)]
+
+
+@dataclass(frozen=True)
+class SlipcaseMember:
+    """A copy kept in a slipcase that can stand for it on the Game Shelf."""
+
+    slipcase_copy_id: int
+    slipcase_game_id: int
+    copy_id: int
+    game: ShelfGame
+    case_type: CaseType
+    whereabouts: Whereabouts
+    whereabouts_to: str | None
+
+
+def list_slipcase_members(db: Session) -> list[SlipcaseMember]:
+    """Every copy whose slipcase stands for it on the Game Shelf, in the order the games came out.
+    Both have to belong there: physical, still yours, same platform, games the shelf shows. The
+    copies in a sold slipcase, say, aren't here, so they stand on their own."""
+    slipcase = aliased(LibraryItem)
+    set_game = aliased(Game)
+    stmt = (
+        select(
+            slipcase.id,
+            slipcase.game_id,
+            LibraryItem.id,
+            LibraryItem.case_type,
+            LibraryItem.whereabouts,
+            LibraryItem.whereabouts_to,
+            Game.id,
+            Game.uuid,
+            Game.slug,
+            Game.name,
+        )
+        .select_from(LibraryItem)
+        .join(slipcase, slipcase.id == LibraryItem.slipcase_copy_id)
+        .join(Game, Game.id == LibraryItem.game_id)
+        .join(set_game, set_game.id == slipcase.game_id)
+        .where(
+            in_collection(LibraryItem),
+            in_collection(slipcase),
+            LibraryItem.format == MediaFormat.PHYSICAL,
+            slipcase.format == MediaFormat.PHYSICAL,
+            LibraryItem.case_type != CaseType.SLIPCASE,
+            slipcase.case_type == CaseType.SLIPCASE,
+            LibraryItem.platform_id == slipcase.platform_id,
+            Game.parent_game_id.is_(None),
+            _is_browsable_game(Game.category),
+            set_game.parent_game_id.is_(None),
+            _is_browsable_game(set_game.category),
+        )
+        .order_by(Game.first_release_date.is_(None), Game.first_release_date, Game.name, LibraryItem.id)
+    )
+    return [
+        SlipcaseMember(
+            slipcase_copy_id=row[0],
+            slipcase_game_id=row[1],
+            copy_id=row[2],
+            case_type=row[3],
+            whereabouts=row[4],
+            whereabouts_to=row[5],
+            game=ShelfGame(*row[6:10]),
+        )
+        for row in db.execute(stmt)
+    ]
 
 
 @dataclass(frozen=True)
@@ -1996,6 +2064,13 @@ def _delete_games(db: Session, game_ids: list[int]) -> list[str]:
     from app.services import copy_spine_service
 
     copy_spine_service.delete_after_commit(db, copy_spine_service.urls_for_games(db, game_ids))
+    # Copies of other games kept in one of these games' slipcases stand on their own again.
+    db.execute(
+        update(LibraryItem)
+        .where(LibraryItem.slipcase_copy_id.in_(item_ids))
+        .values(slipcase_copy_id=None)
+        .execution_options(synchronize_session=False)
+    )
     db.execute(delete(LibraryItem).where(LibraryItem.game_id.in_(game_ids)))
     db.execute(delete(GameProgress).where(GameProgress.game_id.in_(game_ids)))
     db.execute(delete(PlaySession).where(PlaySession.game_id.in_(game_ids)))

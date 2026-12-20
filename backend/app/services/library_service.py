@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.library import LibraryItem, LibraryStatus
 from app.repositories import game_repository, library_item_repository
 from app.schemas.whereabouts import drop_null_whereabouts
-from app.services import copy_spine_service, rom_service
+from app.services import copy_spine_service, rom_service, slipcase_service
 from app.services.exceptions import NotFoundError
 
 
@@ -32,7 +32,10 @@ def list_copy_values(db: Session) -> dict[str, list[str]]:
 
 def add_library_item(db: Session, game_id: int, **fields: Any) -> LibraryItem:
     _require_game(db, game_id)
+    slipcase_copy_id = fields.pop("slipcase_copy_id", None)
     item = library_item_repository.create_library_item(db, game_id=game_id, **fields)
+    if slipcase_copy_id is not None:
+        slipcase_service.put_in(db, item, slipcase_copy_id)
     db.commit()
     db.refresh(item)
     return item
@@ -44,7 +47,12 @@ def update_library_item(db: Session, item_id: int, **fields: Any) -> LibraryItem
     if "case_type" in fields and fields["case_type"] is None:
         del fields["case_type"]
     drop_null_whereabouts(fields)
+    slipcase_given = "slipcase_copy_id" in fields
+    slipcase_copy_id = fields.pop("slipcase_copy_id", None)
     item = library_item_repository.update_library_item(db, item, **fields)
+    if slipcase_given:
+        slipcase_service.put_in(db, item, slipcase_copy_id)
+    slipcase_service.clear_impossible_links(db, item)
     # A copy that's no longer an owned ROM/Abandonware/ISO copy can't hold a ROM — the
     # frontend warns before saving a change like this (LibraryItemDialog/GameLibrarySection).
     orphaned_files: list[str] = []

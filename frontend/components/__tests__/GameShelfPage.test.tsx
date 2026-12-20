@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material/styles";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameShelf, ShelfCase } from "../../api/types";
+import type { GameShelf, ShelfCase, ShelfSlipcaseContent } from "../../api/types";
 import { createVgtTheme } from "../../theme/createVgtTheme";
 import { shelfPlatform } from "../../test/shelfFixtures";
 import GameShelfPage from "../GameShelfPage";
@@ -169,6 +169,64 @@ describe("Game Shelf page", () => {
     // No logo file yet: the platform's name in the logo band.
     expect(within(spine).getByTestId("logo-band")).toHaveTextContent("PlayStation 5");
     expect(within(spine).getByTestId("title-band")).toHaveTextContent("Astro Bot");
+  });
+
+  describe("a slipcase", () => {
+    const content = (gameId: number, name: string, loanedTo?: string): ShelfSlipcaseContent => ({
+      gameId,
+      uuid: `uuid-${gameId}`,
+      slug: name.toLowerCase().replace(/ /g, "-"),
+      name,
+      caseType: "standard",
+      onLoan: loanedTo !== undefined,
+      loanedTo: loanedTo ?? null,
+    });
+    const trilogy = (...contents: ShelfSlipcaseContent[]): ShelfCase => ({
+      ...shelfCase(9, "Souls Trilogy", 1),
+      slipcase: true,
+      contents,
+    });
+
+    it("lists the games inside, each opening its own page", async () => {
+      shelf.cases = [trilogy(content(1, "Souls A"), content(2, "Souls B", "Sam"))];
+      const { router, user } = renderShelf();
+
+      const box = screen.getByRole("button", {
+        name: "Souls Trilogy on PlayStation 5, Slipcase, 2 games inside, A game inside is on loan",
+      });
+      expect(within(box).getByTestId("slipcase-spine")).toHaveTextContent("Souls Trilogy");
+      // A game inside is lent out, not the slipcase: the dot, without fading it.
+      expect(within(box).getByTestId("on-loan-badge")).toBeInTheDocument();
+      expect(box).not.toHaveAttribute("data-on-loan");
+
+      await user.click(box);
+      const menu = screen.getByRole("menu", { name: "Inside Souls Trilogy" });
+      expect(within(menu).getAllByRole("menuitem").map((entry) => entry.textContent)).toEqual([
+        "Souls TrilogySlipcase · PlayStation 5",
+        "Souls A",
+        "Souls BOn loan to Sam",
+      ]);
+
+      await user.click(within(menu).getByRole("menuitem", { name: /Souls B/ }));
+      expect(router.state.location.pathname).toBe("/game/souls-b");
+    });
+
+    it("opens the set itself from the list", async () => {
+      shelf.cases = [trilogy(content(1, "Souls A"))];
+      const { router, user } = renderShelf();
+
+      await user.click(screen.getByRole("button", { name: /Souls Trilogy/ }));
+      await user.click(screen.getByRole("menuitem", { name: /Souls Trilogy/ }));
+      expect(router.state.location.pathname).toBe("/game/souls-trilogy");
+    });
+
+    it("goes straight to its page while it's empty", async () => {
+      shelf.cases = [trilogy()];
+      const { router, user } = renderShelf();
+
+      await user.click(screen.getByRole("button", { name: "Souls Trilogy on PlayStation 5, Slipcase" }));
+      expect(router.state.location.pathname).toBe("/game/souls-trilogy");
+    });
   });
 
   it("draws a Steelbook as a Steelbook, next to the same game's standard case", () => {

@@ -1,6 +1,7 @@
 """The Game Shelf: one case per physical copy you own, like a real shelf (two copies of a game
 on one platform are two cases), and two for a copy that came with both a standard case and a
-separate Steelbook. Only
+separate Steelbook. A slipcase is one case that stands for the copies kept in it, which get none
+of their own; it's there when its own copy or any copy inside matches the filters. Only
 platforms with a shown standard case (game_cases, Settings > Game Cases) are on it: no digital
 copies, nothing wishlisted, no cartridge-only systems.
 
@@ -12,22 +13,36 @@ case and not its PS4 one
 Format and storefront filters don't apply: everything here is physical.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Platform
 from app.models.game_cases import GameCase
-from app.models.library import CopyCondition, MediaFormat, PhysicalContents, Whereabouts
+from app.models.library import CaseType, CopyCondition, MediaFormat, PhysicalContents, Whereabouts
 from app.repositories import game_repository
-from app.repositories.game_repository import GameSortOption, ShelfCopy
+from app.repositories.game_repository import GameSortOption, ShelfCopy, SlipcaseMember
 from app.services import game_case_service
 
 # Labels is sorted in Python on the Games list, so the shelf doesn't offer it: it falls back
 # to name.
 _UNSUPPORTED_SORTS = {GameSortOption.LABELS_ASC, GameSortOption.LABELS_DESC}
 _PLATFORM_SORTS = {GameSortOption.PLATFORMS_ASC, GameSortOption.PLATFORMS_DESC}
+
+
+@dataclass
+class SlipcaseContent:
+    """A game's copy inside a slipcase."""
+
+    game_id: int
+    uuid: str
+    slug: str | None
+    name: str
+    case_type: CaseType
+    on_loan: bool = False
+    # The owner's shelf only, like ShelfCase.loaned_to.
+    loaned_to: str | None = None
 
 
 @dataclass
@@ -48,6 +63,9 @@ class ShelfCase:
     # Game Shelf lab: the copy's real spine, cut from its case insert scan. Never on a
     # Steelbook case (a Steelbook has no insert).
     spine_image_url: str | None = None
+    # A slipcase, and everything in it whatever the filters (its size follows what's inside).
+    slipcase: bool = False
+    contents: list[SlipcaseContent] = field(default_factory=list)
 
 
 @dataclass
@@ -104,6 +122,19 @@ def _copy_matches(
     return not steelbook_only or copy.case_type.has_steelbook
 
 
+def _slipcase_content(member: SlipcaseMember) -> SlipcaseContent:
+    loaned = member.whereabouts == Whereabouts.LOANED
+    return SlipcaseContent(
+        game_id=member.game.id,
+        uuid=member.game.uuid,
+        slug=member.game.slug,
+        name=member.game.name,
+        case_type=member.case_type,
+        on_loan=loaned,
+        loaned_to=(member.whereabouts_to or None) if loaned else None,
+    )
+
+
 def build_shelf(db: Session, **filters: Any) -> Shelf:
     """`filters` are GameFilterParams' fields, as for GET /api/games."""
     if filters.get("sort") in _UNSUPPORTED_SORTS:
@@ -147,16 +178,10 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
         game_filters["whereabouts_exclude"] = False
 
     games = game_repository.list_shelf_games(db, **game_filters)
-    copies = game_repository.list_owned_copies(db, [game.id for game in games])
-    cases_by_platform = game_case_service.shown_cases_by_platform(db, sorted({copy.platform_id for copy in copies}))
-
-    # Each game's cases, in the order their copies were added: one per copy, and two for a
-    # copy that came with a standard case and a separate Steelbook (the standard one first).
-    by_game: dict[int, list[ShelfCase]] = {}
-    for copy in copies:
-        if copy.platform_id not in cases_by_platform:
-            continue
-        if not _copy_matches(
+    copies = [
+        copy
+        for copy in game_repository.list_owned_copies(db, [game.id for game in games])
+        if _copy_matches(
             copy,
             platform_ids,
             platform_exclude,
@@ -167,7 +192,37 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
             condition_exclude,
             whereabouts,
             whereabouts_exclude,
-        ):
+        )
+    ]
+
+    members = game_repository.list_slipcase_members(db)
+    inside: dict[int, list[SlipcaseContent]] = {}
+    for member in members:
+        inside.setdefault(member.slipcase_copy_id, []).append(_slipcase_content(member))
+    matched_ids = {copy.id for copy in copies}
+    # The slipcases a matching copy inside brings in, whether or not the set itself matches:
+    # slipcase copy id -> the set's game id.
+    brought_in = {m.slipcase_copy_id: m.slipcase_game_id for m in members if m.copy_id in matched_ids}
+    covered = {member.copy_id for member in members}
+    copies = [copy for copy in copies if copy.id not in covered]
+    missing = set(brought_in) - matched_ids
+    if missing:
+        set_games = sorted({brought_in[copy_id] for copy_id in missing})
+        copies += [copy for copy in game_repository.list_owned_copies(db, set_games) if copy.id in missing]
+        copies.sort(key=lambda copy: copy.id)
+        listed = {game.id for game in games}
+        if not listed.issuperset(set_games):
+            # Sorted again with the sets added, so each stands where its own name or date puts it.
+            games = game_repository.list_shelf_games(
+                db, game_ids=sorted(listed.union(set_games)), sort=filters.get("sort") or GameSortOption.NAME_ASC
+            )
+    cases_by_platform = game_case_service.shown_cases_by_platform(db, sorted({copy.platform_id for copy in copies}))
+
+    # Each game's cases, in the order their copies were added: one per copy, and two for a
+    # copy that came with a standard case and a separate Steelbook (the standard one first).
+    by_game: dict[int, list[ShelfCase]] = {}
+    for copy in copies:
+        if copy.platform_id not in cases_by_platform:
             continue
         # With the Steelbook filter on, only a copy's Steelbook is shelved.
         kinds = []
@@ -175,6 +230,9 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
             kinds.append(False)
         if copy.case_type.has_steelbook:
             kinds.append(True)
+        slipcase = copy.case_type is CaseType.SLIPCASE
+        if slipcase:
+            kinds.append(False)
         loaned = copy.whereabouts == Whereabouts.LOANED
         for steelbook in kinds:
             by_game.setdefault(copy.game_id, []).append(
@@ -190,6 +248,8 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
                     loaned_to=(copy.whereabouts_to or None) if loaned else None,
                     copy_id=copy.id,
                     spine_image_url=None if steelbook else copy.spine_image_url,
+                    slipcase=slipcase,
+                    contents=inside.get(copy.id, []) if slipcase else [],
                 )
             )
 

@@ -56,6 +56,7 @@ import { getCurrencySymbol } from "../utils/currency";
 import { resolveStorefront, storefrontChoices } from "../utils/digitalStorefronts";
 import { GogInstallersList } from "./GogInstallersDialog";
 import CopyCoverField from "./CopyCoverField";
+import SlipcaseFields from "./SlipcaseFields";
 
 const GOG_STOREFRONT = "GOG";
 import { RATING_BOARD_LABELS } from "../utils/hardwareLabels";
@@ -80,7 +81,11 @@ const formSchema = z.object({
   acquiredAt: z.string().nullable().optional(),
   targetPrice: z.number().optional(),
   trackForSales: z.boolean().optional(),
-  caseType: z.enum(["standard", "steelbook", "standard_and_steelbook"]).optional(),
+  caseType: z.enum(["standard", "steelbook", "standard_and_steelbook", "slipcase"]).optional(),
+  // Game Shelf lab, owned physical copies: the slipcase this copy is kept in, or the copies kept
+  // in it when it is one (saved by a request of its own, like ROMs).
+  slipcaseCopyId: z.number().nullable().optional(),
+  slipcaseContentIds: z.array(z.number()).optional(),
   condition: z.enum(["sealed", "mint", "like_new", "very_good", "good", "fair", "poor", "damaged"]).nullable().optional(),
   physicalContents: z
     .enum(["disc", "cartridge", "floppy_disk", "cassette", "game_key_card", "code_in_box"])
@@ -168,6 +173,7 @@ const CASE_TYPE_OPTIONS: { value: CaseType; labelKey: string }[] = [
   { value: "standard", labelKey: "games.library.caseType.standard" },
   { value: "steelbook", labelKey: "games.library.caseType.steelbook" },
   { value: "standard_and_steelbook", labelKey: "games.library.caseType.standard_and_steelbook" },
+  { value: "slipcase", labelKey: "games.library.caseType.slipcase" },
 ];
 
 // A physical copy's condition, best first (the scale shared with hardware); optional, with a
@@ -223,7 +229,8 @@ interface LibraryItemDialogProps {
   coverGameId?: number;
   // The saved copy the cover belongs to; null while adding one.
   coverCopy?: LibraryItem | null;
-  // Game Shelf lab on: a Case spine row under the Cover, cut from a full cover.
+  // Game Shelf lab on: a Case spine row under the Cover, cut from a full cover, and the
+  // slipcase fields.
   gameShelf?: boolean;
   // 0..1 while a ROM upload is in flight (shows a progress bar and locks the dialog), else null.
   uploadProgress?: number | null;
@@ -332,6 +339,11 @@ const LibraryItemDialog = ({
 
   const watchedFormat = useWatch({ control, name: "format" });
   const watchedPlatformId = useWatch({ control, name: "platformId" });
+  const [watchedCaseType, watchedSlipcaseCopyId, watchedSlipcaseContentIds] = useWatch({
+    control,
+    name: ["caseType", "slipcaseCopyId", "slipcaseContentIds"],
+  });
+  const slipcaseFieldsApply = gameShelf && status === "owned" && watchedFormat === "physical";
   const selectedPlatform = platforms.find((platform) => platform.id === watchedPlatformId);
   const isDigital = watchedFormat === "digital";
   const { showEditableStorefront, fixedStorefront, digitalStorefrontOptions } = resolveStorefront(
@@ -491,6 +503,14 @@ const LibraryItemDialog = ({
         purchasedFrom: values.purchasedFrom?.trim() || undefined,
         productCode: values.productCode?.trim() || undefined,
         location: values.location?.trim() || undefined,
+        // Left out when the fields aren't shown, so saving never touches the links then.
+        slipcaseCopyId: slipcaseFieldsApply
+          ? values.caseType === "slipcase"
+            ? null
+            : (values.slipcaseCopyId ?? null)
+          : undefined,
+        slipcaseContentIds:
+          slipcaseFieldsApply && values.caseType === "slipcase" ? (values.slipcaseContentIds ?? []) : undefined,
         // Extras that don't apply to the Whereabouts go as null, so an update clears them.
         ...whereaboutsInput(whereaboutsValue),
       },
@@ -554,7 +574,12 @@ const LibraryItemDialog = ({
                 getOptionLabel={(option) => option.label}
                 isOptionEqualToValue={(option, value) => option.value === value.value}
                 value={platformOptions.find((option) => option.value === field.value) ?? null}
-                onChange={(_event, option) => field.onChange(option?.value ?? null)}
+                onChange={(_event, option) => {
+                  field.onChange(option?.value ?? null);
+                  // A slipcase only holds copies on its own platform.
+                  setValue("slipcaseCopyId", null);
+                  setValue("slipcaseContentIds", []);
+                }}
                 renderInput={(params: AutocompleteRenderInputParams) => (
                   <TextField
                     {...params}
@@ -691,6 +716,21 @@ const LibraryItemDialog = ({
               )}
             />
           </FormControl>
+        ) : null}
+        {slipcaseFieldsApply && watchedPlatformId ? (
+          <SlipcaseFields
+            platformId={watchedPlatformId}
+            copyId={coverCopy?.id ?? null}
+            isSlipcase={watchedCaseType === "slipcase"}
+            slipcaseCopyId={watchedSlipcaseCopyId ?? null}
+            onSlipcaseChange={(copyId) => setValue("slipcaseCopyId", copyId)}
+            contentIds={watchedSlipcaseContentIds ?? []}
+            onContentsChange={(copyIds) => setValue("slipcaseContentIds", copyIds)}
+            current={[
+              ...(coverCopy?.slipcase ? [coverCopy.slipcase] : []),
+              ...(coverCopy?.slipcaseContents ?? []),
+            ]}
+          />
         ) : null}
         {watchedFormat === "physical" && coverGameId != null ? (
           <CopyCoverField

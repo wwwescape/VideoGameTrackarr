@@ -1,3 +1,4 @@
+from app.models.library import CaseType
 from app.schemas.base import CamelModel
 from app.schemas.game_case import GameCaseLookResponse, game_case_look
 from app.services.game_shelf_service import Shelf
@@ -16,9 +17,22 @@ class ShelfPlatformResponse(CamelModel):
     case: GameCaseLookResponse
 
 
+class SlipcaseContentResponse(CamelModel):
+    """A game's copy inside a slipcase."""
+
+    game_id: int
+    uuid: str
+    slug: str | None
+    name: str
+    # Which case it's in, so the slipcase is drawn wide enough.
+    case_type: CaseType
+    on_loan: bool = False
+    loaned_to: str | None = None
+
+
 class ShelfCaseResponse(CamelModel):
     """One case on the Game Shelf: one physical copy you own (two for a copy that came with a
-    standard case and a separate Steelbook)."""
+    standard case and a separate Steelbook), or a slipcase standing for the copies inside it."""
 
     game_id: int
     uuid: str
@@ -32,12 +46,21 @@ class ShelfCaseResponse(CamelModel):
     copy_id: int
     # Game Shelf lab: the copy's real spine; NULL draws the case's own.
     spine_image_url: str | None = None
+    slipcase: bool = False
+    contents: list[SlipcaseContentResponse] = []
 
 
 class GameShelfResponse(CamelModel):
     # In the requested sort order.
     cases: list[ShelfCaseResponse]
     platforms: list[ShelfPlatformResponse]
+
+
+class PublicSlipcaseContentResponse(CamelModel):
+    game_id: int
+    name: str
+    case_type: CaseType
+    on_loan: bool = False
 
 
 # The share page's shelf: which platform each game is on, whether it's a Steelbook, whether
@@ -50,6 +73,8 @@ class PublicShelfCaseResponse(CamelModel):
     steelbook: bool
     on_loan: bool = False
     spine_image_url: str | None = None
+    slipcase: bool = False
+    contents: list[PublicSlipcaseContentResponse] = []
 
 
 class PublicGameShelfResponse(CamelModel):
@@ -88,6 +113,16 @@ def public_game_shelf_response(shelf: Shelf) -> PublicGameShelfResponse:
                 steelbook=case.steelbook,
                 on_loan=case.on_loan,
                 spine_image_url=case.spine_image_url,
+                slipcase=case.slipcase,
+                contents=[
+                    PublicSlipcaseContentResponse(
+                        game_id=content.game_id,
+                        name=content.name,
+                        case_type=content.case_type,
+                        on_loan=content.on_loan,
+                    )
+                    for content in case.contents
+                ],
             )
             for case in shelf.cases
         ],

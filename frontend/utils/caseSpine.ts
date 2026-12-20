@@ -42,6 +42,23 @@ export function steelbookSize(size: PixelSize, heightMm: number): PixelSize {
   return { width: size.width + 2 * steelbookRimPx(size.height, heightMm), height: size.height };
 }
 
+// A slipcase's cardboard around the cases inside, in mm, scaled with the case (at least 1px).
+export const SLIPCASE_WALL_MM = 2;
+
+// The wall's thickness, from the whole slipcase's drawn height.
+export function slipcaseWallPx(heightPx: number, caseHeightMm: number): number {
+  return Math.max(1, Math.round((SLIPCASE_WALL_MM * heightPx) / (caseHeightMm + 2 * SLIPCASE_WALL_MM)));
+}
+
+// A slipcase around cases of these widths, side by side, plus its cardboard all round.
+export function slipcaseSize(widths: number[], caseHeightPx: number, caseHeightMm: number): PixelSize {
+  const wall = Math.max(1, Math.round((SLIPCASE_WALL_MM * caseHeightPx) / caseHeightMm));
+  return {
+    width: widths.reduce((total, width) => total + width, 0) + 2 * wall,
+    height: caseHeightPx + 2 * wall,
+  };
+}
+
 // The spine logos, dropped into assets/game-cases/ and named in the CSV's Logo column. Vite
 // picks every file up at build time, so a new logo needs no code change.
 const caseLogoModules = import.meta.glob<string>("../assets/game-cases/*.{svg,png,webp}", {

@@ -104,6 +104,26 @@ describe("Public Game Shelf", () => {
     expect(within(lent).getByTestId("on-loan-badge")).toBeInTheDocument();
   });
 
+  it("opens a shared game from a slipcase, without saying who has a loaned one", async () => {
+    shelf.cases = [
+      {
+        gameId: 9,
+        name: "Souls Trilogy",
+        platformId: 1,
+        steelbook: false,
+        slipcase: true,
+        contents: [{ gameId: 3, name: "Souls A", caseType: "standard", onLoan: true }],
+      },
+    ];
+    const { router, user } = renderPage();
+
+    await user.click(screen.getByRole("button", { name: /^Souls Trilogy on PlayStation 5, Slipcase/ }));
+    const entry = screen.getByRole("menuitem", { name: /Souls A/ });
+    expect(entry).toHaveTextContent("Souls AOn loan");
+    await user.click(entry);
+    expect(router.state.location.pathname).toBe("/public/tok/games/3");
+  });
+
   it("opens the shared game page from a case", async () => {
     const { router, user } = renderPage();
     await user.click(screen.getByRole("button", { name: "Astro Bot on PlayStation 5" }));

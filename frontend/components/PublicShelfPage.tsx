@@ -4,7 +4,7 @@ import SortIcon from "@mui/icons-material/Sort";
 import TuneIcon from "@mui/icons-material/Tune";
 import Paper from "@mui/material/Paper";
 import { useTranslation } from "react-i18next";
-import type { GameSortOption, ShelfCaseEntry } from "../api/types";
+import type { GameSortOption } from "../api/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { usePublicLabEnabled, usePublicShelf } from "../hooks/usePublic";
 import { useSessionState } from "../hooks/useSessionState";
@@ -42,8 +42,8 @@ const PublicShelf = ({ token }: { token: string }) => {
     () => (shelf ? buildShelfItems(shelf.cases, shelf.platforms, scale) : []),
     [shelf, scale]
   );
-  const openCase = useCallback(
-    (shelfCase: ShelfCaseEntry) => navigate(`/public/${token}/games/${shelfCase.gameId}`),
+  const openGame = useCallback(
+    (game: { gameId: number }) => navigate(`/public/${token}/games/${game.gameId}`),
     [navigate, token]
   );
 
@@ -93,7 +93,7 @@ const PublicShelf = ({ token }: { token: string }) => {
       ) : items.length === 0 ? (
         <Paper sx={{ p: 3, textAlign: "center" }}>{t("public.shelf.emptyState")}</Paper>
       ) : (
-        <GameShelf items={items} onOpenCase={openCase} />
+        <GameShelf items={items} onOpenCase={openGame} onOpenContent={openGame} />
       )}
     </>
   );

@@ -159,6 +159,11 @@
       "digitalStorefrontLabel": "Tienda digital",
       "caseTypeLabel": "Caja",
       "caseTypeHelperText": "En qué caja vino la copia",
+      "inSlipcaseLabel": "En el estuche",
+      "inSlipcaseHelperText": "El estuche en el que guardas esta copia. La estantería muestra entonces el estuche en lugar de la caja de esta copia.",
+      "slipcaseContentsLabel": "Juegos dentro",
+      "slipcaseContentsHelperText": "Las copias guardadas en este estuche. Si pagaste un solo precio por el conjunto, ponlo aquí y deja vacíos los precios de los juegos, para que no se cuente dos veces.",
+      "slipcaseContentsEmpty": "No hay más copias físicas en esta plataforma.",
       "conditionLabel": "Estado",
       "conditionHelperText": "Cómo se conserva la copia",
       "contentsLabel": "Contenido",
@@ -1383,13 +1388,18 @@
       "caseType": {
         "standard": "Caja estándar",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "Caja estándar + Steelbook aparte"
+        "standard_and_steelbook": "Caja estándar + Steelbook aparte",
+        "slipcase": "Estuche"
       },
       "caseTypeShort": {
         "standard": "Caja estándar",
         "steelbook": "Steelbook",
-        "standard_and_steelbook": "+ Steelbook"
+        "standard_and_steelbook": "+ Steelbook",
+        "slipcase": "Estuche"
       },
+      "inSlipcase": "En el estuche: {{name}}",
+      "slipcaseHolds": "Dentro: {{names}}",
+      "slipcaseSaveErrorToast": "La copia se guardó, pero los juegos de su estuche no. Ábrela de nuevo para reintentarlo.",
       "goneGroup": "Ya no está en la colección",
       "contents": {
         "disc": "Disco",
@@ -1554,7 +1564,12 @@
       "caseLabelSteelbook": "{{name}} en {{platform}}, Steelbook",
       "steelbook": "Steelbook",
       "onLoan": "Prestado",
-      "onLoanTo": "Prestado a {{name}}"
+      "onLoanTo": "Prestado a {{name}}",
+      "slipcase": "Estuche",
+      "slipcaseCount_one": "{{count}} juego dentro",
+      "slipcaseCount_other": "{{count}} juegos dentro",
+      "contentOnLoan": "Un juego de dentro está prestado",
+      "slipcaseMenuLabel": "Dentro de {{name}}"
     },
     "gogInstallers": {
       "openButton": "Instaladores sin conexión",
