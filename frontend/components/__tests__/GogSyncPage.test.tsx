@@ -293,7 +293,7 @@ describe("GogSyncPage", { timeout: 20_000 }, () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sync" }));
 
     await waitFor(() => expect(sync).toHaveBeenCalledWith([1]));
-    expect(syncWishlist).toHaveBeenCalledWith([2]);
+    await waitFor(() => expect(syncWishlist).toHaveBeenCalledWith([2]));
   });
 
   it("nests a wishlisted DLC under an owned base game", () => {

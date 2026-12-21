@@ -351,12 +351,10 @@ const GogSyncPage = () => {
       const ownedIds = idsOf(rows, "owned");
       const wishlistIds = idsOf(rows, "wishlist");
       const empty: GogSyncResult = { synced: 0, failed: 0, failures: [] };
-      const [ownedResult, wishlistResult] = await Promise.all([
-        ownedIds.length > 0 ? syncEntries.mutateAsync(ownedIds) : Promise.resolve(empty),
-        wishlistIds.length > 0
-          ? syncWishlistEntries.mutateAsync(wishlistIds)
-          : Promise.resolve(empty),
-      ]);
+      // Owned first, never together: a game bought since it was wishlisted can be in both, and its
+      // wishlist copy becomes the owned one.
+      const ownedResult = ownedIds.length > 0 ? await syncEntries.mutateAsync(ownedIds) : empty;
+      const wishlistResult = wishlistIds.length > 0 ? await syncWishlistEntries.mutateAsync(wishlistIds) : empty;
       const failed = ownedResult.failed + wishlistResult.failed;
       if (failed > 0) {
         toast.error(t("insights.gogSync.syncPartialErrorToast", { failed }), TOAST_OPTIONS);

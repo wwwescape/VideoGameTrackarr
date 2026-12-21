@@ -110,4 +110,50 @@ describe("useUndoableAction", () => {
     expect(result.current.isPending(1)).toBe(false);
     expect(result.current.isPending(2)).toBe(true);
   });
+
+  it("commits straight away, once, when the page is reloaded or closed before the delay is up", async () => {
+    const onCommit = vi.fn().mockResolvedValue(undefined);
+    const { result } = renderHook(() =>
+      useUndoableAction<Item>({ getId: (item) => item.id, onCommit, delayMs: 1000 })
+    );
+
+    let undoSecond!: () => void;
+    act(() => {
+      result.current.schedule([{ id: 1 }]);
+      ({ undo: undoSecond } = result.current.schedule([{ id: 2 }]));
+    });
+    act(() => {
+      undoSecond();
+    });
+
+    await act(async () => {
+      window.dispatchEvent(new Event("pagehide"));
+      await Promise.resolve();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith([{ id: 1 }]);
+  });
+
+  it("still commits, or can be undone, after leaving the page it was staged on", () => {
+    const onCommit = vi.fn().mockResolvedValue(undefined);
+    const { result, unmount } = renderHook(() =>
+      useUndoableAction<Item>({ getId: (item) => item.id, onCommit, delayMs: 1000 })
+    );
+
+    let undoSecond!: () => void;
+    act(() => {
+      result.current.schedule([{ id: 1 }]);
+      ({ undo: undoSecond } = result.current.schedule([{ id: 2 }]));
+    });
+    unmount();
+    undoSecond();
+    vi.advanceTimersByTime(1000);
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith([{ id: 1 }]);
+  });
 });

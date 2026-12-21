@@ -79,4 +79,5 @@ this with a toast on the offline transition and a live pending-change count, sin
 Bulk delete (and anything else destructive) uses `useUndoableAction` — a deferred-commit
 hook paired with an undo toast — instead of a confirm dialog. The action is staged
 immediately (so the UI can hide/disable the affected items right away) and only actually
-commits after a delay unless undone first.
+commits after a delay unless undone first. Moving to another page doesn't cancel it, and
+reloading or closing the tab commits it at once.

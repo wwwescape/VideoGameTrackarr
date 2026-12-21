@@ -75,7 +75,10 @@ export function useSyncSteamEntries() {
     mutationFn: syncSteamEntries,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["steam-entries"] });
+      // A bought game's wishlist copy became the owned one, so it's no longer a wish.
+      queryClient.invalidateQueries({ queryKey: ["steam-wishlist-entries"] });
       queryClient.invalidateQueries({ queryKey: ["games"] });
+      queryClient.invalidateQueries({ queryKey: ["library"] });
     },
   });
 }
@@ -132,6 +135,7 @@ export function useSyncSteamWishlistEntries() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["steam-wishlist-entries"] });
       queryClient.invalidateQueries({ queryKey: ["games"] });
+      queryClient.invalidateQueries({ queryKey: ["library"] });
     },
   });
 }
@@ -216,7 +220,10 @@ export function useSyncGogEntries() {
     mutationFn: syncGogEntries,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: GOG_ENTRIES_KEY });
+      // A bought game's wishlist copy became the owned one, so it's no longer a wish.
+      queryClient.invalidateQueries({ queryKey: ["gog-wishlist-entries"] });
       queryClient.invalidateQueries({ queryKey: ["games"] });
+      queryClient.invalidateQueries({ queryKey: ["library"] });
     },
   });
 }
@@ -264,6 +271,7 @@ export function useSyncGogWishlistEntries() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: GOG_WISHLIST_ENTRIES_KEY });
       queryClient.invalidateQueries({ queryKey: ["games"] });
+      queryClient.invalidateQueries({ queryKey: ["library"] });
     },
   });
 }
@@ -403,6 +411,7 @@ export function useSyncEpicEntries() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: EPIC_ENTRIES_KEY });
       queryClient.invalidateQueries({ queryKey: ["games"] });
+      queryClient.invalidateQueries({ queryKey: ["library"] });
     },
   });
 }

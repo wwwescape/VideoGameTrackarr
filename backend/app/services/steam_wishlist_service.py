@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.library import LibraryStatus, MediaFormat
 from app.models.steam import SteamWishlistEntry
-from app.repositories import game_repository, library_item_repository, platform_repository, steam_wishlist_repository
+from app.repositories import game_repository, platform_repository, steam_wishlist_repository
 from app.services import library_service
 from app.services.exceptions import ConflictError, NotFoundError
 from app.services.steam_service import PC_IGDB_PLATFORM_ID
@@ -29,7 +29,7 @@ def list_entries(db: Session) -> list[SteamWishlistEntryWithStatus]:
     """Same shape as steam_service.list_entries — DLC/expansion/pack entries included, the
     Steam Sync page nests them under their matched parent's row via game.parent_game_id."""
     entries = steam_wishlist_repository.list_all_entries(db)
-    return [_with_status(db, entry) for entry in entries]
+    return [_with_status(db, entry) for entry in entries if not _is_owned(db, entry.game_id)]
 
 
 def sync_entries(db: Session, steam_app_ids: list[int]) -> dict[str, Any]:
@@ -108,17 +108,21 @@ def _is_wishlisted_on_steam(db: Session, game_id: int) -> bool:
     """Whether the game already has a Steam wishlist copy (Digital, storefront Steam). A
     wishlist copy for another platform or store doesn't count: each store's wishlist gets its
     own row in Your Library, the same way each store's owned copy does."""
-    return any(
-        item.format == MediaFormat.DIGITAL and item.digital_storefront == "Steam"
-        for item in library_item_repository.list_library_items(db, game_id, status=LibraryStatus.WISHLIST)
-    )
+    return library_service.has_store_copy(db, game_id, LibraryStatus.WISHLIST, "Steam")
+
+
+def _is_owned(db: Session, game_id: int | None) -> bool:
+    """Whether the game's Steam copy has been bought. Entries are never pruned, so one bought since
+    the last Import (or any earlier one) is still cached here: it's no longer listed as a wish,
+    and syncing it adds nothing."""
+    return game_id is not None and library_service.has_store_copy(db, game_id, LibraryStatus.OWNED, "Steam")
 
 
 def _sync_one(db: Session, entry: SteamWishlistEntry) -> None:
     pc_platform = platform_repository.get_or_create_by_igdb(
         db, igdb_id=PC_IGDB_PLATFORM_ID, name="PC (Microsoft Windows)", slug="win", abbreviation="PC"
     )
-    if not _is_wishlisted_on_steam(db, entry.game_id):
+    if not _is_wishlisted_on_steam(db, entry.game_id) and not _is_owned(db, entry.game_id):
         library_service.add_library_item(
             db,
             entry.game_id,

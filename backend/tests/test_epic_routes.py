@@ -300,3 +300,23 @@ def test_deleting_a_game_unmatches_its_entry(auth_client, db_session):
     db_session.expire_all()
     [row] = auth_client.get("/api/integrations/epic/entries").json()
     assert row["status"] == "no_match"
+
+
+def test_syncing_a_bought_game_turns_its_epic_wishlist_copy_into_the_owned_one(auth_client, db_session):
+    game = _game(db_session)
+    _entry(db_session, game=game)
+    # Epic has no wishlist sync; this one was added by hand, with no platform.
+    wished = LibraryItem(
+        game_id=game.id,
+        status=LibraryStatus.WISHLIST,
+        format=MediaFormat.DIGITAL,
+        digital_storefront="Epic Games Store",
+    )
+    db_session.add(wished)
+    db_session.commit()
+
+    auth_client.post("/api/integrations/epic/sync", json={"epicCatalogItemIds": ["item-1"]})
+
+    db_session.expire_all()
+    [item] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    assert (item.id, item.status, item.platform.slug) == (wished.id, LibraryStatus.OWNED, "win")

@@ -50,7 +50,23 @@ export function resolveImageUrl(url: string | null, size: IgdbImageSize): string
   return resolveAssetUrl(url);
 }
 
+// While the page is going away (a reload, a closed tab) the browser drops ordinary requests, so
+// ones made then, such as a delete that was still waiting out its Undo time (useUndoableAction),
+// go through fetch with keepalive, which outlives the page. Back to normal if the browser brings
+// the page back from its cache.
+let pageLeaving = false;
+window.addEventListener("pagehide", () => {
+  pageLeaving = true;
+});
+window.addEventListener("pageshow", () => {
+  pageLeaving = false;
+});
+
 apiClient.interceptors.request.use((config) => {
+  if (pageLeaving) {
+    config.adapter = "fetch";
+    config.fetchOptions = { ...config.fetchOptions, keepalive: true };
+  }
   const token = tokenStorage.getAccessToken();
   if (token) {
     config.headers.set("Authorization", `Bearer ${token}`);

@@ -93,7 +93,8 @@
   add-ons, and the amiibo that work with it. Each amiibo lists the games it works with and what
   it does in each.
 - **Steam sync** — import your Steam library and wishlist with playtime, review every change
-  before it's applied, and relink or unlink mismatched entries.
+  before it's applied, and relink or unlink mismatched entries. Buy a game from your wishlist and
+  the next sync (Steam, GOG or Epic) turns its wishlist copy into the owned one.
 - **GOG sync** — sign in to GOG to import your GOG library and wishlist the same way, and
   download GOG's DRM-free offline installers to your server, then to any device. See
   [docs/gog.md](docs/gog.md).

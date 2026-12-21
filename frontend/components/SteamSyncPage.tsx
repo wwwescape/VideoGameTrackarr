@@ -387,10 +387,10 @@ const SteamSyncPage = () => {
         .map((t) => t.entry.steamAppId);
 
       const emptyResult: SyncResult = { synced: 0, failed: 0, failures: [] };
-      const [ownedResult, wishlistResult] = await Promise.all([
-        ownedIds.length > 0 ? syncEntries.mutateAsync(ownedIds) : Promise.resolve(emptyResult),
-        wishlistIds.length > 0 ? syncWishlistEntries.mutateAsync(wishlistIds) : Promise.resolve(emptyResult),
-      ]);
+      // Owned first, never together: a game bought since it was wishlisted can be in both, and its
+      // wishlist copy becomes the owned one.
+      const ownedResult = ownedIds.length > 0 ? await syncEntries.mutateAsync(ownedIds) : emptyResult;
+      const wishlistResult = wishlistIds.length > 0 ? await syncWishlistEntries.mutateAsync(wishlistIds) : emptyResult;
       const synced = ownedResult.synced + wishlistResult.synced;
       const failed = ownedResult.failed + wishlistResult.failed;
 

@@ -898,3 +898,68 @@ def test_unlink_steam_wishlist_entry_clears_the_match(auth_client, db_session):
     body = response.json()
     assert body["gameId"] is None
     assert body["status"] == "no_match"
+
+
+# --- a wishlisted game bought since (#91) --------------------------------------------------
+
+
+def _buy_on_steam(db_session, game):
+    db_session.add(
+        SteamLibraryEntry(steam_app_id=220, steam_name=game.name, steam_playtime_minutes=30, game_id=game.id)
+    )
+    db_session.commit()
+
+
+def test_syncing_a_bought_game_turns_its_steam_wishlist_copy_into_the_owned_one(auth_client, db_session):
+    game = _seed_matched_wishlist_entry(db_session)
+    auth_client.post("/api/integrations/steam/wishlist/sync", json={"steamAppIds": [220]})
+    [wished] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    auth_client.put(f"/api/library/{wished.id}", json={"notes": "Wait for a sale"})
+    _buy_on_steam(db_session, game)
+
+    [entry] = auth_client.get("/api/integrations/steam/entries").json()
+    assert entry["status"] == "new"
+    auth_client.post("/api/integrations/steam/sync", json={"steamAppIds": [220]})
+
+    db_session.expire_all()
+    [item] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    assert (item.id, item.status, item.notes) == (wished.id, LibraryStatus.OWNED, "Wait for a sale")
+    [entry] = auth_client.get("/api/integrations/steam/entries").json()
+    assert entry["status"] == "up_to_date"
+
+
+def test_a_bought_game_is_no_longer_a_steam_wish_and_cannot_be_wishlisted_again(auth_client, db_session):
+    game = _seed_matched_wishlist_entry(db_session)
+    _buy_on_steam(db_session, game)
+    auth_client.post("/api/integrations/steam/sync", json={"steamAppIds": [220]})
+
+    assert auth_client.get("/api/integrations/steam/wishlist/entries").json() == []
+    auth_client.post("/api/integrations/steam/wishlist/sync", json={"steamAppIds": [220]})
+
+    [item] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    assert item.status == LibraryStatus.OWNED
+
+
+def test_wishlist_copies_for_another_platform_or_store_stay_wishlisted(auth_client, db_session, seed_platform):
+    game = _seed_matched_wishlist_entry(db_session)
+    auth_client.post("/api/integrations/steam/wishlist/sync", json={"steamAppIds": [220]})
+    [steam_copy] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    for platform_id, storefront in [(steam_copy.platform_id, "GOG"), (seed_platform.id, "Steam")]:
+        db_session.add(
+            LibraryItem(
+                game_id=game.id,
+                platform_id=platform_id,
+                status=LibraryStatus.WISHLIST,
+                format=MediaFormat.DIGITAL,
+                digital_storefront=storefront,
+            )
+        )
+    db_session.commit()
+    _buy_on_steam(db_session, game)
+
+    auth_client.post("/api/integrations/steam/sync", json={"steamAppIds": [220]})
+
+    db_session.expire_all()
+    items = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    assert len(items) == 3
+    assert [item.id for item in items if item.status == LibraryStatus.OWNED] == [steam_copy.id]

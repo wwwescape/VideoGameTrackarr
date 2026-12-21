@@ -148,14 +148,7 @@ def _sync_one(db: Session, entry: SteamLibraryEntry) -> None:
             db, igdb_id=PC_IGDB_PLATFORM_ID, name="PC (Microsoft Windows)", slug="win", abbreviation="PC"
         )
         if steam_item is None:
-            library_service.add_library_item(
-                db,
-                entry.game_id,
-                platform_id=pc_platform.id,
-                status=LibraryStatus.OWNED,
-                format=MediaFormat.DIGITAL,
-                digital_storefront="Steam",
-            )
+            library_service.own_store_copy(db, entry.game_id, pc_platform.id, "Steam")
         sync_platform_id = pc_platform.id
     else:
         sync_platform_id = steam_item.platform_id

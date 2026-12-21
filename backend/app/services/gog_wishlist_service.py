@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.gog import GogWishlistEntry
 from app.models.library import LibraryStatus, MediaFormat
-from app.repositories import game_repository, gog_wishlist_repository, library_item_repository, platform_repository
+from app.repositories import game_repository, gog_wishlist_repository, platform_repository
 from app.services import library_service
 from app.services.exceptions import ConflictError, NotFoundError
 from app.services.gog_service import GOG_STOREFRONT
@@ -29,7 +29,8 @@ class GogWishlistEntryWithStatus:
 def list_entries(db: Session) -> list[GogWishlistEntryWithStatus]:
     """Every cached GOG wishlist entry with its status; the GOG Sync page shows them next to
     the owned ones, exactly like Steam Sync's wishlist rows."""
-    return [_with_status(db, entry) for entry in gog_wishlist_repository.list_all_entries(db)]
+    entries = gog_wishlist_repository.list_all_entries(db)
+    return [_with_status(db, entry) for entry in entries if not _is_owned(db, entry.game_id)]
 
 
 def sync_entries(db: Session, gog_product_ids: list[int]) -> dict[str, Any]:
@@ -101,14 +102,18 @@ def _is_wishlisted(db: Session, game_id: int) -> bool:
     """Whether the game already has a GOG wishlist copy (Digital, storefront GOG). A wishlist
     copy for another platform or store doesn't count: each store's wishlist gets its own row
     in Your Library, the same way each store's owned copy does."""
-    return any(
-        item.format == MediaFormat.DIGITAL and item.digital_storefront == GOG_STOREFRONT
-        for item in library_item_repository.list_library_items(db, game_id, status=LibraryStatus.WISHLIST)
-    )
+    return library_service.has_store_copy(db, game_id, LibraryStatus.WISHLIST, GOG_STOREFRONT)
+
+
+def _is_owned(db: Session, game_id: int | None) -> bool:
+    """Whether the game's GOG copy has been bought. Entries are never pruned, so one bought since
+    the last Import (or any earlier one) is still cached here: it's no longer listed as a wish,
+    and syncing it adds nothing."""
+    return game_id is not None and library_service.has_store_copy(db, game_id, LibraryStatus.OWNED, GOG_STOREFRONT)
 
 
 def _sync_one(db: Session, entry: GogWishlistEntry) -> None:
-    if not _is_wishlisted(db, entry.game_id):
+    if not _is_wishlisted(db, entry.game_id) and not _is_owned(db, entry.game_id):
         pc_platform = platform_repository.get_or_create_by_igdb(
             db, igdb_id=PC_IGDB_PLATFORM_ID, name="PC (Microsoft Windows)", slug="win", abbreviation="PC"
         )

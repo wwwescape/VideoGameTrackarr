@@ -2,7 +2,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models.library import LibraryItem, LibraryStatus
+from app.models.library import LibraryItem, LibraryStatus, MediaFormat
 from app.repositories import game_repository, library_item_repository
 from app.schemas.whereabouts import drop_null_whereabouts
 from app.services import copy_spine_service, rom_service, slipcase_service
@@ -39,6 +39,39 @@ def add_library_item(db: Session, game_id: int, **fields: Any) -> LibraryItem:
     db.commit()
     db.refresh(item)
     return item
+
+
+def has_store_copy(db: Session, game_id: int, status: LibraryStatus, storefront: str) -> bool:
+    """Whether the game has a digital copy from this store with this status, on any platform."""
+    return any(
+        item.format == MediaFormat.DIGITAL and item.digital_storefront == storefront
+        for item in library_item_repository.list_library_items(db, game_id, status=status)
+    )
+
+
+def own_store_copy(db: Session, game_id: int, platform_id: int, storefront: str) -> LibraryItem:
+    """A game the store syncs (Steam, GOG, Epic) found bought. Its wishlist copy for the same
+    platform and store becomes the owned one, keeping its notes and other details, so buying a
+    wishlisted game doesn't leave it listed twice; without one, an owned copy is added. A
+    wishlist copy with no platform set counts too, and gets this one."""
+    wished = [
+        item
+        for item in library_item_repository.list_library_items(db, game_id, status=LibraryStatus.WISHLIST)
+        if item.format == MediaFormat.DIGITAL
+        and item.digital_storefront == storefront
+        and item.platform_id in (platform_id, None)
+    ]
+    if wished:
+        item = min(wished, key=lambda copy: copy.platform_id is None)
+        return update_library_item(db, item.id, status=LibraryStatus.OWNED, platform_id=platform_id)
+    return add_library_item(
+        db,
+        game_id,
+        platform_id=platform_id,
+        status=LibraryStatus.OWNED,
+        format=MediaFormat.DIGITAL,
+        digital_storefront=storefront,
+    )
 
 
 def update_library_item(db: Session, item_id: int, **fields: Any) -> LibraryItem:

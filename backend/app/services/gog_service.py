@@ -153,14 +153,7 @@ def _sync_one(db: Session, entry: GogLibraryEntry) -> None:
         pc_platform = platform_repository.get_or_create_by_igdb(
             db, igdb_id=PC_IGDB_PLATFORM_ID, name="PC (Microsoft Windows)", slug="win", abbreviation="PC"
         )
-        library_service.add_library_item(
-            db,
-            entry.game_id,
-            platform_id=pc_platform.id,
-            status=LibraryStatus.OWNED,
-            format=MediaFormat.DIGITAL,
-            digital_storefront=GOG_STOREFRONT,
-        )
+        library_service.own_store_copy(db, entry.game_id, pc_platform.id, GOG_STOREFRONT)
 
     # Syncing a parent also syncs its DLC/expansion/pack children owned on GOG, one level
     # deep, exactly like Steam Sync.

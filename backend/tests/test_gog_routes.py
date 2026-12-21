@@ -468,3 +468,19 @@ def test_a_game_owned_elsewhere_still_gets_its_owned_gog_copy(auth_client, db_se
 
     owned = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
     assert sorted(item.digital_storefront or "" for item in owned) == ["", "GOG"]
+
+
+def test_syncing_a_bought_game_turns_its_gog_wishlist_copy_into_the_owned_one(auth_client, db_session):
+    game = _game(db_session)
+    _wish(db_session, 9, game)
+    auth_client.post("/api/integrations/gog/wishlist/sync", json={"gogProductIds": [9]})
+    [wished] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    _entry(db_session, 9, game)
+
+    auth_client.post("/api/integrations/gog/sync", json={"gogProductIds": [9]})
+    assert auth_client.get("/api/integrations/gog/wishlist/entries").json() == []
+    auth_client.post("/api/integrations/gog/wishlist/sync", json={"gogProductIds": [9]})
+
+    db_session.expire_all()
+    [item] = db_session.query(LibraryItem).filter(LibraryItem.game_id == game.id).all()
+    assert (item.id, item.status) == (wished.id, LibraryStatus.OWNED)

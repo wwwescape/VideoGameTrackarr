@@ -209,14 +209,7 @@ def _sync_one(db: Session, entry: EpicLibraryEntry) -> None:
     # synced copies are never repointed.
     platform = effective_platform(db, entry)
     if _find_epic_library_item(db, entry) is None:
-        library_service.add_library_item(
-            db,
-            entry.game_id,
-            platform_id=platform.id,
-            status=LibraryStatus.OWNED,
-            format=MediaFormat.DIGITAL,
-            digital_storefront=EPIC_STOREFRONT,
-        )
+        library_service.own_store_copy(db, entry.game_id, platform.id, EPIC_STOREFRONT)
 
 
 def _with_status(db: Session, entry: EpicLibraryEntry) -> EpicEntryWithStatus:

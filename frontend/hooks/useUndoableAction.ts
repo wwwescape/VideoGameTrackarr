@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
+// For its pagehide listener, which has to be added before the one below.
+import "../api/client";
 
 interface UseUndoableActionOptions<T> {
   getId: (item: T) => number;
@@ -12,26 +14,22 @@ interface ScheduledAction {
 
 const DEFAULT_DELAY_MS = 5000;
 
+// What's still waiting out its Undo time, on any page. Reloading or closing the tab runs it all
+// straight away: the user was told it's done, and a timer doesn't survive the page. (The requests
+// do: see the keepalive note in api/client.ts.)
+const waiting = new Set<() => void>();
+window.addEventListener("pagehide", () => [...waiting].forEach((commitNow) => commitNow()));
+
 // Stages an action (typically a delete) instead of running it immediately: the affected
 // ids are marked "pending" right away so callers can hide/disable them optimistically,
 // then `onCommit` actually fires only after `delayMs` unless `undo()` is called first.
+// Leaving the page it was staged on doesn't cancel it: the toast, and its Undo, stay up.
 // Pairs with a toast that offers an "Undo" button — see GameListPage/GameLibrarySection.
 export function useUndoableAction<T>({ getId, onCommit, delayMs = DEFAULT_DELAY_MS }: UseUndoableActionOptions<T>) {
   const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set());
-  const timeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
-  const nextBatchIdRef = useRef(0);
-
-  useEffect(() => {
-    const timeouts = timeoutsRef.current;
-    return () => {
-      timeouts.forEach((timeoutId) => clearTimeout(timeoutId));
-      timeouts.clear();
-    };
-  }, []);
 
   const schedule = useCallback(
     (items: T[]): ScheduledAction => {
-      const batchId = nextBatchIdRef.current++;
       const ids = items.map(getId);
 
       setPendingIds((prev) => new Set([...prev, ...ids]));
@@ -44,20 +42,21 @@ export function useUndoableAction<T>({ getId, onCommit, delayMs = DEFAULT_DELAY_
         });
       };
 
-      const timeoutId = setTimeout(() => {
-        timeoutsRef.current.delete(batchId);
+      const commit = () => {
+        clearTimeout(timeoutId);
+        waiting.delete(commit);
         void onCommit(items).finally(clearPending);
-      }, delayMs);
-      timeoutsRef.current.set(batchId, timeoutId);
+      };
+      const timeoutId = setTimeout(commit, delayMs);
+      waiting.add(commit);
 
       return {
         undo: () => {
-          const pendingTimeout = timeoutsRef.current.get(batchId);
-          if (!pendingTimeout) {
+          // False once it has run or been undone already.
+          if (!waiting.delete(commit)) {
             return;
           }
-          clearTimeout(pendingTimeout);
-          timeoutsRef.current.delete(batchId);
+          clearTimeout(timeoutId);
           clearPending();
         },
       };
