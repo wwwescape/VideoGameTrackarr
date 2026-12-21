@@ -9,6 +9,10 @@ are accepted, told apart by width / height:
   (Game_Cases.csv) at the scan's scale; the copy dialog's picker (Game Shelf lab) moves them.
 - the front cover alone (portrait): kept as the cover, with no spine.
 
+A copy in a slipcase (a box set, or one with an outer slipcase) has the slipcase's cover: the same
+two shapes, with room for a much wider spine. Its first edges are as wide as the box is worked out
+to be from what's inside, and the spine's proportions (spine_aspect) set the width the shelf draws.
+
 A spine on its own isn't accepted: a full cover gives the spine and, later, the case's other
 faces. The cover is any physical copy's (no lab); picking the spine is the Game Shelf lab's.
 
@@ -31,7 +35,7 @@ from app.models.library import LibraryItem, MediaFormat
 from app.repositories import library_item_repository
 
 # The folders are read from upload_service at call time, so tests can point them elsewhere.
-from app.services import game_case_service, upload_service
+from app.services import game_case_service, slipcase_service, upload_service
 from app.services.document_files import _IMAGE_DECODE_LOCK, _to_srgb
 from app.services.exceptions import NotFoundError
 from app.services.upload_service import CASE_SCANS_URL_PREFIX, CASE_SPINES_URL_PREFIX
@@ -57,6 +61,10 @@ FRONT_MAX_RATIO = 1.1
 # Picked edges: the spine must keep at least this share of the scan's width, and at most this.
 MIN_EDGE_GAP = 0.01
 MAX_EDGE_GAP = 0.3
+# The same for a slipcase: a set of wide boxes in a short case (three Game Boy games) is about 2.3
+# times as wide as it's tall.
+SLIPCASE_WRAP_MAX_RATIO = 3.0
+SLIPCASE_MAX_EDGE_GAP = 0.5
 
 _PENDING_KEY = "copy_spine_files_to_delete"
 
@@ -130,11 +138,17 @@ def _cut_spine(scan: Image.Image, left: float, right: float) -> Image.Image:
     return _shrink_to_height(scan.crop(box), SPINE_HEIGHT)
 
 
-def suggested_edges(scan_width: int, scan_height: int, height_mm: float, spine_mm: float) -> tuple[float, float]:
+def _aspect(scan: Image.Image, left: float, right: float) -> float:
+    return round((right - left) * scan.width / scan.height, 4)
+
+
+def suggested_edges(
+    scan_width: int, scan_height: int, height_mm: float, spine_mm: float, max_gap: float = MAX_EDGE_GAP
+) -> tuple[float, float]:
     """A centred strip as wide as the case's spine at the scan's scale (scan height = case
     height). Never narrower or wider than the edges allow."""
     share = (spine_mm * scan_height / height_mm) / scan_width
-    share = min(max(share, MIN_EDGE_GAP), MAX_EDGE_GAP)
+    share = min(max(share, MIN_EDGE_GAP), max_gap)
     return round(0.5 - share / 2, 4), round(0.5 + share / 2, 4)
 
 
@@ -164,11 +178,16 @@ def _clear(item: LibraryItem) -> list[str]:
     item.spine_image_url = None
     item.spine_left = None
     item.spine_right = None
+    item.spine_aspect = None
     return old
 
 
-def is_full_cover(width: int, height: int) -> bool:
-    return WRAP_MIN_RATIO <= width / height <= WRAP_MAX_RATIO
+def is_full_cover(width: int, height: int, boxed: bool = False) -> bool:
+    return WRAP_MIN_RATIO <= width / height <= (SLIPCASE_WRAP_MAX_RATIO if boxed else WRAP_MAX_RATIO)
+
+
+def _max_gap(boxed: bool) -> float:
+    return SLIPCASE_MAX_EDGE_GAP if boxed else MAX_EDGE_GAP
 
 
 def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
@@ -176,6 +195,7 @@ def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
     cases = game_case_service.shown_cases_by_platform(db, [item.platform_id]) if item.platform_id else {}
     # No case on the shelf (a cartridge-only platform, say): the cover is kept with no spine.
     case = cases.get(item.platform_id) if item.platform_id else None
+    boxed = slipcase_service.is_boxed(item)
     if len(raw) > MAX_UPLOAD_BYTES:
         raise SpineScanError("The image is larger than 50 MB")
 
@@ -185,20 +205,25 @@ def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
         if height < MIN_HEIGHT:
             raise SpineScanError(f"The image must be at least {MIN_HEIGHT} pixels tall (this one is {height})")
         ratio = width / height
-        full = is_full_cover(width, height)
+        full = is_full_cover(width, height, boxed)
         if not full and not FRONT_MIN_RATIO <= ratio <= FRONT_MAX_RATIO:
             raise SpineScanError("Use the full cover (back, spine and front laid flat) or the front cover")
         new_urls: list[str] = []
         spine_url: str | None = None
         left: float | None = None
         right: float | None = None
+        aspect: float | None = None
         try:
             scan = _shrink_to_height(image, SCAN_MAX_HEIGHT)
             del image
             scan_url = _save_scan(scan)
             new_urls.append(scan_url)
             if full and case is not None:
-                left, right = suggested_edges(scan.width, scan.height, case.height_mm, case.spine_mm)
+                size = (case.height_mm, case.spine_mm)
+                if boxed:
+                    size = slipcase_service.box_size_mm(db, item, *size)
+                left, right = suggested_edges(scan.width, scan.height, *size, max_gap=_max_gap(boxed))
+                aspect = _aspect(scan, left, right)
                 spine_url = _save_spine(_cut_spine(scan, left, right))
                 new_urls.append(spine_url)
         except BaseException:
@@ -211,6 +236,7 @@ def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
     item.spine_image_url = spine_url
     item.spine_left = left
     item.spine_right = right
+    item.spine_aspect = aspect
     delete_after_commit(db, old)
     db.commit()
     db.refresh(item)
@@ -222,19 +248,24 @@ def set_edges(db: Session, item_id: int, left: float, right: float) -> LibraryIt
     path = _local_path(item.spine_scan_url, *_folders()[0])
     if path is None:
         raise SpineScanError("This copy has no cover to pick a spine from")
-    if not (0 <= left < right <= 1) or not (MIN_EDGE_GAP <= right - left <= MAX_EDGE_GAP):
+    boxed = slipcase_service.is_boxed(item)
+    if not (0 <= left < right <= 1) or not (MIN_EDGE_GAP <= right - left <= _max_gap(boxed)):
         raise SpineScanError("Those spine edges don't fit the scan")
     if not path.is_file():
         raise SpineScanError("The scan's file is missing; upload it again")
     with _IMAGE_DECODE_LOCK, Image.open(path) as scan:
-        if not is_full_cover(*scan.size):
+        if not is_full_cover(*scan.size, boxed):
+            if is_full_cover(*scan.size, boxed=True):
+                raise SpineScanError("This cover is a slipcase's; upload the case's own full cover")
             raise SpineScanError("This cover is the front only; upload the full cover to pick a spine")
         scan.load()
+        aspect = _aspect(scan, left, right)
         spine_url = _save_spine(_cut_spine(scan.convert("RGB"), left, right))
     old_spine = item.spine_image_url
     item.spine_image_url = spine_url
     item.spine_left = left
     item.spine_right = right
+    item.spine_aspect = aspect
     delete_after_commit(db, [old_spine] if old_spine else [])
     db.commit()
     db.refresh(item)

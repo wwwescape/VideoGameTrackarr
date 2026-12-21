@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverKind, coverProblem } from "../copyCover";
+import { coverKind, coverProblem, hasSlipcaseCover } from "../copyCover";
 
 const jpeg = { type: "image/jpeg", size: 500_000 };
 
@@ -12,6 +12,19 @@ describe("copyCover", () => {
     expect(coverKind(100, 1400)).toBeNull();
     expect(coverKind(1300, 1050)).toBeNull();
     expect(coverKind(3000, 1000)).toBeNull();
+  });
+
+  it("gives a slipcase's cover room for a wider spine", () => {
+    expect(coverKind(2500, 1000)).toBeNull();
+    expect(coverKind(2500, 1000, true)).toBe("full");
+    expect(coverKind(3200, 1000, true)).toBeNull();
+    expect(coverProblem(jpeg, { width: 2500, height: 1000 }, true)).toBeNull();
+    expect(coverProblem(jpeg, { width: 200, height: 1200 }, true)).toBe("shape");
+
+    expect(hasSlipcaseCover({ caseType: "slipcase" })).toBe(true);
+    expect(hasSlipcaseCover({ caseType: "standard", outerSlipcase: true })).toBe(true);
+    expect(hasSlipcaseCover({ caseType: "steelbook", outerSlipcase: false })).toBe(false);
+    expect(hasSlipcaseCover(null)).toBe(false);
   });
 
   it("names what the server would refuse", () => {

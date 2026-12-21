@@ -7,16 +7,24 @@ slipcase instead of the copies inside (see game_shelf_service).
 
 Links are dropped when a change makes one impossible (clear_impossible_links) or a copy is
 deleted. Selling, trading, losing or lending either side keeps them, so undoing that restores the
-set. With the lab off nothing here is offered, and the links are kept."""
+set. With the lab off nothing here is offered, and the links are kept.
+
+A single copy whose own case came in a sleeve isn't a set: that's LibraryItem.outer_slipcase, which
+goes with any other case type and has nothing to link."""
 
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat
+from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat, Whereabouts
 from app.repositories import library_item_repository
 from app.services import labs
 from app.services.exceptions import ConflictError, NotFoundError
+
+# What the shelf draws around a case, in mm (the same numbers as frontend/utils/caseSpine.ts): a
+# Steelbook's rim down each side of its spine, and a slipcase's cardboard all round.
+STEELBOOK_RIM_MM = 1.5
+SLIPCASE_WALL_MM = 2
 
 
 @dataclass
@@ -29,6 +37,31 @@ class SlipcaseLinks:
 
 def is_slipcase(item: LibraryItem) -> bool:
     return _is_owned_physical(item) and item.case_type is CaseType.SLIPCASE
+
+
+def is_boxed(item: LibraryItem) -> bool:
+    """Whether the copy's cover is a slipcase's: a box set, or a copy with an outer slipcase."""
+    return item.outer_slipcase or item.case_type is CaseType.SLIPCASE
+
+
+def box_size_mm(db: Session, item: LibraryItem, height_mm: float, spine_mm: float) -> tuple[float, float]:
+    """A boxed copy's (height, spine width) worked out from what's inside, for a platform's case of
+    this size. An empty set is one case wide."""
+
+    def cases(copy: LibraryItem) -> float:
+        width = spine_mm if copy.case_type is not CaseType.STEELBOOK else 0.0
+        return width + (spine_mm + 2 * STEELBOOK_RIM_MM if copy.case_type.has_steelbook else 0.0)
+
+    wall = 2 * SLIPCASE_WALL_MM
+    inside = cases(item)
+    if item.case_type is CaseType.SLIPCASE:
+        here = (Whereabouts.IN_COLLECTION, Whereabouts.LOANED)
+        contents = [
+            copy for copy in library_item_repository.list_slipcase_contents(db, item.id) if copy.whereabouts in here
+        ]
+        if contents:
+            inside = sum(cases(copy) + (wall if copy.outer_slipcase else 0) for copy in contents)
+    return height_mm + wall, inside + wall
 
 
 def links(db: Session, item: LibraryItem) -> SlipcaseLinks:
@@ -80,6 +113,12 @@ def set_contents(db: Session, slipcase_id: int, copy_ids: list[int]) -> LibraryI
     db.commit()
     db.refresh(slipcase)
     return slipcase
+
+
+def clear_impossible_outer_slipcase(item: LibraryItem) -> None:
+    """Only a physical copy that isn't a slipcase itself can come in an outer one."""
+    if item.format is not MediaFormat.PHYSICAL or item.case_type is CaseType.SLIPCASE:
+        item.outer_slipcase = False
 
 
 def clear_impossible_links(db: Session, item: LibraryItem) -> None:

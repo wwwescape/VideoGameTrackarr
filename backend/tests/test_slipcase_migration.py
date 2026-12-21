@@ -14,6 +14,8 @@ from app.core.config import get_settings
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 BEFORE = "a6c8e0f2b4d7"
 SLIPCASES = "b7d9f1a3c5e8"
+BEFORE_OUTER = "c1e3a5b7d9f2"
+OUTER = "d2f4b6c8e0a1"
 
 
 @pytest.fixture()
@@ -38,6 +40,33 @@ def _insert(engine, row_id, case_type):
 def _case_types(engine):
     with engine.connect() as connection:
         return dict(connection.execute(text("SELECT id, case_type FROM library_items ORDER BY id")).all())
+
+
+def test_outer_slipcase_round_trip(alembic_db):
+    config, engine = alembic_db
+    command.upgrade(config, BEFORE_OUTER)
+    _insert(engine, 1, "standard_and_steelbook")
+
+    command.upgrade(config, OUTER)
+    _insert(engine, 2, "slipcase")
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT outer_slipcase, spine_aspect FROM library_items")).all()
+    # A real 0, not the text 'false', which would read back as true.
+    assert [tuple(row) for row in rows] == [(0, None)] * 2
+
+    command.downgrade(config, BEFORE_OUTER)
+    assert _case_types(engine) == {1: "standard_and_steelbook", 2: "slipcase"}
+    assert not {"outer_slipcase", "spine_aspect"} & {
+        column["name"] for column in inspect(engine).get_columns("library_items")
+    }
+    # The rebuild kept the case type's check and the link between copies.
+    with pytest.raises(IntegrityError):
+        _insert(engine, 9, "cardboard")
+    assert "slipcase_copy_id" in {
+        key["constrained_columns"][0] for key in inspect(engine).get_foreign_keys("library_items")
+    }
+
+    command.upgrade(config, "head")
 
 
 def test_slipcases_round_trip(alembic_db):

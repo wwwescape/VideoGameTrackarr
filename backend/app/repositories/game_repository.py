@@ -1105,6 +1105,9 @@ class ShelfCopy:
     id: int = 0
     # Game Shelf lab: the spine cut from the copy's case insert scan.
     spine_image_url: str | None = None
+    outer_slipcase: bool = False
+    # That spine's width over its height, when known.
+    spine_aspect: float | None = None
 
 
 def list_shelf_games(db: Session, game_ids: list[int] | None = None, **filters: Any) -> list[ShelfGame]:
@@ -1140,6 +1143,8 @@ def list_owned_copies(db: Session, game_ids: list[int]) -> list[ShelfCopy]:
             LibraryItem.whereabouts_to,
             LibraryItem.id,
             LibraryItem.spine_image_url,
+            LibraryItem.outer_slipcase,
+            LibraryItem.spine_aspect,
         )
         .where(
             LibraryItem.game_id.in_(game_ids),
@@ -1160,8 +1165,10 @@ class SlipcaseMember:
     copy_id: int
     game: ShelfGame
     case_type: CaseType
+    outer_slipcase: bool
     whereabouts: Whereabouts
     whereabouts_to: str | None
+    spine_aspect: float | None = None
 
 
 def list_slipcase_members(db: Session) -> list[SlipcaseMember]:
@@ -1182,6 +1189,8 @@ def list_slipcase_members(db: Session) -> list[SlipcaseMember]:
             Game.uuid,
             Game.slug,
             Game.name,
+            LibraryItem.outer_slipcase,
+            LibraryItem.spine_aspect,
         )
         .select_from(LibraryItem)
         .join(slipcase, slipcase.id == LibraryItem.slipcase_copy_id)
@@ -1211,6 +1220,8 @@ def list_slipcase_members(db: Session) -> list[SlipcaseMember]:
             whereabouts=row[4],
             whereabouts_to=row[5],
             game=ShelfGame(*row[6:10]),
+            outer_slipcase=row[10],
+            spine_aspect=row[11],
         )
         for row in db.execute(stmt)
     ]

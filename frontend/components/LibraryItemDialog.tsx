@@ -26,6 +26,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -82,6 +83,8 @@ const formSchema = z.object({
   targetPrice: z.number().optional(),
   trackForSales: z.boolean().optional(),
   caseType: z.enum(["standard", "steelbook", "standard_and_steelbook", "slipcase"]).optional(),
+  // The copy's own case came in a cardboard sleeve; never on a slipcase itself.
+  outerSlipcase: z.boolean().optional(),
   // Game Shelf lab, owned physical copies: the slipcase this copy is kept in, or the copies kept
   // in it when it is one (saved by a request of its own, like ROMs).
   slipcaseCopyId: z.number().nullable().optional(),
@@ -339,9 +342,9 @@ const LibraryItemDialog = ({
 
   const watchedFormat = useWatch({ control, name: "format" });
   const watchedPlatformId = useWatch({ control, name: "platformId" });
-  const [watchedCaseType, watchedSlipcaseCopyId, watchedSlipcaseContentIds] = useWatch({
+  const [watchedCaseType, watchedSlipcaseCopyId, watchedSlipcaseContentIds, watchedOuterSlipcase] = useWatch({
     control,
-    name: ["caseType", "slipcaseCopyId", "slipcaseContentIds"],
+    name: ["caseType", "slipcaseCopyId", "slipcaseContentIds", "outerSlipcase"],
   });
   const slipcaseFieldsApply = gameShelf && status === "owned" && watchedFormat === "physical";
   const selectedPlatform = platforms.find((platform) => platform.id === watchedPlatformId);
@@ -396,6 +399,7 @@ const LibraryItemDialog = ({
   useEffect(() => {
     if (watchedFormat !== "physical") {
       setValue("caseType", "standard");
+      setValue("outerSlipcase", false);
       setValue("condition", null);
       setValue("physicalContents", null);
     }
@@ -503,6 +507,8 @@ const LibraryItemDialog = ({
         purchasedFrom: values.purchasedFrom?.trim() || undefined,
         productCode: values.productCode?.trim() || undefined,
         location: values.location?.trim() || undefined,
+        outerSlipcase:
+          values.format === "physical" && values.caseType !== "slipcase" && Boolean(values.outerSlipcase),
         // Left out when the fields aren't shown, so saving never touches the links then.
         slipcaseCopyId: slipcaseFieldsApply
           ? values.caseType === "slipcase"
@@ -717,6 +723,29 @@ const LibraryItemDialog = ({
             />
           </FormControl>
         ) : null}
+        {watchedFormat === "physical" && watchedCaseType !== "slipcase" ? (
+          <FormControl fullWidth sx={{ margin: "0 0 20px 0" }}>
+            <Controller
+              name="outerSlipcase"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={Boolean(field.value)}
+                      onChange={(event) => field.onChange(event.target.checked)}
+                      slotProps={{ input: { "aria-describedby": "outer-slipcase-help" } }}
+                    />
+                  }
+                  label={t("dialogs.libraryItem.outerSlipcaseLabel")}
+                />
+              )}
+            />
+            <FormHelperText id="outer-slipcase-help" sx={{ mx: 0 }}>
+              {t("dialogs.libraryItem.outerSlipcaseHelperText")}
+            </FormHelperText>
+          </FormControl>
+        ) : null}
         {slipcaseFieldsApply && watchedPlatformId ? (
           <SlipcaseFields
             platformId={watchedPlatformId}
@@ -738,6 +767,7 @@ const LibraryItemDialog = ({
             // Only a copy saved as physical has somewhere to keep a cover.
             copy={coverCopy?.format === "physical" ? coverCopy : null}
             gameShelf={gameShelf}
+            slipcaseChosen={watchedCaseType === "slipcase" || Boolean(watchedOuterSlipcase)}
             disabled={isUploading}
           />
         ) : null}

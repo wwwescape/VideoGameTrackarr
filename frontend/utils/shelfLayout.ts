@@ -1,4 +1,4 @@
-import type { ShelfCaseEntry, ShelfPlatform } from "../api/types";
+import type { CaseType, ShelfCaseEntry, ShelfPlatform } from "../api/types";
 import { caseSizeToPixels, slipcaseSize, steelbookSize, type PixelSize } from "./caseSpine";
 
 // How the Game Shelf lays out its cases: one continuous run in the requested sort (platforms
@@ -33,8 +33,12 @@ export function platformCaseSize(
   return steelbook ? steelbookSize(size, platform.case.heightMm) : size;
 }
 
-// What a shelf case takes up. A slipcase is as wide as the cases inside it (a copy with both a
-// standard case and a Steelbook counts as two), or one case while it's empty.
+// A badly picked spine never makes a slipcase more than this many times as wide as what's inside.
+const MAX_COVER_WIDTH = 3;
+
+// What a shelf case takes up. A slipcase with its own spine is as wide as that. Without one it's as
+// wide as the cases inside, or one case while it's empty; a copy with both a standard case and a
+// Steelbook counts as two.
 function shelfCaseSize(
   shelfCase: ShelfCaseEntry,
   platform: ShelfPlatform,
@@ -42,11 +46,25 @@ function shelfCaseSize(
 ): PixelSize {
   if (shelfCase.steelbook) return size.steelbook;
   if (!shelfCase.slipcase) return size.case;
-  const widths = (shelfCase.contents ?? []).flatMap(({ caseType }) => [
+  const caseWidths = (caseType?: CaseType) => [
     ...(caseType === "steelbook" ? [] : [size.case.width]),
     ...(caseType === "steelbook" || caseType === "standard_and_steelbook" ? [size.steelbook.width] : []),
-  ]);
-  return slipcaseSize(widths.length ? widths : [size.case.width], size.case.height, platform.case.heightMm);
+  ];
+  const boxAround = (widths: number[], spineAspect?: number | null) => {
+    const box = slipcaseSize(widths, size.case.height, platform.case.heightMm);
+    if (!spineAspect) return box;
+    const width = Math.min(Math.round(spineAspect * box.height), MAX_COVER_WIDTH * box.width);
+    return { ...box, width: Math.max(4, width) };
+  };
+  const contents = shelfCase.contents ?? [];
+  // One copy's own slipcase, around its own case or cases; an empty set is one case wide.
+  if (!contents.length) return boxAround(caseWidths(shelfCase.caseType), shelfCase.spineAspect);
+  return boxAround(
+    contents.flatMap(({ caseType, outerSlipcase, spineAspect }) =>
+      outerSlipcase ? [boxAround(caseWidths(caseType), spineAspect).width] : caseWidths(caseType)
+    ),
+    shelfCase.spineAspect
+  );
 }
 
 // The shelf's cases in the requested order; a case whose platform isn't in the payload is

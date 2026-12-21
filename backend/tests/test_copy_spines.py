@@ -10,7 +10,7 @@ from PIL import Image
 
 from app.models.catalog import Game, GameCategory, Platform
 from app.models.labs import LabFeature
-from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat
+from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat, Whereabouts
 from app.services import backup_service, upload_service
 from app.services.labs import LAB_GAME_SHELF
 
@@ -89,6 +89,84 @@ def test_a_wrap_around_scan_keeps_the_scan_and_cuts_a_centred_spine(auth_client,
         assert spine.height == 1000
         assert 65 <= spine.width <= 75
     assert len(_files()) == 2
+
+
+def _shelf_cases(client) -> list[dict]:
+    return client.get("/api/games/shelf").json()["cases"]
+
+
+def test_a_slipcase_cover_starts_as_wide_as_whats_inside(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5, case_type=CaseType.STANDARD_AND_STEELBOOK, outer_slipcase=True)
+
+    body = _upload(auth_client, item.id, _image((3150, 1750))).json()
+
+    # A 12 mm case, a 15 mm Steelbook and 4 mm of card, in a box 175 mm tall: 31/175 of its height.
+    assert body["spineRight"] - body["spineLeft"] == pytest.approx(310 / 3150, abs=0.001)
+    [case] = _shelf_cases(auth_client)
+    assert (case["slipcase"], case["spineImageUrl"]) == (True, body["spineImageUrl"])
+    assert case["spineAspect"] == pytest.approx(31 / 175, abs=0.002)
+
+    # Moving the edges changes how wide it's drawn, up to half the cover.
+    url = f"/api/library/{item.id}/cover/spine"
+    assert auth_client.put(url, json={"left": 0.3, "right": 0.75}).status_code == 200
+    assert _shelf_cases(auth_client)[0]["spineAspect"] == pytest.approx(0.45 * 1.8, abs=0.002)
+    assert auth_client.put(url, json={"left": 0.2, "right": 0.75}).status_code == 400
+
+
+def test_a_box_sets_cover_starts_as_wide_as_its_games(auth_client, db_session, ps5):
+    box = _copy(db_session, _game(db_session, "Trilogy"), ps5, case_type=CaseType.SLIPCASE)
+    first = _upload(auth_client, box.id, _image((3150, 1750))).json()
+    # Empty: one case and its card.
+    assert first["spineRight"] - first["spineLeft"] == pytest.approx(160 / 3150, abs=0.001)
+
+    for name, fields in (("A", {}), ("B", {"case_type": CaseType.STEELBOOK}), ("C", {"outer_slipcase": True})):
+        _copy(db_session, _game(db_session, name), ps5, slipcase_copy_id=box.id, **fields)
+    _copy(db_session, _game(db_session, "Sold"), ps5, slipcase_copy_id=box.id, whereabouts=Whereabouts.SOLD)
+    body = _upload(auth_client, box.id, _image((3150, 1750))).json()
+
+    # 12, 15 and 12 + 4, plus the set's own 4.
+    assert body["spineRight"] - body["spineLeft"] == pytest.approx(470 / 3150, abs=0.001)
+
+
+def test_only_a_slipcase_takes_a_very_wide_cover(auth_client, db_session, ps5):
+    plain = _copy(db_session, _game(db_session), ps5)
+    boxed = _copy(db_session, _game(db_session, "Boxed"), ps5, outer_slipcase=True)
+    wide = _image((2500, 1000))
+
+    assert _upload(auth_client, plain.id, wide).status_code == 400
+    assert _upload(auth_client, boxed.id, wide).status_code == 200
+    # A spine on its own still isn't enough, nor something wider still.
+    assert _upload(auth_client, boxed.id, _image((200, 1200))).status_code == 400
+    assert _upload(auth_client, boxed.id, _image((3200, 1000))).status_code == 400
+
+
+def test_a_slipcases_spine_isnt_squeezed_onto_a_plain_case(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5, case_type=CaseType.STANDARD_AND_STEELBOOK, outer_slipcase=True)
+    cover = _upload(auth_client, item.id, _image((2500, 1000))).json()
+    auth_client.put(f"/api/library/{item.id}/cover/spine", json={"left": 0.45, "right": 0.55})
+
+    # Out of its slipcase: the cover is kept, but the case is drawn plain.
+    saved = auth_client.put(f"/api/library/{item.id}", json={"outerSlipcase": False}).json()
+    assert saved["spineScanUrl"] == cover["spineScanUrl"]
+    assert [(case["steelbook"], case["spineImageUrl"], case["spineAspect"]) for case in _shelf_cases(auth_client)] == [
+        (False, None, None),
+        (True, None, None),
+    ]
+    refused = auth_client.put(f"/api/library/{item.id}/cover/spine", json={"left": 0.48, "right": 0.52})
+    assert (refused.status_code, "slipcase's" in refused.json()["detail"]) == (400, True)
+
+    # Back in it, its spine is back.
+    auth_client.put(f"/api/library/{item.id}", json={"outerSlipcase": True})
+    assert _shelf_cases(auth_client)[0]["spineAspect"] == pytest.approx(0.25, abs=0.002)
+
+
+def test_a_plain_cases_own_spine_is_still_drawn(auth_client, db_session, ps5):
+    item = _copy(db_session, _game(db_session), ps5)
+    body = _upload(auth_client, item.id, _image(WRAP)).json()
+
+    [case] = _shelf_cases(auth_client)
+    # Its width stays the case's own.
+    assert (case["spineImageUrl"], case["spineAspect"]) == (body["spineImageUrl"], None)
 
 
 def test_a_large_scan_is_shrunk_to_3000_pixels_tall(auth_client, db_session, ps5):

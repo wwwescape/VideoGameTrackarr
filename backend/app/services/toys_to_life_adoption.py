@@ -87,6 +87,7 @@ def copy_notes(game_name: str, copy: LibraryItem, platform_name: str | None, reg
         copy.edition,
         f"Acquired {copy.acquired_at.isoformat()}" if copy.acquired_at else None,
         _CASE_LABELS.get(copy.case_type),
+        "Outer slipcase" if copy.outer_slipcase else None,
         f"Condition {_CONDITION_LABELS[copy.condition]}" if copy.condition else None,
         _whereabouts_note(copy),
         f"Purchased from {copy.purchased_from}" if copy.purchased_from else None,

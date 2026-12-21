@@ -21,6 +21,7 @@ import {
   type CoverKind,
   coverKind,
   coverProblem,
+  hasSlipcaseCover,
   readImageSize,
 } from "../utils/copyCover";
 import SpinePickerDialog from "./SpinePickerDialog";
@@ -32,6 +33,9 @@ interface CopyCoverFieldProps {
   copy: LibraryItem | null;
   // Game Shelf lab on: the Case spine row, cut from a full cover.
   gameShelf?: boolean;
+  // The form says the copy is in a slipcase, saved or not. The cover saves straight away, so it
+  // goes by the saved copy: until that agrees, a note asks to save it first.
+  slipcaseChosen?: boolean;
   disabled?: boolean;
 }
 
@@ -40,7 +44,14 @@ const fieldLabel = { fontSize: "0.875rem", mb: 1 };
 // In the copy dialog, for a physical copy: its Cover (the full cover laid flat, or the front
 // alone) and, with the Game Shelf lab on, the Case spine cut from a full one. Unlike the rest
 // of the form these save straight away: they belong to the saved copy.
-const CopyCoverField = ({ gameId, copy, gameShelf = false, disabled = false }: CopyCoverFieldProps) => {
+const CopyCoverField = ({
+  gameId,
+  copy,
+  gameShelf = false,
+  slipcaseChosen = false,
+  disabled = false,
+}: CopyCoverFieldProps) => {
+  const slipcase = hasSlipcaseCover(copy);
   const { t, i18n } = useTranslation();
   const upload = useUploadCopyCover(gameId);
   const setSpine = useSetCoverSpine(gameId);
@@ -62,7 +73,7 @@ const CopyCoverField = ({ gameId, copy, gameShelf = false, disabled = false }: C
     if (!file || !copy) return;
     setError(null);
     const size = await readImageSize(file);
-    const problem = coverProblem(file, size);
+    const problem = coverProblem(file, size, slipcase);
     if (problem) {
       setError(
         t(`dialogs.copyCover.errors.${problem}`, {
@@ -106,7 +117,7 @@ const CopyCoverField = ({ gameId, copy, gameShelf = false, disabled = false }: C
                 alt={t("dialogs.copyCover.alt")}
                 onLoad={(event) => {
                   const image = event.currentTarget;
-                  setShown({ url: coverUrl, kind: coverKind(image.naturalWidth, image.naturalHeight) });
+                  setShown({ url: coverUrl, kind: coverKind(image.naturalWidth, image.naturalHeight, slipcase) });
                 }}
                 sx={{ height: 120, width: "auto", maxWidth: 220, objectFit: "contain", borderRadius: 0.5, flexShrink: 0 }}
               />
@@ -138,7 +149,13 @@ const CopyCoverField = ({ gameId, copy, gameShelf = false, disabled = false }: C
                   </Button>
                 ) : null}
               </Stack>
-              <FormHelperText sx={{ mx: 0 }}>{t("dialogs.copyCover.helperText", { min: minHeight })}</FormHelperText>
+              <FormHelperText sx={{ mx: 0 }}>
+                {slipcaseChosen && !slipcase
+                  ? t("dialogs.copyCover.slipcaseSaveFirst")
+                  : t(slipcase ? "dialogs.copyCover.slipcaseHelperText" : "dialogs.copyCover.helperText", {
+                      min: minHeight,
+                    })}
+              </FormHelperText>
               {busy ? <LinearProgress aria-label={t("dialogs.copyCover.working")} /> : null}
               {error ? (
                 <Alert severity="error" onClose={() => setError(null)}>
@@ -199,6 +216,7 @@ const CopyCoverField = ({ gameId, copy, gameShelf = false, disabled = false }: C
           scanUrl={copy.spineScanUrl}
           left={copy.spineLeft ?? 0.48}
           right={copy.spineRight ?? 0.52}
+          slipcase={slipcase}
           saving={setSpine.isPending}
           onClose={() => setPickerOpen(false)}
           onSave={(left, right) =>

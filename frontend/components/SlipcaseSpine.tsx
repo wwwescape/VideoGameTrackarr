@@ -13,12 +13,14 @@ interface SlipcaseSpineProps {
   spineImageUrl?: string | null;
 }
 
-// A box set's slipcase seen from its closed side: one printed card box around the cases inside,
-// in the platform's title colour, with its logo band across the top and the set's name in
-// letters that grow with the box. Square corners and a light card edge set it apart from a
-// plastic case. Purely visual, like CaseSpine: the shelf wraps it in its own button.
+// A slipcase seen from its closed side: one printed card box around the case or cases inside. The
+// print runs edge to edge: the platform's logo band across the top and the name below it, both the
+// size they are on one of the platform's own cases and centred, however wide the box. Square
+// corners and a light card edge set it apart from a plastic case. The copy's own spine, when it has
+// one, covers the whole box under lighter shading. Purely visual, like CaseSpine:
+// the shelf wraps it in its own button.
 const SlipcaseSpine = ({ width, height, look, fallbackLabel, title, spineImageUrl }: SlipcaseSpineProps) => {
-  const wall = slipcaseWallPx(height, look.heightMm);
+  const caseHeight = Math.max(1, height - 2 * slipcaseWallPx(height, look.heightMm));
   return (
     <Box
       aria-hidden
@@ -28,11 +30,8 @@ const SlipcaseSpine = ({ width, height, look, fallbackLabel, title, spineImageUr
         width: `${width}px`,
         height: `${height}px`,
         flexShrink: 0,
-        boxSizing: "border-box",
-        p: `${wall}px`,
         overflow: "hidden",
         position: "relative",
-        backgroundColor: look.titleBandColor,
         // Over the print: the card's edge, and light falling from the left.
         "&::after": {
           content: '""',
@@ -40,21 +39,21 @@ const SlipcaseSpine = ({ width, height, look, fallbackLabel, title, spineImageUr
           inset: 0,
           zIndex: 2,
           pointerEvents: "none",
-          border: "1px solid rgba(255,255,255,0.4)",
-          background:
-            "linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 25%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.28) 100%)",
+          border: `1px solid rgba(255,255,255,${spineImageUrl ? 0.15 : 0.4})`,
+          background: spineImageUrl
+            ? "linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 15%, rgba(0,0,0,0) 85%, rgba(0,0,0,0.18) 100%)"
+            : "linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 25%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.28) 100%)",
         },
       }}
     >
       <CaseSpine
-        width={Math.max(1, width - 2 * wall)}
-        height={Math.max(1, height - 2 * wall)}
+        width={width}
+        height={height}
         look={look}
         fallbackLabel={fallbackLabel}
         title={title}
-        titleFontSize={Math.max(7, Math.min(22, width * 0.4))}
         spineImageUrl={spineImageUrl}
-        hideCase
+        printedLike={{ width: Math.max(4, (caseHeight * look.spineMm) / look.heightMm), height: caseHeight }}
       />
     </Box>
   );

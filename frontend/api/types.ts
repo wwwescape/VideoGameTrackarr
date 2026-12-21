@@ -73,6 +73,10 @@ export interface SlipcaseContentEntry {
   name: string;
   // Which case it's in: the slipcase is as wide as the cases inside.
   caseType: CaseType;
+  // In a sleeve of its own, which makes it wider.
+  outerSlipcase?: boolean;
+  // That sleeve's own spine's width over its height, when it has a cover.
+  spineAspect?: number | null;
   onLoan?: boolean;
 }
 
@@ -97,10 +101,15 @@ export interface ShelfCaseEntry {
   // The copy is on loan: drawn dimmed.
   onLoan?: boolean;
   // Game Shelf lab: the copy's real spine, cut from its case insert scan; drawn instead of the
-  // case's own logo and title bands. Never on a Steelbook.
+  // case's own logo and title bands. Never on a Steelbook, but on a slipcase around one.
   spineImageUrl?: string | null;
-  // A slipcase: one box standing for the copies inside, in the order the games came out.
+  // A slipcase: a box set's, standing for the copies inside (in the order the games came out),
+  // or one copy's own outer slipcase, which has no contents.
   slipcase?: boolean;
+  // The copy's own case type: what an outer slipcase has inside.
+  caseType?: CaseType;
+  // A slipcase's own spine's width over its height: how wide it's drawn.
+  spineAspect?: number | null;
   contents?: SlipcaseContentEntry[];
 }
 
@@ -936,6 +945,8 @@ export interface LibraryItem extends WhereaboutsFields {
   spineImageUrl?: string | null;
   spineLeft?: number | null;
   spineRight?: number | null;
+  // The copy's own case came in a cardboard sleeve; never on a slipcase itself.
+  outerSlipcase?: boolean;
   // Game Shelf lab: the slipcase the copy is kept in, and what's inside when it is one.
   slipcase?: SlipcaseCopy | null;
   slipcaseContents?: SlipcaseCopy[];
@@ -1051,6 +1062,7 @@ export interface LibraryItemInput extends WhereaboutsInput {
   purchasedFrom?: string | null;
   productCode?: string | null;
   location?: string | null;
+  outerSlipcase?: boolean;
   // Game Shelf lab: the slipcase to keep the copy in; null takes it out, left out keeps it.
   slipcaseCopyId?: number | null;
 }

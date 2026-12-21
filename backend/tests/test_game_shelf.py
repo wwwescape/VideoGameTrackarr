@@ -75,6 +75,8 @@ def test_one_case_per_physical_copy(auth_client, db_session, platforms):
             "copyId": copy_id,
             "spineImageUrl": spine,
             "slipcase": False,
+            "caseType": "standard",
+            "spineAspect": None,
             "contents": [],
         }
         for pid, copy_id, spine in (

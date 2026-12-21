@@ -159,6 +159,8 @@
       "digitalStorefrontLabel": "Tienda digital",
       "caseTypeLabel": "Caja",
       "caseTypeHelperText": "En qué caja vino la copia",
+      "outerSlipcaseLabel": "Viene en un estuche exterior",
+      "outerSlipcaseHelperText": "Una funda de cartón que rodea la caja de esta copia. La estantería la muestra entonces como una sola caja.",
       "inSlipcaseLabel": "En el estuche",
       "inSlipcaseHelperText": "El estuche en el que guardas esta copia. La estantería muestra entonces el estuche en lugar de la caja de esta copia.",
       "slipcaseContentsLabel": "Juegos dentro",
@@ -291,6 +293,8 @@
       "label": "Carátula",
       "saveFirst": "Guarda primero la copia y después añade su carátula.",
       "helperText": "Lo mejor es la carátula completa: trasera, lomo y portada extendidos, como en un escaneo del inserto de la caja. La portada sola también sirve. Al menos {{min}} píxeles de alto.",
+      "slipcaseHelperText": "Usa la carátula del propio estuche: trasera, lomo y portada, uno al lado del otro en una sola imagen. Si no se puede escanear extendido, junta fotos de los tres lados. La portada sola también sirve, pero sin lomo. Al menos {{min}} píxeles de alto.",
+      "slipcaseSaveFirst": "Guarda la copia antes de añadir la carátula de su estuche, para que se espere un lomo más ancho.",
       "add": "Añadir carátula",
       "replace": "Reemplazar",
       "working": "Guardando la carátula",
@@ -313,6 +317,7 @@
       "picker": {
         "title": "Ajustar el lomo",
         "description": "Arrastra los dos bordes a los lados del lomo, o selecciona uno y usa las flechas (Mayús para pasos más grandes). La vista previa muestra el lomo como se verá en la estantería.",
+        "slipcaseDescription": "El estuche se dibuja tan ancho como el lomo que elijas.",
         "leftEdge": "Borde izquierdo del lomo",
         "rightEdge": "Borde derecho del lomo",
         "scanAlt": "La carátula completa",
@@ -1389,7 +1394,7 @@
         "standard": "Caja estándar",
         "steelbook": "Steelbook",
         "standard_and_steelbook": "Caja estándar + Steelbook aparte",
-        "slipcase": "Estuche"
+        "slipcase": "Estuche (pack de juegos)"
       },
       "caseTypeShort": {
         "standard": "Caja estándar",
@@ -1397,6 +1402,7 @@
         "standard_and_steelbook": "+ Steelbook",
         "slipcase": "Estuche"
       },
+      "outerSlipcase": "Estuche exterior",
       "inSlipcase": "En el estuche: {{name}}",
       "slipcaseHolds": "Dentro: {{names}}",
       "slipcaseSaveErrorToast": "La copia se guardó, pero los juegos de su estuche no. Ábrela de nuevo para reintentarlo.",

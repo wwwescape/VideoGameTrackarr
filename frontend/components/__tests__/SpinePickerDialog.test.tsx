@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import SpinePickerDialog from "../SpinePickerDialog";
 
-function renderPicker(onSave = vi.fn()) {
+function renderPicker(onSave = vi.fn(), props = {}) {
   render(
-    <SpinePickerDialog open scanUrl="/uploads/case-scans/a.jpg" left={0.4792} right={0.5208} onClose={vi.fn()} onSave={onSave} />
+    <SpinePickerDialog open scanUrl="/uploads/case-scans/a.jpg" left={0.4792} right={0.5208} onClose={vi.fn()} onSave={onSave} {...props} />
   );
   return { user: userEvent.setup(), onSave };
 }
@@ -24,6 +24,16 @@ describe("SpinePickerDialog", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(onSave).toHaveBeenCalledWith(0.4672, 0.5218);
+  });
+
+  it("lets a slipcase's spine take up to half the cover", async () => {
+    const { user, onSave } = renderPicker(vi.fn(), { left: 0.4, right: 0.55, slipcase: true });
+    expect(screen.getByText(/The box is drawn as wide as the spine you pick/)).toBeInTheDocument();
+
+    screen.getByRole("slider", { name: "Left edge of the spine" }).focus();
+    for (let i = 0; i < 40; i += 1) await user.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith(0.05, 0.55);
   });
 
   it("keeps the spine at least 1% of the scan wide, and Reset goes back", async () => {

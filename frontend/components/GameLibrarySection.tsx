@@ -501,7 +501,7 @@ const GameLibrarySection = ({
                       const owned = item.status === "owned";
                       const whereabouts = owned ? whereaboutsLine(item) : null;
                       // Format, then a physical copy's contents ("Cartridge", "3 discs"), case
-                      // ("Steelbook", "+ Steelbook") and condition ("Like New").
+                      // ("Steelbook", "+ Steelbook", "Outer slipcase") and condition ("Like New").
                       const physical = item.format === "physical";
                       const formatLine = [
                         formatStorefrontLabel(item),
@@ -511,6 +511,7 @@ const GameLibrarySection = ({
                             : t(`games.library.contents.${item.physicalContents}`)
                           : null,
                         physical && item.caseType !== "standard" ? t(`games.library.caseTypeShort.${item.caseType}`) : null,
+                        physical && item.outerSlipcase ? t("games.library.outerSlipcase") : null,
                         physical && item.condition ? t(conditionLabelKey(item.condition)) : null,
                       ]
                         .filter(Boolean)
@@ -623,6 +624,7 @@ const GameLibrarySection = ({
                   targetPrice: dialogItem.targetPrice ?? undefined,
                   trackForSales: dialogItem.trackForSales,
                   caseType: dialogItem.caseType,
+                  outerSlipcase: dialogItem.outerSlipcase,
                   slipcaseCopyId: dialogItem.slipcase?.copyId ?? null,
                   slipcaseContentIds: (dialogItem.slipcaseContents ?? []).map((copy) => copy.copyId),
                   physicalContents: dialogItem.physicalContents ?? undefined,

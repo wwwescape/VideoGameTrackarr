@@ -13,7 +13,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ZoomOutIcon from "@mui/icons-material/ZoomOut";
 import { resolveAssetUrl } from "../api/client";
-import { SPINE_MAX_GAP, SPINE_MIN_GAP } from "../utils/copyCover";
+import { SLIPCASE_SPINE_MAX_GAP, SPINE_MAX_GAP, SPINE_MIN_GAP } from "../utils/copyCover";
 
 // The scan is shown this tall (times the zoom), scrolling sideways; the preview this tall.
 const VIEW_HEIGHT = 380;
@@ -33,6 +33,8 @@ interface SpinePickerDialogProps {
   scanUrl: string;
   left: number;
   right: number;
+  // A slipcase's cover: the spine can be wider, and the shelf draws the box as wide as it.
+  slipcase?: boolean;
   saving?: boolean;
   onClose: () => void;
   onSave: (left: number, right: number) => void;
@@ -42,7 +44,17 @@ interface SpinePickerDialogProps {
 // strip between two edges (drag them, or focus one and use the arrow keys), and the spine as
 // the shelf will show it beside it. Starts from the copy's saved edges (the server's centred
 // guess right after an upload); Reset goes back to them.
-const SpinePickerDialog = ({ open, scanUrl, left, right, saving = false, onClose, onSave }: SpinePickerDialogProps) => {
+const SpinePickerDialog = ({
+  open,
+  scanUrl,
+  left,
+  right,
+  slipcase = false,
+  saving = false,
+  onClose,
+  onSave,
+}: SpinePickerDialogProps) => {
+  const maxGap = slipcase ? SLIPCASE_SPINE_MAX_GAP : SPINE_MAX_GAP;
   const { t } = useTranslation();
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
@@ -81,8 +93,8 @@ const SpinePickerDialog = ({ open, scanUrl, left, right, saving = false, onClose
   const move = (edge: Edge, value: number) =>
     setEdges((current) =>
       edge === "left"
-        ? { ...current, left: round(clamp(value, Math.max(0, current.right - SPINE_MAX_GAP), current.right - SPINE_MIN_GAP)) }
-        : { ...current, right: round(clamp(value, current.left + SPINE_MIN_GAP, Math.min(1, current.left + SPINE_MAX_GAP))) }
+        ? { ...current, left: round(clamp(value, Math.max(0, current.right - maxGap), current.right - SPINE_MIN_GAP)) }
+        : { ...current, right: round(clamp(value, current.left + SPINE_MIN_GAP, Math.min(1, current.left + maxGap))) }
     );
 
   const fractionAt = (clientX: number) => {
@@ -168,6 +180,7 @@ const SpinePickerDialog = ({ open, scanUrl, left, right, saving = false, onClose
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {t("dialogs.caseSpine.picker.description")}
+          {slipcase ? ` ${t("dialogs.caseSpine.picker.slipcaseDescription")}` : null}
         </Typography>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} sx={{ alignItems: { md: "flex-start" } }}>
           <Box

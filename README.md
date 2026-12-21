@@ -62,7 +62,8 @@
   standard retail cases (cartridge-only systems have none); turn a platform's cases on or
   off in **Settings → Game Cases**, where each preview opens large. A copy with a full cover
   shows its real spine, cut from the cover; fine-tune where the spine is from the copy's
-  **Your Library** dialog.
+  **Your Library** dialog. Box sets and copies in an outer slipcase show as one box, as wide as
+  what's inside or as the spine on its cover.
 - **Screensaver** (Labs) — a floating button that shows your game covers full screen, one
   after another, with the VideoGameTrackarr badge in the corner; swipe to browse, tap a cover
   to open the game. Set the time per cover in **Settings → Screensaver**, and hide a game from

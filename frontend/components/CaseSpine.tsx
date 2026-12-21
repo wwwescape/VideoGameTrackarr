@@ -12,8 +12,9 @@ interface CaseSpineProps {
   fallbackLabel: string;
   // The game's name, down the title band; omitted for a blank spine (previews).
   title?: string;
-  // Instead of the size that suits one case's width: a slipcase has room for more.
-  titleFontSize?: number;
+  // A cardboard box rather than a plastic case: nothing of the case is drawn, the print runs edge
+  // to edge, and the logo and name are the size they are on a case this big.
+  printedLike?: { width: number; height: number };
   // Leaves the case itself (its edges, top and foot) unpainted, so whatever is behind shows
   // through: a Steelbook's steel. The logo band, its line and the title band stay.
   hideCase?: boolean;
@@ -36,7 +37,7 @@ const CaseSpine = ({
   look,
   fallbackLabel,
   title,
-  titleFontSize,
+  printedLike,
   hideCase = false,
   spineImageUrl = null,
 }: CaseSpineProps) => {
@@ -47,12 +48,22 @@ const CaseSpine = ({
   const spineSrc = resolveAssetUrl(spineImageUrl);
   // A new address (a re-cut spine) starts loading afresh.
   const status = spineState.url === spineSrc ? spineState.status : "loading";
-  const pxPerMm = height / look.heightMm;
-  const edge = Math.max(1, Math.round(width * 0.08));
-  const top = Math.max(edge, Math.round(look.caseTopMm * pxPerMm));
-  const foot = Math.max(2, Math.round(height * 0.025));
+  // The plastic case the print is made for: this one, or the one a box's print matches.
+  const plastic = printedLike ?? { width, height };
+  const pxPerMm = plastic.height / look.heightMm;
+  const plasticEdge = Math.max(1, Math.round(plastic.width * 0.08));
+  const plasticTop = Math.max(plasticEdge, Math.round(look.caseTopMm * pxPerMm));
+  const plasticFoot = Math.max(2, Math.round(plastic.height * 0.025));
+  const bandHeight = Math.round(
+    ((plastic.height - plasticTop - plasticFoot) * look.logoBandHeightPct) / 100
+  );
+  const logoWidth = 0.9 * (plastic.width - 2 * plasticEdge);
+  // How much of the case shows around the print: none on a box.
+  const edge = printedLike ? 0 : plasticEdge;
+  const top = printedLike ? 0 : plasticTop;
+  const foot = printedLike ? 0 : plasticFoot;
   const inner = height - top - foot;
-  const bandHeight = Math.round((inner * look.logoBandHeightPct) / 100);
+  const noCase = hideCase || printedLike !== undefined;
   const lineHeight = look.logoLineColor ? Math.max(1, Math.round(LOGO_LINE_MM * pxPerMm)) : 0;
   const logoSrc = gameCaseLogoUrl(look.logo);
 
@@ -71,9 +82,9 @@ const CaseSpine = ({
         pt: `${top}px`,
         px: `${edge}px`,
         pb: `${foot}px`,
-        borderRadius: "2px 2px 0 0",
-        backgroundColor: hideCase ? "transparent" : look.caseColor,
-        boxShadow: hideCase
+        borderRadius: printedLike ? 0 : "2px 2px 0 0",
+        backgroundColor: noCase ? "transparent" : look.caseColor,
+        boxShadow: noCase
           ? "none"
           : "inset -2px 0 3px rgba(0,0,0,0.3), inset 1px 0 2px rgba(255,255,255,0.15)",
         overflow: "hidden",
@@ -127,7 +138,7 @@ const CaseSpine = ({
             alt=""
             draggable={false}
             sx={{
-              maxWidth: "90%",
+              maxWidth: printedLike ? `${logoWidth}px` : "90%",
               maxHeight: "90%",
               objectFit: "contain",
               display: "block",
@@ -150,7 +161,7 @@ const CaseSpine = ({
             component="span"
             sx={{
               writingMode: "vertical-rl",
-              fontSize: Math.max(6, Math.min(10, width * 0.5)),
+              fontSize: Math.max(6, Math.min(10, plastic.width * 0.5)),
               fontWeight: 800,
               lineHeight: 1,
               whiteSpace: "nowrap",
@@ -187,7 +198,7 @@ const CaseSpine = ({
             sx={{
               writingMode: "vertical-rl",
               py: 0.75,
-              fontSize: titleFontSize ?? Math.max(7, Math.min(11, width * 0.55)),
+              fontSize: Math.max(7, Math.min(11, plastic.width * 0.55)),
               fontWeight: 600,
               letterSpacing: 0.3,
               lineHeight: 1.15,

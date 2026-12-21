@@ -145,6 +145,7 @@ class LibraryItemResponse(WhereaboutsResponseFields):
     acquired_at: date | None
     notes: str | None
     case_type: CaseType
+    outer_slipcase: bool
     condition: CopyCondition | None
     physical_contents: PhysicalContents | None
     media_count: int | None
@@ -243,6 +244,7 @@ def library_item_from_orm(
         acquired_at=item.acquired_at,
         notes=item.notes,
         case_type=item.case_type,
+        outer_slipcase=item.outer_slipcase,
         condition=item.condition,
         spine_scan_url=item.spine_scan_url,
         spine_image_url=item.spine_image_url,
@@ -277,6 +279,8 @@ class LibraryItemCreateRequest(WhereaboutsCreateFields):
     acquired_at: date | None = None
     notes: str | None = None
     case_type: CaseType = CaseType.STANDARD
+    # The copy's own case comes in a cardboard sleeve. Turned off for a digital copy or a slipcase.
+    outer_slipcase: bool = False
     condition: CopyCondition | None = None
     physical_contents: PhysicalContents | None = None
     media_count: int | None = Field(default=None, ge=1, le=99)
@@ -302,6 +306,7 @@ class LibraryItemUpdateRequest(WhereaboutsUpdateFields):
     acquired_at: date | None = None
     notes: str | None = None
     case_type: CaseType | None = None
+    outer_slipcase: bool | None = None
     condition: CopyCondition | None = None
     physical_contents: PhysicalContents | None = None
     media_count: int | None = Field(default=None, ge=1, le=99)

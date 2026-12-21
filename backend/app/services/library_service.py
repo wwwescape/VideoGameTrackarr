@@ -34,6 +34,7 @@ def add_library_item(db: Session, game_id: int, **fields: Any) -> LibraryItem:
     _require_game(db, game_id)
     slipcase_copy_id = fields.pop("slipcase_copy_id", None)
     item = library_item_repository.create_library_item(db, game_id=game_id, **fields)
+    slipcase_service.clear_impossible_outer_slipcase(item)
     if slipcase_copy_id is not None:
         slipcase_service.put_in(db, item, slipcase_copy_id)
     db.commit()
@@ -76,13 +77,15 @@ def own_store_copy(db: Session, game_id: int, platform_id: int, storefront: str)
 
 def update_library_item(db: Session, item_id: int, **fields: Any) -> LibraryItem:
     item = _require_library_item(db, item_id)
-    # The case type can't be unset, only changed; an explicit null leaves it as it is.
-    if "case_type" in fields and fields["case_type"] is None:
-        del fields["case_type"]
+    # These can't be unset, only changed; an explicit null leaves them as they are.
+    for name in ("case_type", "outer_slipcase"):
+        if name in fields and fields[name] is None:
+            del fields[name]
     drop_null_whereabouts(fields)
     slipcase_given = "slipcase_copy_id" in fields
     slipcase_copy_id = fields.pop("slipcase_copy_id", None)
     item = library_item_repository.update_library_item(db, item, **fields)
+    slipcase_service.clear_impossible_outer_slipcase(item)
     if slipcase_given:
         slipcase_service.put_in(db, item, slipcase_copy_id)
     slipcase_service.clear_impossible_links(db, item)

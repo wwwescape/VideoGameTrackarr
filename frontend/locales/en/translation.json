@@ -159,6 +159,8 @@
       "digitalStorefrontLabel": "Digital Storefront",
       "caseTypeLabel": "Case",
       "caseTypeHelperText": "Which case the copy came in",
+      "outerSlipcaseLabel": "Comes in an outer slipcase",
+      "outerSlipcaseHelperText": "A cardboard sleeve around this copy's own case. The Game Shelf then shows it as one box.",
       "inSlipcaseLabel": "In slipcase",
       "inSlipcaseHelperText": "The box set this copy is kept in. The Game Shelf then shows the slipcase instead of this copy's own case.",
       "slipcaseContentsLabel": "Games inside",
@@ -291,6 +293,8 @@
       "label": "Cover",
       "saveFirst": "Save the copy first, then add its cover.",
       "helperText": "Best is the full cover: back, spine and front laid flat, as in a scan of the case insert. The front alone works too. At least {{min}} pixels tall.",
+      "slipcaseHelperText": "Use the slipcase's own cover: its back, spine and front side by side in one image. If it can't be scanned flat, put pictures of the three sides together. The front alone works too, without a spine. At least {{min}} pixels tall.",
+      "slipcaseSaveFirst": "Save the copy before adding its slipcase's cover, so the wider spine is expected.",
       "add": "Add cover",
       "replace": "Replace",
       "working": "Saving the cover",
@@ -313,6 +317,7 @@
       "picker": {
         "title": "Adjust the spine",
         "description": "Drag the two edges onto the sides of the spine, or select one and use the arrow keys (Shift for bigger steps). The preview shows the spine as the shelf will.",
+        "slipcaseDescription": "The box is drawn as wide as the spine you pick.",
         "leftEdge": "Left edge of the spine",
         "rightEdge": "Right edge of the spine",
         "scanAlt": "The full cover",
@@ -1389,7 +1394,7 @@
         "standard": "Standard case",
         "steelbook": "Steelbook",
         "standard_and_steelbook": "Standard case + separate Steelbook",
-        "slipcase": "Slipcase"
+        "slipcase": "Slipcase (box set)"
       },
       "caseTypeShort": {
         "standard": "Standard case",
@@ -1397,6 +1402,7 @@
         "standard_and_steelbook": "+ Steelbook",
         "slipcase": "Slipcase"
       },
+      "outerSlipcase": "Outer slipcase",
       "inSlipcase": "In slipcase: {{name}}",
       "slipcaseHolds": "Inside: {{names}}",
       "slipcaseSaveErrorToast": "The copy was saved, but the games in its slipcase weren't. Open it again to retry.",

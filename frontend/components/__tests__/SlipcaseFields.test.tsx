@@ -87,10 +87,37 @@ describe("Slipcase fields in the copy form", () => {
     expect((await save()).slipcaseCopyId).toBeNull();
   });
 
+  it("saves an outer slipcase whatever case is inside, lab or not", async () => {
+    const { user, save } = renderDialog({
+      gameShelf: false,
+      defaultValues: { platformId: 1, format: "physical", caseType: "standard_and_steelbook" },
+    });
+    await user.click(screen.getByRole("switch", { name: "Comes in an outer slipcase" }));
+
+    const values = await save();
+    expect([values.caseType, values.outerSlipcase]).toEqual(["standard_and_steelbook", true]);
+  });
+
+  it.each([
+    ["Case", "option", "Slipcase (box set)"],
+    ["Format", "radio", "Digital"],
+  ])("drops the outer slipcase when %s changes to one without", async (label, role, name) => {
+    const { user, save } = renderDialog({
+      defaultValues: { platformId: 1, format: "physical", caseType: "standard", outerSlipcase: true },
+    });
+    expect(screen.getByRole("switch", { name: "Comes in an outer slipcase" })).toBeChecked();
+
+    if (role === "option") await user.click(screen.getByLabelText(label));
+    await user.click(await screen.findByRole(role, { name }));
+
+    expect(screen.queryByRole("switch", { name: "Comes in an outer slipcase" })).not.toBeInTheDocument();
+    expect((await save()).outerSlipcase).toBe(false);
+  });
+
   it("picks the games inside a slipcase, saying which are in another one", async () => {
     const { user, save } = renderDialog();
     await user.click(screen.getByLabelText("Case"));
-    await user.click(await screen.findByRole("option", { name: "Slipcase" }));
+    await user.click(await screen.findByRole("option", { name: "Slipcase (box set)" }));
     expect(screen.queryByLabelText("In slipcase")).not.toBeInTheDocument();
 
     await user.click(screen.getByLabelText("Games inside"));

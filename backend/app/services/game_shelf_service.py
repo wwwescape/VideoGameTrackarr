@@ -28,6 +28,9 @@ from app.services import game_case_service
 # Labels is sorted in Python on the Games list, so the shelf doesn't offer it: it falls back
 # to name.
 _UNSUPPORTED_SORTS = {GameSortOption.LABELS_ASC, GameSortOption.LABELS_DESC}
+# A plain case's printed spine is a little wider than the case's; past this many times it's a
+# slipcase's.
+MAX_CASE_SPINE = 2
 _PLATFORM_SORTS = {GameSortOption.PLATFORMS_ASC, GameSortOption.PLATFORMS_DESC}
 
 
@@ -40,6 +43,9 @@ class SlipcaseContent:
     slug: str | None
     name: str
     case_type: CaseType
+    # The copy's own sleeve, which makes it wider, and that sleeve's proportions when it has a cover.
+    outer_slipcase: bool = False
+    spine_aspect: float | None = None
     on_loan: bool = False
     # The owner's shelf only, like ShelfCase.loaned_to.
     loaned_to: str | None = None
@@ -61,10 +67,15 @@ class ShelfCase:
     # The copy behind the case.
     copy_id: int = 0
     # Game Shelf lab: the copy's real spine, cut from its case insert scan. Never on a
-    # Steelbook case (a Steelbook has no insert).
+    # Steelbook case (a Steelbook has no insert), but on a slipcase around one.
     spine_image_url: str | None = None
-    # A slipcase, and everything in it whatever the filters (its size follows what's inside).
+    # A slipcase: a box set's, with everything in it whatever the filters, or one copy's own outer
+    # slipcase, with no contents. Its size follows what's inside: the contents, or the copy's own
+    # case type.
     slipcase: bool = False
+    case_type: CaseType = CaseType.STANDARD
+    # A slipcase with its own spine is drawn as wide as that is: its width over its height.
+    spine_aspect: float | None = None
     contents: list[SlipcaseContent] = field(default_factory=list)
 
 
@@ -130,9 +141,21 @@ def _slipcase_content(member: SlipcaseMember) -> SlipcaseContent:
         slug=member.game.slug,
         name=member.game.name,
         case_type=member.case_type,
+        outer_slipcase=member.outer_slipcase,
+        spine_aspect=member.spine_aspect if member.outer_slipcase else None,
         on_loan=loaned,
         loaned_to=(member.whereabouts_to or None) if loaned else None,
     )
+
+
+def _spine_url(copy: ShelfCopy, slipcase: bool, steelbook: bool, look: GameCase) -> str | None:
+    """The copy's own spine, where it belongs. Not on a Steelbook, and not a slipcase's on a plain
+    case: one kept from when the copy was in a slipcase is far too wide for it."""
+    if steelbook:
+        return None
+    if not slipcase and copy.spine_aspect and copy.spine_aspect > MAX_CASE_SPINE * look.spine_mm / look.height_mm:
+        return None
+    return copy.spine_image_url
 
 
 def build_shelf(db: Session, **filters: Any) -> Shelf:
@@ -219,20 +242,22 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
     cases_by_platform = game_case_service.shown_cases_by_platform(db, sorted({copy.platform_id for copy in copies}))
 
     # Each game's cases, in the order their copies were added: one per copy, and two for a
-    # copy that came with a standard case and a separate Steelbook (the standard one first).
+    # copy that came with a standard case and a separate Steelbook (the standard one first). A
+    # slipcase is one, around whatever it holds.
     by_game: dict[int, list[ShelfCase]] = {}
     for copy in copies:
         if copy.platform_id not in cases_by_platform:
             continue
         # With the Steelbook filter on, only a copy's Steelbook is shelved.
         kinds = []
-        if copy.case_type.has_standard_case and not steelbook_only:
-            kinds.append(False)
-        if copy.case_type.has_steelbook:
-            kinds.append(True)
-        slipcase = copy.case_type is CaseType.SLIPCASE
+        slipcase = copy.outer_slipcase or copy.case_type is CaseType.SLIPCASE
         if slipcase:
             kinds.append(False)
+        else:
+            if copy.case_type.has_standard_case and not steelbook_only:
+                kinds.append(False)
+            if copy.case_type.has_steelbook:
+                kinds.append(True)
         loaned = copy.whereabouts == Whereabouts.LOANED
         for steelbook in kinds:
             by_game.setdefault(copy.game_id, []).append(
@@ -247,8 +272,10 @@ def build_shelf(db: Session, **filters: Any) -> Shelf:
                     # Who has it, when known; the owner's shelf only, never shared.
                     loaned_to=(copy.whereabouts_to or None) if loaned else None,
                     copy_id=copy.id,
-                    spine_image_url=None if steelbook else copy.spine_image_url,
+                    spine_image_url=_spine_url(copy, slipcase, steelbook, cases_by_platform[copy.platform_id]),
+                    spine_aspect=copy.spine_aspect if slipcase and copy.spine_image_url else None,
                     slipcase=slipcase,
+                    case_type=copy.case_type,
                     contents=inside.get(copy.id, []) if slipcase else [],
                 )
             )

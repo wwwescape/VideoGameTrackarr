@@ -138,6 +138,15 @@ describe("GameLibrarySection", () => {
     expect(within(row("PlayStation 5")).getByText("Physical · + Steelbook")).toBeInTheDocument();
   });
 
+  it("says when a physical copy came in an outer slipcase", () => {
+    renderSection([
+      item({ id: 5, caseType: "standard_and_steelbook", outerSlipcase: true }),
+      item({ id: 6, platformId: 2, platformName: "PC (Microsoft Windows)", outerSlipcase: true }),
+    ]);
+    expect(within(row("PlayStation 5")).getByText("Physical · + Steelbook · Outer slipcase")).toBeInTheDocument();
+    expect(within(row("PC (Microsoft Windows)")).getByText("Physical · Outer slipcase")).toBeInTheDocument();
+  });
+
   it("says which slipcase a copy is in, or what a slipcase holds", () => {
     const linked = (copyId: number, name: string) => ({ copyId, game: { id: copyId, name } }) as SlipcaseCopy;
     renderSection([

@@ -177,6 +177,7 @@ hardware).
 | acquired_at | date | Acquired on: the day an owned copy was bought or received |
 | notes | text | |
 | case_type | enum `CaseType` | `standard` (default), `steelbook`, `standard_and_steelbook` (a standard case plus a separate Steelbook), `slipcase` (a box set's outer sleeve) — only meaningful when `format=physical` |
+| outer_slipcase | boolean | The copy's own case or cases came in a cardboard sleeve, e.g. an anniversary edition; the Game Shelf draws one slipcase instead. Default false; always false unless `format=physical` and `case_type` isn't `slipcase` |
 | condition | enum `CopyCondition`, nullable | `sealed`, `mint`, `like_new`, `very_good`, `good`, `fair`, `poor`, `damaged`; NULL = not set — only meaningful when `format=physical`. The same scale as hardware |
 | whereabouts | enum `Whereabouts` | `in_collection` (default), `loaned`, `sold`, `traded`, `lost` — only meaningful when `status=owned`; sold, traded and lost copies no longer count as owned |
 | whereabouts_to | string(255), nullable | Who it was loaned, sold or traded to (person or store); cleared for the other values |
@@ -188,6 +189,7 @@ hardware).
 | spine_scan_url | string(255), nullable | The copy's cover: the full cover (back, spine and front laid flat) or the front alone, `/uploads/case-scans/<uuid>.jpg` |
 | spine_image_url | string(255), nullable | The spine the Game Shelf draws, cut from a full cover when the platform has a shelf case, `/uploads/case-spines/<uuid>.jpg`; NULL otherwise |
 | spine_left, spine_right | float, nullable | The spine's edges as fractions (0–1) of the cover's width; NULL without a spine |
+| spine_aspect | float, nullable | The cut spine's width divided by its height; NULL without a spine, or when it isn't known. A slipcase with a cover is drawn this wide on the Game Shelf |
 | slipcase_copy_id | FK → library_items.id, nullable | The slipcase this copy is kept in: an owned physical copy on the same platform with `case_type=slipcase`. The Game Shelf draws the slipcase instead of the copies inside. Cleared when either copy changes so it no longer fits |
 | created_at, updated_at | timestamp | |
 

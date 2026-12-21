@@ -21,9 +21,10 @@ from app.schemas.base import CamelModel
 # revision, edition and summary; 17 a physical copy's cover and the Game Shelf spine cut from
 # it; 18 a copy's purchase price, which older files never carried; 19 the minutes a play session
 # added to its platform's playtime and the day it was played (older files' sessions aren't added);
-# 20 the Slipcase case type and the slipcase a copy is kept in.
+# 20 the Slipcase case type and the slipcase a copy is kept in; 21 a copy's own outer slipcase and
+# its cut spine's proportions.
 # Older files still restore — the new parts default to empty.
-BACKUP_FORMAT_VERSION = 20
+BACKUP_FORMAT_VERSION = 21
 
 
 class _BackupRow(BaseModel):
@@ -138,6 +139,10 @@ class BackupLibraryItem(_BackupRow):
     spine_right: float | None = None
     # Version 20+: the id of the slipcase copy it's kept in.
     slipcase_copy_id: int | None = None
+    # Version 21+: whether the copy came in an outer slipcase, and its cut spine's width over its
+    # height.
+    outer_slipcase: bool = False
+    spine_aspect: float | None = None
 
 
 class BackupGameProgress(_BackupRow):

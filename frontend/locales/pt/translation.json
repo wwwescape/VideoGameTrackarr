@@ -159,6 +159,8 @@
       "digitalStorefrontLabel": "Loja digital",
       "caseTypeLabel": "Caixa",
       "caseTypeHelperText": "Em que caixa a cópia veio",
+      "outerSlipcaseLabel": "Vem num estojo exterior",
+      "outerSlipcaseHelperText": "Uma manga de cartão à volta da caixa desta cópia. A estante mostra-a então como uma só caixa.",
       "inSlipcaseLabel": "No estojo",
       "inSlipcaseHelperText": "O estojo em que guarda esta cópia. A estante mostra então o estojo em vez da caixa desta cópia.",
       "slipcaseContentsLabel": "Jogos dentro",
@@ -291,6 +293,8 @@
       "label": "Capa",
       "saveFirst": "Guarde primeiro a cópia e depois adicione a sua capa.",
       "helperText": "O ideal é a capa completa: verso, lombada e frente estendidos, como numa digitalização do encarte da caixa. Só a frente também serve. Pelo menos {{min}} píxeis de altura.",
+      "slipcaseHelperText": "Use a capa do próprio estojo: verso, lombada e frente lado a lado numa só imagem. Se não puder ser digitalizado estendido, junte fotografias dos três lados. Só a frente também serve, mas sem lombada. Pelo menos {{min}} píxeis de altura.",
+      "slipcaseSaveFirst": "Guarde a cópia antes de adicionar a capa do seu estojo, para que se espere uma lombada mais larga.",
       "add": "Adicionar capa",
       "replace": "Substituir",
       "working": "A guardar a capa",
@@ -313,6 +317,7 @@
       "picker": {
         "title": "Ajustar a lombada",
         "description": "Arraste as duas margens para os lados da lombada, ou selecione uma e use as setas (Shift para passos maiores). A pré-visualização mostra a lombada como ficará na estante.",
+        "slipcaseDescription": "O estojo é desenhado com a largura da lombada que escolher.",
         "leftEdge": "Margem esquerda da lombada",
         "rightEdge": "Margem direita da lombada",
         "scanAlt": "A capa completa",
@@ -1389,7 +1394,7 @@
         "standard": "Caixa padrão",
         "steelbook": "Steelbook",
         "standard_and_steelbook": "Caixa padrão + Steelbook separado",
-        "slipcase": "Estojo"
+        "slipcase": "Estojo (conjunto de jogos)"
       },
       "caseTypeShort": {
         "standard": "Caixa padrão",
@@ -1397,6 +1402,7 @@
         "standard_and_steelbook": "+ Steelbook",
         "slipcase": "Estojo"
       },
+      "outerSlipcase": "Estojo exterior",
       "inSlipcase": "No estojo: {{name}}",
       "slipcaseHolds": "Dentro: {{names}}",
       "slipcaseSaveErrorToast": "A cópia foi guardada, mas os jogos do seu estojo não. Abra-a novamente para repetir.",

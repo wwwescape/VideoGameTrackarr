@@ -70,6 +70,47 @@ describe("buildShelfItems", () => {
     expect(box.height).toBe(259 + 6);
   });
 
+  it("makes a slipcase with a cover as wide as its spine, within reason", () => {
+    const boxed = (spineAspect: number | null, slipcase = true): ShelfCaseEntry => ({
+      ...shelfCase(1, "Anniversary", 1),
+      slipcase,
+      caseType: "standard_and_steelbook",
+      spineAspect,
+      contents: [],
+    });
+    const width = (entry: ShelfCaseEntry) => buildShelfItems([entry], [PS5], 0.4)[0].width;
+
+    // 265px tall; 46px wide worked out from what's inside.
+    expect(width(boxed(0.2))).toBe(53);
+    expect(width(boxed(null))).toBe(46);
+    expect(width(boxed(1.4))).toBe(3 * 46);
+    // A plain case keeps its own width.
+    expect(width(boxed(0.2, false))).toBe(18);
+    // Inside a set without a cover, a boxed copy counts as wide as its own cover makes it.
+    const contents = [{ gameId: 2, name: "Boxed", caseType: "standard" as const, outerSlipcase: true, spineAspect: 0.2 }];
+    expect(width({ ...boxed(null), caseType: "slipcase", contents })).toBe(53 + 6);
+  });
+
+  it("makes one copy's own slipcase as wide as its own case or cases", () => {
+    const boxed = (caseType: CaseType): ShelfCaseEntry => ({
+      ...shelfCase(1, "Anniversary", 1),
+      slipcase: true,
+      caseType,
+      contents: [],
+    });
+    const width = (entry: ShelfCaseEntry) => buildShelfItems([entry], [PS5], 0.4)[0].width;
+
+    expect(width(boxed("standard"))).toBe(18 + 6);
+    expect(width(boxed("steelbook"))).toBe(22 + 6);
+    expect(width(boxed("standard_and_steelbook"))).toBe(18 + 22 + 6);
+    // Inside a box set it takes its own box's width.
+    const contents = [
+      { gameId: 2, name: "Boxed", caseType: "standard_and_steelbook" as const, outerSlipcase: true },
+      { gameId: 3, name: "Plain", caseType: "standard" as const },
+    ];
+    expect(width({ ...boxed("slipcase"), contents })).toBe(46 + 18 + 6);
+  });
+
   it("keeps a game's case and Steelbook on one platform apart, each at its own size", () => {
     const [standard, steel] = buildShelfItems(
       [shelfCase(1, "Astro Bot", 1), shelfCase(1, "Astro Bot", 1, true)],

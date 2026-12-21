@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     and_,
     event,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -65,7 +66,8 @@ class CopyCondition(enum.Enum):
 class CaseType(enum.Enum):
     """Which case a physical copy came in. STANDARD_AND_STEELBOOK is a copy that came with
     both, e.g. a standard case holding the disc plus a separate empty Steelbook. SLIPCASE is the
-    outer sleeve of a box set, or of a single game (see slipcase_service)."""
+    outer sleeve of a box set, whose games are copies of their own (see slipcase_service). A single
+    copy's own sleeve is LibraryItem.outer_slipcase, whatever case is inside it."""
 
     STANDARD = "standard"
     STEELBOOK = "steelbook"
@@ -213,6 +215,12 @@ class LibraryItem(WhereaboutsMixin, TimestampMixin, Base):
         server_default=CaseType.STANDARD.value,
         comment="Only meaningful when format=physical — standard case, Steelbook, both, or slipcase",
     )
+    outer_slipcase: Mapped[bool] = mapped_column(
+        nullable=False,
+        default=False,
+        server_default=false(),
+        comment="The copy's own case or cases come in a cardboard sleeve; never set on a Slipcase case type",
+    )
     condition: Mapped[CopyCondition | None] = mapped_column(
         enum_column(CopyCondition),
         comment="Only meaningful when format=physical — NULL means not set",
@@ -243,6 +251,8 @@ class LibraryItem(WhereaboutsMixin, TimestampMixin, Base):
     spine_image_url: Mapped[str | None] = mapped_column(String(255))
     spine_left: Mapped[float | None] = mapped_column()
     spine_right: Mapped[float | None] = mapped_column()
+    # The cut spine's width over its height; NULL for spines cut before it was kept.
+    spine_aspect: Mapped[float | None] = mapped_column()
     # The slipcase this copy is kept in: another copy, with the Slipcase case type. SQLite doesn't
     # enforce the SET NULL here, so deleting a copy clears it (see slipcase_service).
     slipcase_copy_id: Mapped[int | None] = mapped_column(

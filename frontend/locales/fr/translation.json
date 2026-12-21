@@ -159,6 +159,8 @@
       "digitalStorefrontLabel": "Boutique numérique",
       "caseTypeLabel": "Boîtier",
       "caseTypeHelperText": "Le boîtier dans lequel la copie est arrivée",
+      "outerSlipcaseLabel": "Livrée dans un fourreau",
+      "outerSlipcaseHelperText": "Un étui en carton autour du boîtier de cette copie. L'étagère l'affiche alors comme une seule boîte.",
       "inSlipcaseLabel": "Dans le coffret",
       "inSlipcaseHelperText": "Le coffret dans lequel cette copie est rangée. L'étagère affiche alors le coffret à la place du boîtier de cette copie.",
       "slipcaseContentsLabel": "Jeux à l'intérieur",
@@ -291,6 +293,8 @@
       "label": "Jaquette",
       "saveFirst": "Enregistrez d'abord la copie, puis ajoutez sa jaquette.",
       "helperText": "Le mieux est la jaquette complète : dos, tranche et face à plat, comme un scan de l'insert du boîtier. La face avant seule convient aussi. Au moins {{min}} pixels de haut.",
+      "slipcaseHelperText": "Utilisez la jaquette du coffret lui-même : dos, tranche et face côte à côte dans une seule image. S'il ne peut pas être scanné à plat, assemblez des photos des trois côtés. La face avant seule convient aussi, mais sans tranche. Au moins {{min}} pixels de haut.",
+      "slipcaseSaveFirst": "Enregistrez la copie avant d'ajouter la jaquette de son coffret, pour qu'une tranche plus large soit attendue.",
       "add": "Ajouter une jaquette",
       "replace": "Remplacer",
       "working": "Enregistrement de la jaquette",
@@ -313,6 +317,7 @@
       "picker": {
         "title": "Ajuster la tranche",
         "description": "Faites glisser les deux bords sur les côtés de la tranche, ou sélectionnez-en un et utilisez les flèches (Maj pour de plus grands pas). L'aperçu montre la tranche telle qu'elle apparaîtra sur l'étagère.",
+        "slipcaseDescription": "Le coffret est dessiné aussi large que la tranche choisie.",
         "leftEdge": "Bord gauche de la tranche",
         "rightEdge": "Bord droit de la tranche",
         "scanAlt": "La jaquette complète",
@@ -1389,7 +1394,7 @@
         "standard": "Boîtier standard",
         "steelbook": "Steelbook",
         "standard_and_steelbook": "Boîtier standard + Steelbook séparé",
-        "slipcase": "Coffret"
+        "slipcase": "Coffret (plusieurs jeux)"
       },
       "caseTypeShort": {
         "standard": "Boîtier standard",
@@ -1397,6 +1402,7 @@
         "standard_and_steelbook": "+ Steelbook",
         "slipcase": "Coffret"
       },
+      "outerSlipcase": "Fourreau",
       "inSlipcase": "Dans le coffret : {{name}}",
       "slipcaseHolds": "À l'intérieur : {{names}}",
       "slipcaseSaveErrorToast": "La copie a été enregistrée, mais pas les jeux de son coffret. Rouvrez-la pour réessayer.",

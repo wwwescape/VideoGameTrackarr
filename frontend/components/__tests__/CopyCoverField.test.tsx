@@ -91,6 +91,21 @@ describe("CopyCoverField", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("asks for the slipcase's cover, and takes a wide one", async () => {
+    imageSize = { width: 2500, height: 1000 };
+    render(<CopyCoverField gameId={1} copy={copy({ outerSlipcase: true })} gameShelf slipcaseChosen />);
+    expect(screen.getByText(/Use the slipcase's own cover/)).toBeInTheDocument();
+
+    pick();
+
+    await vi.waitFor(() => expect(upload).toHaveBeenCalled());
+  });
+
+  it("asks to save first when the copy was only just put in a slipcase", () => {
+    render(<CopyCoverField gameId={1} copy={copy()} gameShelf slipcaseChosen />);
+    expect(screen.getByText(/Save the copy before adding its slipcase's cover/)).toBeInTheDocument();
+  });
+
   it("refuses a picture of the spine alone before uploading it", async () => {
     imageSize = { width: 100, height: 1400 };
     render(<CopyCoverField gameId={1} copy={copy()} />);

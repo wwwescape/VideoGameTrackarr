@@ -220,6 +220,18 @@ describe("Game Shelf page", () => {
       expect(router.state.location.pathname).toBe("/game/souls-trilogy");
     });
 
+    it("opens the game from one copy's own slipcase, with nothing to list", async () => {
+      shelf.cases = [
+        { ...shelfCase(9, "Anniversary", 1), slipcase: true, caseType: "standard_and_steelbook", contents: [] },
+      ];
+      const { router, user } = renderShelf();
+
+      expect(screen.getAllByTestId("slipcase-spine")).toHaveLength(1);
+      expect(screen.queryByTestId("steelbook-spine")).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Anniversary on PlayStation 5, Slipcase" }));
+      expect(router.state.location.pathname).toBe("/game/anniversary");
+    });
+
     it("goes straight to its page while it's empty", async () => {
       shelf.cases = [trilogy()];
       const { router, user } = renderShelf();

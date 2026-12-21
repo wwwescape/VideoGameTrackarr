@@ -250,6 +250,8 @@ def build_backup_payload(db: Session, *, roms: bool = False, bios: bool = False)
                 spine_left=li.spine_left,
                 spine_right=li.spine_right,
                 slipcase_copy_id=li.slipcase_copy_id,
+                outer_slipcase=li.outer_slipcase,
+                spine_aspect=li.spine_aspect,
             )
             for li in db.scalars(select(LibraryItem))
         ],
@@ -730,6 +732,8 @@ def _restored_spine(row: BackupLibraryItem) -> dict[str, object]:
         left, right = row.spine_left, row.spine_right
         if left is not None and right is not None and 0 <= left < right <= 1:
             restored["spine_left"], restored["spine_right"] = left, right
+        if row.spine_aspect is not None and row.spine_aspect > 0:
+            restored["spine_aspect"] = row.spine_aspect
     return restored
 
 
@@ -1061,6 +1065,7 @@ def restore_backup(db: Session, payload: BackupPayload, files_zip: Path | None =
                 location=li.location,
                 **_restored_spine(li),
                 slipcase_copy_id=_restored_slipcase(li, slipcases),
+                outer_slipcase=li.outer_slipcase and li.format == MediaFormat.PHYSICAL.value and li.id not in slipcases,
             )
         )
     # platform_id is required now — a backup taken before per-platform Progress has no way

@@ -91,6 +91,8 @@ def test_the_slipcase_stands_for_the_copies_inside(auth_client, trilogy):
         "slug": "souls-a",
         "name": "Souls A",
         "caseType": "standard",
+        "outerSlipcase": False,
+        "spineAspect": None,
         "onLoan": False,
         "loanedTo": None,
     }
@@ -170,6 +172,8 @@ def test_a_game_inside_on_loan(auth_client, client, db_session, trilogy):
         "gameId": trilogy.games["Souls B"].id,
         "name": "Souls B",
         "caseType": "standard",
+        "outerSlipcase": False,
+        "spineAspect": None,
         "onLoan": True,
     }
     assert "Sam" not in shared.text
@@ -291,6 +295,54 @@ def test_deleting_the_sets_game_keeps_the_games(auth_client, db_session, trilogy
     assert _links(db_session, trilogy) == [None] * 3
 
 
+# --- One copy's own outer slipcase ----------------------------------------------------------
+
+
+@pytest.mark.parametrize("case_type", ["standard", "steelbook", "standard_and_steelbook"])
+def test_an_outer_slipcase_is_one_box(auth_client, client, db_session, trilogy, case_type):
+    game = _game(db_session, "Anniversary Edition")
+    body = {"status": "owned", "format": "physical", "platformId": trilogy.ps5.id, "caseType": case_type}
+    created = auth_client.post(f"/api/games/{game.id}/library", json={**body, "outerSlipcase": True}).json()
+    assert (created["outerSlipcase"], created["caseType"]) == (True, case_type)
+    item = db_session.get(LibraryItem, created["id"])
+    item.spine_image_url = "/uploads/case-spines/a.jpg"
+    item.whereabouts, item.whereabouts_to = Whereabouts.LOANED, "Sam"
+    db_session.commit()
+
+    [case] = _shelf(auth_client, search="Anniversary")
+    assert (case["slipcase"], case["steelbook"], case["caseType"], case["contents"]) == (True, False, case_type, [])
+    # The slipcase's own spine, even around a Steelbook.
+    assert case["spineImageUrl"] == "/uploads/case-spines/a.jpg"
+    assert (case["onLoan"], case["loanedTo"]) == (True, "Sam")
+    # Found as a Steelbook when there's one inside, still as one box.
+    steelbooks = _shelf(auth_client, search="Anniversary", steelbookOnly="true")
+    assert [found["slipcase"] for found in steelbooks] == ([] if case_type == "standard" else [True])
+
+    token = auth_client.post("/api/share-link").json()["token"]
+    shared = client.get(f"/api/public/{token}/shelf").json()["cases"]
+    [public_case] = [entry for entry in shared if entry["name"] == "Anniversary Edition"]
+    assert (public_case["slipcase"], public_case["caseType"]) == (True, case_type)
+    assert "loanedTo" not in public_case
+
+
+def test_a_boxed_copy_inside_a_box_set(auth_client, trilogy):
+    boxed = auth_client.put(f"/api/library/{trilogy.copies['Souls A']}", json={"outerSlipcase": True}).json()
+    assert boxed["slipcase"]["copyId"] == trilogy.box
+
+    [case] = _shelf(auth_client)
+    assert [content["outerSlipcase"] for content in case["contents"]] == [True, False, False]
+
+
+@pytest.mark.parametrize("change", [{"caseType": "slipcase"}, {"format": "digital"}])
+def test_an_outer_slipcase_goes_with_the_case(auth_client, trilogy, change):
+    url = f"/api/library/{trilogy.copies['Souls A']}"
+    auth_client.put(url, json={"outerSlipcase": True})
+    # Not mentioned, or null: kept.
+    assert auth_client.put(url, json={"notes": "x", "outerSlipcase": None}).json()["outerSlipcase"] is True
+
+    assert auth_client.put(url, json={**change, "outerSlipcase": True}).json()["outerSlipcase"] is False
+
+
 # --- The lab and backups --------------------------------------------------------------------
 
 
@@ -307,6 +359,26 @@ def test_with_the_lab_off_links_are_hidden_and_kept(auth_client, db_session, tri
     body = auth_client.put(f"/api/library/{copy_id}", json={"slipcaseCopyId": None, "notes": "x"}).json()
     assert body["slipcase"] is None
     assert _links(db_session, trilogy) == [trilogy.box] * 3
+
+
+def test_a_backup_keeps_outer_slipcases(db_session, trilogy):
+    boxed = trilogy.copies["Souls A"]
+    item = db_session.get(LibraryItem, boxed)
+    item.outer_slipcase = True
+    item.spine_scan_url, item.spine_image_url = "/uploads/case-scans/a.jpg", "/uploads/case-spines/a.jpg"
+    item.spine_aspect = 0.18
+    db_session.commit()
+
+    payload = backup_service.build_backup_payload(db_session)
+    # A hand-edited file can't make a box set come in a slipcase of its own.
+    next(row for row in payload.library_items if row.id == trilogy.box).outer_slipcase = True
+    backup_service.restore_backup(db_session, payload)
+    db_session.commit()
+    db_session.expire_all()
+
+    restored = db_session.get(LibraryItem, boxed)
+    assert (restored.outer_slipcase, restored.spine_aspect) == (True, 0.18)
+    assert db_session.get(LibraryItem, trilogy.box).outer_slipcase is False
 
 
 def test_a_backup_keeps_slipcases(db_session, trilogy):

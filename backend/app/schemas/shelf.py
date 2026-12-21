@@ -26,13 +26,16 @@ class SlipcaseContentResponse(CamelModel):
     name: str
     # Which case it's in, so the slipcase is drawn wide enough.
     case_type: CaseType
+    outer_slipcase: bool = False
+    spine_aspect: float | None = None
     on_loan: bool = False
     loaned_to: str | None = None
 
 
 class ShelfCaseResponse(CamelModel):
     """One case on the Game Shelf: one physical copy you own (two for a copy that came with a
-    standard case and a separate Steelbook), or a slipcase standing for the copies inside it."""
+    standard case and a separate Steelbook), a slipcase standing for the copies inside it, or one
+    copy's own outer slipcase."""
 
     game_id: int
     uuid: str
@@ -47,6 +50,10 @@ class ShelfCaseResponse(CamelModel):
     # Game Shelf lab: the copy's real spine; NULL draws the case's own.
     spine_image_url: str | None = None
     slipcase: bool = False
+    # The copy's own case type: what an outer slipcase has inside.
+    case_type: CaseType
+    # A slipcase's own spine's width over its height: how wide it's drawn.
+    spine_aspect: float | None = None
     contents: list[SlipcaseContentResponse] = []
 
 
@@ -60,6 +67,8 @@ class PublicSlipcaseContentResponse(CamelModel):
     game_id: int
     name: str
     case_type: CaseType
+    outer_slipcase: bool = False
+    spine_aspect: float | None = None
     on_loan: bool = False
 
 
@@ -74,6 +83,10 @@ class PublicShelfCaseResponse(CamelModel):
     on_loan: bool = False
     spine_image_url: str | None = None
     slipcase: bool = False
+    # The copy's own case type: what an outer slipcase has inside.
+    case_type: CaseType
+    # A slipcase's own spine's width over its height: how wide it's drawn.
+    spine_aspect: float | None = None
     contents: list[PublicSlipcaseContentResponse] = []
 
 
@@ -114,11 +127,15 @@ def public_game_shelf_response(shelf: Shelf) -> PublicGameShelfResponse:
                 on_loan=case.on_loan,
                 spine_image_url=case.spine_image_url,
                 slipcase=case.slipcase,
+                case_type=case.case_type,
+                spine_aspect=case.spine_aspect,
                 contents=[
                     PublicSlipcaseContentResponse(
                         game_id=content.game_id,
                         name=content.name,
                         case_type=content.case_type,
+                        outer_slipcase=content.outer_slipcase,
+                        spine_aspect=content.spine_aspect,
                         on_loan=content.on_loan,
                     )
                     for content in case.contents
