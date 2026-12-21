@@ -1879,6 +1879,16 @@ def merge_game(db: Session, source: Game, target: Game) -> None:
     db.execute(update(GameDocument).where(GameDocument.game_id == source.id).values(game_id=target.id))
     db.execute(update(GameTag).where(GameTag.game_id == source.id).values(game_id=target.id))
     db.execute(update(Game).where(Game.parent_game_id == source.id).values(parent_game_id=target.id))
+    # Remasters, bundles and the like that name source as their original name target now, except
+    # target itself.
+    db.execute(
+        update(Game)
+        .where(Game.id == target.id, Game.display_parent_game_id == source.id)
+        .values(display_parent_game_id=None)
+    )
+    db.execute(
+        update(Game).where(Game.display_parent_game_id == source.id).values(display_parent_game_id=target.id)
+    )
     _merge_addon_links(db, source.id, target.id)
     # Your rating lives on the game row itself: the target keeps its own, else takes source's.
     if target.user_rating is None:
@@ -2037,7 +2047,30 @@ def delete_addons(db: Session, game: Game) -> list[str]:
     return _delete_games(db, removal.deleted_ids) if removal.deleted_ids else []
 
 
+def _unlink_from_deleted_parents(db: Session, game_ids: list[int]) -> None:
+    """Games that stay but name one of these as their parent stop pointing at it: SQLite doesn't
+    enforce the foreign key, so the id would be left behind, naming nothing (or later another
+    game, as ids are reused). A remaster, bundle or the like keeps its original's name and IGDB
+    page, as if it had been added without the original in the library."""
+    parent = aliased(Game)
+    rows = db.execute(
+        select(Game, parent.igdb_id, parent.name, parent.igdb_url)
+        .join(parent, parent.id == Game.display_parent_game_id)
+        .where(parent.id.in_(game_ids), Game.id.not_in(game_ids))
+    ).all()
+    for game, igdb_id, name, igdb_url in rows:
+        game.display_parent_game_id = None
+        if igdb_id is not None:
+            game.external_parent_name = name
+            game.external_parent_igdb_url = igdb_url
+    db.flush()
+    db.execute(
+        update(Game).where(Game.parent_game_id.in_(game_ids), Game.id.not_in(game_ids)).values(parent_game_id=None)
+    )
+
+
 def _delete_games(db: Session, game_ids: list[int]) -> list[str]:
+    _unlink_from_deleted_parents(db, game_ids)
     item_ids = select(LibraryItem.id).where(LibraryItem.game_id.in_(game_ids))
     rom_ids = select(RomFile.id).where(RomFile.library_item_id.in_(item_ids))
     rom_filenames: list[str] = []

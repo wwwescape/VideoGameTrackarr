@@ -470,6 +470,8 @@ async def link_game_to_igdb(db: Session, igdb_client: IGDBClient, game_id: int, 
     if existing_parent_id is not None and result.game.parent_game_id is None:
         result.game.parent_game_id = existing_parent_id
         db.commit()
+        # Loaded as None while the id was unset; the response names the parent.
+        db.refresh(result.game, ["parent_game"])
     # The upsert above always overwrites cover_url, screenshots and artwork with IGDB's own (or
     # none) — any previously-uploaded ones (see app/services/upload_service.py) are now orphaned.
     _delete_uploads(old_images)

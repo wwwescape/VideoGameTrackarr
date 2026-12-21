@@ -26,6 +26,7 @@ from app.models.library import (
     RomFile,
     Tag,
 )
+from app.repositories import game_repository
 from app.services import game_service
 
 
@@ -1547,3 +1548,47 @@ def test_with_the_local_player_counts_lab_off_only_igdbs_count_is_used(auth_clie
     # Kept for when the lab is turned back on.
     db_session.refresh(seed_game)
     assert seed_game.local_players_override == 4
+
+
+def _remaster(db_session, **fields):
+    remaster = Game(igdb_id=2003, name="Test Remaster", slug="test-remaster", category=GameCategory.REMASTER, **fields)
+    db_session.add(remaster)
+    db_session.commit()
+    return remaster
+
+
+def test_deleting_an_original_keeps_its_name_on_the_remaster(auth_client, db_session, seed_game):
+    seed_game.igdb_url = "https://www.igdb.com/games/test-game"
+    remaster = _remaster(db_session, display_parent_game_id=seed_game.id)
+    name = seed_game.name
+
+    assert auth_client.delete(f"/api/games/{seed_game.id}").status_code == 204
+
+    db_session.expire_all()
+    assert db_session.get(Game, remaster.id).display_parent_game_id is None
+    body = auth_client.get("/api/games/test-remaster").json()
+    assert body["displayParentGameId"] is None
+    assert body["externalParentName"] == name
+    assert body["externalParentIgdbUrl"] == "https://www.igdb.com/games/test-game"
+
+
+def test_a_link_to_a_parent_that_is_gone_reads_as_no_parent(auth_client, db_session):
+    _remaster(db_session, display_parent_game_id=999999, parent_game_id=999998)
+
+    body = auth_client.get("/api/games/test-remaster").json()
+
+    assert body["parentGameId"] is None
+    assert body["displayParentGameId"] is None
+
+
+def test_merging_an_original_moves_the_remasters_link(db_session, seed_game):
+    custom = Game(name="Custom Original")
+    db_session.add(custom)
+    db_session.commit()
+    remaster = _remaster(db_session, display_parent_game_id=custom.id)
+
+    game_repository.merge_game(db_session, source=custom, target=seed_game)
+    db_session.commit()
+
+    db_session.expire_all()
+    assert db_session.get(Game, remaster.id).display_parent_game_id == seed_game.id

@@ -108,12 +108,13 @@ export const GameHero = ({
   const gameLink = (id: number, slug: string | null, uuid: string, name: string) =>
     publicToken !== undefined ? `/public/${publicToken}/games/${id}` : `/game/${gameIdentifier({ slug, uuid, name })}`;
   const parentLink =
-    game.parentGameId !== null
-      ? { name: game.parentGameName, to: gameLink(game.parentGameId, game.parentGameSlug, game.parentGameUuid!, game.parentGameName!) }
-      : game.displayParentGameId !== null
+    // The names are checked as well: data cached before #90 can have the id of a deleted parent.
+    game.parentGameId !== null && game.parentGameName
+      ? { name: game.parentGameName, to: gameLink(game.parentGameId, game.parentGameSlug, game.parentGameUuid!, game.parentGameName) }
+      : game.displayParentGameId !== null && game.displayParentGameName
         ? {
             name: game.displayParentGameName,
-            to: gameLink(game.displayParentGameId, game.displayParentGameSlug, game.displayParentGameUuid!, game.displayParentGameName!),
+            to: gameLink(game.displayParentGameId, game.displayParentGameSlug, game.displayParentGameUuid!, game.displayParentGameName),
           }
         : linkedGames.length > 0
           ? // The IGDB parent isn't in the library, but games it's linked to are: name those,

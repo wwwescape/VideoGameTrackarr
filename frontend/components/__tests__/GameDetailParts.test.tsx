@@ -77,6 +77,18 @@ describe("game hero", () => {
       </ThemeProvider>
     );
 
+  it("opens a game whose original was deleted, without naming it (#90)", () => {
+    renderHero(
+      <GameHero
+        game={about({ name: "Test Remaster", category: "remaster", displayParentGameId: 7, parentGameId: 8 })}
+        status={{ coverUrl: null, owned: true }}
+        crumbs={[{ label: "Games", to: "/games" }]}
+      />
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "Test Remaster" })).toBeInTheDocument();
+  });
+
   it("shows the name, a subline and the library and catalog pills", () => {
     renderHero(
       <GameHero
