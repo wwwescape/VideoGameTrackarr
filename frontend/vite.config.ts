@@ -30,7 +30,7 @@ export default defineConfig({
     crossOriginIsolation(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon-master.svg"],
+      includeAssets: ["icon-master.svg", "icon-christmas.svg"],
       manifest: {
         name: "VideoGameTrackarr",
         short_name: "VGT",

@@ -8,7 +8,9 @@ import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
+import BrandIcon from "../components/BrandIcon";
 import { useLogin, useSetupStatus } from "../hooks/useAuth";
+import { useBrandFavicon } from "../hooks/useBrandIcon";
 import SetupAdmin from "./SetupAdmin";
 
 const LoginForm = () => {
@@ -71,6 +73,7 @@ const LoginForm = () => {
 };
 
 const Login = () => {
+  useBrandFavicon();
   const navigate = useNavigate();
   const location = useLocation();
   const setupStatus = useSetupStatus();
@@ -93,7 +96,7 @@ const Login = () => {
         bgcolor: "background.default",
       }}
     >
-      <Box component="img" src="/icon-master.svg" alt="" sx={{ width: 64, height: 64 }} />
+      <BrandIcon size={64} />
       <Paper sx={{ p: { xs: 3, sm: 4 }, width: "100%", maxWidth: 400, borderRadius: 3 }}>
         {setupStatus.isLoading ? (
           // Avoid flashing the wrong form (sign-in vs create-admin) while we don't yet know

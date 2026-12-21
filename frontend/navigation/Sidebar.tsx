@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
+import BrandIcon from "../components/BrandIcon";
 import { useDashboardStats } from "../hooks/useDashboard";
 import { useHardwareStats } from "../hooks/useHardwareStats";
 import { useVersion } from "../hooks/useVersion";
@@ -161,7 +162,7 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
           textDecoration: "none",
         }}
       >
-        <Box component="img" src="/icon-master.svg" alt="" sx={{ width: 30, height: 30 }} />
+        <BrandIcon size={30} />
         <Typography
           variant="subtitle2"
           noWrap

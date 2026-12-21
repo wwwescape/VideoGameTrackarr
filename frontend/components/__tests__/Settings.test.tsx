@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -36,6 +36,11 @@ vi.mock("../../hooks/useAuth", () => ({
   useCurrentUser: () => ({ data: { username: "admin" } }),
   useLogout: () => ({ mutate: logout }),
   useChangePassword: () => ({ mutateAsync: changePassword, isPending: false, reset: vi.fn() }),
+}));
+let snowSeason = false;
+const setSnowfall = vi.fn();
+vi.mock("../../hooks/useSnowfall", () => ({
+  useSnowfall: () => ({ inSeason: snowSeason, enabled: true, active: snowSeason, setEnabled: setSnowfall }),
 }));
 vi.mock("../../theme/ColorModeProvider", () => ({
   useColorMode: () => ({
@@ -94,6 +99,23 @@ describe("Settings → General", () => {
 
     expect(within(group("Display")).getAllByText("Accent color")).toHaveLength(2);
     expect(within(group("Display")).getByRole("group", { name: "Accent color" })).toBeInTheDocument();
+  });
+
+  it("offers the Christmas theme under Accent color, only in season", async () => {
+    snowSeason = true;
+    const user = renderPage();
+    const toggle = within(group("Display")).getByRole("switch", { name: "Christmas theme" });
+    expect(within(group("Display")).getByText(/December 20 to January 6/)).toBeInTheDocument();
+    const colors = within(group("Display")).getByRole("group", { name: "Accent color" });
+    expect(colors.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.click(toggle);
+    expect(setSnowfall).toHaveBeenCalledWith(false);
+
+    cleanup();
+    snowSeason = false;
+    renderPage();
+    expect(screen.queryByRole("switch", { name: "Christmas theme" })).not.toBeInTheDocument();
   });
 
   it("logs out from Account", async () => {

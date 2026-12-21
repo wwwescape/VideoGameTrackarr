@@ -128,6 +128,14 @@
     "lightMode": "Mode clair",
     "openMenu": "Ouvrir le menu"
   },
+  "christmasGreeting": {
+    "title": "Joyeux Noël ! 🎄",
+    "message": "Nous vous souhaitons une merveilleuse journée, à vous et à vos proches. Nous espérons que VideoGameTrackarr vous plaît, et qu'un jeu ou deux vous attendent sous le sapin.",
+    "spread": "Si c'est le cas, aidez-nous à le faire connaître. Parlez-en à un ami ou à un autre collectionneur, pour que plus de monde en profite.",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié",
+    "close": "Bon jeu !"
+  },
   "whatsNew": {
     "title": "Nouveautés",
     "updatedTo": "VideoGameTrackarr a été mis à jour vers la v{{version}}.",
@@ -404,6 +412,8 @@
       "highContrast": "Contraste élevé",
       "accentColor": "Couleur d'accent",
       "accentColorHelp": "Modifie les boutons, les surbrillances et les autres éléments d'accent de l'application. Enregistrée dans ce navigateur.",
+      "snowfall": "Thème de Noël",
+      "snowfallHelp": "De la neige qui tombe et s'accumule en bas de l'application, et un bonnet de fête sur le logo et l'icône de l'onglet. Du 20 décembre au 6 janvier ; ensuite, ce réglage disparaît jusqu'à l'année suivante. Enregistré dans ce navigateur.",
       "customAccentColor": "Couleur personnalisée",
       "resetAccentColor": "Réinitialiser la couleur",
       "accentColors": {

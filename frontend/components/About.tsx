@@ -10,12 +10,13 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Trans, useTranslation } from "react-i18next";
+import { REPO_URL } from "../utils/repo";
+import BrandIcon from "./BrandIcon";
 import igdbLogo from "../assets/services/igdb.png";
 import { useEmulationConfig } from "../hooks/useLibrary";
 import { useVersion } from "../hooks/useVersion";
 import Page from "./Page";
 
-const REPO_URL = "https://github.com/wwwescape/VideoGameTrackarr";
 const BMC_URL = "https://buymeacoffee.com/wwwescape";
 const EMULATORJS_URL = "https://github.com/EmulatorJS/EmulatorJS";
 const LIBRETRO_URL = "https://www.libretro.com";
@@ -33,7 +34,7 @@ const About = () => {
       <Card sx={{ maxWidth: 640 }}>
         <CardContent>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 1 }}>
-            <Box component="img" src="/icon-master.svg" alt="" sx={{ width: 48, height: 48 }} />
+            <BrandIcon size={48} />
             <Typography variant="subtitle1">{t("about.appName")}</Typography>
           </Stack>
           {version && (

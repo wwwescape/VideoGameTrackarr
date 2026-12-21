@@ -128,6 +128,14 @@
     "lightMode": "Modo claro",
     "openMenu": "Abrir menu"
   },
+  "christmasGreeting": {
+    "title": "Feliz Natal! 🎄",
+    "message": "Desejamos-lhe um dia maravilhoso, a si e aos seus. Esperamos que esteja a gostar do VideoGameTrackarr e que haja um ou dois jogos à sua espera debaixo da árvore.",
+    "spread": "Se estiver, ajude-nos a passar a palavra. Conte a um amigo ou a outro colecionador, para que mais pessoas possam aproveitar.",
+    "copyLink": "Copiar ligação",
+    "copied": "Ligação copiada",
+    "close": "Bom jogo!"
+  },
   "whatsNew": {
     "title": "Novidades",
     "updatedTo": "O VideoGameTrackarr foi atualizado para a v{{version}}.",
@@ -404,6 +412,8 @@
       "highContrast": "Alto contraste",
       "accentColor": "Cor de destaque",
       "accentColorHelp": "Muda os botões, realces e outros elementos de destaque em todo o aplicativo. Salva neste navegador.",
+      "snowfall": "Tema de Natal",
+      "snowfallHelp": "Neve que cai e se acumula na parte inferior da aplicação, e um gorro festivo no logótipo e no ícone do separador. De 20 de dezembro a 6 de janeiro; depois, esta definição desaparece até ao ano seguinte. Guardado neste navegador.",
       "customAccentColor": "Cor personalizada",
       "resetAccentColor": "Redefinir cor",
       "accentColors": {

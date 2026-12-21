@@ -10,6 +10,8 @@ let sample: { data?: ScreensaverSample; isError: boolean };
 const refetch = vi.fn();
 const fetchSample = vi.fn<() => Promise<ScreensaverSample>>();
 
+// Out of season, whatever today is.
+vi.mock("../../hooks/useSnowfall", () => ({ useSnowfall: () => ({ active: false }) }));
 vi.mock("../../hooks/useScreensaver", () => ({
   screensaverSampleOptions: { queryKey: ["screensaver"], queryFn: () => fetchSample() },
   useScreensaverSample: () => ({ ...sample, refetch, isFetching: false }),

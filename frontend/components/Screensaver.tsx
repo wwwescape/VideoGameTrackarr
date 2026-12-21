@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import BrandIcon from "./BrandIcon";
 import { resolveImageUrl } from "../api/client";
 import type { ScreensaverGame } from "../api/types";
 import { useKeepAwake } from "../hooks/useKeepAwake";
@@ -525,7 +526,7 @@ const Screensaver = () => {
             pointerEvents: "none",
           }}
         >
-          <Box component="img" src="/icon-master.svg" alt="" sx={{ width: 26, height: 26, display: "block" }} />
+          <BrandIcon size={26} />
           <Typography
             component="span"
             sx={{

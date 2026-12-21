@@ -15,18 +15,23 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTranslation } from "react-i18next";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import ChristmasGreeting from "./components/ChristmasGreeting";
 import ToastStyles from "./components/ToastStyles";
 import OfflineStatusIndicator from "./components/OfflineStatusIndicator";
 import RestoreGuard from "./components/RestoreGuard";
 import ScreensaverButton, { useScreensaverButtonShown } from "./components/ScreensaverButton";
+import Snowfall from "./components/Snowfall";
 import UpdateAvailableChip from "./components/UpdateAvailableChip";
 import WhatsNew from "./components/WhatsNew";
 import { useLogout } from "./hooks/useAuth";
+import { useBrandFavicon } from "./hooks/useBrandIcon";
 import { useJobCompletionRefresh } from "./hooks/useJobCompletionRefresh";
 import { useScrollResetOnNavigate } from "./hooks/useScrollResetOnNavigate";
+import { useSnowfall } from "./hooks/useSnowfall";
 import GlobalSearch from "./navigation/GlobalSearch";
 import Sidebar, { HEADER_HEIGHT, SIDEBAR_WIDTH } from "./navigation/Sidebar";
 import { useColorMode } from "./theme/ColorModeProvider";
+import { BANK_MAX_HEIGHT } from "./utils/snowfall";
 
 // The app shell: a permanent sidebar on desktop (a drawer behind the menu button on phones
 // and small tablets) and one slim header with the global search. Each page brings its own
@@ -43,8 +48,10 @@ const AppShell = () => {
   const navigation = useNavigation();
   const logoutMutation = useLogout();
   const screensaverButtonShown = useScreensaverButtonShown();
+  const { active: snowing } = useSnowfall();
   useScrollResetOnNavigate();
   useJobCompletionRefresh();
+  useBrandFavicon();
 
   // A drawer left open on a phone closes when the page changes.
   useEffect(() => {
@@ -72,6 +79,7 @@ const AppShell = () => {
       ) : null}
       <RestoreGuard />
       <WhatsNew />
+      <ChristmasGreeting />
       <Link
         href="#main-content"
         sx={{
@@ -163,7 +171,12 @@ const AppShell = () => {
           </Tooltip>
         </Box>
 
-        <Box component="main" id="main-content" sx={{ flexGrow: 1, minWidth: 0 }}>
+        <Box
+          component="main"
+          id="main-content"
+          // Room to scroll the end of a page clear of the snowbank.
+          sx={{ flexGrow: 1, minWidth: 0, pb: snowing ? `${BANK_MAX_HEIGHT}px` : 0 }}
+        >
           <Outlet />
         </Box>
       </Box>
@@ -173,6 +186,7 @@ const AppShell = () => {
       <ToastStyles raised={screensaverButtonShown} />
       <ToastContainer theme={mode === "dark" ? "dark" : "light"} position="bottom-right" />
       <ScreensaverButton />
+      {snowing ? <Snowfall /> : null}
     </Box>
   );
 };

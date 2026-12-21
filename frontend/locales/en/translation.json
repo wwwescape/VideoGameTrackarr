@@ -128,6 +128,14 @@
     "lightMode": "Light Mode",
     "openMenu": "Open menu"
   },
+  "christmasGreeting": {
+    "title": "Merry Christmas! 🎄",
+    "message": "Wishing you and yours a wonderful day. We hope you're enjoying VideoGameTrackarr, and that there's a game or two waiting for you under the tree.",
+    "spread": "If you are, please help spread the word. Tell a friend or a fellow collector about it, so more people can enjoy it too.",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "close": "Happy gaming!"
+  },
   "whatsNew": {
     "title": "What's New",
     "updatedTo": "VideoGameTrackarr was updated to v{{version}}.",
@@ -404,6 +412,8 @@
       "highContrast": "High contrast",
       "accentColor": "Accent color",
       "accentColorHelp": "Changes buttons, highlights and other accent elements throughout the app. Saved in this browser.",
+      "snowfall": "Christmas theme",
+      "snowfallHelp": "Falling snow that settles at the bottom of the app, and a festive hat on the logo and browser tab icon. Runs from December 20 to January 6, then this setting goes away until next year. Saved in this browser.",
       "customAccentColor": "Custom color",
       "resetAccentColor": "Reset color",
       "accentColors": {
