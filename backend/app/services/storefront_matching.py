@@ -25,6 +25,7 @@ _STOREFRONT_ITAD_SHOP_ALIASES: dict[str, set[str]] = {
     "itch.io": {"itch.io"},
     "humble bundle": {"humble bundle", "humble store"},
     "indiegala": {"indiegala", "indiegala store"},
+    "fireflower games": {"fireflower games", "fireflower"},
 }
 
 

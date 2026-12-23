@@ -81,23 +81,20 @@ const BulkAddDialog = ({ open, igdbIds, onClose }: BulkAddDialogProps) => {
   }, [open]);
 
   const isDigital = format === "digital";
-  const { showEditableStorefront, fixedStorefront, digitalStorefrontOptions } = resolveStorefront(
-    platform ?? undefined,
-    isDigital
-  );
+  const { showEditableStorefront, fixedStorefront, defaultStorefront, storefrontGroup, digitalStorefrontOptions } =
+    resolveStorefront(platform ?? undefined, isDigital);
 
-  // Same "only clear on a genuine mode transition" reasoning as LibraryItemDialog.tsx — a
+  // Same "only reset when the group of stores changes" reasoning as LibraryItemDialog.tsx — a
   // plain useState version of it, since this dialog has no react-hook-form of its own.
-  const storefrontMode = fixedStorefront != null ? "fixed" : showEditableStorefront ? "editable" : "none";
-  const previousStorefrontMode = useRef(storefrontMode);
+  const previousStorefrontGroup = useRef(storefrontGroup);
   useEffect(() => {
-    if (storefrontMode === "fixed") {
-      setDigitalStorefront(fixedStorefront ?? "");
-    } else if (previousStorefrontMode.current !== storefrontMode) {
-      setDigitalStorefront("");
+    if (fixedStorefront != null) {
+      setDigitalStorefront(fixedStorefront);
+    } else if (previousStorefrontGroup.current !== storefrontGroup) {
+      setDigitalStorefront(defaultStorefront ?? "");
     }
-    previousStorefrontMode.current = storefrontMode;
-  }, [storefrontMode, fixedStorefront]);
+    previousStorefrontGroup.current = storefrontGroup;
+  }, [storefrontGroup, fixedStorefront, defaultStorefront]);
 
   const handleCreateTag = async (name: string) => {
     const trimmed = name.trim();

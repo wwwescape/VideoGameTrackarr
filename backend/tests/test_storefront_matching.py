@@ -16,7 +16,12 @@ def test_shop_matches_storefront_handles_itads_epic_naming_mismatch():
 
 @pytest.mark.parametrize(
     ("shop_name", "storefront"),
-    [("Blizzard", "Battle.net"), ("Humble Store", "Humble Bundle"), ("IndieGala Store", "IndieGala")],
+    [
+        ("Blizzard", "Battle.net"),
+        ("FireFlower", "FireFlower Games"),
+        ("Humble Store", "Humble Bundle"),
+        ("IndieGala Store", "IndieGala"),
+    ],
 )
 def test_shop_matches_storefront_knows_itads_other_names(shop_name, storefront):
     assert storefront_matching.shop_matches_storefront(shop_name, storefront) is True

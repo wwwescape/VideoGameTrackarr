@@ -527,6 +527,32 @@ describe("LibraryItemDialog", () => {
     );
   });
 
+  it("starts an Android copy on Google Play, and keeps another store picked before", () => {
+    const android = { id: 9, igdbId: 34, name: "Android", slug: "android", abbreviation: "Android" };
+    const renderCopy = (digitalStorefront?: string) =>
+      render(
+        <LibraryItemDialog
+          open
+          title="Update game in your collection"
+          status="owned"
+          platforms={[...platforms, android]}
+          regions={regions}
+          defaultValues={{ platformId: 9, format: "digital", digitalStorefront }}
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+          submitLabel="Update"
+        />
+      );
+
+    const { unmount } = renderCopy();
+    expect(screen.getByLabelText("Digital Storefront")).toHaveValue("Google Play");
+    expect(screen.getByLabelText("Digital Storefront")).toBeEnabled();
+    unmount();
+
+    renderCopy("F-Droid");
+    expect(screen.getByLabelText("Digital Storefront")).toHaveValue("F-Droid");
+  });
+
   it("keeps offering a copy's own store that isn't on the list", async () => {
     const user = userEvent.setup();
     render(

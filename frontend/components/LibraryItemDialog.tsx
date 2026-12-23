@@ -214,11 +214,6 @@ interface RatingBoardOption {
   label: string;
 }
 
-function storefrontModeFor(platform: PlatformResponse | undefined, isDigital: boolean) {
-  const { showEditableStorefront, fixedStorefront } = resolveStorefront(platform, isDigital);
-  return fixedStorefront != null ? "fixed" : showEditableStorefront ? "editable" : "none";
-}
-
 interface LibraryItemDialogProps {
   open: boolean;
   title: string;
@@ -307,10 +302,12 @@ const LibraryItemDialog = ({
       // The dialog stays mounted while closed, so opening it on a digital PC copy would
       // otherwise look like a switch into the editable storefront field, and the effect
       // below would clear the copy's saved storefront (its "Steam" or "GOG").
-      previousStorefrontMode.current = storefrontModeFor(
+      const initialStorefront = resolveStorefront(
         platforms.find((platform) => platform.id === values.platformId),
         values.format === "digital"
       );
+      previousStorefrontGroup.current = initialStorefront.storefrontGroup;
+      values.digitalStorefront = values.digitalStorefront || initialStorefront.defaultStorefront;
       reset(values);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -349,10 +346,8 @@ const LibraryItemDialog = ({
   const slipcaseFieldsApply = gameShelf && status === "owned" && watchedFormat === "physical";
   const selectedPlatform = platforms.find((platform) => platform.id === watchedPlatformId);
   const isDigital = watchedFormat === "digital";
-  const { showEditableStorefront, fixedStorefront, digitalStorefrontOptions } = resolveStorefront(
-    selectedPlatform,
-    isDigital
-  );
+  const { showEditableStorefront, fixedStorefront, defaultStorefront, storefrontGroup, digitalStorefrontOptions } =
+    resolveStorefront(selectedPlatform, isDigital);
   const showTrackForSales =
     watchedFormat === "digital" &&
     selectedPlatform?.slug != null &&
@@ -364,26 +359,23 @@ const LibraryItemDialog = ({
   const showGogInstallers =
     gogInstallersGameId != null && status === "owned" && isDigital && watchedStorefront === GOG_STOREFRONT;
 
-  // "fixed" (a locked single-choice store, e.g. Xbox Store), "editable" (the PC-family
-  // dropdown), or "none" (field hidden). Tracked so a value only ever gets cleared on
-  // a genuine mode *transition* — switching between PC-family platforms while "editable"
-  // the whole time (Windows -> Mac) should keep whatever the user already picked,
-  // but switching away from a "fixed" platform (Xbox -> PC) must not leave that platform's
-  // locked store name sitting in the field as if the user had chosen it themselves.
-  const storefrontMode = storefrontModeFor(selectedPlatform, isDigital);
-  const previousStorefrontMode = useRef(storefrontMode);
+  // Tracked so a value only ever gets reset when the group of stores really changes —
+  // switching between PC-family platforms (Windows -> Mac) should keep whatever the user
+  // already picked, but switching away from a console or mobile platform (Xbox -> PC) must not
+  // leave that platform's store sitting in the field as if the user had chosen it themselves.
+  const previousStorefrontGroup = useRef(storefrontGroup);
   useEffect(() => {
-    if (storefrontMode === "fixed") {
+    if (fixedStorefront != null) {
       setValue("digitalStorefront", fixedStorefront);
-    } else if (previousStorefrontMode.current !== storefrontMode) {
+    } else if (previousStorefrontGroup.current !== storefrontGroup) {
       // Empty string, not undefined — react-hook-form's setValue does not reliably
       // propagate `undefined` to an already-mounted Controller (confirmed empirically: the
       // MUI Autocomplete kept showing the previous platform's fixed store name even though
       // this effect had run). onSubmit below treats "" the same as "not set".
-      setValue("digitalStorefront", "");
+      setValue("digitalStorefront", defaultStorefront ?? "");
     }
-    previousStorefrontMode.current = storefrontMode;
-  }, [storefrontMode, fixedStorefront, setValue]);
+    previousStorefrontGroup.current = storefrontGroup;
+  }, [storefrontGroup, fixedStorefront, defaultStorefront, setValue]);
 
   useEffect(() => {
     if (!showTrackForSales) {
@@ -1023,7 +1015,7 @@ const LibraryItemDialog = ({
             />
           </FormControl>
         ) : fixedStorefront != null ? (
-          // Every non-PC-family digital platform has exactly one real storefront — shown
+          // Every console has exactly one real digital storefront — shown
           // as a disabled dropdown rather than editable, since there's nothing to choose.
           <FormControl fullWidth sx={{ margin: "10px 0 20px 0" }}>
             <Autocomplete
