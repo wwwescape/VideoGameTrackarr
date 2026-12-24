@@ -161,13 +161,17 @@ describe("PlatformsPage PC storefront cards", () => {
   });
 
   it("shows a known storefront's logo, and the storefront's name otherwise", () => {
+    // Made up, so it never gets a logo of its own.
+    platforms = [...platforms, { ...platforms[0], storefront: "My Corner Shop" }];
     renderPage();
 
-    const steamCard = screen.getByTitle("PC · Steam").closest("[data-testid=grid-item]") as HTMLElement;
-    expect(steamCard.querySelector("img")).not.toBeNull();
-    const itchCard = screen.getByTitle("PC · itch.io").closest("[data-testid=grid-item]") as HTMLElement;
-    expect(itchCard.querySelector("img")).toBeNull();
-    expect(within(itchCard).getByText("itch.io")).toBeInTheDocument();
+    for (const storefront of ["Steam", "itch.io"]) {
+      const card = screen.getByTitle(`PC · ${storefront}`).closest("[data-testid=grid-item]") as HTMLElement;
+      expect(card.querySelector("img")).not.toBeNull();
+    }
+    const unknownCard = screen.getByTitle("PC · My Corner Shop").closest("[data-testid=grid-item]") as HTMLElement;
+    expect(unknownCard.querySelector("img")).toBeNull();
+    expect(within(unknownCard).getByText("My Corner Shop")).toBeInTheDocument();
   });
 
   it("links to the platform page scoped to that storefront", () => {
