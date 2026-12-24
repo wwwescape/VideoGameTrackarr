@@ -5,7 +5,7 @@ import gogLogo from "../assets/services/gog.png";
 import gogLogoDark from "../assets/services/gog-dark.png";
 import steamLogo from "../assets/services/steam.png";
 import type { MediaFormat } from "../api/types";
-import type { LogoMode } from "./platformLogos";
+import { createLogoLookup, type LogoMode } from "./platformLogos";
 
 // PC copies are split into one Games → Platforms card per storefront (and per other format,
 // e.g. Physical) — see the backend's platform_repository.STOREFRONT_SPLIT_IGDB_PLATFORM_IDS.
@@ -63,7 +63,19 @@ export function platformDisplayName(
   return label ? `${platform.abbreviation || platform.name} · ${label}` : platform.name;
 }
 
-// `dark` only where the regular logo would vanish on the dark theme.
+// Storefront logos are PNG files dropped into assets/storefronts/, named after the storefront
+// ("Battle.net" → battle-net.png, plus battle-net-dark.png where the dark theme needs its own),
+// so a new one needs no code change. A storefront without one shows its name.
+const bundledStorefrontLogoUrl = createLogoLookup(
+  import.meta.glob<string>("../assets/storefronts/*.png", { eager: true, query: "?url", import: "default" })
+);
+
+export function storefrontLogoSlug(storefront: string): string {
+  return storefront.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+// The storefronts whose logos other pages use too, from assets/services/. `dark` only where the
+// regular logo would vanish on the dark theme.
 const STOREFRONT_LOGOS: Record<string, { light: string; dark?: string }> = {
   Steam: { light: steamLogo },
   GOG: { light: gogLogo, dark: gogLogoDark },
@@ -71,6 +83,8 @@ const STOREFRONT_LOGOS: Record<string, { light: string; dark?: string }> = {
 };
 
 export function storefrontLogoUrl(storefront: string | undefined, mode: LogoMode = "light"): string | undefined {
-  const logo = storefront ? STOREFRONT_LOGOS[storefront] : undefined;
-  return logo && (mode === "dark" ? (logo.dark ?? logo.light) : logo.light);
+  if (!storefront) return undefined;
+  const logo = STOREFRONT_LOGOS[storefront];
+  if (logo) return mode === "dark" ? (logo.dark ?? logo.light) : logo.light;
+  return bundledStorefrontLogoUrl(storefrontLogoSlug(storefront), mode);
 }

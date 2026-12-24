@@ -1,6 +1,13 @@
 import type { TFunction } from "i18next";
 import { describe, expect, it } from "vitest";
-import { parsePlatformScope, platformDisplayName, platformScopeQuery, storefrontLogoUrl } from "../platformScope";
+import { DIGITAL_STOREFRONT_PLATFORM_SLUGS } from "../digitalStorefronts";
+import {
+  parsePlatformScope,
+  platformDisplayName,
+  platformScopeQuery,
+  storefrontLogoSlug,
+  storefrontLogoUrl,
+} from "../platformScope";
 
 const t = ((key: string) => ({ "games.library.formatPhysical": "Physical", "games.library.formatDigital": "Digital" })[
   key
@@ -56,5 +63,21 @@ describe("storefrontLogoUrl", () => {
     expect(storefrontLogoUrl("Steam", "dark")).toBe(storefrontLogoUrl("Steam"));
     expect(storefrontLogoUrl("Itch", "dark")).toBeUndefined();
     expect(storefrontLogoUrl(undefined)).toBeUndefined();
+  });
+
+  it("finds a bundled logo by the storefront's name", () => {
+    expect(storefrontLogoUrl("Battle.net")).toMatch(/battle-net\.png/);
+    expect(storefrontLogoUrl("FANZA GAMES", "dark")).toMatch(/fanza-games\.png/);
+    expect(storefrontLogoUrl("itch.io", "dark")).toMatch(/itch-io-dark\.png/);
+  });
+
+  it("has no logo file that isn't named after a known storefront", () => {
+    const known = new Set(Object.keys(DIGITAL_STOREFRONT_PLATFORM_SLUGS).map(storefrontLogoSlug));
+    const files = Object.keys(import.meta.glob("../../assets/storefronts/*.png")).map((path) =>
+      path.replace(/^.*\//, "").replace(/(-dark)?\.png$/, "")
+    );
+
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((name) => !known.has(name))).toEqual([]);
   });
 });

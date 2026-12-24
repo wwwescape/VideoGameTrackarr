@@ -19,3 +19,40 @@ Two more CSV columns shape the spine around the logo: `Case Top (mm)`, how much 
 A case with no `Logo`, or naming a file that isn't here, shows the platform's short name running down the band instead. The backend tests check that every `Logo` the CSV names is in this folder.
 
 After changing the CSV, an existing install picks it up with `python -m scripts.import_game_cases` (from `backend/`). Your Show on shelf choices are kept.
+
+**Summary: 28 cases, 27 with a logo.**
+
+## Cases
+
+Every case in `Game_Cases.csv`. ✅ means the file is in the repo, — that it isn't. When you add or remove a file, update its row and the summary.
+
+| Platform | Platform slug | Case | Image filename | Image present |
+|---|---|---|---|---|
+| Dreamcast | `dc` | CD jewel case | `dc.png` | ✅ |
+| Game Boy | `gb` | Game Boy box | `gb.png` | ✅ |
+| Game Boy Advance | `gba` | Game Boy Advance box | `gba.png` | ✅ |
+| Game Boy Color | `gbc` | Game Boy box | `gbc.png` | ✅ |
+| New Nintendo 3DS | `new-nintendo-3ds` | Nintendo 3DS case | `3ds.png` | ✅ |
+| Nintendo 3DS | `3ds` | Nintendo 3DS case | `3ds.png` | ✅ |
+| Nintendo DS | `nds` | Nintendo DS case | `nds.png` | ✅ |
+| Nintendo GameCube | `ngc` | GameCube case | None set | — |
+| Nintendo Switch | `switch` | Nintendo Switch case | `switch.png` | ✅ |
+| Nintendo Switch 2 | `switch-2` | Nintendo Switch 2 case | `switch-2.png` | ✅ |
+| PC (Microsoft Windows) | `win` | Games for Windows DVD case | `win.png` | ✅ |
+| PlayStation | `ps` | CD jewel case | `ps.png` | ✅ |
+| PlayStation 2 | `ps2` | DVD case | `ps2.png` | ✅ |
+| PlayStation 3 | `ps3` | Blu-ray case | `ps3.png` | ✅ |
+| PlayStation 4 | `ps4` | Blu-ray case | `ps4.png` | ✅ |
+| PlayStation 5 | `ps5` | Blu-ray case | `ps5.png` | ✅ |
+| PlayStation Portable | `psp` | UMD case | `psp.png` | ✅ |
+| PlayStation Vita | `psvita` | PS Vita case | `psvita.png` | ✅ |
+| Sega CD | `segacd` | CD jewel case | `segacd.png` | ✅ |
+| Sega Master System | `sms` | Sega clamshell case | `sms.png` | ✅ |
+| Sega Mega Drive/Genesis | `genesis-slash-megadrive` | Sega clamshell case | `mega-drive.png` | ✅ |
+| Sega Saturn | `saturn` | Sega Saturn case | `saturn.png` | ✅ |
+| Wii | `wii` | DVD case | `nintendo-wii.png` | ✅ |
+| Wii U | `wiiu` | Wii U case | `nintendo-wii-u.png` | ✅ |
+| Xbox | `xbox` | DVD case | `xbox.png` | ✅ |
+| Xbox 360 | `xbox360` | DVD case | `xbox360.png` | ✅ |
+| Xbox One | `xboxone` | Blu-ray case | `xboxone.png` | ✅ |
+| Xbox Series X\|S | `series-x-s` | Blu-ray case | `xbox.png` | ✅ |

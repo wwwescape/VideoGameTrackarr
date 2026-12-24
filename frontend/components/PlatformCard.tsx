@@ -35,10 +35,19 @@ export const LogoOrBadge = ({ logoUrl, badgeText, height }: { logoUrl: string | 
         fontWeight: 700,
         fontSize: Math.round(height * 0.36),
         color: "text.secondary",
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
         maxWidth: "100%",
+        overflow: "hidden",
+        // A card has room for a long name on two lines; a table row doesn't.
+        ...(height >= 40
+          ? {
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflowWrap: "anywhere",
+              textAlign: "center",
+              lineHeight: 1.2,
+            }
+          : { whiteSpace: "nowrap", textOverflow: "ellipsis" }),
       }}
     >
       {badgeText}
