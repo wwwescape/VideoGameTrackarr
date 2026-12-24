@@ -54,6 +54,9 @@ describe("resolveStorefront", () => {
   it("locks Nintendo digital copies to the eShop", () => {
     expect(resolveStorefront(platform("switch"), true).fixedStorefront).toBe("Nintendo eShop");
     expect(resolveStorefront(platform("switch"), false).fixedStorefront).toBeUndefined();
+    // IGDB's slug for the New 3DS, and the one older libraries can have.
+    expect(resolveStorefront(platform("new-3ds"), true).fixedStorefront).toBe("Nintendo eShop");
+    expect(resolveStorefront(platform("new-nintendo-3ds"), true).fixedStorefront).toBe("Nintendo eShop");
   });
 });
 

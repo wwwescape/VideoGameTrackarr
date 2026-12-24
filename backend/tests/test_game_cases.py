@@ -137,6 +137,15 @@ def test_bare_slug_drops_igdbs_suffix():
     assert game_case_catalog.bare_slug(None) is None
 
 
+@pytest.mark.parametrize(
+    ("igdb_slug", "case_slug"), [("sega-cd", "segacd"), ("new-3ds", "new-nintendo-3ds")]
+)
+def test_igdbs_newer_slugs_find_their_case(igdb_slug, case_slug):
+    assert case_slug in {row["platform_slug"] for row in game_case_catalog.parse_csv()}
+    assert game_case_catalog.bare_slug(igdb_slug) == case_slug
+    assert game_case_catalog.bare_slug(case_slug) == case_slug
+
+
 def _own(db_session, platform: Platform, name: str, fmt=MediaFormat.PHYSICAL, status=LibraryStatus.OWNED, **game):
     record = Game(name=name, category=game.pop("category", GameCategory.MAIN_GAME), **game)
     db_session.add(record)

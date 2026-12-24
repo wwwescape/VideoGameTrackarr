@@ -14,7 +14,15 @@ export const PLAYSTATION_FAMILY_PLATFORM_SLUGS = new Set([
   "psvita",
   "psp",
 ]);
-// The Nintendo platforms that have (or had) the eShop.
-export const NINTENDO_ESHOP_PLATFORM_SLUGS = new Set(["switch", "switch-2", "3ds", "new-nintendo-3ds", "wiiu"]);
+// The Nintendo platforms that have (or had) the eShop. IGDB's slug for the New 3DS is "new-3ds";
+// older libraries can have it as "new-nintendo-3ds".
+export const NINTENDO_ESHOP_PLATFORM_SLUGS = new Set([
+  "switch",
+  "switch-2",
+  "3ds",
+  "new-3ds",
+  "new-nintendo-3ds",
+  "wiiu",
+]);
 export const ANDROID_PLATFORM_SLUGS = new Set(["android"]);
 export const APPLE_PLATFORM_SLUGS = new Set(["ios"]);

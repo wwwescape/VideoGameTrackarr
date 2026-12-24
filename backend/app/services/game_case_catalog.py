@@ -93,6 +93,15 @@ def upsert(db: Session, row: dict[str, Any]) -> GameCase:
     return case
 
 
+# Platforms whose IGDB slug isn't the one their case is listed under. Platform rows keep the slug
+# they were created with, so a library can have either.
+_CASE_SLUG_BY_IGDB_SLUG = {"new-3ds": "new-nintendo-3ds", "sega-cd": "segacd"}
+
+
 def bare_slug(slug: str | None) -> str | None:
-    """IGDB adds "--N" to a reused slug ("ps4--1"); cases match on the slug without it."""
-    return slug.split("--")[0].lower() if slug else None
+    """The slug a platform's case is listed under. IGDB adds "--N" to a reused slug ("ps4--1");
+    cases match on the slug without it."""
+    if not slug:
+        return None
+    bare = slug.split("--")[0].lower()
+    return _CASE_SLUG_BY_IGDB_SLUG.get(bare, bare)

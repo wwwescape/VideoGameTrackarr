@@ -71,6 +71,16 @@ def test_resolve_playability_famicom_and_gba():
     assert emulation_cores.resolve_playability("gba", "gba")[0].core == "mgba"
 
 
+@pytest.mark.parametrize(
+    ("igdb_slug", "older_slug"),
+    [("sega-cd", "segacd"), ("turbografx-16-slash-pc-engine-cd", "turbografx-cd")],
+)
+def test_igdbs_newer_slugs_find_their_core(igdb_slug, older_slug):
+    core = emulation_cores.core_for_platform(igdb_slug)
+    assert core is not None
+    assert core is emulation_cores.core_for_platform(older_slug)
+
+
 def test_resolve_playability_unsupported_platform():
     assert emulation_cores.resolve_playability("ps2", "iso") == (None, UnplayableReason.UNSUPPORTED_PLATFORM)
     assert emulation_cores.resolve_playability(None, "nes") == (None, UnplayableReason.UNSUPPORTED_PLATFORM)
