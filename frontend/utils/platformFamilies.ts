@@ -1,14 +1,14 @@
 // Platform-family slugs, verified live against the real IGDB API (Platform has no "family"
-// column to group these itself). Note PlayStation 4's live slug is "ps4--1", not "ps4" (an
-// IGDB dedup artifact) — this intentionally does NOT match the "ps4" constants elsewhere in
-// the codebase (LibraryItemDialog's old sales-tracking set, platprices_service.py), which
-// appear to predate that change.
+// column to group these itself). PlayStation 4's live slug is "ps4--1" (an IGDB dedup
+// artifact), but a platform from before the app linked platforms to IGDB can still have "ps4",
+// so anything that checks for the PS4 needs both.
 export const PC_FAMILY_PLATFORM_SLUGS = new Set(["win", "mac", "linux"]);
 export const XBOX_FAMILY_PLATFORM_SLUGS = new Set(["xbox", "xbox360", "xboxone", "series-x-s"]);
 export const PLAYSTATION_FAMILY_PLATFORM_SLUGS = new Set([
   "ps",
   "ps2",
   "ps3",
+  "ps4",
   "ps4--1",
   "ps5",
   "psvita",
@@ -26,3 +26,16 @@ export const NINTENDO_ESHOP_PLATFORM_SLUGS = new Set([
 ]);
 export const ANDROID_PLATFORM_SLUGS = new Set(["android"]);
 export const APPLE_PLATFORM_SLUGS = new Set(["ios"]);
+// Platforms whose wishlisted digital copies can be tracked for sales. Must stay in sync with the
+// backend's ITAD_ELIGIBLE_PLATFORM_SLUGS (app/services/itad_service.py) and
+// PLATPRICES_ELIGIBLE_PLATFORM_SLUGS (app/repositories/platprices_repository.py) — one set, since
+// the form only needs to know whether either can track a copy, not which.
+export const SALES_TRACKING_ELIGIBLE_PLATFORM_SLUGS = new Set([
+  "win",
+  "linux",
+  "mac",
+  "android",
+  "ps4",
+  "ps4--1",
+  "ps5",
+]);

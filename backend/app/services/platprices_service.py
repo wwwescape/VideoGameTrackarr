@@ -9,15 +9,13 @@ from app.models.catalog import Game
 from app.models.library import LibraryItem, LibraryStatus, MediaFormat
 from app.models.platprices import PlatPricesCache
 from app.repositories import library_item_repository, platprices_repository
+from app.repositories.platprices_repository import PLATPRICES_ELIGIBLE_PLATFORM_SLUGS
 from app.services.exceptions import NotFoundError
-
-# PlatPrices only tracks the PlayStation Store — a wishlist row for any other platform, or a
-# non-digital format, can't actually be bought through a deal it reports. Must stay in sync
-# with platprices_repository._ELIGIBLE_PLATFORM_SLUGS.
-PLATPRICES_ELIGIBLE_PLATFORM_SLUGS = {"ps4", "ps5"}
 
 
 def is_library_item_platprices_eligible(item: LibraryItem) -> bool:
+    """A wishlist row for a platform PlatPrices doesn't track, or a non-digital format, can't
+    actually be bought through a deal it reports."""
     return (
         item.format == MediaFormat.DIGITAL
         and item.platform is not None

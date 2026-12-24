@@ -1,10 +1,10 @@
 import pytest
 
 from app.core.config import get_settings
-from app.models.catalog import Game, GameCategory
+from app.models.catalog import Game, GameCategory, Platform
 from app.models.library import LibraryItem, LibraryStatus, MediaFormat
 from app.repositories import platprices_repository
-from app.services import platprices_jobs
+from app.services import platprices_jobs, platprices_service
 from app.services.platprices_client import (
     PlatPricesClient,
     PlatPricesDeal,
@@ -81,6 +81,17 @@ def test_run_skips_a_wishlisted_game_on_a_non_ps_platform(db_session, seed_pc_pl
 
     assert result["total"] == 0
     assert search_calls == []
+
+
+@pytest.mark.parametrize("slug", ["ps4", "ps4--1"])
+def test_ps4_is_tracked_under_either_slug(db_session, slug):
+    platform = Platform(name="PlayStation 4", slug=slug)
+    db_session.add(platform)
+    db_session.commit()
+    game = _seed_wishlisted_ps5_game(db_session, igdb_id=1, name="Bloodborne", seed_platform=platform)
+
+    assert platprices_repository.list_distinct_wishlisted_games(db_session) == [game]
+    assert platprices_service.is_library_item_platprices_eligible(db_session.query(LibraryItem).one())
 
 
 def test_run_skips_a_wishlisted_ps5_game_with_tracking_off(db_session, seed_platform, monkeypatch):

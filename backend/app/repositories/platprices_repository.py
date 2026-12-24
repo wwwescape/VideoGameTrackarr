@@ -8,10 +8,9 @@ from app.models.library import LibraryItem, LibraryStatus, MediaFormat
 from app.models.platprices import PlatPricesCache
 from app.services.platprices_client import PlatPricesDeal, PlatPricesHistoricalLow
 
-# Must stay in sync with platprices_service.PLATPRICES_ELIGIBLE_PLATFORM_SLUGS — kept as a
-# separate local constant rather than importing it, since this repository doesn't otherwise
-# depend on the service layer.
-_ELIGIBLE_PLATFORM_SLUGS = {"ps4", "ps5"}
+# PlatPrices only tracks the PlayStation Store. IGDB's slug for the PS4 is "ps4--1"; a platform
+# from before the app linked platforms to IGDB can still have "ps4".
+PLATPRICES_ELIGIBLE_PLATFORM_SLUGS = {"ps4", "ps4--1", "ps5"}
 
 
 def get_cache(db: Session, game_id: int) -> PlatPricesCache | None:
@@ -42,7 +41,7 @@ def list_distinct_wishlisted_games(db: Session) -> list[Game]:
             LibraryItem.status == LibraryStatus.WISHLIST,
             LibraryItem.track_for_sales.is_(True),
             LibraryItem.format == MediaFormat.DIGITAL,
-            Platform.slug.in_(_ELIGIBLE_PLATFORM_SLUGS),
+            Platform.slug.in_(PLATPRICES_ELIGIBLE_PLATFORM_SLUGS),
         )
         .distinct()
     )

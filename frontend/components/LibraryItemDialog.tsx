@@ -55,6 +55,7 @@ import { useCopyValues, useEmulationConfig } from "../hooks/useLibrary";
 import { useCurrency } from "../theme/CurrencyProvider";
 import { getCurrencySymbol } from "../utils/currency";
 import { resolveStorefront, storefrontChoices } from "../utils/digitalStorefronts";
+import { SALES_TRACKING_ELIGIBLE_PLATFORM_SLUGS } from "../utils/platformFamilies";
 import { GogInstallersList } from "./GogInstallersDialog";
 import CopyCoverField from "./CopyCoverField";
 import SlipcaseFields from "./SlipcaseFields";
@@ -185,19 +186,6 @@ const CONDITION_OPTIONS = CONDITIONS.map((value) => ({ value, labelKey: conditio
 
 // The contents that come in a countable number of pieces (the copy's mediaCount).
 const COUNTABLE_CONTENTS: PhysicalContents[] = ["disc", "floppy_disk", "cassette"];
-
-// Must stay in sync with the backend's ITAD_ELIGIBLE_PLATFORM_SLUGS
-// (app/services/itad_service.py) and PLATPRICES_ELIGIBLE_PLATFORM_SLUGS
-// (app/services/platprices_service.py) — combined into one set since this dialog only needs
-// to know "is either provider able to track this row at all," not which one.
-const SALES_TRACKING_ELIGIBLE_PLATFORM_SLUGS = new Set([
-  "win",
-  "linux",
-  "mac",
-  "android",
-  "ps4",
-  "ps5",
-]);
 
 interface SelectOption {
   value: number | undefined;

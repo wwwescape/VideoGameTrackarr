@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlatformResponse } from "../../api/types";
+import { SALES_TRACKING_ELIGIBLE_PLATFORM_SLUGS } from "../platformFamilies";
 import { ALL_KNOWN_STOREFRONTS, resolveStorefront, storefrontChoices } from "../digitalStorefronts";
 
 const platform = (slug: string): PlatformResponse => ({ id: 1, igdbId: 1, name: slug, slug, abbreviation: null });
@@ -58,6 +59,11 @@ describe("resolveStorefront", () => {
     expect(resolveStorefront(platform("new-3ds"), true).fixedStorefront).toBe("Nintendo eShop");
     expect(resolveStorefront(platform("new-nintendo-3ds"), true).fixedStorefront).toBe("Nintendo eShop");
   });
+});
+
+it.each(["ps4", "ps4--1"])("treats %s as a PlayStation 4", (slug) => {
+  expect(resolveStorefront(platform(slug), true).fixedStorefront).toBe("PlayStation Store");
+  expect(SALES_TRACKING_ELIGIBLE_PLATFORM_SLUGS.has(slug)).toBe(true);
 });
 
 describe("storefrontChoices", () => {
