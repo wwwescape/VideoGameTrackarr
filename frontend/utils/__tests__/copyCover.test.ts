@@ -20,6 +20,9 @@ describe("copyCover", () => {
     expect(coverKind(3200, 1000, true)).toBeNull();
     expect(coverProblem(jpeg, { width: 2500, height: 1000 }, true)).toBeNull();
     expect(coverProblem(jpeg, { width: 200, height: 1200 }, true)).toBe("shape");
+    // On a copy that isn't a slipcase, it says so rather than asking for a full cover.
+    expect(coverProblem(jpeg, { width: 2500, height: 1000 })).toBe("slipcaseShape");
+    expect(coverProblem(jpeg, { width: 3200, height: 1000 })).toBe("shape");
 
     expect(hasSlipcaseCover({ caseType: "slipcase" })).toBe(true);
     expect(hasSlipcaseCover({ caseType: "standard", outerSlipcase: true })).toBe(true);

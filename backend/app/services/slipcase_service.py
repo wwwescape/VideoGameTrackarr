@@ -54,14 +54,22 @@ def box_size_mm(db: Session, item: LibraryItem, height_mm: float, spine_mm: floa
 
     wall = 2 * SLIPCASE_WALL_MM
     inside = cases(item)
-    if item.case_type is CaseType.SLIPCASE:
-        here = (Whereabouts.IN_COLLECTION, Whereabouts.LOANED)
-        contents = [
-            copy for copy in library_item_repository.list_slipcase_contents(db, item.id) if copy.whereabouts in here
-        ]
-        if contents:
-            inside = sum(cases(copy) + (wall if copy.outer_slipcase else 0) for copy in contents)
+    contents = _contents_here(db, item)
+    if contents:
+        inside = sum(cases(copy) + (wall if copy.outer_slipcase else 0) for copy in contents)
     return height_mm + wall, inside + wall
+
+
+def is_empty_set(db: Session, item: LibraryItem) -> bool:
+    """A box set with no games in it yet, so box_size_mm can't tell how wide it really is."""
+    return item.case_type is CaseType.SLIPCASE and not _contents_here(db, item)
+
+
+def _contents_here(db: Session, item: LibraryItem) -> list[LibraryItem]:
+    if item.case_type is not CaseType.SLIPCASE:
+        return []
+    here = (Whereabouts.IN_COLLECTION, Whereabouts.LOANED)
+    return [copy for copy in library_item_repository.list_slipcase_contents(db, item.id) if copy.whereabouts in here]
 
 
 def links(db: Session, item: LibraryItem) -> SlipcaseLinks:

@@ -12,6 +12,8 @@ are accepted, told apart by width / height:
 A copy in a slipcase (a box set, or one with an outer slipcase) has the slipcase's cover: the same
 two shapes, with room for a much wider spine. Its first edges are as wide as the box is worked out
 to be from what's inside, and the spine's proportions (spine_aspect) set the width the shelf draws.
+A slipcase's scan often has a second spine after the front (back, spine, front, spine). The first
+edges then go on the one between the back and the front (see second_spine_edges).
 
 A spine on its own isn't accepted: a full cover gives the spine and, later, the case's other
 faces. The cover is any physical copy's (no lab); picking the spine is the Game Shelf lab's.
@@ -65,6 +67,26 @@ MAX_EDGE_GAP = 0.3
 # times as wide as it's tall.
 SLIPCASE_WRAP_MAX_RATIO = 3.0
 SLIPCASE_MAX_EDGE_GAP = 0.5
+# About how wide each case's front is for its height (the Case column of Game_Cases.csv), to tell
+# whether a slipcase's scan has room for a second spine. A case not listed is never checked.
+CASE_FRONT_RATIOS = {
+    "Blu-ray case": 0.79,
+    "CD jewel case": 1.13,
+    "DVD case": 0.71,
+    "Game Boy Advance box": 1.0,
+    "Game Boy box": 1.0,
+    "GameCube case": 0.71,
+    "Games for Windows DVD case": 0.71,
+    "Nintendo 3DS case": 0.91,
+    "Nintendo DS case": 0.91,
+    "Nintendo Switch 2 case": 0.62,
+    "Nintendo Switch case": 0.62,
+    "PS Vita case": 0.77,
+    "Sega Saturn case": 0.66,
+    "Sega clamshell case": 0.72,
+    "UMD case": 0.59,
+    "Wii U case": 0.79,
+}
 
 _PENDING_KEY = "copy_spine_files_to_delete"
 
@@ -152,6 +174,23 @@ def suggested_edges(
     return round(0.5 - share / 2, 4), round(0.5 + share / 2, 4)
 
 
+def second_spine_edges(
+    scan_width: int, scan_height: int, height_mm: float, spine_mm: float, front_mm: float
+) -> tuple[float, float] | None:
+    """The spine between the back and the front on a slipcase's scan that ends with a second
+    spine, or None when it has only one. Sizes are the box's, spine_mm worked out from what's inside.
+
+    Whatever the back and front don't take up is either one spine or two equal ones: the nearer to
+    spine_mm wins. With two, the scan's middle is where the front starts."""
+    spines_mm = height_mm * scan_width / scan_height - 2 * front_mm
+    # Three quarters is halfway between one spine and half of it. Also None when nothing is left over.
+    if spine_mm >= spines_mm * 0.75:
+        return None
+    share = (spines_mm / 2 * scan_height / height_mm) / scan_width
+    share = min(max(share, MIN_EDGE_GAP), SLIPCASE_MAX_EDGE_GAP)
+    return round(0.5 - share, 4), 0.5
+
+
 def _local_path(url: str | None, prefix: str, directory: Path) -> Path | None:
     if not url or not url.startswith(prefix):
         return None
@@ -206,6 +245,11 @@ def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
             raise SpineScanError(f"The image must be at least {MIN_HEIGHT} pixels tall (this one is {height})")
         ratio = width / height
         full = is_full_cover(width, height, boxed)
+        if not full and is_full_cover(width, height, boxed=True):
+            raise SpineScanError(
+                "This image is too wide for a normal case's cover. If it's a slipcase's, mark the copy as a "
+                "slipcase and save it first"
+            )
         if not full and not FRONT_MIN_RATIO <= ratio <= FRONT_MAX_RATIO:
             raise SpineScanError("Use the full cover (back, spine and front laid flat) or the front cover")
         new_urls: list[str] = []
@@ -223,6 +267,10 @@ def upload_scan(db: Session, item_id: int, raw: bytes) -> LibraryItem:
                 if boxed:
                     size = slipcase_service.box_size_mm(db, item, *size)
                 left, right = suggested_edges(scan.width, scan.height, *size, max_gap=_max_gap(boxed))
+                front_ratio = CASE_FRONT_RATIOS.get(case.case_label)
+                if boxed and front_ratio is not None and not slipcase_service.is_empty_set(db, item):
+                    front_mm = front_ratio * case.height_mm + 2 * slipcase_service.SLIPCASE_WALL_MM
+                    left, right = second_spine_edges(scan.width, scan.height, *size, front_mm) or (left, right)
                 aspect = _aspect(scan, left, right)
                 spine_url = _save_spine(_cut_spine(scan, left, right))
                 new_urls.append(spine_url)

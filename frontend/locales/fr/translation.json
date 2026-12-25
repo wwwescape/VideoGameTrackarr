@@ -301,7 +301,7 @@
       "label": "Jaquette",
       "saveFirst": "Enregistrez d'abord la copie, puis ajoutez sa jaquette.",
       "helperText": "Le mieux est la jaquette complète : dos, tranche et face à plat, comme un scan de l'insert du boîtier. La face avant seule convient aussi. Au moins {{min}} pixels de haut.",
-      "slipcaseHelperText": "Utilisez la jaquette du coffret lui-même : dos, tranche et face côte à côte dans une seule image. S'il ne peut pas être scanné à plat, assemblez des photos des trois côtés. La face avant seule convient aussi, mais sans tranche. Au moins {{min}} pixels de haut.",
+      "slipcaseHelperText": "Utilisez la jaquette du coffret lui-même : dos, tranche et face côte à côte dans une seule image. S'il ne peut pas être scanné à plat, assemblez des photos des trois côtés. Une seconde tranche après la face avant ne pose pas de problème. La face avant seule convient aussi, mais sans tranche. Au moins {{min}} pixels de haut.",
       "slipcaseSaveFirst": "Enregistrez la copie avant d'ajouter la jaquette de son coffret, pour qu'une tranche plus large soit attendue.",
       "add": "Ajouter une jaquette",
       "replace": "Remplacer",
@@ -312,6 +312,7 @@
         "tooLarge": "L'image dépasse {{max}} Mo.",
         "tooSmall": "L'image doit faire au moins {{min}} pixels de haut (celle-ci en fait {{height}}).",
         "shape": "Utilisez la jaquette complète (dos, tranche et face à plat) ou la face avant. Une image de la tranche seule ne suffit pas.",
+        "slipcaseShape": "Cette image est trop large pour la jaquette d'un boîtier normal. Si c'est celle d'un coffret, réglez Boîtier sur \"Coffret (plusieurs jeux)\" ou activez \"Livrée dans un fourreau\", enregistrez la copie, puis ajoutez la jaquette.",
         "failed": "La jaquette n'a pas pu être enregistrée."
       }
     },

@@ -301,7 +301,7 @@
       "label": "Cover",
       "saveFirst": "Save the copy first, then add its cover.",
       "helperText": "Best is the full cover: back, spine and front laid flat, as in a scan of the case insert. The front alone works too. At least {{min}} pixels tall.",
-      "slipcaseHelperText": "Use the slipcase's own cover: its back, spine and front side by side in one image. If it can't be scanned flat, put pictures of the three sides together. The front alone works too, without a spine. At least {{min}} pixels tall.",
+      "slipcaseHelperText": "Use the slipcase's own cover: its back, spine and front side by side in one image. If it can't be scanned flat, put pictures of the three sides together. A second spine after the front is fine. The front alone works too, without a spine. At least {{min}} pixels tall.",
       "slipcaseSaveFirst": "Save the copy before adding its slipcase's cover, so the wider spine is expected.",
       "add": "Add cover",
       "replace": "Replace",
@@ -312,6 +312,7 @@
         "tooLarge": "The image is larger than {{max}} MB.",
         "tooSmall": "The image must be at least {{min}} pixels tall (this one is {{height}}).",
         "shape": "Use the full cover (back, spine and front laid flat) or the front cover. A picture of the spine alone isn't enough.",
+        "slipcaseShape": "This image is too wide for a normal case's cover. If it's a slipcase's, set Case to \"Slipcase (box set)\" or turn on \"Comes in an outer slipcase\", save the copy, then add the cover.",
         "failed": "The cover couldn't be saved."
       }
     },

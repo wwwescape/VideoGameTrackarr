@@ -11,7 +11,8 @@ from PIL import Image
 from app.models.catalog import Game, GameCategory, Platform
 from app.models.labs import LabFeature
 from app.models.library import CaseType, LibraryItem, LibraryStatus, MediaFormat, Whereabouts
-from app.services import backup_service, upload_service
+from app.services import backup_service, copy_spine_service, upload_service
+from app.services.game_case_catalog import parse_csv
 from app.services.labs import LAB_GAME_SHELF
 
 
@@ -128,12 +129,36 @@ def test_a_box_sets_cover_starts_as_wide_as_its_games(auth_client, db_session, p
     assert body["spineRight"] - body["spineLeft"] == pytest.approx(470 / 3150, abs=0.001)
 
 
+def test_a_slipcase_scan_with_a_second_spine_starts_on_the_first(auth_client, db_session, ps5):
+    box = _copy(db_session, _game(db_session, "Dark Souls Trilogy"), ps5, case_type=CaseType.SLIPCASE)
+    # The Dark Souls Trilogy's proportions: back, spine, front and the spine again.
+    scan = _image((2542, 1200))
+
+    # With nothing inside, how wide the box is can't be told: centred.
+    empty = _upload(auth_client, box.id, scan).json()
+    assert empty["spineLeft"] + empty["spineRight"] == pytest.approx(1, abs=0.001)
+
+    for name in ("I", "II", "III"):
+        _copy(db_session, _game(db_session, name), ps5, slipcase_copy_id=box.id)
+    body = _upload(auth_client, box.id, scan).json()
+    assert (body["spineLeft"], body["spineRight"]) == (pytest.approx(0.378, abs=0.006), 0.5)
+
+    # The same scan without its second spine: centred.
+    cropped = _upload(auth_client, box.id, _image((2233, 1200))).json()
+    assert cropped["spineLeft"] + cropped["spineRight"] == pytest.approx(1, abs=0.001)
+
+
+def test_every_case_has_a_front_ratio():
+    assert {row["case_label"] for row in parse_csv()} == set(copy_spine_service.CASE_FRONT_RATIOS)
+
+
 def test_only_a_slipcase_takes_a_very_wide_cover(auth_client, db_session, ps5):
     plain = _copy(db_session, _game(db_session), ps5)
     boxed = _copy(db_session, _game(db_session, "Boxed"), ps5, outer_slipcase=True)
     wide = _image((2500, 1000))
 
-    assert _upload(auth_client, plain.id, wide).status_code == 400
+    refused = _upload(auth_client, plain.id, wide)
+    assert (refused.status_code, "slipcase" in refused.json()["detail"]) == (400, True)
     assert _upload(auth_client, boxed.id, wide).status_code == 200
     # A spine on its own still isn't enough, nor something wider still.
     assert _upload(auth_client, boxed.id, _image((200, 1200))).status_code == 400
@@ -195,10 +220,11 @@ def test_a_front_cover_is_kept_without_a_spine(auth_client, db_session, ps5):
     [
         ((100, 1400), "full cover"),  # a spine on its own
         ((1300, 1050), "full cover"),  # between a front and a full cover
-        ((3000, 1000), "full cover"),  # too wide for an insert
+        ((3100, 1000), "full cover"),  # too wide even for a slipcase
+        ((2500, 1000), "mark the copy as a slipcase"),  # a slipcase's, on a copy that isn't one
         ((1600, 900), "at least 1000 pixels tall"),
     ],
-    ids=["spine-only", "in-between", "too-wide", "too-small"],
+    ids=["spine-only", "in-between", "too-wide", "slipcase-wide", "too-small"],
 )
 def test_unusable_shapes_are_refused(auth_client, db_session, ps5, size, message):
     item = _copy(db_session, _game(db_session), ps5)

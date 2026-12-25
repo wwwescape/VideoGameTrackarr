@@ -106,6 +106,16 @@ describe("CopyCoverField", () => {
     expect(screen.getByText(/Save the copy before adding its slipcase's cover/)).toBeInTheDocument();
   });
 
+  it("says a cover too wide for a normal case may be a slipcase's", async () => {
+    imageSize = { width: 2542, height: 1200 };
+    render(<CopyCoverField gameId={1} copy={copy()} />);
+
+    pick();
+
+    expect(await screen.findByText(/too wide for a normal case's cover/)).toBeInTheDocument();
+    expect(upload).not.toHaveBeenCalled();
+  });
+
   it("refuses a picture of the spine alone before uploading it", async () => {
     imageSize = { width: 100, height: 1400 };
     render(<CopyCoverField gameId={1} copy={copy()} />);

@@ -301,7 +301,7 @@
       "label": "Capa",
       "saveFirst": "Guarde primeiro a cópia e depois adicione a sua capa.",
       "helperText": "O ideal é a capa completa: verso, lombada e frente estendidos, como numa digitalização do encarte da caixa. Só a frente também serve. Pelo menos {{min}} píxeis de altura.",
-      "slipcaseHelperText": "Use a capa do próprio estojo: verso, lombada e frente lado a lado numa só imagem. Se não puder ser digitalizado estendido, junte fotografias dos três lados. Só a frente também serve, mas sem lombada. Pelo menos {{min}} píxeis de altura.",
+      "slipcaseHelperText": "Use a capa do próprio estojo: verso, lombada e frente lado a lado numa só imagem. Se não puder ser digitalizado estendido, junte fotografias dos três lados. Não faz mal haver uma segunda lombada depois da frente. Só a frente também serve, mas sem lombada. Pelo menos {{min}} píxeis de altura.",
       "slipcaseSaveFirst": "Guarde a cópia antes de adicionar a capa do seu estojo, para que se espere uma lombada mais larga.",
       "add": "Adicionar capa",
       "replace": "Substituir",
@@ -312,6 +312,7 @@
         "tooLarge": "A imagem tem mais de {{max}} MB.",
         "tooSmall": "A imagem tem de ter pelo menos {{min}} píxeis de altura (esta tem {{height}}).",
         "shape": "Use a capa completa (verso, lombada e frente estendidos) ou a frente. Uma imagem só da lombada não chega.",
+        "slipcaseShape": "Esta imagem é demasiado larga para a capa de uma caixa normal. Se for a de um estojo, defina Caixa como \"Estojo (conjunto de jogos)\" ou ative \"Vem num estojo exterior\", guarde a cópia e depois adicione a capa.",
         "failed": "Não foi possível guardar a capa."
       }
     },

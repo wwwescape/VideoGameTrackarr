@@ -19,7 +19,7 @@ export const COVER_MAX_MB = 50;
 export const COVER_ACCEPT = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
 
 export type CoverKind = "full" | "front";
-export type CoverProblem = "unsupported" | "tooLarge" | "tooSmall" | "shape";
+export type CoverProblem = "unsupported" | "tooLarge" | "tooSmall" | "shape" | "slipcaseShape";
 
 // Whether a copy's cover is a slipcase's: a box set, or a copy with an outer slipcase.
 export function hasSlipcaseCover(copy: { caseType?: CaseType; outerSlipcase?: boolean } | null): boolean {
@@ -41,7 +41,9 @@ export function coverProblem(
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || size == null) return "unsupported";
   if (file.size > COVER_MAX_MB * 1024 * 1024) return "tooLarge";
   if (size.height < COVER_MIN_HEIGHT) return "tooSmall";
-  return coverKind(size.width, size.height, slipcase) == null ? "shape" : null;
+  if (coverKind(size.width, size.height, slipcase) != null) return null;
+  // Too wide for a normal case, but fine for a slipcase: the copy just isn't saved as one.
+  return coverKind(size.width, size.height, true) != null ? "slipcaseShape" : "shape";
 }
 
 // The image's pixel size, or null when the browser can't read it.
