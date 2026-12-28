@@ -881,6 +881,26 @@ def test_list_games_sort_by_play_status_and_rating(auth_client, db_session, seed
     assert _sorted_names(auth_client, "rating_asc") == ["Playing", "Completed", "Backlog", "Untracked"]
 
 
+def test_list_games_sort_by_igdb_ratings(auth_client, db_session):
+    # Each of the three ratings gives a different order, so a sort reading the wrong one fails.
+    db_session.add_all(
+        [
+            Game(igdb_id=2350, name="Members", igdb_rating=91.4, igdb_critic_rating=70),
+            Game(igdb_id=2351, name="Critics", igdb_rating=60.2, igdb_critic_rating=95),
+            Game(igdb_id=2352, name="Yours", igdb_rating=91.1, user_rating=10),
+            Game(igdb_id=2353, name="Unrated"),
+        ]
+    )
+    db_session.commit()
+
+    # No score last either way, then by name.
+    assert _sorted_names(auth_client, "igdb_rating_desc") == ["Members", "Yours", "Critics", "Unrated"]
+    assert _sorted_names(auth_client, "igdb_rating_asc") == ["Critics", "Yours", "Members", "Unrated"]
+    assert _sorted_names(auth_client, "igdb_critic_rating_desc") == ["Critics", "Members", "Unrated", "Yours"]
+    assert _sorted_names(auth_client, "igdb_critic_rating_asc") == ["Members", "Critics", "Unrated", "Yours"]
+    assert _sorted_names(auth_client, "rating_desc") == ["Yours", "Critics", "Members", "Unrated"]
+
+
 def test_list_games_sort_by_play_status_includes_new_statuses(auth_client, db_session, seed_platform):
     order = [
         ("Playing", PlayStatus.PLAYING),

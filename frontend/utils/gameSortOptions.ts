@@ -1,8 +1,9 @@
 import type { GameSortOption } from "../api/types";
 import type { SortDirection } from "./listSort";
 
-// What a game list can be sorted by: the Table view's columns, plus Date added. A sort is a
-// field and a direction, sent to the server as "<field>_<direction>" (GameSortOption).
+// What a game list can be sorted by: the Table view's columns, plus Date added and IGDB's two
+// scores ("rating" is your own). A sort is a field and a direction, sent to the server as
+// "<field>_<direction>" (GameSortOption).
 export type GameSortField =
   | "name"
   | "date_added"
@@ -11,6 +12,8 @@ export type GameSortField =
   | "platforms"
   | "play_status"
   | "rating"
+  | "igdb_rating"
+  | "igdb_critic_rating"
   | "library"
   | "labels";
 
@@ -30,12 +33,14 @@ export const GAME_SORT_FIELDS: GameSortFieldItem[] = [
   { field: "release_date", labelKey: "games.listView.columnYear", defaultDirection: "asc" },
   { field: "platforms", labelKey: "games.listView.columnPlatforms", defaultDirection: "asc" },
   { field: "play_status", labelKey: "games.listToolbar.playStatusLabel", defaultDirection: "asc" },
-  { field: "rating", labelKey: "games.listView.columnRating", defaultDirection: "desc" },
+  { field: "rating", labelKey: "games.listView.sortYourRating", defaultDirection: "desc" },
+  { field: "igdb_rating", labelKey: "games.listView.sortIgdbRating", defaultDirection: "desc" },
+  { field: "igdb_critic_rating", labelKey: "games.listView.sortIgdbCriticRating", defaultDirection: "desc" },
   { field: "library", labelKey: "games.listView.columnLibrary", defaultDirection: "asc" },
   { field: "labels", labelKey: "games.listView.columnLabels", defaultDirection: "asc" },
 ];
 
-// The share page doesn't show copies, progress, ratings or sales, and the server ignores
+// The share page doesn't show copies, progress, your ratings or sales, and the server ignores
 // those sorts there.
 export const PUBLIC_SORT_FIELDS: GameSortField[] = ["name", "date_added", "type", "release_date", "library"];
 

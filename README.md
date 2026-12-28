@@ -54,8 +54,8 @@
   storefront, tag, ownership, play status, game type, source, steelbook, collection, series or
   genre (each with an Exclude option), release status and year, local players, online
   multiplayer, co-op, time to beat, or IGDB rating, or, with the Screensaver lab on, whether a
-  game is shown in the screensaver; sort by name or release date. Pages remember your search,
-  filters, and sort.
+  game is shown in the screensaver; sort by name, release date, your rating, IGDB's member or
+  critic rating, and more. Pages remember your search, filters, and sort.
 - **Game Shelf** (Labs) — your physical games as cases on a shelf, one per copy you own,
   drawn at their real relative sizes in each platform's spine colours and logo, with
   the usual search, filters, and sort, plus a scale slider. Cases come from a curated list of

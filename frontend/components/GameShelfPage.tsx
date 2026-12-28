@@ -25,6 +25,8 @@ export const SHELF_SORT_FIELDS: GameSortField[] = [
   "platforms",
   "play_status",
   "rating",
+  "igdb_rating",
+  "igdb_critic_rating",
 ];
 
 // Games → Game Shelf (a Labs feature): every game you own a physical copy of, as a case on a
