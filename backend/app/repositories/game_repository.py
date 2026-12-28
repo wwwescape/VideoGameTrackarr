@@ -357,6 +357,11 @@ class GameSortOption(enum.Enum):
     # When the game was added here (its row's created_at).
     DATE_ADDED_DESC = "date_added_desc"
     DATE_ADDED_ASC = "date_added_asc"
+    # IGDB's scores, as on the game's own page. RATING_* below is your own rating.
+    IGDB_RATING_ASC = "igdb_rating_asc"
+    IGDB_RATING_DESC = "igdb_rating_desc"
+    IGDB_CRITIC_RATING_ASC = "igdb_critic_rating_asc"
+    IGDB_CRITIC_RATING_DESC = "igdb_critic_rating_desc"
     # One pair per Table view column (see _order_by_for_sort for each order).
     TYPE_ASC = "type_asc"
     TYPE_DESC = "type_desc"
@@ -375,7 +380,7 @@ class GameSortOption(enum.Enum):
     LABELS_DESC = "labels_desc"
 
 
-# Sorts that read a game's copies, progress, rating or sale state — kept off the public share
+# Sorts that read a game's copies, progress, your rating or sale state — kept off the public share
 # page, which doesn't show them (see routes/public.py).
 PRIVATE_SORTS = frozenset(
     {
@@ -485,6 +490,10 @@ def _order_by_for_sort(sort: GameSortOption) -> list[ColumnElement[Any]]:
         value = _rank(_play_status_subquery(Game.id), _PLAY_STATUS_ORDER)
     elif sort in (GameSortOption.RATING_ASC, GameSortOption.RATING_DESC):
         value = Game.user_rating
+    elif sort in (GameSortOption.IGDB_RATING_ASC, GameSortOption.IGDB_RATING_DESC):
+        value = Game.igdb_rating
+    elif sort in (GameSortOption.IGDB_CRITIC_RATING_ASC, GameSortOption.IGDB_CRITIC_RATING_DESC):
+        value = Game.igdb_critic_rating
     elif sort in (GameSortOption.LIBRARY_ASC, GameSortOption.LIBRARY_DESC):
         value = _library_rank(Game.id)
     else:
