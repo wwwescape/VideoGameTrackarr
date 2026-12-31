@@ -37,10 +37,10 @@ vi.mock("../../hooks/useAuth", () => ({
   useLogout: () => ({ mutate: logout }),
   useChangePassword: () => ({ mutateAsync: changePassword, isPending: false, reset: vi.fn() }),
 }));
-let snowSeason = false;
-const setSnowfall = vi.fn();
-vi.mock("../../hooks/useSnowfall", () => ({
-  useSnowfall: () => ({ inSeason: snowSeason, enabled: true, active: snowSeason, setEnabled: setSnowfall }),
+let season: string | null = null;
+const setSeasonalTheme = vi.fn();
+vi.mock("../../hooks/useSeasonalTheme", () => ({
+  useSeasonalTheme: () => ({ season, enabled: true, setEnabled: setSeasonalTheme }),
 }));
 vi.mock("../../theme/ColorModeProvider", () => ({
   useColorMode: () => ({
@@ -101,21 +101,28 @@ describe("Settings → General", () => {
     expect(within(group("Display")).getByRole("group", { name: "Accent color" })).toBeInTheDocument();
   });
 
-  it("offers the Christmas theme under Accent color, only in season", async () => {
-    snowSeason = true;
+  it("always offers the Seasonal theme under Accent color, naming the current one", async () => {
+    season = null;
     const user = renderPage();
-    const toggle = within(group("Display")).getByRole("switch", { name: "Christmas theme" });
-    expect(within(group("Display")).getByText(/December 20 to January 6/)).toBeInTheDocument();
+    const toggle = within(group("Display")).getByRole("switch", { name: "Seasonal theme" });
+    expect(within(group("Display")).getByText("Current theme: None")).toBeInTheDocument();
     const colors = within(group("Display")).getByRole("group", { name: "Accent color" });
     expect(colors.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(toggle);
-    expect(setSnowfall).toHaveBeenCalledWith(false);
+    expect(setSeasonalTheme).toHaveBeenCalledWith(false);
 
-    cleanup();
-    snowSeason = false;
-    renderPage();
-    expect(screen.queryByRole("switch", { name: "Christmas theme" })).not.toBeInTheDocument();
+    for (const [id, name] of [
+      ["christmas", "Christmas (Falling Snow)"],
+      ["newYear", "New Year's (Fireworks)"],
+      ["halloween", "Halloween (Pumpkins and Ghosts)"],
+    ]) {
+      cleanup();
+      season = id;
+      renderPage();
+      expect(screen.getByText(`Current theme: ${name}`)).toBeInTheDocument();
+    }
+    season = null;
   });
 
   it("logs out from Account", async () => {

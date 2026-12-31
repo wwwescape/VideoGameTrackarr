@@ -1,11 +1,12 @@
 import { useState } from "react";
 import KeyIcon from "@mui/icons-material/KeyOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Switch from "@mui/material/Switch";
 import { Trans, useTranslation } from "react-i18next";
 import { useCurrentUser, useLogout } from "../hooks/useAuth";
-import { useSnowfall } from "../hooks/useSnowfall";
+import { useSeasonalTheme } from "../hooks/useSeasonalTheme";
 import { useColorMode } from "../theme/ColorModeProvider";
 import { useCurrency } from "../theme/CurrencyProvider";
 import { useLanguage } from "../theme/LanguageProvider";
@@ -29,7 +30,7 @@ const Settings = () => {
   const { data: currentUser } = useCurrentUser();
   const logoutMutation = useLogout();
   const { mode, contrast, toggleColorMode, toggleContrast } = useColorMode();
-  const snowfall = useSnowfall();
+  const seasonalTheme = useSeasonalTheme();
   const { currency, setCurrency } = useCurrency();
   const { language, setLanguage } = useLanguage();
   const { setting: storeRegion, setSetting: setStoreRegion, detectedRegion } = useStoreRegion();
@@ -73,15 +74,25 @@ const Settings = () => {
           <SettingRow name={t("settings.display.accentColor")} description={t("settings.display.accentColorHelp")}>
             <AccentColorSetting inRow />
           </SettingRow>
-          {snowfall.inSeason ? (
-            <SettingRow name={t("settings.display.snowfall")} description={t("settings.display.snowfallHelp")}>
-              <Switch
-                checked={snowfall.enabled}
-                onChange={(event) => snowfall.setEnabled(event.target.checked)}
-                slotProps={{ input: { "aria-label": t("settings.display.snowfall") } }}
-              />
-            </SettingRow>
-          ) : null}
+          <SettingRow
+            name={t("settings.display.seasonalTheme")}
+            description={
+              <>
+                {t("settings.display.seasonalThemeHelp")}
+                <Box sx={{ mt: 0.75, color: "text.primary" }}>
+                  {t("settings.display.currentSeason", {
+                    season: t(`settings.display.seasons.${seasonalTheme.season ?? "none"}`),
+                  })}
+                </Box>
+              </>
+            }
+          >
+            <Switch
+              checked={seasonalTheme.enabled}
+              onChange={(event) => seasonalTheme.setEnabled(event.target.checked)}
+              slotProps={{ input: { "aria-label": t("settings.display.seasonalTheme") } }}
+            />
+          </SettingRow>
         </SettingsGroup>
 
         <SettingsGroup title={t("settings.installApp.heading")}>

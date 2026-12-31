@@ -128,10 +128,20 @@
     "lightMode": "Modo claro",
     "openMenu": "Abrir menú"
   },
-  "christmasGreeting": {
-    "title": "¡Feliz Navidad! 🎄",
-    "message": "Te deseamos un día maravilloso a ti y a los tuyos. Esperamos que estés disfrutando de VideoGameTrackarr y que haya algún juego esperándote bajo el árbol.",
-    "spread": "Si es así, ayúdanos a correr la voz. Cuéntaselo a un amigo o a otro coleccionista, para que más gente pueda disfrutarlo.",
+  "seasonalGreeting": {
+    "christmas": {
+      "title": "¡Feliz Navidad! 🎄",
+      "message": "Te deseamos un día maravilloso a ti y a los tuyos. Esperamos que estés disfrutando de VideoGameTrackarr y que haya algún juego esperándote bajo el árbol."
+    },
+    "newYear": {
+      "title": "¡Feliz Año Nuevo! 🎆",
+      "message": "Gracias por pasar parte del último con VideoGameTrackarr. Te deseamos un año maravilloso, lleno de grandes juegos y con menos pendientes."
+    },
+    "halloween": {
+      "title": "¡Feliz Halloween! 🎃",
+      "message": "Te deseamos una noche terrorífica, con más trato que truco. Es la ocasión perfecta para desempolvar un juego de terror de tu colección."
+    },
+    "spread": "Si te gusta VideoGameTrackarr, ayúdanos a correr la voz. Cuéntaselo a un amigo o a otro coleccionista, para que más gente pueda disfrutarlo.",
     "copyLink": "Copiar enlace",
     "copied": "Enlace copiado",
     "close": "¡A jugar!"
@@ -413,8 +423,15 @@
       "highContrast": "Alto contraste",
       "accentColor": "Color de acento",
       "accentColorHelp": "Cambia los botones, resaltados y otros elementos de acento de toda la aplicación. Se guarda en este navegador.",
-      "snowfall": "Tema navideño",
-      "snowfallHelp": "Nieve que cae y se acumula en la parte inferior de la aplicación, y un gorro festivo en el logotipo y el icono de la pestaña. Del 20 de diciembre al 6 de enero; después, este ajuste desaparece hasta el año siguiente. Se guarda en este navegador.",
+      "seasonalTheme": "Tema de temporada",
+      "seasonalThemeHelp": "Añade ciertos efectos a VideoGameTrackarr durante algunas fechas especiales del año, y cambia su logotipo y el icono de la pestaña a juego. Se guarda en este navegador.",
+      "currentSeason": "Tema actual: {{season}}",
+      "seasons": {
+        "none": "Ninguno",
+        "christmas": "Navidad (nieve)",
+        "newYear": "Año Nuevo (fuegos artificiales)",
+        "halloween": "Halloween (calabazas y fantasmas)"
+      },
       "customAccentColor": "Color personalizado",
       "resetAccentColor": "Restablecer color",
       "accentColors": {

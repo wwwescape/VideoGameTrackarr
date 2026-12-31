@@ -1,14 +1,5 @@
-// The Christmas snowfall: when it's on offer, and the snow itself. Pure (time and randomness are
-// passed in), so it's unit-tested apart from the canvas that draws it (components/Snowfall.tsx).
-
-// December 20 to the end of January 6, by this device's own clock, every year.
-export function isSnowSeason(date: Date): boolean {
-  const month = date.getMonth();
-  const day = date.getDate();
-  return (month === 11 && day >= 20) || (month === 0 && day <= 6);
-}
-
-export const isChristmasDay = (date: Date) => date.getMonth() === 11 && date.getDate() === 25;
+// The Christmas snowfall. Pure (time and randomness are passed in), so it's unit-tested apart from
+// the canvas that draws it (components/Snowfall.tsx).
 
 export interface Flake {
   x: number;

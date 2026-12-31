@@ -128,10 +128,20 @@
     "lightMode": "Light Mode",
     "openMenu": "Open menu"
   },
-  "christmasGreeting": {
-    "title": "Merry Christmas! 🎄",
-    "message": "Wishing you and yours a wonderful day. We hope you're enjoying VideoGameTrackarr, and that there's a game or two waiting for you under the tree.",
-    "spread": "If you are, please help spread the word. Tell a friend or a fellow collector about it, so more people can enjoy it too.",
+  "seasonalGreeting": {
+    "christmas": {
+      "title": "Merry Christmas! 🎄",
+      "message": "Wishing you and yours a wonderful day. We hope you're enjoying VideoGameTrackarr, and that there's a game or two waiting for you under the tree."
+    },
+    "newYear": {
+      "title": "Happy New Year! 🎆",
+      "message": "Thank you for spending part of the last one with VideoGameTrackarr. We wish you a wonderful year ahead, full of great games and a shorter backlog."
+    },
+    "halloween": {
+      "title": "Happy Halloween! 🎃",
+      "message": "Wishing you a spooky evening with more treats than tricks. It's the perfect night to dig out a horror game from your collection."
+    },
+    "spread": "If you're enjoying VideoGameTrackarr, please help spread the word. Tell a friend or a fellow collector about it, so more people can enjoy it too.",
     "copyLink": "Copy link",
     "copied": "Link copied",
     "close": "Happy gaming!"
@@ -413,8 +423,15 @@
       "highContrast": "High contrast",
       "accentColor": "Accent color",
       "accentColorHelp": "Changes buttons, highlights and other accent elements throughout the app. Saved in this browser.",
-      "snowfall": "Christmas theme",
-      "snowfallHelp": "Falling snow that settles at the bottom of the app, and a festive hat on the logo and browser tab icon. Runs from December 20 to January 6, then this setting goes away until next year. Saved in this browser.",
+      "seasonalTheme": "Seasonal theme",
+      "seasonalThemeHelp": "Brings certain effects to VideoGameTrackarr during some events of the year, and dresses up its logo and browser tab icon to match. Saved in this browser.",
+      "currentSeason": "Current theme: {{season}}",
+      "seasons": {
+        "none": "None",
+        "christmas": "Christmas (Falling Snow)",
+        "newYear": "New Year's (Fireworks)",
+        "halloween": "Halloween (Pumpkins and Ghosts)"
+      },
       "customAccentColor": "Custom color",
       "resetAccentColor": "Reset color",
       "accentColors": {

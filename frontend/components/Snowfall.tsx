@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import { useTheme } from "@mui/material/styles";
+import { fitCanvas, OVERLAY_SX } from "../utils/overlayCanvas";
 import {
   BANK_MAX_HEIGHT,
   bankHeight,
@@ -33,8 +34,6 @@ const COLORS = {
 type Colors = (typeof COLORS)["dark"];
 
 const SPRITE_SIZE = 32;
-// Enough for crisp flakes without filling every pixel of a very dense screen 60 times a second.
-const MAX_PIXEL_RATIO = 1.5;
 // With the mouse this close above the snowbank, the bank fades so what's under it can be read.
 const REVEAL_DISTANCE = 40;
 const REVEALED_OPACITY = 0.12;
@@ -127,9 +126,7 @@ function drawBank(context: CanvasRenderingContext2D, snow: Snow, colors: Colors,
   context.globalAlpha = 1;
 }
 
-// The Christmas snowfall over the app (see useSnowfall for when). Decoration only: hidden from
-// screen readers, never in the way of a click, and under the header, menus and dialogs. The
-// browser pauses it by itself while the tab is hidden.
+// The Christmas snowfall over the app. The browser pauses it by itself while the tab is hidden.
 const Snowfall = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const colors = COLORS[useTheme().palette.mode];
@@ -154,13 +151,9 @@ const Snowfall = () => {
     let bankOpacity = 1;
 
     const fit = () => {
-      const { clientWidth: width, clientHeight: height } = canvas;
-      if (!width || !height) return;
-      const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      snow = snow ? resizeSnow(snow, width, height) : createSnow(width, height);
+      const size = fitCanvas(canvas, context);
+      if (!size) return;
+      snow = snow ? resizeSnow(snow, size.width, size.height) : createSnow(size.width, size.height);
     };
     const followPointer = (event: PointerEvent) => {
       if (event.pointerType === "mouse") pointerY = event.clientY;
@@ -198,23 +191,7 @@ const Snowfall = () => {
     };
   }, []);
 
-  return (
-    <Box
-      component="canvas"
-      ref={canvasRef}
-      aria-hidden
-      data-testid="snowfall"
-      sx={{
-        position: "fixed",
-        inset: 0,
-        width: "100%",
-        height: "100%",
-        pointerEvents: "none",
-        zIndex: (theme) => theme.zIndex.mobileStepper,
-        "@media print": { display: "none" },
-      }}
-    />
-  );
+  return <Box component="canvas" ref={canvasRef} aria-hidden data-testid="snowfall" sx={OVERLAY_SX} />;
 };
 
 export default Snowfall;

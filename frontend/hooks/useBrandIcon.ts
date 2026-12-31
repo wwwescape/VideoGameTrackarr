@@ -1,12 +1,13 @@
 import { useEffect } from "react";
-import { useSnowfall } from "./useSnowfall";
+import { SEASONS } from "../utils/seasons";
+import { useSeasonalTheme } from "./useSeasonalTheme";
 
 export const BRAND_ICON = "/icon-master.svg";
-export const CHRISTMAS_ICON = "/icon-christmas.svg";
 
-// The app's logo: with a Christmas hat while the Christmas theme is on.
+// The app's logo: dressed up during an event while the Seasonal theme is on.
 export function useBrandIcon(): string {
-  return useSnowfall().active ? CHRISTMAS_ICON : BRAND_ICON;
+  const { season } = useSeasonalTheme();
+  return season ? SEASONS[season].icon : BRAND_ICON;
 }
 
 // The same for the browser tab's icon. Put back when the page using it goes away, so the share

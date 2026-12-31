@@ -3,8 +3,6 @@ import {
   BANK_MAX_HEIGHT,
   bankHeight,
   createSnow,
-  isChristmasDay,
-  isSnowSeason,
   LANDING_DEPTH,
   resizeSnow,
   stepSnow,
@@ -27,30 +25,6 @@ function run(snow: Snow, seconds: number, random: () => number) {
 const average = (values: Float32Array) => values.reduce((total, value) => total + value, 0) / values.length;
 const steepest = ({ bank }: Snow) =>
   Math.max(...Array.from(bank.slice(1), (value, column) => Math.abs(value - bank[column])));
-
-describe("isSnowSeason", () => {
-  it.each([
-    [new Date(2026, 11, 19, 23, 59), false],
-    [new Date(2026, 11, 20, 0, 0), true],
-    [new Date(2026, 11, 31, 23, 59), true],
-    [new Date(2027, 0, 1), true],
-    [new Date(2027, 0, 6, 23, 59), true],
-    [new Date(2027, 0, 7, 0, 0), false],
-    [new Date(2027, 6, 1), false],
-    // Every year.
-    [new Date(2030, 11, 25), true],
-  ])("%s: %s", (date, expected) => {
-    expect(isSnowSeason(date)).toBe(expected);
-  });
-});
-
-describe("isChristmasDay", () => {
-  it("is December 25 alone", () => {
-    expect(isChristmasDay(new Date(2026, 11, 24, 23, 59))).toBe(false);
-    expect(isChristmasDay(new Date(2026, 11, 25, 0, 0))).toBe(true);
-    expect(isChristmasDay(new Date(2026, 11, 26, 0, 0))).toBe(false);
-  });
-});
 
 describe("snow", () => {
   it("falls faster and larger the nearer it is", () => {
