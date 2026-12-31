@@ -12,8 +12,9 @@ in the dialog can be replaced, downloaded back (its original file) or removed.
 device:
 
 - **Save states** — the player's Save State button stores a snapshot (with a screenshot) in
-  VGT, as many as you like; its Load State button opens a picker of them, and **Resume…** in
-  the Play Game dialog starts the game from one. Delete old ones from either picker.
+  VGT, as many as you like; its Load State button opens a picker of them. **Play Game** lists
+  them too, each with a **Resume** button, below a **Start over** button that starts the game
+  fresh. Delete old ones in either place.
 - **In-game saves** — a game's own save (the battery save a cartridge would keep) syncs to VGT
   automatically every minute and when you close the player, and is loaded back in the next
   time you play, on any browser.

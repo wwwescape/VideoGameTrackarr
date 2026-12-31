@@ -263,10 +263,9 @@ const GameList = () => {
 };
 
 // The hover Play shortcut opens the game page's own Play dialog; that needs the game's
-// library copies (and their ROMs), fetched only when asked for.
+// library copies (and their ROMs), fetched only when asked for, while the dialog is already open.
 const QuickPlay = ({ game, onClose }: { game: GameSummary; onClose: () => void }) => {
   const { data: libraryItems } = useLibraryItems(game.id);
-  if (!libraryItems) return null;
   return <PlayGameDialog open gameName={game.name} libraryItems={libraryItems} onClose={onClose} />;
 };
 

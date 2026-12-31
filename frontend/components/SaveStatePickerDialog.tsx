@@ -26,11 +26,19 @@ import { formatFileSize } from "../utils/roms";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import ConfirmDialog from "./ConfirmDialog";
 
+interface SaveStateGridProps {
+  romId: number;
+  // "Load" over the running player, or "Resume" to start the player from a state.
+  loadLabel: string;
+  onLoad: (state: SaveState) => void;
+  // While a game is being started.
+  disabled?: boolean;
+}
+
 interface SaveStatePickerDialogProps {
   open: boolean;
   romId: number | null;
   title: string;
-  // "Load" over the running player, or "Resume" to start the player from a state.
   loadLabel: string;
   onLoad: (state: SaveState) => void;
   onClose: () => void;
@@ -69,19 +77,12 @@ const SaveStateThumbnail = ({ romId, state }: { romId: number; state: SaveState 
 };
 
 // A ROM's server-side save states, newest first, each with its screenshot and a Load +
-// Delete action. Shared by the in-game Load State button (over the running player) and the
-// Play Game dialog's Resume… button.
-const SaveStatePickerDialog = ({
-  open,
-  romId,
-  title,
-  loadLabel,
-  onLoad,
-  onClose,
-}: SaveStatePickerDialogProps) => {
+// Delete action. Shown in the Play Game dialog and, over the running player, by its Load
+// State button.
+export const SaveStateGrid = ({ romId, loadLabel, onLoad, disabled }: SaveStateGridProps) => {
   const { t, i18n } = useTranslation();
-  const { data: states, isLoading } = useSaveStates(open ? romId : null);
-  const deleteState = useDeleteSaveState(romId ?? 0);
+  const { data: states, isLoading } = useSaveStates(romId);
+  const deleteState = useDeleteSaveState(romId);
   const [pendingDelete, setPendingDelete] = useState<SaveState | null>(null);
 
   const formatDate = (iso: string) =>
@@ -101,59 +102,52 @@ const SaveStatePickerDialog = ({
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogContent dividers>
-          {isLoading || romId == null ? (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : !states || states.length === 0 ? (
-            <Typography sx={{ py: 2 }}>{t("games.play.noSaveStates")}</Typography>
-          ) : (
-            <Grid container spacing={2}>
-              {states.map((state) => (
-                <Grid key={state.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <Card variant="outlined">
-                    <SaveStateThumbnail romId={romId} state={state} />
-                    <CardContent sx={{ pb: 0 }}>
-                      <Typography variant="body2">{formatDate(state.createdAt)}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {formatFileSize(state.sizeBytes)}
-                      </Typography>
-                    </CardContent>
-                    <CardActions sx={{ justifyContent: "space-between" }}>
-                      <Button
-                        size="small"
-                        variant="contained"
-                        startIcon={<PlayArrowIcon />}
-                        onClick={() => onLoad(state)}
-                        aria-label={`${loadLabel} ${formatDate(state.createdAt)}`}
-                      >
-                        {loadLabel}
-                      </Button>
-                      <Tooltip title={t("common.delete")}>
-                        <IconButton
-                          size="small"
-                          onClick={() => setPendingDelete(state)}
-                          aria-label={t("games.play.deleteStateAria", {
-                            date: formatDate(state.createdAt),
-                          })}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </CardActions>
-                  </Card>
-                </Grid>
-              ))}
+      {isLoading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+          <CircularProgress />
+        </Box>
+      ) : !states || states.length === 0 ? (
+        <Typography sx={{ py: 2 }}>{t("games.play.noSaveStates")}</Typography>
+      ) : (
+        <Grid container spacing={2}>
+          {states.map((state) => (
+            <Grid key={state.id} size={{ xs: 12, sm: 6, md: 4 }}>
+              <Card variant="outlined">
+                <SaveStateThumbnail romId={romId} state={state} />
+                <CardContent sx={{ pb: 0 }}>
+                  <Typography variant="body2">{formatDate(state.createdAt)}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {formatFileSize(state.sizeBytes)}
+                  </Typography>
+                </CardContent>
+                <CardActions sx={{ justifyContent: "space-between" }}>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<PlayArrowIcon />}
+                    disabled={disabled}
+                    onClick={() => onLoad(state)}
+                    aria-label={`${loadLabel} ${formatDate(state.createdAt)}`}
+                  >
+                    {loadLabel}
+                  </Button>
+                  <Tooltip title={t("common.delete")}>
+                    <IconButton
+                      size="small"
+                      onClick={() => setPendingDelete(state)}
+                      aria-label={t("games.play.deleteStateAria", {
+                        date: formatDate(state.createdAt),
+                      })}
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </CardActions>
+              </Card>
             </Grid>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>{t("common.close")}</Button>
-        </DialogActions>
-      </Dialog>
+          ))}
+        </Grid>
+      )}
       <ConfirmDialog
         open={pendingDelete != null}
         title={t("games.play.deleteStateTitle")}
@@ -166,6 +160,29 @@ const SaveStatePickerDialog = ({
         onConfirm={() => void handleDelete()}
       />
     </>
+  );
+};
+
+// The in-game Load State button's dialog, over the running player.
+const SaveStatePickerDialog = ({
+  open,
+  romId,
+  title,
+  loadLabel,
+  onLoad,
+  onClose,
+}: SaveStatePickerDialogProps) => {
+  const { t } = useTranslation();
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent dividers>
+        {romId != null ? <SaveStateGrid romId={romId} loadLabel={loadLabel} onLoad={onLoad} /> : null}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t("common.close")}</Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 

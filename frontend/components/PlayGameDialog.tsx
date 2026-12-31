@@ -1,10 +1,11 @@
-import { useState } from "react";
-import HistoryIcon from "@mui/icons-material/History";
+import { Fragment, useState } from "react";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import ReplayIcon from "@mui/icons-material/Replay";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -14,7 +15,6 @@ import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
 import MuiLink from "@mui/material/Link";
-import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink } from "react-router-dom";
@@ -24,12 +24,13 @@ import type { EmulatorSession, LibraryItem, RomFileSummary, SaveState } from "..
 import { formatFileSize, isolatedPlayerUrl } from "../utils/roms";
 import { TOAST_OPTIONS } from "../utils/toastOptions";
 import EmulatorPlayerDialog from "./EmulatorPlayerDialog";
-import SaveStatePickerDialog from "./SaveStatePickerDialog";
+import { SaveStateGrid } from "./SaveStatePickerDialog";
 
 interface PlayGameDialogProps {
   open: boolean;
   gameName: string;
-  libraryItems: LibraryItem[];
+  // Undefined while they load.
+  libraryItems: LibraryItem[] | undefined;
   onClose: () => void;
 }
 
@@ -46,19 +47,18 @@ interface ActiveSession {
 }
 
 // Every ROM uploaded for this title, grouped by platform (a game can have a different ROM
-// per platform copy), each with its own Play button — plus Resume… when it has server-side
-// save states. Same size as the Filters & More and bulk Tags dialogs.
+// per platform copy), each with its own Play button. One with server-side save states says
+// Start over instead, with those states below it, each with a Resume button. Same size as the Filters & More and bulk Tags dialogs.
 const PlayGameDialog = ({ open, gameName, libraryItems, onClose }: PlayGameDialogProps) => {
   const { t } = useTranslation();
   const [startingRomId, setStartingRomId] = useState<number | null>(null);
   const [session, setSession] = useState<ActiveSession | null>(null);
-  const [resumeRow, setResumeRow] = useState<RomRow | null>(null);
   // Set after a DOS/PSP ROM was opened in its own tab — with that tab's URL, in case a popup
   // blocker swallowed it.
   const [openedTabUrl, setOpenedTabUrl] = useState<string | null>(null);
 
   const groups = new Map<string, RomRow[]>();
-  for (const item of libraryItems) {
+  for (const item of libraryItems ?? []) {
     if (item.status !== "owned" || item.roms.length === 0) continue;
     const platform = item.platformName ?? t("games.play.unknownPlatform");
     groups.set(platform, [...(groups.get(platform) ?? []), ...item.roms.map((rom) => ({ item, rom }))]);
@@ -133,7 +133,11 @@ const PlayGameDialog = ({ open, gameName, libraryItems, onClose }: PlayGameDialo
               </MuiLink>
             </Alert>
           ) : null}
-          {sortedGroups.length === 0 ? (
+          {!libraryItems ? (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+              <CircularProgress />
+            </Box>
+          ) : sortedGroups.length === 0 ? (
             <Box sx={{ py: 2 }}>{t("games.play.noRoms")}</Box>
           ) : (
             <List disablePadding>
@@ -144,84 +148,94 @@ const PlayGameDialog = ({ open, gameName, libraryItems, onClose }: PlayGameDialo
                       {platform}
                     </ListSubheader>
                     {rows.map((row) => (
-                      <ListItem
-                        key={row.rom.id}
-                        disableGutters
-                        secondaryAction={
-                          row.rom.playable ? (
-                            <Stack direction="row" spacing={1}>
-                              {row.rom.saveStateCount > 0 ? (
-                                <Button
-                                  variant="outlined"
-                                  size="small"
-                                  startIcon={<HistoryIcon />}
-                                  disabled={startingRomId != null}
-                                  onClick={() => setResumeRow(row)}
-                                  aria-label={t("games.play.resumeRomAria", {
-                                    name: romName(row.rom),
-                                  })}
-                                >
-                                  {t("games.play.resumeButton")}
-                                </Button>
-                              ) : null}
+                      <Fragment key={row.rom.id}>
+                        <ListItem
+                          disableGutters
+                          secondaryAction={
+                            row.rom.playable ? (
                               <Button
-                                variant="contained"
+                                variant={row.rom.saveStateCount > 0 ? "outlined" : "contained"}
                                 size="small"
-                                startIcon={row.rom.isolated ? <OpenInNewIcon /> : <PlayArrowIcon />}
+                                startIcon={
+                                  row.rom.isolated ? (
+                                    <OpenInNewIcon />
+                                  ) : row.rom.saveStateCount > 0 ? (
+                                    <ReplayIcon />
+                                  ) : (
+                                    <PlayArrowIcon />
+                                  )
+                                }
                                 disabled={startingRomId != null}
                                 onClick={() => void handlePlay(row)}
-                                aria-label={t("games.play.playRomAria", {
-                                  name: romName(row.rom),
-                                })}
+                                aria-label={t(
+                                  row.rom.saveStateCount > 0
+                                    ? "games.play.startOverRomAria"
+                                    : "games.play.playRomAria",
+                                  { name: romName(row.rom) }
+                                )}
                               >
-                                {t("games.play.playButton")}
+                                {t(
+                                  row.rom.saveStateCount > 0
+                                    ? "games.play.startOverButton"
+                                    : "games.play.playButton"
+                                )}
                               </Button>
-                            </Stack>
-                          ) : (
-                            <Tooltip title={unplayableLabel(row.rom)}>
-                              {/* span: a disabled button doesn't fire hover events itself */}
-                              <span>
-                                <Button
-                                  variant="contained"
-                                  size="small"
-                                  startIcon={<PlayArrowIcon />}
-                                  disabled
-                                >
-                                  {t("games.play.playButton")}
-                                </Button>
-                              </span>
-                            </Tooltip>
-                          )
-                        }
-                        sx={{ pr: row.rom.playable && row.rom.saveStateCount > 0 ? 28 : 14 }}
-                      >
-                        <ListItemText
-                          primary={romName(row.rom)}
-                          secondary={
-                            <>
-                              {[
-                                row.rom.label ? row.rom.originalFilename : null,
-                                formatFileSize(row.rom.sizeBytes),
-                                typeLabel(row.rom),
-                                row.rom.playable ? null : unplayableLabel(row.rom),
-                                row.rom.playable && row.rom.isolated ? t("games.play.opensInNewTab") : null,
-                                savesLabel(row.rom) || null,
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                              {row.rom.unplayableReason === "missing_bios" ? (
-                                <>
-                                  {" · "}
-                                  <MuiLink component={RouterLink} to="/settings/emulation" onClick={onClose}>
-                                    {t("games.play.addBiosLink")}
-                                  </MuiLink>
-                                </>
-                              ) : null}
-                            </>
+                            ) : (
+                              <Tooltip title={unplayableLabel(row.rom)}>
+                                {/* span: a disabled button doesn't fire hover events itself */}
+                                <span>
+                                  <Button
+                                    variant="contained"
+                                    size="small"
+                                    startIcon={<PlayArrowIcon />}
+                                    disabled
+                                  >
+                                    {t("games.play.playButton")}
+                                  </Button>
+                                </span>
+                              </Tooltip>
+                            )
                           }
-                          slotProps={{ primary: { sx: { wordBreak: "break-all" } } }}
-                        />
-                      </ListItem>
+                          sx={{ pr: row.rom.playable && row.rom.saveStateCount > 0 ? 20 : 14 }}
+                        >
+                          <ListItemText
+                            primary={romName(row.rom)}
+                            secondary={
+                              <>
+                                {[
+                                  row.rom.label ? row.rom.originalFilename : null,
+                                  formatFileSize(row.rom.sizeBytes),
+                                  typeLabel(row.rom),
+                                  row.rom.playable ? null : unplayableLabel(row.rom),
+                                  row.rom.playable && row.rom.isolated ? t("games.play.opensInNewTab") : null,
+                                  savesLabel(row.rom) || null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                                {row.rom.unplayableReason === "missing_bios" ? (
+                                  <>
+                                    {" · "}
+                                    <MuiLink component={RouterLink} to="/settings/emulation" onClick={onClose}>
+                                      {t("games.play.addBiosLink")}
+                                    </MuiLink>
+                                  </>
+                                ) : null}
+                              </>
+                            }
+                            slotProps={{ primary: { sx: { wordBreak: "break-all" } } }}
+                          />
+                        </ListItem>
+                        {row.rom.playable && row.rom.saveStateCount > 0 ? (
+                          <Box component="li" sx={{ listStyle: "none", pt: 1, pb: 2 }}>
+                            <SaveStateGrid
+                              romId={row.rom.id}
+                              loadLabel={t("games.play.resumeButton")}
+                              onLoad={(state) => void handlePlay(row, state)}
+                              disabled={startingRomId != null}
+                            />
+                          </Box>
+                        ) : null}
+                      </Fragment>
                     ))}
                   </ul>
                 </li>
@@ -233,18 +247,6 @@ const PlayGameDialog = ({ open, gameName, libraryItems, onClose }: PlayGameDialo
           <Button onClick={onClose}>{t("common.close")}</Button>
         </DialogActions>
       </Dialog>
-      <SaveStatePickerDialog
-        open={resumeRow != null}
-        romId={resumeRow?.rom.id ?? null}
-        title={t("games.play.resumeTitle", { name: resumeRow ? romName(resumeRow.rom) : "" })}
-        loadLabel={t("games.play.resumeButton")}
-        onLoad={(state) => {
-          const row = resumeRow;
-          setResumeRow(null);
-          if (row) void handlePlay(row, state);
-        }}
-        onClose={() => setResumeRow(null)}
-      />
       <EmulatorPlayerDialog
         open={session != null}
         title={session?.title ?? ""}

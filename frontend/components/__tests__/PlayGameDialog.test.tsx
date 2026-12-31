@@ -208,7 +208,7 @@ describe("PlayGameDialog", () => {
     );
   });
 
-  it("offers Resume only for ROMs with save states, and resumes from the picked state", async () => {
+  it("lists the save states of ROMs that have some, and resumes from the picked one", async () => {
     const user = userEvent.setup();
     listSaveStates.mockResolvedValue([
       { id: 5, createdAt: "2026-09-27T10:00:00Z", sizeBytes: 2048, hasScreenshot: false },
@@ -236,14 +236,10 @@ describe("PlayGameDialog", () => {
     render(<PlayGameDialog open gameName="Mario" libraryItems={withStates} onClose={vi.fn()} />);
 
     expect(screen.getByText(/1 save state · In-game save/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Resume Mario.gba from a save state" })
-    ).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Resume Mario (USA).nes from a save state" })
-    );
-
-    expect(listSaveStates).toHaveBeenCalledWith(11);
+    // A ROM with save states can be started over; one without is simply played.
+    expect(screen.getByRole("button", { name: "Start Mario (USA).nes over" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Play Mario.gba" })).toBeEnabled();
+    expect(listSaveStates.mock.calls).toEqual([[11]]);
     await user.click(await screen.findByRole("button", { name: /^Resume .*2026/ }));
 
     expect(createPlaySession).toHaveBeenCalledWith(11);
