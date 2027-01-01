@@ -56,7 +56,7 @@ export interface NavDestination {
   to: string;
   labelKey: string;
   icon: ReactNode;
-  // Shown under the destination while you're inside it, e.g. Games → Add Game.
+  // Always listed under the destination, e.g. Games → Add Game.
   subItems?: NavSubDestination[];
   // Other path prefixes that belong to this section although they aren't under `to`: a
   // game's page lives at /game/:id, not /games/….

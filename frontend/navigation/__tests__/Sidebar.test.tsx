@@ -40,14 +40,17 @@ describe("Sidebar", () => {
     expect(screen.getByText("v2.0.0")).toBeInTheDocument();
   });
 
-  it("shows a section's sub-pages only while you're in it, highlighting the one you're on", () => {
+  it("shows every section's sub-pages, highlighting only the one you're on", () => {
     const nav = renderAt("/games/series");
 
     expect(within(nav).getByRole("link", { name: "Series" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Collections" })).not.toHaveAttribute("aria-current");
     // The parent isn't highlighted while one of its sub-pages is.
     expect(within(nav).getByRole("link", { name: /Games/ })).not.toHaveAttribute("aria-current");
-    expect(within(nav).queryByRole("link", { name: "Tag Manager" })).not.toBeInTheDocument();
+    // Other sections' sub-pages are listed too, without opening the section first.
+    for (const name of ["Tag Manager", "amiibo", "Add Device", "Duplicates"]) {
+      expect(within(nav).getByRole("link", { name })).not.toHaveAttribute("aria-current");
+    }
   });
 
   it("treats a game's own page as part of Games", () => {

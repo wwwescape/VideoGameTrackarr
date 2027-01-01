@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
@@ -119,8 +119,8 @@ interface SidebarProps {
   onNavigate?: () => void;
 }
 
-// The app's one navigation surface: grouped sections, sub-pages that appear under their
-// parent while you're inside it, and a quiet footer with the version.
+// The app's one navigation surface: grouped sections, every sub-page always listed under
+// its parent, and a quiet footer with the version.
 const Sidebar = ({ onNavigate }: SidebarProps) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -136,6 +136,22 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
         hardwareStats.wishlistHardware
       : undefined,
   };
+
+  // The full list is taller than most screens, so bring the page you're on into view. Only the
+  // nav itself scrolls (scrollIntoView could move the page too), and only when it has to. Labs
+  // load later and add rows above, hence the second dependency.
+  const navRef = useRef<HTMLElement>(null);
+  const enabledLabCount = enabledLabs.size;
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !current) return;
+    const navRect = nav.getBoundingClientRect();
+    const rect = current.getBoundingClientRect();
+    if (rect.top < navRect.top || rect.bottom > navRect.bottom) {
+      nav.scrollTop += rect.top - navRect.top - (navRect.height - rect.height) / 2;
+    }
+  }, [pathname, enabledLabCount]);
 
   const isActive = (item: NavDestination) => {
     // A sub-page you're on is highlighted instead of its parent.
@@ -173,6 +189,7 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
       </Box>
       <Box
         component="nav"
+        ref={navRef}
         aria-label={t("nav.primary")}
         sx={{ px: 1.25, pb: 2, overflowY: "auto", flexGrow: 1 }}
       >
@@ -185,37 +202,32 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
             >
               {t(group.labelKey)}
             </Typography>
-            {group.items.map((item) => {
-              const inside = item.to !== "/" && isInSection(pathname, item);
-              return (
-                <Box key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    label={t(item.labelKey)}
-                    icon={item.icon}
-                    selected={isActive(item)}
-                    count={item.count ? counts[item.count] : undefined}
-                    onNavigate={onNavigate}
-                  />
-                  {inside
-                    ? item.subItems
-                        ?.filter((sub) => isSubDestinationEnabled(sub, enabledLabs))
-                        .map((sub) => (
-                          <NavLink
-                            key={sub.to}
-                            to={sub.to}
-                            label={t(sub.labelKey)}
-                            icon={sub.icon}
-                            selected={isPathWithin(pathname, sub.to)}
-                            separatorBefore={sub.separatorBefore}
-                            sub
-                            onNavigate={onNavigate}
-                          />
-                        ))
-                    : null}
-                </Box>
-              );
-            })}
+            {group.items.map((item) => (
+              <Box key={item.to}>
+                <NavLink
+                  to={item.to}
+                  label={t(item.labelKey)}
+                  icon={item.icon}
+                  selected={isActive(item)}
+                  count={item.count ? counts[item.count] : undefined}
+                  onNavigate={onNavigate}
+                />
+                {item.subItems
+                  ?.filter((sub) => isSubDestinationEnabled(sub, enabledLabs))
+                  .map((sub) => (
+                    <NavLink
+                      key={sub.to}
+                      to={sub.to}
+                      label={t(sub.labelKey)}
+                      icon={sub.icon}
+                      selected={isPathWithin(pathname, sub.to)}
+                      separatorBefore={sub.separatorBefore}
+                      sub
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+              </Box>
+            ))}
           </Box>
         ))}
       </Box>
