@@ -32,9 +32,20 @@ export function useVersion() {
 }
 
 // Asked once per app load: the answer only changes with an upgrade (which reloads the app)
-// or when it's marked seen (which clears it below).
+// or when it's marked seen (which clears it below). Never saved to the offline cache: with no
+// expiry, a browser would reuse the last "nothing new" answer after an upgrade instead of
+// asking again. The key was "whatsNew" up to v2.26.5, when the answer was saved; a new one
+// leaves those saved answers unused.
+const WHATS_NEW_KEY = ["whats-new"];
+
 export function useWhatsNew() {
-  return useQuery({ queryKey: ["whatsNew"], queryFn: getWhatsNew, staleTime: Infinity, retry: false });
+  return useQuery({
+    queryKey: WHATS_NEW_KEY,
+    queryFn: getWhatsNew,
+    staleTime: Infinity,
+    retry: false,
+    meta: { persist: false },
+  });
 }
 
 export function useMarkWhatsNewSeen() {
@@ -42,7 +53,7 @@ export function useMarkWhatsNewSeen() {
   return useMutation({
     mutationFn: markWhatsNewSeen,
     onSuccess: () =>
-      queryClient.setQueryData(["whatsNew"], (current: Awaited<ReturnType<typeof getWhatsNew>> | undefined) =>
+      queryClient.setQueryData(WHATS_NEW_KEY, (current: Awaited<ReturnType<typeof getWhatsNew>> | undefined) =>
         current ? { ...current, releases: [], notesUnavailable: false } : current
       ),
   });

@@ -35,7 +35,7 @@ export function clearOfflineCache(): void {
 export const offlinePersistOptions: Omit<PersistQueryClientOptions, "queryClient"> = {
   persister,
   maxAge: 1000 * 60 * 60 * 24 * 7,
-  // A query can opt out with `meta: { persist: false }` (the Screensaver's random samples).
+  // A query can opt out with `meta: { persist: false }` (the Screensaver's random samples, What's New).
   dehydrateOptions: {
     shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) && query.meta?.persist !== false,
   },
