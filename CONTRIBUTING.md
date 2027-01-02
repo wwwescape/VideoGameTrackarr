@@ -43,6 +43,13 @@ format (this project doesn't use Conventional Commits or automated changelog gen
 versioning is manual, see the root README's "Release a new version"), but a commit message
 that only restates the diff in prose isn't pulling its weight.
 
+## License of contributions
+
+By sending a PR, you agree that your contribution is licensed under GPL-3.0, like the rest of the
+project (see [LICENSE](LICENSE)). You also give this additional permission under section 7 of that
+license: your contribution may be combined, and distributed, with emulators whose own licenses
+aren't compatible with the GPL, such as Snes9x, Genesis Plus GX, PicoDrive and Opera.
+
 ## Reporting a bug
 
 Open an issue with: what you expected, what happened instead, and how to reproduce it

@@ -36,6 +36,8 @@ COPY --from=frontend-builder /app/build /app/build
 # update-available check), so it needs to actually be present in the runtime image, not just
 # the frontend-builder stage above.
 COPY package.json /app/package.json
+# The GPL asks for a copy of the license with every copy of the program.
+COPY LICENSE /app/LICENSE
 
 # Default DATABASE_URL (sqlite, see app/core/config.py) needs this directory to exist;
 # it's also where the named volume in docker-compose.yml mounts, for persistence. uploads/

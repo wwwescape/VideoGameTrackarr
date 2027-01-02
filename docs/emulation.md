@@ -62,4 +62,6 @@ device:
 EmulatorJS (GPL-3.0) and each bundled core (under its own license) are credited on the About
 page. They're downloaded from the npm registry at build time — pinned and integrity-checked —
 by `frontend/scripts/vendor-emulatorjs.mjs`, which runs automatically before `npm run start`
-and `npm run build`.
+and `npm run build`. Most cores' packages include their license text; for those that don't
+(Handy, Opera, Stella 2014, Virtual Jaguar and Yabause), it's in
+`frontend/public/emulatorjs/licenses/`.
