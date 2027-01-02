@@ -46,6 +46,8 @@ const HARDWARE_PLATFORM_LOGO_SLUGS: Record<string, string> = {
   "Game Boy Advance": "gba",
   "Game Boy Color": "gbc",
   GameCube: "ngc",
+  Genesis: "genesis-slash-megadrive",
+  "Mega Drive": "genesis-slash-megadrive",
   NES: "nes",
   "Nintendo 3DS": "3ds",
   "Nintendo 64": "n64",

@@ -14,7 +14,7 @@ Platforms without a logo show their short name (e.g. "PS5") instead.
 
 When you add or remove a file, update its row and the summary.
 
-**Summary: 219 platforms, 30 with a logo.**
+**Summary: 219 platforms, 31 with a logo.**
 
 ## Platforms
 
@@ -192,7 +192,7 @@ Every platform on IGDB as of December 2026. ✅ means the file is in the repo, �
 | Sega CD 32X | — | `sega-cd-32x.png` | — | — |
 | Sega Game Gear | Game Gear | `gamegear.png` | — | — |
 | Sega Master System/Mark III | SMS | `sms.png` | — | — |
-| Sega Mega Drive/Genesis | Genesis/MegaDrive | `genesis-slash-megadrive.png` | — | — |
+| Sega Mega Drive/Genesis | Genesis/MegaDrive | `genesis-slash-megadrive.png` | ✅ | Not needed |
 | Sega Pico | — | `sega-pico.png` | — | — |
 | Sega Saturn | Saturn | `saturn.png` | — | — |
 | SG-1000 | sg1000 | `sg1000.png` | — | — |
@@ -256,9 +256,9 @@ The names on **Hardware → Platforms** and the file each one uses.
 | Game Boy Color | `gbc.png` | ✅ | Not needed |
 | Game Gear | `game-gear.png` | — | — |
 | GameCube | `ngc.png` | ✅ | `ngc-dark.png` ✅ |
-| Genesis | `genesis.png` | — | — |
+| Genesis | `genesis-slash-megadrive.png` | ✅ | Not needed |
 | Master System | `master-system.png` | — | — |
-| Mega Drive | `mega-drive.png` | — | — |
+| Mega Drive | `genesis-slash-megadrive.png` | ✅ | Not needed |
 | Mega-CD | `mega-cd.png` | — | — |
 | NES | `nes.png` | ✅ | `nes-dark.png` ✅ |
 | Nintendo 3DS | `3ds.png` | ✅ | `3ds-dark.png` ✅ |
